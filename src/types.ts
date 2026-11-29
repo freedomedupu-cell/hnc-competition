@@ -591,6 +591,7 @@ export interface MembershipSettings {
 export interface PlatformSettings {
   academicYear: string;
   platformName: string;
+  publicAppUrl?: string;
   supportEmail: string;
   supportPhone?: string;
   whatsappPhone?: string;
@@ -778,6 +779,14 @@ export interface StudentToastNotification {
     rank?: number;
     award?: string;
     linkTab?: string;
+    scrollToId?: string;
+    cachedResources?: Array<{
+      id: string;
+      title: string;
+      subject: string;
+      fileType: string;
+      sizeLabel?: string;
+    }>;
   };
   actionLabel?: string;
   actionLabelTa?: string;

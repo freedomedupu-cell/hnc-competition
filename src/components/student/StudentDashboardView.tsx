@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../../context/AppContext';
 import { Competition, DbAttempt } from '../../types';
 import { getCompetitionScheduleStatus, parseDateTime } from '../../utils/competitionTimeUtils';
+import { buildBrandedShareUrl } from '../../utils/shareLinks';
 import {
   Trophy,
   Calendar,
@@ -65,6 +66,7 @@ import { EnrolledSubjectsModal } from './EnrolledSubjectsModal';
 import { identifyWeakSubjectsFromResults } from '../../services/studyTimetableService';
 import { NextEnrolledCompetitionCountdown } from './NextEnrolledCompetitionCountdown';
 import { OfflineStudyMaterialsHub } from './OfflineStudyMaterialsHub';
+import { GoOfflineDashboardToggle } from './GoOfflineDashboardToggle';
 
 interface StudentDashboardViewProps {
   onNavigate: (tab: any) => void;
@@ -532,6 +534,9 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
           </div>
         </div>
       )}
+
+      {/* 0.95 GO OFFLINE STUDY MODE TOGGLE & EXPLICIT CACHED STORAGE NOTIFICATION */}
+      <GoOfflineDashboardToggle studentGrade={studentGrade} />
 
       {/* 1. HERO BANNER: "Challenge Yourself and Win!" (COMPACT) */}
       <div
@@ -1010,8 +1015,12 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
               <button
                 onClick={() => {
                   const code = currentStudent.referralCode || `HNC-${(currentStudent.studentId || 'STUDENT').toUpperCase().replace(/[^A-Z0-9]/g, '')}`;
-                  const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://ais-pre-hf3y3oosirb26omqwqx6g7-151010066822.asia-southeast1.run.app';
-                  const text = `🏆 Join me in HNC National Student Competition! Register with my referral code ${code} to get 25 welcome bonus points: ${baseUrl}?ref=${code}`;
+                  const shareUrl = buildBrandedShareUrl({
+                    customPublicUrl: settings?.publicAppUrl,
+                    register: true,
+                    referralCode: code,
+                  });
+                  const text = `🏆 Join me in HNC National Student Competition! Register with my referral code ${code} to get 25 welcome bonus points: ${shareUrl}`;
                   window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
                   setRefToast(
                     language === 'ta'
@@ -1437,7 +1446,7 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
           <a
-            href="https://hnc-edu.app"
+            href={buildBrandedShareUrl({ customPublicUrl: settings?.publicAppUrl })}
             target="_blank"
             rel="noopener noreferrer"
             className="p-3.5 rounded-2xl bg-gradient-to-br from-blue-600/30 to-indigo-600/20 hover:bg-blue-600/40 border border-blue-400/30 backdrop-blur-sm transition-all flex items-center justify-between group cursor-pointer shadow-sm"
@@ -1450,7 +1459,7 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
                 <span className="font-bold text-white text-xs block group-hover:text-amber-300 transition-colors">
                   {language === 'ta' ? 'இணையதளம் (Website)' : language === 'si' ? 'වෙබ් අඩවිය' : 'Official Website'}
                 </span>
-                <span className="text-[10px] text-blue-200/70">hnc-edu.app</span>
+                <span className="text-[10px] text-blue-200/70">hnc-competition</span>
               </div>
             </div>
             <ExternalLink className="w-3.5 h-3.5 text-blue-300 group-hover:text-white" />

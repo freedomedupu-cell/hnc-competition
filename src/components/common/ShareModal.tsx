@@ -17,6 +17,7 @@ import {
   Link as LinkIcon,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { buildBrandedShareUrl } from '../../utils/shareLinks';
 
 interface ShareModalProps {
   isOpen: boolean;
@@ -31,29 +32,24 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   competition,
   customReferralCode,
 }) => {
-  const { language, currentAuthUser } = useApp();
+  const { language, currentAuthUser, settings } = useApp();
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedText, setCopiedText] = useState(false);
 
   if (!isOpen) return null;
-
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://ais-pre-hf3y3oosirb26omqwqx6g7-151010066822.asia-southeast1.run.app';
 
   const referralCode =
     customReferralCode ||
     currentAuthUser?.referralCode ||
     (currentAuthUser?.studentId ? `HNC-${currentAuthUser.studentId.toUpperCase().replace(/[^A-Z0-9]/g, '')}` : '');
 
-  // Determine share URL and message
-  let shareUrl = `${origin}?register=true`;
-  if (competition && competition.id) {
-    shareUrl = `${origin}?comp=${encodeURIComponent(competition.id)}&register=true`;
-    if (referralCode) {
-      shareUrl += `&ref=${encodeURIComponent(referralCode)}`;
-    }
-  } else if (referralCode) {
-    shareUrl = `${origin}?register=true&ref=${encodeURIComponent(referralCode)}`;
-  }
+  // Always build standardized HNC Competition branded path (/hnc-competition?...)
+  const shareUrl = buildBrandedShareUrl({
+    customPublicUrl: settings?.publicAppUrl,
+    competitionId: competition?.id || null,
+    referralCode: referralCode || null,
+    register: true,
+  });
 
   // Generate invitation message
   let shareMessage = '';

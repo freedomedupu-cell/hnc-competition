@@ -17,6 +17,7 @@ import {
   getServiceWorkerCacheInfo,
   OfflineStudyMaterial,
   getOfflineMaterialsList,
+  getGoOfflineMode,
 } from '../../services/studyMaterialsOfflineService';
 
 interface OfflineModeIndicatorProps {
@@ -35,6 +36,7 @@ export const OfflineModeIndicator: React.FC<OfflineModeIndicatorProps> = ({
   const [isOnline, setIsOnline] = useState<boolean>(
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
+  const [goOfflineMode, setGoOfflineModeState] = useState<boolean>(() => getGoOfflineMode());
   const [cachedCount, setCachedCount] = useState<number>(0);
   const [cachedItems, setCachedItems] = useState<OfflineStudyMaterial[]>([]);
   const [isSwActive, setIsSwActive] = useState<boolean>(false);
@@ -69,9 +71,20 @@ export const OfflineModeIndicator: React.FC<OfflineModeIndicatorProps> = ({
       checkCacheStatus();
     };
 
+    const handleGoOfflineChanged = (e: Event) => {
+      const customEvent = e as CustomEvent<{ enabled?: boolean }>;
+      setGoOfflineModeState(
+        typeof customEvent.detail?.enabled === 'boolean'
+          ? customEvent.detail.enabled
+          : getGoOfflineMode()
+      );
+      checkCacheStatus();
+    };
+
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
     window.addEventListener('hnc_offline_materials_updated', handleCacheUpdated);
+    window.addEventListener('hnc_go_offline_mode_changed', handleGoOfflineChanged);
 
     if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
       navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -92,6 +105,7 @@ export const OfflineModeIndicator: React.FC<OfflineModeIndicatorProps> = ({
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
       window.removeEventListener('hnc_offline_materials_updated', handleCacheUpdated);
+      window.removeEventListener('hnc_go_offline_mode_changed', handleGoOfflineChanged);
       clearInterval(interval);
     };
   }, []);
@@ -110,8 +124,8 @@ export const OfflineModeIndicator: React.FC<OfflineModeIndicatorProps> = ({
   };
 
   // Student currently accessing cached study materials condition:
-  // Either currently offline, or has cached materials available in service worker cache
-  const isCurrentlyOffline = !isOnline;
+  // Either browser is offline or user switched on Go Offline dashboard mode
+  const isCurrentlyOffline = !isOnline || goOfflineMode;
   const isAccessingCachedMaterials = isCurrentlyOffline && cachedCount > 0;
 
   return (

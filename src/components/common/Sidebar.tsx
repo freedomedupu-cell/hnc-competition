@@ -39,6 +39,7 @@ import {
 } from 'lucide-react';
 import { SuperAdminNav, AdminNav, StudentNav } from '../../context/AppContext';
 import { isGradeEligible } from '../../lib/gradeUtils';
+import { buildBrandedShareUrl } from '../../utils/shareLinks';
 
 interface SidebarProps {
   mobileOpen: boolean;
@@ -69,6 +70,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onCloseMobile }) =
     t,
     language,
     openDistrictsStudio,
+    settings,
   } = useApp();
 
   // Strict role enforcement: If user is a student, portal MUST be student
@@ -759,7 +761,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onCloseMobile }) =
           </div>
 
           <a
-            href="https://hnc-edu.app"
+            href={buildBrandedShareUrl({ customPublicUrl: settings?.publicAppUrl })}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center justify-between p-1.5 rounded-lg bg-blue-950/70 hover:bg-blue-900/90 border border-blue-700/50 text-[10px] font-bold text-blue-200 transition group cursor-pointer"

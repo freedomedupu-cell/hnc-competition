@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import { buildBrandedShareUrl } from '../../utils/shareLinks';
 import {
   Share2,
   Gift,
@@ -22,7 +23,7 @@ import {
 } from 'lucide-react';
 
 export const StudentReferralView: React.FC = () => {
-  const { currentStudent, currentAuthUser, students, awardSharePoints, redeemStudentPerk, language, setStudentNav } = useApp();
+  const { currentStudent, currentAuthUser, students, awardSharePoints, redeemStudentPerk, language, setStudentNav, settings } = useApp();
 
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -41,9 +42,12 @@ export const StudentReferralView: React.FC = () => {
   const totalShares = currentStudent.sharesCount ?? currentAuthUser?.sharesCount ?? 0;
   const redeemedPerks = currentStudent.redeemedPerks || currentAuthUser?.redeemedPerks || [];
 
-  // Generate shareable URL
-  const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://ais-pre-hf3y3oosirb26omqwqx6g7-151010066822.asia-southeast1.run.app';
-  const shareUrl = `${baseUrl}?ref=${referralCode}`;
+  // Generate branded HNC Competition shareable URL
+  const shareUrl = buildBrandedShareUrl({
+    customPublicUrl: settings?.publicAppUrl,
+    register: true,
+    referralCode,
+  });
 
   const shareText =
     language === 'ta'

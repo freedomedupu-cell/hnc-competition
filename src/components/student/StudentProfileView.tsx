@@ -65,6 +65,7 @@ import {
   playSubjectPublicationChime,
   SRI_LANKAN_ACADEMIC_SUBJECTS,
 } from '../../utils/subjectNotificationUtils';
+import { buildBrandedShareUrl } from '../../utils/shareLinks';
 
 export const StudentProfileView: React.FC = () => {
   const {
@@ -76,6 +77,7 @@ export const StudentProfileView: React.FC = () => {
     language,
     currentMembership,
     membershipSettings,
+    settings,
   } = useApp();
   const [showMembershipModal, setShowMembershipModal] = useState(false);
   const [showAvatarModal, setShowAvatarModal] = useState(false);
@@ -1850,7 +1852,7 @@ export const StudentProfileView: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
               {/* Official College Portal Website */}
               <a
-                href="https://hnc-edu.app"
+                href={buildBrandedShareUrl({ customPublicUrl: settings?.publicAppUrl })}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="col-span-1 sm:col-span-2 p-3.5 rounded-xl bg-gradient-to-r from-blue-50 via-indigo-50/60 to-sky-50 border border-blue-200 hover:border-blue-400 hover:shadow-md transition-all flex items-center justify-between group cursor-pointer"
@@ -1868,7 +1870,9 @@ export const StudentProfileView: React.FC = () => {
                         portal
                       </span>
                     </div>
-                    <span className="text-[11px] font-mono text-blue-700 font-semibold block">https://hnc-edu.app</span>
+                    <span className="text-[11px] font-mono text-blue-700 font-semibold block">
+                      {buildBrandedShareUrl({ customPublicUrl: settings?.publicAppUrl })}
+                    </span>
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow-xs transition-colors shrink-0">

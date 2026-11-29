@@ -35,12 +35,16 @@ import {
 import {
   loginWithEmailPassword,
   registerStudentAccount,
-  resetUserPasswordByLookup,
+  lookupStudentForRecovery,
+  sendRecoveryVerificationCode,
+  verifyRecoveryCodeAndResetPassword,
+  RecoveryLookupResult,
+  RecoverySendResult,
   saveActiveUser,
   signInSuperAdminWithGoogle,
   configureSuperAdminPasswordWithGoogle,
 } from '../../services/firebaseService';
-import { AVAILABLE_GRADES, detectStudentCurriculumPath } from '../../lib/gradeUtils';
+import { AVAILABLE_GRADES } from '../../lib/gradeUtils';
 import { ShareModal } from '../common/ShareModal';
 
 const SRI_LANKA_DISTRICTS = [
@@ -132,14 +136,19 @@ export const AuthView: React.FC = () => {
   const [invitedCompId, setInvitedCompId] = useState<string | null>(null);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
 
-  // Check URL query parameters for referral link (?ref=HNC-XXX), register flag (?register=true), or competition (?comp=XXX)
+  // Check URL pathname (/hnc-competition/register) and query parameters (?ref=HNC-XXX, ?register=true, ?comp=XXX)
   useEffect(() => {
     try {
       if (typeof window !== 'undefined') {
+        const pathname = window.location.pathname.toLowerCase();
         const params = new URLSearchParams(window.location.search);
         const ref = params.get('ref');
         const reg = params.get('register') || params.get('signup') || params.get('mode');
         const comp = params.get('comp');
+
+        if (pathname.endsWith('/register') || pathname.includes('/hnc-competition/register')) {
+          setMode('register_student');
+        }
 
         if (ref) {
           const cleanRef = ref.trim().toUpperCase();
@@ -208,24 +217,44 @@ export const AuthView: React.FC = () => {
   const [showRegPassword, setShowRegPassword] = useState(false);
   const [showRegConfirmPassword, setShowRegConfirmPassword] = useState(false);
 
-  // Forgot Password Recovery modal state
+  // Forgot Password Recovery modal state (3-step verified Email Code / Phone OTP)
   const [showForgotPasswordModal, setShowForgotPasswordModal] = useState(false);
+  const [forgotStep, setForgotStep] = useState<'lookup' | 'verify' | 'done'>('lookup');
   const [forgotIdentifier, setForgotIdentifier] = useState('');
-  const [forgotCustomNewPassword, setForgotCustomNewPassword] = useState('');
+  const [forgotAccount, setForgotAccount] = useState<RecoveryLookupResult | null>(null);
+  const [forgotChannel, setForgotChannel] = useState<'email' | 'phone'>('email');
+  const [forgotSendState, setForgotSendState] = useState<RecoverySendResult | null>(null);
+  const [forgotOtpCode, setForgotOtpCode] = useState('');
+  const [forgotNewPassword, setForgotNewPassword] = useState('');
+  const [forgotConfirmPassword, setForgotConfirmPassword] = useState('');
+  const [showForgotNewPassword, setShowForgotNewPassword] = useState(false);
+  const [forgotResendCooldown, setForgotResendCooldown] = useState(0);
   const [isForgotLoading, setIsForgotLoading] = useState(false);
   const [forgotError, setForgotError] = useState<string | null>(null);
   const [forgotSuccess, setForgotSuccess] = useState<string | null>(null);
-  const [forgotResult, setForgotResult] = useState<{
-    uid: string;
-    fullName: string;
-    studentId?: string;
-    username?: string;
-    email: string;
-    assignedPassword: string;
-  } | null>(null);
-  const [forgotCopied, setForgotCopied] = useState(false);
 
-  const handleForgotPasswordSubmit = async (e: React.FormEvent) => {
+  useEffect(() => {
+    if (forgotResendCooldown <= 0) return;
+    const timer = setTimeout(() => setForgotResendCooldown((c) => Math.max(0, c - 1)), 1000);
+    return () => clearTimeout(timer);
+  }, [forgotResendCooldown]);
+
+  const resetForgotModalState = (initialId = '') => {
+    setForgotStep('lookup');
+    setForgotIdentifier(initialId);
+    setForgotAccount(null);
+    setForgotChannel('email');
+    setForgotSendState(null);
+    setForgotOtpCode('');
+    setForgotNewPassword('');
+    setForgotConfirmPassword('');
+    setShowForgotNewPassword(false);
+    setForgotResendCooldown(0);
+    setForgotError(null);
+    setForgotSuccess(null);
+  };
+
+  const handleForgotLookupSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setForgotError(null);
     setForgotSuccess(null);
@@ -235,6 +264,8 @@ export const AuthView: React.FC = () => {
       setForgotError(
         language === 'ta'
           ? 'உங்கள் மாணவர் ID, பயனர் பெயர் அல்லது மின்னஞ்சலை உள்ளிடவும்.'
+          : language === 'si'
+          ? 'කරුණාකර ඔබගේ ශිෂ්‍ය අංකය, පරිශීලක නාමය හෝ විද්‍යුත් තැපෑල ඇතුළත් කරන්න.'
           : 'Please enter your Student ID, Username, or Email.'
       );
       return;
@@ -242,18 +273,189 @@ export const AuthView: React.FC = () => {
 
     setIsForgotLoading(true);
     try {
-      const res = await resetUserPasswordByLookup(target, forgotCustomNewPassword);
-      setForgotResult(res);
+      const account = await lookupStudentForRecovery(target);
+      setForgotAccount(account);
+      setForgotChannel(account.email ? 'email' : 'phone');
+      setForgotSendState(null);
+      setForgotOtpCode('');
+      setForgotStep('verify');
+    } catch (err: any) {
+      console.warn('Forgot Password lookup notice:', err?.message || err);
+      const rawMsg = err?.message || '';
+      if (rawMsg.includes('Multiple student accounts')) {
+        setForgotError(
+          language === 'ta'
+            ? 'இந்த மின்னஞ்சலில் ஒன்றுக்கும் மேற்பட்ட உடன்பிறப்புகள் (Siblings) பதிவு செய்யப்பட்டுள்ளனர். உங்கள் மாணவர் அடையாள எண் (Student ID) அல்லது பயனர் பெயர் (Username) உள்ளிடவும்.'
+            : language === 'si'
+            ? 'මෙම විද්‍යුත් තැපෑල යටතේ සහෝදර සිසුන් කිහිප දෙනෙකු ලියාපදිංචි වී ඇත. කරුණාකර ඔබගේ ශිෂ්‍ය අංකය හෝ පරිශීලක නාමය ඇතුළත් කරන්න.'
+            : rawMsg
+        );
+      } else if (rawMsg.includes('No account found matching')) {
+        setForgotError(
+          language === 'ta'
+            ? 'இந்த மாணவர் அடையாள எண் (Student ID), பயனர் பெயர் அல்லது மின்னஞ்சலுடன் கணக்கு எதுவும் காணப்படவில்லை. தயவுசெய்து சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'
+            : language === 'si'
+            ? 'මෙම ශිෂ්‍ය අංකය, පරිශීලක නාමය හෝ විද්‍යුත් තැපෑලට ගැලපෙන ගිණුමක් හමු නොවීය. කරුණාකර නැවත පරීක්ෂා කරන්න.'
+            : 'No account found matching this Student ID, Username, or Email. Please verify and try again.'
+        );
+      } else {
+        setForgotError(rawMsg || 'Failed to locate user account. Please check Student ID / Username.');
+      }
+    } finally {
+      setIsForgotLoading(false);
+    }
+  };
+
+  const handleSendForgotOtp = async () => {
+    if (!forgotAccount) return;
+    setForgotError(null);
+    setForgotSuccess(null);
+    setIsForgotLoading(true);
+    try {
+      const res = await sendRecoveryVerificationCode({
+        account: forgotAccount,
+        channel: forgotChannel,
+        recaptchaContainerId: 'forgot-recaptcha-container',
+      });
+      setForgotSendState(res);
+
+      if (res.mode === 'server_otp' || res.mode === 'firebase_phone_otp') {
+        setForgotResendCooldown(60);
+        setForgotSuccess(
+          language === 'ta'
+            ? `6 இலக்க சரிபார்ப்புக் குறியீடு (${forgotChannel === 'email' ? 'Email' : 'SMS OTP'}) ${res.maskedTarget} முகவரிக்கு அனுப்பப்பட்டது.`
+            : language === 'si'
+            ? `අංක 6ක සත්‍යාපන කේතය ${res.maskedTarget} වෙත යවන ලදී.`
+            : `A 6-digit verification code has been sent to ${res.maskedTarget}.`
+        );
+      } else if (res.mode === 'firebase_reset_link') {
+        setForgotSuccess(
+          language === 'ta'
+            ? `கடவுச்சொல் மீட்டமைப்பு இணைப்பு (Password Reset Link) ${res.maskedTarget} மின்னஞ்சலுக்கு அனுப்பப்பட்டது. Inbox / Spam-ஐச் சரிபார்க்கவும்.`
+            : `A password reset link was sent to ${res.maskedTarget}. Please check your inbox and spam folder.`
+        );
+      } else {
+        setForgotError(
+          forgotChannel === 'email'
+            ? language === 'ta'
+              ? 'Email OTP சேவை (RESEND_API_KEY) இன்னும் அமைக்கப்படவில்லை. Phone SMS OTP முறையை முயற்சிக்கவும் அல்லது நிர்வாகியைத் தொடர்பு கொள்ளவும்.'
+              : 'Email OTP delivery is not configured on the server yet. Please try Phone SMS OTP or contact an administrator.'
+            : language === 'ta'
+            ? 'Phone SMS OTP சேவை இன்னும் இயக்கப்படவில்லை (Firebase Authentication → Phone அல்லது Twilio Secrets அமைக்கப்பட வேண்டும்). Email முறையை முயற்சிக்கவும்.'
+            : 'Phone SMS OTP is not enabled yet (enable Phone Sign-In in Firebase Console or configure Twilio Secrets). Please try Email verification.'
+        );
+      }
+    } catch (err: any) {
+      const raw = String(err?.message || '');
+      if (raw === 'NO_EMAIL_ON_ACCOUNT') {
+        setForgotError(
+          language === 'ta'
+            ? 'இந்தக் கணக்கில் மின்னஞ்சல் முகவரி பதிவு செய்யப்படவில்லை. Phone OTP முறையைத் தேர்ந்தெடுக்கவும்.'
+            : 'No email address is registered on this account. Please try Phone OTP.'
+        );
+      } else if (raw === 'NO_PHONE_ON_ACCOUNT') {
+        setForgotError(
+          language === 'ta'
+            ? 'இந்தக் கணக்கில் செல்லுபடியாகும் தொலைபேசி எண் பதிவு செய்யப்படவில்லை. Email முறையைத் தேர்ந்தெடுக்கவும்.'
+            : 'No valid phone number is registered on this account. Please try Email verification.'
+        );
+      } else if (raw.startsWith('RATE_LIMITED:')) {
+        const secs = raw.split(':')[1] || '30';
+        setForgotError(
+          language === 'ta'
+            ? `தயவுசெய்து ${secs} வினாடிகள் காத்திருந்து மீண்டும் குறியீட்டை அனுப்பவும்.`
+            : `Please wait ${secs} seconds before requesting another code.`
+        );
+      } else {
+        setForgotError(
+          language === 'ta'
+            ? 'சரிபார்ப்புக் குறியீட்டை அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்.'
+            : raw || 'Could not send verification code. Please try again.'
+        );
+      }
+    } finally {
+      setIsForgotLoading(false);
+    }
+  };
+
+  const handleVerifyForgotOtpAndReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!forgotAccount || !forgotSendState) return;
+    if (forgotSendState.mode !== 'server_otp' && forgotSendState.mode !== 'firebase_phone_otp') return;
+
+    setForgotError(null);
+    setForgotSuccess(null);
+
+    if (!/^\d{6}$/.test(forgotOtpCode.trim())) {
+      setForgotError(
+        language === 'ta'
+          ? 'சரியான 6 இலக்க OTP குறியீட்டை உள்ளிடவும்.'
+          : 'Please enter the 6-digit verification code.'
+      );
+      return;
+    }
+    if (forgotNewPassword.trim().length < 6) {
+      setForgotError(
+        language === 'ta'
+          ? 'புதிய கடவுச்சொல் குறைந்தது 6 எழுத்துகள் இருக்க வேண்டும்.'
+          : 'New password must be at least 6 characters long.'
+      );
+      return;
+    }
+    if (forgotNewPassword.trim() !== forgotConfirmPassword.trim()) {
+      setForgotError(
+        language === 'ta'
+          ? 'கடவுச்சொற்கள் பொருந்தவில்லை. மீண்டும் சரிபார்க்கவும்.'
+          : 'Passwords do not match. Please verify both fields.'
+      );
+      return;
+    }
+
+    setIsForgotLoading(true);
+    try {
+      await verifyRecoveryCodeAndResetPassword({
+        uid: forgotAccount.uid,
+        mode: forgotSendState.mode,
+        code: forgotOtpCode.trim(),
+        newPassword: forgotNewPassword.trim(),
+        challengeId: forgotSendState.mode === 'server_otp' ? forgotSendState.challengeId : undefined,
+        confirmationResult: forgotSendState.mode === 'firebase_phone_otp' ? forgotSendState.confirmationResult : undefined,
+        expectedPhoneE164: forgotSendState.mode === 'firebase_phone_otp' ? forgotSendState.expectedPhoneE164 : undefined,
+      });
+
+      setLoginIdentifier(forgotAccount.username || forgotAccount.studentId || forgotAccount.email);
+      setLoginPassword(forgotNewPassword.trim());
+      setForgotStep('done');
       setForgotSuccess(
         language === 'ta'
-          ? `கணக்கு வெற்றிகரமாக உறுதிசெய்யப்பட்டது! புதிய கடவுச்சொல்: ${res.assignedPassword}`
-          : `Account verified successfully! New Password: ${res.assignedPassword}`
+          ? 'உங்கள் கடவுச்சொல் வெற்றிகரமாக மாற்றப்பட்டது! இப்போது புதிய கடவுச்சொல்லுடன் உள்நுழையலாம்.'
+          : language === 'si'
+          ? 'ඔබගේ මුරපදය සාර්ථකව යාවත්කාලීන කරන ලදී! දැන් ඔබට නව මුරපදයෙන් පිවිසිය හැක.'
+          : 'Your password has been verified and updated! You can now sign in.'
       );
-      setLoginIdentifier(res.studentId || res.username || res.email);
-      setLoginPassword(res.assignedPassword);
     } catch (err: any) {
-      console.error('Forgot Password recovery error:', err);
-      setForgotError(err.message || 'Failed to locate user account. Please check Student ID / Username.');
+      const code = String(err?.message || err?.code || '');
+      if (code.includes('INCORRECT_CODE') || code.includes('invalid-verification-code')) {
+        setForgotError(
+          language === 'ta'
+            ? 'தவறான சரிபார்ப்புக் குறியீடு (OTP). உங்கள் Email / SMS-ஐச் சரிபார்த்து மீண்டும் உள்ளிடவும்.'
+            : 'Invalid verification code. Please check your Email / SMS and try again.'
+        );
+      } else if (code.includes('CODE_EXPIRED') || code.includes('code-expired')) {
+        setForgotError(
+          language === 'ta'
+            ? 'குறியீட்டின் நேரம் முடிந்துவிட்டது. புதிய குறியீட்டை மீண்டும் அனுப்பவும்.'
+            : 'Verification code expired. Please request a new code.'
+        );
+      } else if (code.includes('TOO_MANY_ATTEMPTS')) {
+        setForgotError(
+          language === 'ta'
+            ? 'பல தவறான முயற்சிகள். புதிய குறியீட்டை மீண்டும் அனுப்பவும்.'
+            : 'Too many failed attempts. Please request a new verification code.'
+        );
+      } else {
+        setForgotError(err?.message || 'Verification failed. Please check the code and try again.');
+      }
     } finally {
       setIsForgotLoading(false);
     }
@@ -301,7 +503,18 @@ export const AuthView: React.FC = () => {
         setShowPasswordActivateModal(true);
         return;
       }
-      if (rawMsg.includes('Multiple student accounts (siblings) are registered with this email')) {
+      if (
+        rawMsg === 'QUOTA_EXCEEDED' ||
+        err?.code === 'resource-exhausted' ||
+        rawMsg.toLowerCase().includes('quota exceeded')
+      ) {
+        msg =
+          language === 'ta'
+            ? 'Firebase இலவச தினசரி வாசிப்பு வரம்பு (Daily Quota) முடிவடைந்துள்ளது. இது நாளை தானாகப் புதுப்பிக்கப்படும் அல்லது Firebase Console-இல் திட்டத்தை மேம்படுத்தலாம்.'
+            : language === 'si'
+            ? 'Firebase දෛනික නොමිලේ කියවීමේ සීමාව (Daily Quota) අවසන් වී ඇත. එය හෙට ස්වයංක්‍රීයව යාවත්කාලීන වේ.'
+            : 'Firebase daily free-tier read quota exceeded. It resets automatically tomorrow, or you can upgrade the plan in Firebase Console.';
+      } else if (rawMsg.includes('Multiple student accounts (siblings) are registered with this email')) {
         msg =
           language === 'ta'
             ? 'இந்த மின்னஞ்சலில் ஒன்றுக்கும் மேற்பட்ட உடன்பிறப்புகள் (Siblings) பதிவு செய்யப்பட்டுள்ளனர். உங்கள் மாணவர் அடையாள எண் (Student ID) அல்லது பயனர் பெயர் (Username) கொண்டு உள்நுழையவும்.'
@@ -365,7 +578,15 @@ export const AuthView: React.FC = () => {
     } catch (err: any) {
       console.warn('Password activation verification notice:', err?.message || err);
       const code = err?.code || '';
-      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+      const rawMsg = err?.message || '';
+      const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
+      if (code === 'auth/unauthorized-domain' || rawMsg.includes('unauthorized-domain')) {
+        setError(
+          language === 'ta'
+            ? `இந்த இணைய முகவரி (${currentHost}) Firebase Authorized Domains-இல் சேர்க்கப்படவில்லை. Firebase Console → Authentication → Settings → Authorized domains-இல் "${currentHost}" முகவரியைச் சேர்த்து மீண்டும் முயற்சிக்கவும்.`
+            : `Domain "${currentHost}" is not authorized for Google Sign-In. Add "${currentHost}" under Firebase Console → Authentication → Settings → Authorized domains and retry.`
+        );
+      } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
         setError(
           language === 'ta'
             ? 'Google சரிபார்ப்பு சாளரம் மூடப்பட்டது. மீண்டும் முயற்சிக்கவும்.'
@@ -378,7 +599,7 @@ export const AuthView: React.FC = () => {
             : 'Browser blocked the Google popup. Please allow popups and try again.'
         );
       } else {
-        setError(err?.message || 'Verification failed. Access denied.');
+        setError(rawMsg || 'Verification failed. Access denied.');
       }
     } finally {
       setLoading(false);
@@ -403,7 +624,14 @@ export const AuthView: React.FC = () => {
       console.warn('Institutional verification notice:', err?.message || err);
       const code = err?.code || '';
       const rawMsg = err?.message || '';
-      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+      const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
+      if (code === 'auth/unauthorized-domain' || rawMsg.includes('unauthorized-domain')) {
+        setError(
+          language === 'ta'
+            ? `இந்த இணைய முகவரி (${currentHost}) Firebase Authorized Domains-இல் சேர்க்கப்படவில்லை. Firebase Console → Authentication → Settings → Authorized domains-இல் "${currentHost}" முகவரியைச் சேர்த்து மீண்டும் முயற்சிக்கவும்.`
+            : `Domain "${currentHost}" is not authorized for Google Sign-In. Add "${currentHost}" under Firebase Console → Authentication → Settings → Authorized domains and retry.`
+        );
+      } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
         setError(
           language === 'ta'
             ? 'Google சரிபார்ப்பு சாளரம் மூடப்பட்டது. மீண்டும் முயற்சிக்கவும்.'
@@ -529,7 +757,7 @@ export const AuthView: React.FC = () => {
       setCurrentPortal('student');
       setStudentNav('Dashboard');
     } catch (err: any) {
-      console.error('Registration error:', err);
+      console.warn('Registration validation notice:', err?.message || err);
       let msg = err.message || 'Registration failed.';
       const rawMsg = err.message || '';
       if (rawMsg.includes('already taken by another student') || rawMsg.includes('choose a different unique username')) {
@@ -831,11 +1059,8 @@ export const AuthView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => {
+                      resetForgotModalState(loginIdentifier || '');
                       setShowForgotPasswordModal(true);
-                      setForgotIdentifier(loginIdentifier || '');
-                      setForgotError(null);
-                      setForgotSuccess(null);
-                      setForgotResult(null);
                     }}
                     className="font-bold text-blue-700 hover:text-blue-900 hover:underline flex items-center gap-1 cursor-pointer"
                   >
@@ -1011,35 +1236,6 @@ export const AuthView: React.FC = () => {
                       ))}
                     </datalist>
                   </div>
-
-                  {/* Automatic Grade Detection & Single Curriculum Path Preview */}
-                  {(() => {
-                    const detectedPath = detectStudentCurriculumPath(studentForm.grade);
-                    return (
-                      <div className="mt-2 p-2.5 rounded-xl border border-indigo-200 bg-gradient-to-br from-indigo-50/90 via-blue-50/60 to-purple-50/50 text-[11px] space-y-1.5 shadow-2xs">
-                        <div className="flex items-center justify-between gap-1 flex-wrap">
-                          <span className="font-extrabold text-indigo-900 flex items-center gap-1">
-                            <span>{detectedPath.icon}</span>
-                            <span>{language === 'ta' ? detectedPath.titleTa : detectedPath.titleEn}</span>
-                          </span>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white shadow-2xs">
-                            {language === 'ta' ? detectedPath.stageBadgeTa : detectedPath.stageBadgeEn}
-                          </span>
-                        </div>
-                        <div className="text-slate-600 leading-snug">
-                          {language === 'ta' ? detectedPath.descriptionTa : detectedPath.descriptionEn}
-                        </div>
-                        <div className="pt-1 border-t border-indigo-100 flex items-center justify-between text-[10px] font-semibold text-slate-500 flex-wrap gap-1">
-                          <span className="text-indigo-700">
-                            🎯 {detectedPath.mcqOptionCount} MCQ தெரிவுகள் ({detectedPath.mcqOptionCount}-Option Format)
-                          </span>
-                          <span className="text-emerald-700 font-bold">
-                            ✓ {language === 'ta' ? 'தேவையற்ற பிற தரங்கள் மறைக்கப்படும்' : 'Irrelevant grade tiers hidden'}
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })()}
                 </div>
 
                 {/* 3. Date of birth */}
@@ -1529,41 +1725,50 @@ export const AuthView: React.FC = () => {
         />
       )}
 
-      {/* Forgot Password Recovery Modal */}
+      {/* Forgot Password Recovery Modal (Email Verification Code / Phone SMS OTP) */}
       {showForgotPasswordModal && (
         <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 text-center relative shadow-2xl border border-slate-100 space-y-4">
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-2xl shadow-inner">
-              🔑
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 text-center relative shadow-2xl border border-slate-100 space-y-4 max-h-[92vh] overflow-y-auto">
+            <div id="forgot-recaptcha-container" />
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center shadow-inner">
+              <Key className="w-7 h-7" />
             </div>
 
             <div>
               <h3 className="text-lg font-black text-slate-900">
-                {language === 'ta' ? 'கடவுச்சொல்லை மீட்டெடுத்தல்' : 'Forgot Password Recovery'}
+                {language === 'ta' ? 'கடவுச்சொல்லை மீட்டெடுத்தல் (OTP)' : 'Forgot Password Recovery'}
               </h3>
               <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                {language === 'ta'
-                  ? 'உங்கள் மாணவர் அடையாள எண் (Student ID), பயனர் பெயர் (Username) அல்லது பதிவுசெய்த மின்னஞ்சலை உள்ளிட்டு கணக்கை மீட்டெடுக்கவும்.'
-                  : 'Enter your Student ID, Username, or Registered Email to recover your account.'}
+                {forgotStep === 'lookup'
+                  ? language === 'ta'
+                    ? 'உங்கள் மாணவர் அடையாள எண் (Student ID), பயனர் பெயர் (Username) அல்லது மின்னஞ்சலை உள்ளிட்டு Email / Phone OTP மூலம் மீட்டெடுக்கவும்.'
+                    : 'Enter your Student ID, Username, or Email to verify via Email code or Phone SMS OTP.'
+                  : forgotStep === 'verify'
+                  ? language === 'ta'
+                    ? 'உங்கள் Email அல்லது Phone எண்ணுக்கு 6 இலக்க OTP குறியீட்டைப் பெற்று புதிய கடவுச்சொல்லை அமைக்கவும்.'
+                    : 'Receive a 6-digit verification code via Email or Phone OTP and set your new password.'
+                  : language === 'ta'
+                  ? 'கடவுச்சொல் வெற்றிகரமாக மாற்றப்பட்டது.'
+                  : 'Password reset completed.'}
               </p>
             </div>
 
             {forgotError && (
               <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl flex items-start gap-2 text-left animate-in fade-in">
                 <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                <div className="flex-1 font-medium">{forgotError}</div>
+                <div className="flex-1 font-medium leading-relaxed">{forgotError}</div>
               </div>
             )}
 
             {forgotSuccess && (
               <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl flex items-start gap-2 text-left animate-in fade-in">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                <div className="flex-1 font-medium">{forgotSuccess}</div>
+                <div className="flex-1 font-medium leading-relaxed">{forgotSuccess}</div>
               </div>
             )}
 
-            {!forgotResult ? (
-              <form onSubmit={handleForgotPasswordSubmit} className="space-y-3 text-left">
+            {forgotStep === 'lookup' && (
+              <form onSubmit={handleForgotLookupSubmit} className="space-y-3 text-left">
                 <div className="space-y-1">
                   <label className="block text-xs font-bold text-slate-700">
                     {language === 'ta' ? 'மாணவர் ID / பயனர் பெயர் / மின்னஞ்சல் *' : 'Student ID / Username / Email *'}
@@ -1573,26 +1778,10 @@ export const AuthView: React.FC = () => {
                     <input
                       type="text"
                       required
-                      placeholder="e.g. STU-2026-1002, suganthan, or sugan@gmail.com"
+                      placeholder="e.g. STU-2026-1002 or username"
                       value={forgotIdentifier}
                       onChange={(e) => setForgotIdentifier(e.target.value)}
                       className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 font-medium"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-700">
-                    {language === 'ta' ? 'விருப்பமான புதிய கடவுச்சொல் (Optional)' : 'Preferred New Password (Optional)'}
-                  </label>
-                  <div className="relative">
-                    <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-                    <input
-                      type="text"
-                      placeholder="Leaving empty auto-generates a strong key..."
-                      value={forgotCustomNewPassword}
-                      onChange={(e) => setForgotCustomNewPassword(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 font-mono"
                     />
                   </div>
                 </div>
@@ -1603,7 +1792,7 @@ export const AuthView: React.FC = () => {
                     onClick={() => setShowForgotPasswordModal(false)}
                     className="px-4 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors cursor-pointer"
                   >
-                    Cancel
+                    {language === 'ta' ? 'ரத்து செய்' : 'Cancel'}
                   </button>
                   <button
                     type="submit"
@@ -1611,64 +1800,223 @@ export const AuthView: React.FC = () => {
                     className="px-5 py-2 text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white rounded-xl transition-colors shadow-md disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
                   >
                     {isForgotLoading ? (
-                      <span>Verifying...</span>
+                      <span>{language === 'ta' ? 'தேடுகிறது...' : 'Searching...'}</span>
                     ) : (
                       <>
-                        <Key className="w-3.5 h-3.5" />
-                        <span>{language === 'ta' ? 'கடவுச்சொல்லை ரீசெட் செய்' : 'Reset Password'}</span>
+                        <span>{language === 'ta' ? 'கணக்கைக் கண்டறிக' : 'Find Account'}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
                       </>
                     )}
                   </button>
                 </div>
               </form>
-            ) : (
-              <div className="space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-left text-xs">
-                <div className="font-extrabold text-slate-900 flex items-center justify-between border-b border-slate-200 pb-2">
-                  <span>Candidate: {forgotResult.fullName}</span>
-                  <span className="text-[10px] font-mono text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
-                    {forgotResult.studentId || forgotResult.username || 'Account Found'}
-                  </span>
-                </div>
+            )}
 
-                <div className="space-y-1">
-                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
-                    {language === 'ta' ? 'உங்கள் புதிய கடவுச்சொல் (New Password):' : 'Your New Password:'}
-                  </span>
-                  <div className="flex items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-300 font-mono">
-                    <span className="font-bold text-sm text-blue-900">{forgotResult.assignedPassword}</span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        navigator.clipboard.writeText(forgotResult.assignedPassword);
-                        setForgotCopied(true);
-                        setTimeout(() => setForgotCopied(false), 2000);
-                      }}
-                      className="p-1 hover:bg-slate-100 rounded text-slate-600 transition-colors flex items-center gap-1 font-sans font-bold text-xs cursor-pointer"
-                    >
-                      {forgotCopied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-slate-500" />}
-                      <span>{forgotCopied ? 'Copied' : 'Copy'}</span>
-                    </button>
+            {forgotStep === 'verify' && forgotAccount && (
+              <div className="space-y-3.5 text-left">
+                <div className="bg-slate-50 p-3 rounded-2xl border border-slate-200 flex items-center justify-between text-xs">
+                  <div>
+                    <div className="font-extrabold text-slate-900">{forgotAccount.fullName}</div>
+                    <div className="text-[11px] text-slate-500 font-mono">
+                      {forgotAccount.studentId || forgotAccount.username}
+                    </div>
                   </div>
-                </div>
-
-                <p className="text-[11px] text-slate-500 italic pt-1">
-                  {language === 'ta'
-                    ? 'உள்நுழைவு படிவத்தில் இந்த கடவுச்சொல் தானாக நிரப்பப்பட்டுள்ளது. இப்போது நேரடியாக உள்நுழையலாம்!'
-                    : 'Credentials have been filled into the login form. You can now click Sign In directly!'}
-                </p>
-
-                <div className="pt-2 flex justify-end">
                   <button
                     type="button"
                     onClick={() => {
-                      setShowForgotPasswordModal(false);
-                      setForgotResult(null);
+                      setForgotStep('lookup');
+                      setForgotSendState(null);
+                      setForgotError(null);
+                      setForgotSuccess(null);
                     }}
-                    className="w-full py-2.5 text-xs font-black bg-blue-700 hover:bg-blue-800 text-white rounded-xl transition-all shadow-md text-center cursor-pointer"
+                    className="text-[11px] font-bold text-blue-700 hover:underline cursor-pointer"
                   >
-                    {language === 'ta' ? 'உள்நுழைவு படிவத்திற்குச் செல்க' : 'Proceed to Sign In'}
+                    {language === 'ta' ? 'மாற்று' : 'Change'}
                   </button>
                 </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    disabled={!forgotAccount.email}
+                    onClick={() => {
+                      setForgotChannel('email');
+                      setForgotSendState(null);
+                      setForgotError(null);
+                      setForgotSuccess(null);
+                    }}
+                    className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer disabled:opacity-45 ${
+                      forgotChannel === 'email'
+                        ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
+                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    <div className="flex items-center gap-1.5 text-xs font-bold">
+                      <Mail className="w-3.5 h-3.5 text-blue-600" />
+                      <span>{language === 'ta' ? 'Email குறியீடு' : 'Email Code'}</span>
+                    </div>
+                    <div className="text-[10px] text-slate-500 mt-1 truncate font-mono">
+                      {forgotAccount.maskedEmail || (language === 'ta' ? 'இல்லை' : 'Unavailable')}
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={!forgotAccount.normalizedPhoneE164}
+                    onClick={() => {
+                      setForgotChannel('phone');
+                      setForgotSendState(null);
+                      setForgotError(null);
+                      setForgotSuccess(null);
+                    }}
+                    className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer disabled:opacity-45 ${
+                      forgotChannel === 'phone'
+                        ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
+                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    <div className="flex items-center gap-1.5 text-xs font-bold">
+                      <Phone className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>{language === 'ta' ? 'Phone OTP' : 'Phone SMS OTP'}</span>
+                    </div>
+                    <div className="text-[10px] text-slate-500 mt-1 truncate font-mono">
+                      {forgotAccount.maskedPhone || (language === 'ta' ? 'இல்லை' : 'Unavailable')}
+                    </div>
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={isForgotLoading || forgotResendCooldown > 0}
+                  onClick={handleSendForgotOtp}
+                  className="w-full py-2.5 px-4 text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white rounded-xl transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${isForgotLoading ? 'animate-spin' : ''}`} />
+                  <span>
+                    {forgotResendCooldown > 0
+                      ? `${language === 'ta' ? 'மீண்டும் அனுப்ப' : 'Resend in'} (${forgotResendCooldown}s)`
+                      : forgotSendState && (forgotSendState.mode === 'server_otp' || forgotSendState.mode === 'firebase_phone_otp')
+                      ? language === 'ta'
+                        ? 'OTP குறியீட்டை மீண்டும் அனுப்பு'
+                        : 'Resend Verification Code'
+                      : forgotChannel === 'email'
+                      ? language === 'ta'
+                        ? 'Email-க்கு 6 இலக்க குறியீட்டை அனுப்பு'
+                        : 'Send 6-Digit Email Code'
+                      : language === 'ta'
+                      ? 'Phone-க்கு SMS OTP அனுப்பு'
+                      : 'Send Phone SMS OTP'}
+                  </span>
+                </button>
+
+                {forgotSendState &&
+                  (forgotSendState.mode === 'server_otp' || forgotSendState.mode === 'firebase_phone_otp') && (
+                    <form onSubmit={handleVerifyForgotOtpAndReset} className="space-y-3 pt-2 border-t border-slate-200">
+                      <div className="space-y-1">
+                        <label className="block text-xs font-bold text-slate-700">
+                          {language === 'ta' ? '6 இலக்க சரிபார்ப்புக் குறியீடு (OTP) *' : '6-Digit Verification Code *'}
+                        </label>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={6}
+                          required
+                          placeholder="123456"
+                          value={forgotOtpCode}
+                          onChange={(e) => setForgotOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                          className="w-full px-3 py-2 text-center tracking-[0.4em] text-sm font-mono font-bold bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="block text-xs font-bold text-slate-700">
+                          {language === 'ta' ? 'புதிய கடவுச்சொல் (குறைந்தது 6 எழுத்துகள்) *' : 'New Password (min 6 chars) *'}
+                        </label>
+                        <div className="relative">
+                          <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                          <input
+                            type={showForgotNewPassword ? 'text' : 'password'}
+                            required
+                            minLength={6}
+                            placeholder="••••••••"
+                            value={forgotNewPassword}
+                            onChange={(e) => setForgotNewPassword(e.target.value)}
+                            className="w-full pl-9 pr-9 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowForgotNewPassword(!showForgotNewPassword)}
+                            className="absolute right-3 top-2 text-slate-400 hover:text-slate-600"
+                            tabIndex={-1}
+                          >
+                            {showForgotNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="block text-xs font-bold text-slate-700">
+                          {language === 'ta' ? 'புதிய கடவுச்சொல்லை உறுதிப்படுத்தவும் *' : 'Confirm New Password *'}
+                        </label>
+                        <div className="relative">
+                          <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                          <input
+                            type={showForgotNewPassword ? 'text' : 'password'}
+                            required
+                            minLength={6}
+                            placeholder="••••••••"
+                            value={forgotConfirmPassword}
+                            onChange={(e) => setForgotConfirmPassword(e.target.value)}
+                            className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                          />
+                        </div>
+                      </div>
+
+                      <button
+                        type="submit"
+                        disabled={isForgotLoading}
+                        className="w-full py-2.5 text-xs font-black bg-blue-700 hover:bg-blue-800 text-white rounded-xl transition-all shadow-md disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5"
+                      >
+                        <ShieldCheck className="w-4 h-4" />
+                        <span>
+                          {isForgotLoading
+                            ? language === 'ta'
+                              ? 'சரிபார்க்கிறது...'
+                              : 'Verifying...'
+                            : language === 'ta'
+                            ? 'OTP சரிபார்த்து கடவுச்சொல்லை மாற்றுக'
+                            : 'Verify Code & Reset Password'}
+                        </span>
+                      </button>
+                    </form>
+                  )}
+
+                <div className="pt-1 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setShowForgotPasswordModal(false)}
+                    className="px-4 py-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer"
+                  >
+                    {language === 'ta' ? 'மூடு' : 'Close'}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {forgotStep === 'done' && (
+              <div className="space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-left text-xs">
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  {language === 'ta'
+                    ? 'உள்நுழைவு படிவத்தில் உங்கள் Username மற்றும் புதிய கடவுச்சொல் தானாக நிரப்பப்பட்டுள்ளது. இப்போது உள்நுழையலாம்!'
+                    : 'Your username and new password have been filled into the Sign In form. You can sign in directly now!'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowForgotPasswordModal(false)}
+                  className="w-full py-2.5 text-xs font-black bg-blue-700 hover:bg-blue-800 text-white rounded-xl transition-all shadow-md text-center cursor-pointer"
+                >
+                  {language === 'ta' ? 'உள்நுழைவு படிவத்திற்குச் செல்க' : 'Proceed to Sign In'}
+                </button>
               </div>
             )}
           </div>

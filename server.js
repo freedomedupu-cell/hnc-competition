@@ -92,6 +92,46 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (urlPath === '/api/auth/forgot-password/send-code' && req.method === 'POST') {
+    let body = '';
+    req.on('data', (chunk) => {
+      body += chunk;
+    });
+    req.on('end', async () => {
+      try {
+        const { handleSendForgotPasswordOtp } = await import('./serverOtpHelper.mjs');
+        const payload = JSON.parse(body || '{}');
+        const result = await handleSendForgotPasswordOtp(payload);
+        res.writeHead(result.status, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(result.body));
+      } catch {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ sent: false, error: 'INVALID_REQUEST' }));
+      }
+    });
+    return;
+  }
+
+  if (urlPath === '/api/auth/forgot-password/verify-code' && req.method === 'POST') {
+    let body = '';
+    req.on('data', (chunk) => {
+      body += chunk;
+    });
+    req.on('end', async () => {
+      try {
+        const { handleVerifyForgotPasswordOtp } = await import('./serverOtpHelper.mjs');
+        const payload = JSON.parse(body || '{}');
+        const result = handleVerifyForgotPasswordOtp(payload);
+        res.writeHead(result.status, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(result.body));
+      } catch {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ verified: false, error: 'INVALID_REQUEST' }));
+      }
+    });
+    return;
+  }
+
   // Server-side Gemini API route for Sri Lankan Question Generation
   if (urlPath === '/api/generate-sri-lankan-questions' && req.method === 'POST') {
     let body = '';

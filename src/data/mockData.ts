@@ -44,6 +44,7 @@ export const initialAuditLogs: SystemAuditLog[] = [];
 export const initialSettings: PlatformSettings = {
   academicYear: '2025-2026 Academic Term',
   platformName: 'Higher Novas College (HNC) Competition Platform',
+  publicAppUrl: '',
   supportEmail: 'highernovascollege01@gmail.com',
   supportPhone: '+94741760710',
   whatsappPhone: '+94741760710',

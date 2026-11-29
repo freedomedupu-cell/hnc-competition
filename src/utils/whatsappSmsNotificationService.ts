@@ -1,4 +1,5 @@
 import { Competition, StudentUser } from '../types';
+import { buildBrandedShareUrl } from './shareLinks';
 
 export type NotificationFrequency = 'instant' | 'daily_summary' | 'weekly_digest';
 
@@ -103,8 +104,7 @@ export function formatExam15MinAlertMessage(
   studentName: string,
   language: string = 'ta'
 ): string {
-  const appBaseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://hnc-edu.app';
-  const directExamUrl = `${appBaseUrl}/?comp=${competition.id}`;
+  const directExamUrl = buildBrandedShareUrl({ competitionId: competition.id });
   const compCode = competition.code || `HNC-${competition.id.slice(0, 5).toUpperCase()}`;
   const isUntimed = competition.hasTimeLimit === false || competition.duration === 0;
   const durationMins = isUntimed ? 0 : (competition.duration || 30);
@@ -196,8 +196,7 @@ export function formatUpcomingCompetitionAlertMessage(
   hoursLeft?: number,
   language: string = 'ta'
 ): string {
-  const appBaseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://hnc-edu.app';
-  const directExamUrl = `${appBaseUrl}/?comp=${competition.id}`;
+  const directExamUrl = buildBrandedShareUrl({ competitionId: competition.id });
   const compCode = competition.code || `HNC-${competition.id.slice(0, 5).toUpperCase()}`;
   const isUntimed = competition.hasTimeLimit === false || competition.duration === 0;
   const durationMins = isUntimed ? 0 : (competition.duration || 30);
@@ -266,7 +265,7 @@ export function formatAnnouncementMessage(
   targetGrade?: string,
   language: string = 'ta'
 ): string {
-  const appBaseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://hnc-edu.app';
+  const appBaseUrl = buildBrandedShareUrl();
 
   if (language === 'ta') {
     return (
@@ -321,7 +320,7 @@ export function formatResultsPublishedMessage(
   award?: string,
   language: string = 'ta'
 ): string {
-  const appBaseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://hnc-edu.app';
+  const appBaseUrl = buildBrandedShareUrl();
 
   if (language === 'ta') {
     return (

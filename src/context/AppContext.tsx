@@ -99,6 +99,8 @@ import {
   deleteResultFromFirestore,
   getSavedActiveUser,
   saveActiveUser,
+  hasVerifiedOwnerSessionMarker,
+  setVerifiedOwnerSessionMarker,
   awardSharePointsInFirestore,
   redeemPerkInFirestore,
   adjustStudentPointsInFirestore,
@@ -486,14 +488,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (!candidate || candidate.role !== 'super_admin') return true;
     const normalizedFb = (fbEmail ?? auth.currentUser?.email ?? '').toLowerCase();
     if (normalizedFb === 'freedomedupu@gmail.com') return true;
-    try {
-      if (typeof window !== 'undefined') {
-        const marker = window.sessionStorage?.getItem('hnc_verified_owner_session');
-        if (marker && marker === candidate.uid && candidate.email?.toLowerCase() === 'freedomedupu@gmail.com') {
-          return true;
-        }
-      }
-    } catch {}
+    if (
+      candidate.email?.toLowerCase() === 'freedomedupu@gmail.com' &&
+      hasVerifiedOwnerSessionMarker(candidate.uid)
+    ) {
+      return true;
+    }
     return false;
   };
 
@@ -857,7 +857,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           if (!resolvedUser) {
             try {
               const fetchPromise = getDoc(doc(db, 'users', fbUser.uid));
-              const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500));
+              const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 4000));
               const userDoc: any = await Promise.race([fetchPromise, timeoutPromise]);
               if (userDoc && typeof userDoc.exists === 'function' && userDoc.exists()) {
                 resolvedUser = userDoc.data() as DbUser;
@@ -915,7 +915,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           if (resolvedUser) {
             const isInactive = resolvedUser.status === 'inactive';
             const unauthorizedSuperAdmin =
-              resolvedUser.role === 'super_admin' && !isFbVerifiedSuperAdmin;
+              resolvedUser.role === 'super_admin' &&
+              !isFbVerifiedSuperAdmin &&
+              !hasVerifiedOwnerSessionMarker(resolvedUser.uid);
             if (isInactive || unauthorizedSuperAdmin) {
               await logoutUserSession();
               setCurrentAuthUser(null);
@@ -991,6 +993,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               };
 
               // Update session and persist to storage
+              if (mergedResolved.role === 'super_admin' && isFbVerifiedSuperAdmin) {
+                setVerifiedOwnerSessionMarker(mergedResolved.uid);
+              }
               saveActiveUser(mergedResolved);
               setCurrentAuthUser(mergedResolved);
               setInternalPortal(mergedResolved.role);

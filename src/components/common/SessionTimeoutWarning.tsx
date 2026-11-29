@@ -32,7 +32,7 @@ const STORAGE_LAST_ACTIVE_KEY = 'hnc_session_last_active';
 export const SESSION_TIMEOUT_MSG_KEY = 'hnc_session_timeout_msg';
 
 export const SessionTimeoutWarning: React.FC<SessionTimeoutWarningProps> = ({
-  idleTimeoutMs = 15 * 60 * 1000, // 15 minutes
+  idleTimeoutMs = 12 * 60 * 60 * 1000, // 12 hours (prevents frequent mobile/tab-switch sign-outs)
   warningThresholdMs = 2 * 60 * 1000, // 2 minutes (120 seconds)
 }) => {
   const {
@@ -225,6 +225,19 @@ export const SessionTimeoutWarning: React.FC<SessionTimeoutWarningProps> = ({
 
       // Check if timeout has expired
       if (remainingMs <= 0) {
+        // If the browser tab slept in the background and never showed the warning modal,
+        // grant a visible grace warning window instead of signing out abruptly on return.
+        if (!isWarningOpen) {
+          const graceLastActive = now - (idleTimeoutMs - warningThresholdMs);
+          lastActiveRef.current = graceLastActive;
+          try {
+            localStorage.setItem(STORAGE_LAST_ACTIVE_KEY, String(graceLastActive));
+          } catch {}
+          setSecondsRemaining(Math.ceil(warningThresholdMs / 1000));
+          setIsWarningOpen(true);
+          return;
+        }
+
         clearInterval(interval);
         setIsWarningOpen(false);
         try {

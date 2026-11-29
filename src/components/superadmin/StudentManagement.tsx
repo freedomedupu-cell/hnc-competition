@@ -373,6 +373,12 @@ export const StudentManagement: React.FC = () => {
   const formatAuthOrDeleteError = (err: any): string => {
     const code = err?.code || '';
     const rawMsg = err?.message || '';
+    const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
+    if (code === 'auth/unauthorized-domain' || rawMsg.includes('unauthorized-domain')) {
+      return language === 'ta'
+        ? `இந்த இணைய முகவரி (${currentHost}) Firebase Authorized Domains-இல் சேர்க்கப்படவில்லை. Firebase Console → Authentication → Settings → Authorized domains-இல் "${currentHost}" ஐச் சேர்க்கவும்.`
+        : `Domain "${currentHost}" is not authorized in Firebase Console (Authentication → Settings → Authorized domains). Add "${currentHost}" and retry.`;
+    }
     if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
       return language === 'ta'
         ? 'Google சரிபார்ப்பு ரத்து செய்யப்பட்டது. மாணவரை நீக்க freedomedupu@gmail.com கணக்கில் Google சரிபார்ப்பை முடிக்கவும்.'

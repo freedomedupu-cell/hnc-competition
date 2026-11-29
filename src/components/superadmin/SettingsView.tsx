@@ -35,6 +35,7 @@ import { BankAccountDetails, PaymentGatewayConfig, MembershipSettings } from '..
 import { simulateSessionTimeoutWarning } from '../../lib/sessionUtils';
 import { NotificationsConfigPanel } from '../common/NotificationsConfigPanel';
 import { configureSuperAdminPasswordWithGoogle } from '../../services/firebaseService';
+import { buildBrandedShareUrl, sanitizePublicOrigin } from '../../utils/shareLinks';
 
 export const SettingsView: React.FC = () => {
   const {
@@ -168,7 +169,14 @@ export const SettingsView: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    updateSettings(formData);
+    const rawDomain = (formData.publicAppUrl || '').trim();
+    const cleanOrigin = rawDomain ? sanitizePublicOrigin(rawDomain) : '';
+    const updatedForm = {
+      ...formData,
+      publicAppUrl: cleanOrigin || '',
+    };
+    setFormData(updatedForm);
+    updateSettings(updatedForm);
     setSavedSuccess(true);
     setTimeout(() => setSavedSuccess(false), 3000);
   };
@@ -318,6 +326,42 @@ export const SettingsView: React.FC = () => {
                     }
                     className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
                   />
+                </div>
+              </div>
+
+              {/* Branded Public Share Domain (for HNC Competition links) */}
+              <div className="p-4 rounded-xl border border-blue-200 bg-blue-50/50 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="setting-public-app-url" className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                    <Globe className="w-3.5 h-3.5 text-blue-700" />
+                    <span>Branded Public Share Domain (Custom Domain / Hosting URL)</span>
+                  </label>
+                  <span className="text-[10px] font-mono font-semibold text-blue-800 bg-white px-2 py-0.5 rounded border border-blue-200">
+                    /hnc-competition
+                  </span>
+                </div>
+                <input
+                  id="setting-public-app-url"
+                  type="text"
+                  placeholder="e.g. https://hnccompetition.lk or https://hnc-competition.web.app"
+                  value={formData.publicAppUrl || ''}
+                  onChange={(e) =>
+                    setFormData({ ...formData, publicAppUrl: e.target.value })
+                  }
+                  className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+                {formData.publicAppUrl?.trim() && !sanitizePublicOrigin(formData.publicAppUrl) && (
+                  <p className="text-[11px] text-rose-600 font-semibold">
+                    Please enter a valid domain starting with https:// (for example: https://hnccompetition.lk).
+                  </p>
+                )}
+                <div className="text-[11px] text-slate-600 space-y-1">
+                  <p>
+                    Leave blank to use the active live domain automatically. Once you connect your own domain (or Firebase Hosting), enter it here so every shared link uses that domain.
+                  </p>
+                  <div className="px-2.5 py-1.5 bg-white rounded-lg border border-blue-100 font-mono text-[11px] text-blue-900 break-all">
+                    Preview: {buildBrandedShareUrl({ customPublicUrl: formData.publicAppUrl, register: true })}
+                  </div>
                 </div>
               </div>
 

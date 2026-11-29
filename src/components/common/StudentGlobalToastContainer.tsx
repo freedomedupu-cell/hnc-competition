@@ -14,6 +14,9 @@ import {
   Clock,
   Layers,
   Flame,
+  WifiOff,
+  HardDrive,
+  FileCheck,
 } from 'lucide-react';
 
 interface ToastItemProps {
@@ -78,10 +81,21 @@ const SingleToastCard: React.FC<ToastItemProps> = ({
     } else if (toast.type === 'result') {
       onNavigateTab('My Results');
     }
+
+    if (toast.meta?.scrollToId) {
+      const targetId = toast.meta.scrollToId;
+      setTimeout(() => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 150);
+    }
   };
 
   const isCompetition = toast.type === 'competition';
   const isResult = toast.type === 'result';
+  const isOfflineAlert = Boolean(toast.meta?.cachedResources !== undefined || toast.meta?.scrollToId === 'offline-study-materials-hub');
 
   // Localized texts
   const displayTitle =
@@ -157,6 +171,8 @@ const SingleToastCard: React.FC<ToastItemProps> = ({
                 <Trophy className="w-5 h-5 animate-bounce" />
               ) : isResult ? (
                 <Award className="w-5 h-5" />
+              ) : isOfflineAlert ? (
+                <WifiOff className="w-5 h-5 text-amber-300" />
               ) : (
                 <Bell className="w-5 h-5" />
               )}
@@ -170,6 +186,8 @@ const SingleToastCard: React.FC<ToastItemProps> = ({
                       ? 'bg-amber-400 text-slate-950'
                       : isResult
                       ? 'bg-emerald-400 text-slate-950'
+                      : isOfflineAlert
+                      ? 'bg-amber-400 text-slate-950'
                       : 'bg-blue-400 text-slate-950'
                   }`}
                 >
@@ -185,6 +203,12 @@ const SingleToastCard: React.FC<ToastItemProps> = ({
                       : language === 'si'
                       ? 'ප්‍රතිඵලය'
                       : 'Result Graded'
+                    : isOfflineAlert
+                    ? language === 'ta'
+                      ? 'ஆஃப்லைன் சேமிப்பு'
+                      : language === 'si'
+                      ? 'නොබැඳි ගබඩාව'
+                      : 'Offline Cache'
                     : 'Notice'}
                 </span>
                 <span className="text-[10px] text-slate-400 flex items-center gap-1">
@@ -216,9 +240,45 @@ const SingleToastCard: React.FC<ToastItemProps> = ({
         </div>
 
         {/* Message description */}
-        <p className="text-xs text-slate-300 leading-relaxed pl-11 line-clamp-2">
+        <p className={`text-xs text-slate-300 leading-relaxed pl-11 ${isOfflineAlert ? '' : 'line-clamp-2'}`}>
           {displayMessage}
         </p>
+
+        {/* Explicit Cached Study Resources Breakdown */}
+        {toast.meta?.cachedResources && (
+          <div className="pl-11 space-y-1.5">
+            {toast.meta.cachedResources.length === 0 ? (
+              <div className="p-2 rounded-xl bg-amber-500/15 border border-amber-400/30 text-[11px] text-amber-200 flex items-center gap-2">
+                <HardDrive className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                <span>
+                  {language === 'ta'
+                    ? 'CacheStorage-இல் பாடக் குறிப்புகள் எதுவும் இல்லை.'
+                    : language === 'si'
+                    ? 'CacheStorage හි අධ්‍යයන සම්පත් කිසිවක් නැත.'
+                    : '0 study resources stored in CacheStorage.'}
+                </span>
+              </div>
+            ) : (
+              <div className="max-h-36 overflow-y-auto space-y-1 pr-0.5">
+                {toast.meta.cachedResources.map((res) => (
+                  <div
+                    key={res.id}
+                    className="px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/15 flex items-center justify-between gap-2 text-[11px]"
+                  >
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <FileCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      <span className="font-semibold text-white truncate">{res.title}</span>
+                    </div>
+                    <span className="shrink-0 text-[10px] font-mono text-emerald-300 bg-emerald-500/20 px-1.5 py-0.5 rounded">
+                      {res.fileType.toUpperCase()}
+                      {res.sizeLabel ? ` • ${res.sizeLabel}` : ''}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Dynamic Badges for Result or Competition */}
         {isResult && toast.meta && (

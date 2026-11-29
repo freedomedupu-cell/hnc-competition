@@ -24,6 +24,9 @@ import {
   EmailAuthProvider,
   linkWithCredential,
   updatePassword,
+  RecaptchaVerifier,
+  signInWithPhoneNumber,
+  ConfirmationResult,
   User as FirebaseUser,
 } from 'firebase/auth';
 import { initializeApp, deleteApp } from 'firebase/app';
@@ -92,18 +95,109 @@ function isAuthUnavailableError(err: any): boolean {
   );
 }
 
+const OWNER_SESSION_KEY_V2 = 'hnc_verified_owner_session_v2';
+const OWNER_SESSION_KEY_LEGACY = 'hnc_verified_owner_session';
+
+let inMemoryVerifiedOwnerUid: string | null = null;
+let inMemoryActiveUser: DbUser | null = null;
+
+export function setVerifiedOwnerSessionMarker(uid: string): void {
+  if (!uid) return;
+  inMemoryVerifiedOwnerUid = uid;
+  if (typeof window === 'undefined') return;
+  const payload = JSON.stringify({
+    uid,
+    email: 'freedomedupu@gmail.com',
+    verifiedAt: Date.now(),
+  });
+  try {
+    window.sessionStorage?.setItem(OWNER_SESSION_KEY_LEGACY, uid);
+    window.sessionStorage?.setItem(OWNER_SESSION_KEY_V2, payload);
+  } catch {}
+  try {
+    window.localStorage?.setItem(OWNER_SESSION_KEY_LEGACY, uid);
+    window.localStorage?.setItem(OWNER_SESSION_KEY_V2, payload);
+  } catch {}
+}
+
+export function hasVerifiedOwnerSessionMarker(expectedUid?: string | null): boolean {
+  if (!expectedUid) return false;
+  if (inMemoryVerifiedOwnerUid === expectedUid) return true;
+  if (typeof window === 'undefined') return false;
+  const checkRaw = (raw: string | null | undefined): boolean => {
+    if (!raw) return false;
+    try {
+      const parsed = JSON.parse(raw);
+      return (
+        Boolean(parsed) &&
+        parsed.uid === expectedUid &&
+        String(parsed.email || '').toLowerCase() === 'freedomedupu@gmail.com'
+      );
+    } catch {
+      return raw === expectedUid;
+    }
+  };
+  try {
+    if (
+      checkRaw(window.sessionStorage?.getItem(OWNER_SESSION_KEY_V2)) ||
+      checkRaw(window.localStorage?.getItem(OWNER_SESSION_KEY_V2)) ||
+      window.sessionStorage?.getItem(OWNER_SESSION_KEY_LEGACY) === expectedUid ||
+      window.localStorage?.getItem(OWNER_SESSION_KEY_LEGACY) === expectedUid
+    ) {
+      inMemoryVerifiedOwnerUid = expectedUid;
+      return true;
+    }
+  } catch {}
+  return false;
+}
+
 export function saveActiveUser(user: DbUser | null): void {
+  inMemoryActiveUser = user ? { ...user } : null;
+  if (!user) {
+    inMemoryVerifiedOwnerUid = null;
+  }
   try {
     if (typeof window !== 'undefined') {
       if (user) {
-        const { passwordHash: _ph, initialPassword: _ip, ...safeUser } = user;
+        const { passwordHash: _ph, initialPassword: _ip, ...restUser } = user;
+        const compactAvatar =
+          typeof restUser.avatarUrl === 'string' && restUser.avatarUrl.length > 16384
+            ? undefined
+            : restUser.avatarUrl;
+        const safeUser = { ...restUser, avatarUrl: compactAvatar };
         const serialized = JSON.stringify(safeUser);
-        window.localStorage?.setItem('hnc_eduhub_active_user', serialized);
-        window.sessionStorage?.setItem('hnc_eduhub_active_user', serialized);
+        try {
+          window.localStorage?.setItem('hnc_eduhub_active_user', serialized);
+        } catch {
+          // Fallback compact payload if localStorage is tight on quota
+          try {
+            window.localStorage?.setItem(
+              'hnc_eduhub_active_user',
+              JSON.stringify({
+                uid: safeUser.uid,
+                fullName: safeUser.fullName,
+                email: safeUser.email,
+                authEmail: safeUser.authEmail,
+                role: safeUser.role,
+                status: safeUser.status || 'active',
+                studentId: safeUser.studentId,
+                username: safeUser.username,
+                grade: safeUser.grade,
+                staffId: safeUser.staffId,
+              })
+            );
+          } catch {}
+        }
+        try {
+          window.sessionStorage?.setItem('hnc_eduhub_active_user', serialized);
+        } catch {}
       } else {
         window.localStorage?.removeItem('hnc_eduhub_active_user');
         window.sessionStorage?.removeItem('hnc_eduhub_active_user');
-        window.sessionStorage?.removeItem('hnc_verified_owner_session');
+        window.localStorage?.removeItem(OWNER_SESSION_KEY_LEGACY);
+        window.localStorage?.removeItem(OWNER_SESSION_KEY_V2);
+        window.sessionStorage?.removeItem(OWNER_SESSION_KEY_LEGACY);
+        window.sessionStorage?.removeItem(OWNER_SESSION_KEY_V2);
       }
     }
   } catch {}
@@ -115,16 +209,22 @@ export function getSavedActiveUser(): DbUser | null {
       const rawLocal = window.localStorage?.getItem('hnc_eduhub_active_user');
       if (rawLocal) {
         const parsed = JSON.parse(rawLocal);
-        if (parsed && typeof parsed === 'object' && parsed.uid) return parsed;
+        if (parsed && typeof parsed === 'object' && parsed.uid) {
+          inMemoryActiveUser = parsed;
+          return parsed;
+        }
       }
       const rawSession = window.sessionStorage?.getItem('hnc_eduhub_active_user');
       if (rawSession) {
         const parsed = JSON.parse(rawSession);
-        if (parsed && typeof parsed === 'object' && parsed.uid) return parsed;
+        if (parsed && typeof parsed === 'object' && parsed.uid) {
+          inMemoryActiveUser = parsed;
+          return parsed;
+        }
       }
     }
   } catch {}
-  return null;
+  return inMemoryActiveUser;
 }
 
 /**
@@ -205,11 +305,7 @@ export async function signInSuperAdminWithGoogle(options?: {
       ? { ...existingSaved, email: firestoreProfile.email }
       : firestoreProfile;
 
-  try {
-    if (typeof window !== 'undefined') {
-      window.sessionStorage?.setItem('hnc_verified_owner_session', activeProfile.uid);
-    }
-  } catch {}
+  setVerifiedOwnerSessionMarker(activeProfile.uid);
   saveActiveUser(activeProfile);
   return { firebaseUser: fbUser, userProfile: activeProfile };
 }
@@ -309,11 +405,7 @@ export async function configureSuperAdminPasswordWithGoogle(
     );
   } catch {}
 
-  try {
-    if (typeof window !== 'undefined') {
-      window.sessionStorage?.setItem('hnc_verified_owner_session', updatedProfile.uid);
-    }
-  } catch {}
+  setVerifiedOwnerSessionMarker(updatedProfile.uid);
   saveActiveUser(updatedProfile);
   return { firebaseUser: fbUser, userProfile: updatedProfile };
 }
@@ -378,6 +470,7 @@ export async function loginWithEmailPassword(
     // Fetch existing Firestore Super Admin profile(s)
     let matchedProfile: DbUser | null = null;
     const ownerDocs: DbUser[] = [];
+    let ownerLookupQuotaExceeded = false;
     try {
       if (firebaseUser) {
         const uidSnap = await getDoc(doc(db, 'users', firebaseUser.uid));
@@ -394,8 +487,16 @@ export async function loginWithEmailPassword(
           ownerDocs.push(data);
         }
       });
-    } catch (err) {
+    } catch (err: any) {
+      const msg = String(err?.message || '').toLowerCase();
+      if (err?.code === 'resource-exhausted' || msg.includes('quota exceeded')) {
+        ownerLookupQuotaExceeded = true;
+      }
       console.warn('Owner profile lookup notice:', err);
+    }
+
+    if (ownerLookupQuotaExceeded && !firebaseVerified && !serverVerified) {
+      throw new Error('QUOTA_EXCEEDED');
     }
 
     if (firebaseVerified || serverVerified) {
@@ -438,11 +539,12 @@ export async function loginWithEmailPassword(
       status: 'active',
     };
 
-    try {
-      if (typeof window !== 'undefined') {
-        window.sessionStorage?.setItem('hnc_verified_owner_session', finalProfile.uid);
-      }
-    } catch {}
+    if (!firebaseUser && auth.currentUser && auth.currentUser.email?.toLowerCase() !== 'freedomedupu@gmail.com') {
+      try {
+        await fbSignOut(auth);
+      } catch {}
+    }
+    setVerifiedOwnerSessionMarker(finalProfile.uid);
     saveActiveUser(finalProfile);
     return { firebaseUser, userProfile: finalProfile };
   }
@@ -545,6 +647,8 @@ export async function loginWithEmailPassword(
         cachedUser.studentId?.toLowerCase() === normalizedIdentifier)
     ) {
       targetUserDoc = cachedUser;
+    } else if (lookupErr?.code === 'resource-exhausted' || String(lookupErr?.message || '').toLowerCase().includes('quota exceeded')) {
+      throw new Error('QUOTA_EXCEEDED');
     } else if (lookupErr?.code === 'unavailable' || String(lookupErr?.message || '').toLowerCase().includes('offline')) {
       throw new Error('Network offline. Please check your internet connection and try again.');
     } else {
@@ -560,11 +664,7 @@ export async function loginWithEmailPassword(
     throw new Error('Your account is currently inactive or suspended. Please contact the administrator.');
   }
 
-  // 3. Authenticate candidate credentials
-  // Save active user profile immediately to localStorage & sessionStorage so onAuthStateChanged detects active session instantly!
-  saveActiveUser(targetUserDoc);
-
-  // Deterministic internal auth email for Firebase Auth
+  // 3. Authenticate candidate credentials strictly before persisting session
   const authEmailToUse =
     targetUserDoc.authEmail ||
     (targetUserDoc.username
@@ -646,6 +746,11 @@ export async function loginWithEmailPassword(
     targetUserDoc.curriculumPathTitle = curPath.titleTa;
   }
 
+  if (!firebaseUser && auth.currentUser) {
+    try {
+      await fbSignOut(auth);
+    } catch {}
+  }
   saveActiveUser(targetUserDoc);
   return { firebaseUser: null, userProfile: targetUserDoc };
 }
@@ -895,6 +1000,11 @@ export async function registerStudentAccount(data: {
   };
   await setDoc(doc(db, 'students', uid), studentRecord);
 
+  if (!firebaseUser && auth.currentUser) {
+    try {
+      await fbSignOut(auth);
+    } catch {}
+  }
   saveActiveUser(userRecord);
   return { firebaseUser, userProfile: userRecord };
 }
@@ -2918,7 +3028,6 @@ export async function updateStudentPasswordInFirestore(
       {
         passwordHash: computedHash,
         initialPassword: trimmedPass,
-        password: trimmedPass,
         updatedAt,
       },
       { merge: true }
@@ -2935,7 +3044,6 @@ export async function updateStudentPasswordInFirestore(
       {
         passwordHash: computedHash,
         initialPassword: trimmedPass,
-        password: trimmedPass,
         updatedAt,
       },
       { merge: true }
@@ -3110,54 +3218,188 @@ export async function updateStudentDetailsInFirestore(
   }
 }
 
+export interface RecoveryLookupResult {
+  uid: string;
+  fullName: string;
+  studentId?: string;
+  username?: string;
+  email: string;
+  phone: string;
+  maskedEmail: string;
+  maskedPhone: string;
+  normalizedPhoneE164: string | null;
+}
+
+export type RecoverySendResult =
+  | {
+      mode: 'server_otp';
+      channel: 'email' | 'phone';
+      challengeId: string;
+      maskedTarget: string;
+      expiresInSeconds: number;
+    }
+  | {
+      mode: 'firebase_phone_otp';
+      channel: 'phone';
+      confirmationResult: ConfirmationResult;
+      maskedTarget: string;
+      expectedPhoneE164: string;
+    }
+  | {
+      mode: 'firebase_reset_link';
+      channel: 'email';
+      maskedTarget: string;
+    }
+  | {
+      mode: 'not_configured';
+      channel: 'email' | 'phone';
+      maskedTarget: string;
+      reason?: string;
+    };
+
+function maskEmailAddress(email: string): string {
+  const trimmed = (email || '').trim();
+  const atIdx = trimmed.indexOf('@');
+  if (atIdx <= 0) return '';
+  const local = trimmed.slice(0, atIdx);
+  const domain = trimmed.slice(atIdx + 1);
+  const visible = local.slice(0, Math.min(2, local.length));
+  return `${visible}${'*'.repeat(Math.max(2, local.length - visible.length))}@${domain}`;
+}
+
+function maskPhoneNumber(phone: string): string {
+  const digits = (phone || '').replace(/\D/g, '');
+  if (digits.length < 6) return '';
+  const last4 = digits.slice(-4);
+  const prefix = phone.trim().startsWith('+') ? `+${digits.slice(0, 2)}` : digits.slice(0, 3);
+  return `${prefix} ••• ••${last4}`;
+}
+
+export function normalizeSriLankaPhoneE164(phone: string): string | null {
+  const cleaned = (phone || '').trim().replace(/[\s\-()]/g, '');
+  if (!cleaned) return null;
+  if (cleaned.startsWith('+') && /^\+\d{9,15}$/.test(cleaned)) {
+    return cleaned;
+  }
+  const digits = cleaned.replace(/\D/g, '');
+  if (digits.length === 10 && digits.startsWith('0')) {
+    return `+94${digits.slice(1)}`;
+  }
+  if (digits.length === 9 && digits.startsWith('7')) {
+    return `+94${digits}`;
+  }
+  if (digits.length === 11 && digits.startsWith('94')) {
+    return `+${digits}`;
+  }
+  if (digits.length >= 10 && digits.length <= 15) {
+    return `+${digits}`;
+  }
+  return null;
+}
+
 /**
- * Forgot Password Lookup & Recovery for Student / Staff
+ * Step 1 of Forgot Password Recovery: Locate student account (never exposes or resets admin accounts)
  */
-export async function resetUserPasswordByLookup(
-  identifier: string,
-  newPassword?: string
-): Promise<{ uid: string; fullName: string; studentId?: string; username?: string; email: string; assignedPassword: string }> {
+export async function lookupStudentForRecovery(
+  identifier: string
+): Promise<RecoveryLookupResult> {
   const raw = identifier.trim();
   const normalized = raw.toLowerCase();
   if (!raw) {
     throw new Error('Please enter a Student ID, Username, or Email.');
   }
 
-  // Find user by studentId, username, or email
-  let userSnap = await getDocs(query(collection(db, 'users'), where('studentId', '==', raw)));
-  if (userSnap.empty) {
-    userSnap = await getDocs(query(collection(db, 'users'), where('studentId', '==', raw.toUpperCase())));
-  }
-  if (userSnap.empty) {
-    userSnap = await getDocs(query(collection(db, 'users'), where('username', '==', normalized)));
-  }
-  if (userSnap.empty) {
-    userSnap = await getDocs(query(collection(db, 'users'), where('email', '==', normalized)));
-  }
-
-  if (userSnap.empty) {
-    // Fallback: search 'students' collection
-    userSnap = await getDocs(query(collection(db, 'students'), where('studentId', '==', raw)));
-    if (userSnap.empty) {
-      userSnap = await getDocs(query(collection(db, 'students'), where('studentId', '==', raw.toUpperCase())));
-    }
-    if (userSnap.empty) {
-      userSnap = await getDocs(query(collection(db, 'students'), where('username', '==', normalized)));
-    }
-    if (userSnap.empty) {
-      userSnap = await getDocs(query(collection(db, 'students'), where('email', '==', normalized)));
-    }
-  }
-
-  if (userSnap.empty) {
+  if (normalized === 'freedomedupu@gmail.com' || normalized === 'superadmin') {
     throw new Error('No account found matching this Student ID, Username, or Email.');
   }
 
-  const userDoc = userSnap.docs[0];
-  const userData = userDoc.data();
-  const uid = userDoc.id || userData.uid;
+  let matchedUid = '';
+  let userData: any = null;
 
-  // Strictly block password reset recovery on Super Admin & Admin staff accounts
+  const isEmail = normalized.includes('@');
+  if (isEmail) {
+    const [uEmailSnap, sEmailSnap] = await Promise.all([
+      getDocs(query(collection(db, 'users'), where('email', '==', normalized))),
+      getDocs(query(collection(db, 'students'), where('email', '==', normalized))),
+    ]);
+
+    const candidateDocs = !uEmailSnap.empty ? uEmailSnap.docs : sEmailSnap.docs;
+    const studentDocs = candidateDocs.filter((d) => {
+      const data = d.data();
+      return (
+        data.role !== 'super_admin' &&
+        data.role !== 'admin' &&
+        String(data.email || '').toLowerCase() !== 'freedomedupu@gmail.com'
+      );
+    });
+
+    if (studentDocs.length > 1) {
+      throw new Error(
+        'Multiple student accounts (siblings) are registered with this email address. Please enter your specific Student ID or Username.'
+      );
+    }
+    if (studentDocs.length === 1) {
+      matchedUid = studentDocs[0].id || studentDocs[0].data().uid;
+      userData = studentDocs[0].data();
+    }
+  } else {
+    const cleanUsername = normalized.replace(/[^a-z0-9_]/g, '');
+    const idCandidates = Array.from(new Set([raw, raw.toUpperCase(), raw.toLowerCase()]));
+
+    for (const idVal of idCandidates) {
+      if (userData) break;
+      const [uSnap, sSnap] = await Promise.all([
+        getDocs(query(collection(db, 'users'), where('studentId', '==', idVal))),
+        getDocs(query(collection(db, 'students'), where('studentId', '==', idVal))),
+      ]);
+      if (!uSnap.empty) {
+        matchedUid = uSnap.docs[0].id || uSnap.docs[0].data().uid;
+        userData = uSnap.docs[0].data();
+      } else if (!sSnap.empty) {
+        matchedUid = sSnap.docs[0].id || sSnap.docs[0].data().uid;
+        userData = sSnap.docs[0].data();
+      }
+    }
+
+    if (!userData) {
+      const usernameCandidates = Array.from(new Set([normalized, cleanUsername].filter(Boolean)));
+      for (const uVal of usernameCandidates) {
+        if (userData) break;
+        const [uSnap, sSnap] = await Promise.all([
+          getDocs(query(collection(db, 'users'), where('username', '==', uVal))),
+          getDocs(query(collection(db, 'students'), where('username', '==', uVal))),
+        ]);
+        if (!uSnap.empty) {
+          matchedUid = uSnap.docs[0].id || uSnap.docs[0].data().uid;
+          userData = uSnap.docs[0].data();
+        } else if (!sSnap.empty) {
+          matchedUid = sSnap.docs[0].id || sSnap.docs[0].data().uid;
+          userData = sSnap.docs[0].data();
+        }
+      }
+    }
+
+    if (!userData && !raw.includes('/')) {
+      const [uDocSnap, sDocSnap] = await Promise.all([
+        getDoc(doc(db, 'users', raw)),
+        getDoc(doc(db, 'students', raw)),
+      ]);
+      if (uDocSnap.exists()) {
+        matchedUid = uDocSnap.id;
+        userData = uDocSnap.data();
+      } else if (sDocSnap.exists()) {
+        matchedUid = sDocSnap.id;
+        userData = sDocSnap.data();
+      }
+    }
+  }
+
+  if (!userData || !matchedUid) {
+    throw new Error('No account found matching this Student ID, Username, or Email.');
+  }
+
+  const uid = userData.uid || matchedUid;
+
   if (
     userData.role === 'super_admin' ||
     userData.role === 'admin' ||
@@ -3166,18 +3408,17 @@ export async function resetUserPasswordByLookup(
     throw new Error('No account found matching this Student ID, Username, or Email.');
   }
 
-  // Generate or use new password
-  const assignedPassword =
-    newPassword && newPassword.trim().length >= 4
-      ? newPassword.trim()
-      : `HNC@${Math.floor(100000 + Math.random() * 900000)}`;
-
-  await updateStudentPasswordInFirestore(uid, assignedPassword);
-
-  // Attempt Firebase Auth reset email if email is present
-  if (userData.email && userData.email.includes('@')) {
+  // Enrich missing email/phone from 'students' collection if found only in 'users'
+  let email = String(userData.email || '').trim();
+  let phone = String(userData.phone || '').trim();
+  if (!email || !phone) {
     try {
-      await sendPasswordResetEmail(auth, userData.email);
+      const sDoc = await getDoc(doc(db, 'students', uid));
+      if (sDoc.exists()) {
+        const sData = sDoc.data();
+        if (!email && sData.email) email = String(sData.email).trim();
+        if (!phone && sData.phone) phone = String(sData.phone).trim();
+      }
     } catch {}
   }
 
@@ -3186,9 +3427,215 @@ export async function resetUserPasswordByLookup(
     fullName: userData.fullName || userData.name || 'Student Candidate',
     studentId: userData.studentId,
     username: userData.username,
-    email: userData.email || '',
-    assignedPassword,
+    email,
+    phone,
+    maskedEmail: maskEmailAddress(email),
+    maskedPhone: maskPhoneNumber(phone),
+    normalizedPhoneE164: normalizeSriLankaPhoneE164(phone),
   };
+}
+
+let activeRecaptchaVerifier: RecaptchaVerifier | null = null;
+
+/**
+ * Step 2 of Forgot Password Recovery: Send 6-digit Email Verification Code or Phone SMS OTP
+ */
+export async function sendRecoveryVerificationCode(params: {
+  account: RecoveryLookupResult;
+  channel: 'email' | 'phone';
+  recaptchaContainerId?: string;
+}): Promise<RecoverySendResult> {
+  const { account, channel, recaptchaContainerId = 'forgot-recaptcha-container' } = params;
+
+  if (channel === 'email') {
+    if (!account.email || !account.email.includes('@')) {
+      throw new Error('NO_EMAIL_ON_ACCOUNT');
+    }
+
+    const resp = await fetch('/api/auth/forgot-password/send-code', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        uid: account.uid,
+        channel: 'email',
+        target: account.email,
+        studentName: account.fullName,
+      }),
+    });
+
+    const data = await resp.json().catch(() => ({}));
+    if (resp.status === 429) {
+      throw new Error(`RATE_LIMITED:${data?.waitSeconds || 30}`);
+    }
+    if (data?.sent && data?.challengeId) {
+      return {
+        mode: 'server_otp',
+        channel: 'email',
+        challengeId: data.challengeId,
+        maskedTarget: account.maskedEmail || account.email,
+        expiresInSeconds: data.expiresInSeconds || 600,
+      };
+    }
+
+    if (data?.notConfigured) {
+      // Optional Firebase password reset email fallback only if server Resend key is not yet set
+      try {
+        await sendPasswordResetEmail(auth, account.email);
+        return {
+          mode: 'firebase_reset_link',
+          channel: 'email',
+          maskedTarget: account.maskedEmail || account.email,
+        };
+      } catch {
+        return {
+          mode: 'not_configured',
+          channel: 'email',
+          maskedTarget: account.maskedEmail || account.email,
+        };
+      }
+    }
+
+    throw new Error(data?.error || 'EMAIL_DELIVERY_FAILED');
+  }
+
+  // Phone OTP Channel
+  const phoneE164 = account.normalizedPhoneE164;
+  if (!phoneE164) {
+    throw new Error('NO_PHONE_ON_ACCOUNT');
+  }
+
+  // 1. Try server Twilio SMS OTP if configured
+  try {
+    const resp = await fetch('/api/auth/forgot-password/send-code', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        uid: account.uid,
+        channel: 'phone',
+        target: phoneE164,
+        studentName: account.fullName,
+      }),
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (resp.status === 429) {
+      throw new Error(`RATE_LIMITED:${data?.waitSeconds || 30}`);
+    }
+    if (data?.sent && data?.challengeId) {
+      return {
+        mode: 'server_otp',
+        channel: 'phone',
+        challengeId: data.challengeId,
+        maskedTarget: account.maskedPhone || phoneE164,
+        expiresInSeconds: data.expiresInSeconds || 600,
+      };
+    }
+  } catch (err: any) {
+    if (String(err?.message || '').startsWith('RATE_LIMITED:')) {
+      throw err;
+    }
+  }
+
+  // 2. Fallback to Firebase Phone Auth SMS OTP (RecaptchaVerifier + signInWithPhoneNumber)
+  try {
+    if (activeRecaptchaVerifier) {
+      try {
+        activeRecaptchaVerifier.clear();
+      } catch {}
+      activeRecaptchaVerifier = null;
+    }
+    activeRecaptchaVerifier = new RecaptchaVerifier(auth, recaptchaContainerId, {
+      size: 'invisible',
+    });
+    const confirmationResult = await signInWithPhoneNumber(auth, phoneE164, activeRecaptchaVerifier);
+    return {
+      mode: 'firebase_phone_otp',
+      channel: 'phone',
+      confirmationResult,
+      maskedTarget: account.maskedPhone || phoneE164,
+      expectedPhoneE164: phoneE164,
+    };
+  } catch (fbErr: any) {
+    if (activeRecaptchaVerifier) {
+      try {
+        activeRecaptchaVerifier.clear();
+      } catch {}
+      activeRecaptchaVerifier = null;
+    }
+    const code = fbErr?.code || '';
+    if (
+      code === 'auth/operation-not-allowed' ||
+      code === 'auth/configuration-not-found' ||
+      code === 'auth/captcha-check-failed' ||
+      code === 'auth/unauthorized-domain'
+    ) {
+      return {
+        mode: 'not_configured',
+        channel: 'phone',
+        maskedTarget: account.maskedPhone || phoneE164,
+        reason: code,
+      };
+    }
+    throw fbErr;
+  }
+}
+
+/**
+ * Step 3 of Forgot Password Recovery: Verify OTP code and apply new student password
+ */
+export async function verifyRecoveryCodeAndResetPassword(params: {
+  uid: string;
+  mode: 'server_otp' | 'firebase_phone_otp';
+  code: string;
+  newPassword: string;
+  challengeId?: string;
+  confirmationResult?: ConfirmationResult;
+  expectedPhoneE164?: string;
+}): Promise<void> {
+  const cleanCode = params.code.trim();
+  const cleanPass = params.newPassword.trim();
+  if (!/^\d{6}$/.test(cleanCode)) {
+    throw new Error('INVALID_CODE_FORMAT');
+  }
+  if (cleanPass.length < 6) {
+    throw new Error('PASSWORD_TOO_SHORT');
+  }
+
+  if (params.mode === 'server_otp') {
+    if (!params.challengeId) {
+      throw new Error('CODE_EXPIRED_OR_INVALID');
+    }
+    const resp = await fetch('/api/auth/forgot-password/verify-code', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        challengeId: params.challengeId,
+        uid: params.uid,
+        code: cleanCode,
+      }),
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok || !data?.verified) {
+      throw new Error(data?.error || 'INCORRECT_CODE');
+    }
+  } else if (params.mode === 'firebase_phone_otp') {
+    if (!params.confirmationResult) {
+      throw new Error('CODE_EXPIRED_OR_INVALID');
+    }
+    const cred = await params.confirmationResult.confirm(cleanCode);
+    const verifiedPhone = cred.user?.phoneNumber || '';
+    if (params.expectedPhoneE164 && verifiedPhone && verifiedPhone !== params.expectedPhoneE164) {
+      try {
+        await fbSignOut(auth);
+      } catch {}
+      throw new Error('PHONE_MISMATCH');
+    }
+    // Sign out temporary phone-auth credential so student signs in cleanly with username/password
+    try {
+      await fbSignOut(auth);
+    } catch {}
+  }
+
+  await updateStudentPasswordInFirestore(params.uid, cleanPass);
 }
 
 // -------------------------------------------------------------

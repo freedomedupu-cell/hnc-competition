@@ -30,6 +30,7 @@ import {
   NotificationFrequency,
 } from '../../utils/whatsappSmsNotificationService';
 import { playSubjectPublicationChime } from '../../utils/subjectNotificationUtils';
+import { buildBrandedShareUrl } from '../../utils/shareLinks';
 
 interface WhatsappSmsAlertModalProps {
   isOpen: boolean;
@@ -37,7 +38,7 @@ interface WhatsappSmsAlertModalProps {
 }
 
 export const WhatsappSmsAlertModal: React.FC<WhatsappSmsAlertModalProps> = ({ isOpen, onClose }) => {
-  const { currentStudent, currentAuthUser, updateStudentProfile, language, competitions } = useApp();
+  const { currentStudent, currentAuthUser, updateStudentProfile, language, competitions, settings: appSettings } = useApp();
 
   const [settings, setSettings] = useState<WhatsappSmsSettings>(getStoredWhatsappSmsSettings);
   const [phoneInput, setPhoneInput] = useState<string>(
@@ -110,7 +111,10 @@ export const WhatsappSmsAlertModal: React.FC<WhatsappSmsAlertModalProps> = ({ is
     };
 
     const studentName = currentStudent.name || currentAuthUser?.fullName || 'Candidate';
-    const appBaseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://hnc-edu.app';
+    const directExamUrl = buildBrandedShareUrl({
+      customPublicUrl: appSettings?.publicAppUrl,
+      competitionId: testComp.id,
+    });
 
     const testMsg =
       `🚨 *வாட்ஸ்அப் பரீட்சை நினைவூட்டல் சோதனை (HNC Test Alert)*\n\n` +
@@ -118,7 +122,7 @@ export const WhatsappSmsAlertModal: React.FC<WhatsappSmsAlertModalProps> = ({ is
       `இது HNC Examination Portal இன் நேரலை வாட்ஸ்அப் & SMS சேவை சோதனையாகும்.\n\n` +
       `🏆 *பரீட்சை:* ${testComp.title}\n` +
       `⏱️ *அலர்ட்:* பரீட்சை தொடங்க இன்னும் 15 நிமிடங்கள் மட்டுமே உள்ளன!\n` +
-      `🔗 *பரீட்சை அறை:* ${appBaseUrl}/?comp=${testComp.id}\n\n` +
+      `🔗 *பரீட்சை அறை:* ${directExamUrl}\n\n` +
       `_HNC National Examination Board_`;
 
     const waUrl = buildWhatsappChatUrl(norm, testMsg);

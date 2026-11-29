@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useApp } from '../../context/AppContext';
 import {
   Download,
@@ -6,10 +6,9 @@ import {
   Trash2,
   FileText,
   WifiOff,
+  Wifi,
   BookOpen,
   Sparkles,
-  Layers,
-  Clock,
   Eye,
   RefreshCw,
   FolderDown,
@@ -17,13 +16,20 @@ import {
   ShieldCheck,
   HardDrive,
   FileCheck,
+  Calendar,
 } from 'lucide-react';
 import {
   OfflineStudyMaterial,
+  VerifiedCachedStudyResource,
+  CachedResourcePayload,
   getOfflineMaterialsList,
   cacheStudyMaterialOffline,
   removeCachedStudyMaterial,
-  isStudyMaterialCached,
+  inspectCachedStudyResources,
+  readCachedStudyResourceContent,
+  getGoOfflineMode,
+  setGoOfflineMode,
+  formatBytes,
 } from '../../services/studyMaterialsOfflineService';
 
 interface OfflineStudyMaterialsHubProps {
@@ -33,39 +39,61 @@ interface OfflineStudyMaterialsHubProps {
 
 export const OfflineStudyMaterialsHub: React.FC<OfflineStudyMaterialsHubProps> = ({
   studentGrade = 'Grade 10',
-  onNavigate,
 }) => {
-  const { language, currentAuthUser, currentStudent } = useApp();
+  const { language, addStudentToast } = useApp();
   const [offlineMaterials, setOfflineMaterials] = useState<OfflineStudyMaterial[]>([]);
+  const [verifiedResources, setVerifiedResources] = useState<VerifiedCachedStudyResource[]>([]);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
-  const [activePreview, setActivePreview] = useState<any | null>(null);
+  const [isCachingAll, setIsCachingAll] = useState<boolean>(false);
+  const [activePreview, setActivePreview] = useState<{
+    title: string;
+    subject: string;
+    sampleContent?: any;
+    cachedPayload?: CachedResourcePayload | null;
+  } | null>(null);
   const [isOnline, setIsOnline] = useState<boolean>(
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
+  const [goOfflineMode, setGoOfflineModeState] = useState<boolean>(() => getGoOfflineMode());
+
+  const refreshList = useCallback(async () => {
+    setOfflineMaterials(getOfflineMaterialsList());
+    const audit = await inspectCachedStudyResources();
+    setVerifiedResources(audit.verifiedResources);
+  }, []);
 
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => setIsOnline(false);
+    const handleUpdate = () => {
+      refreshList();
+    };
+    const handleGoOfflineChanged = (e: Event) => {
+      const customEvent = e as CustomEvent<{ enabled?: boolean }>;
+      setGoOfflineModeState(
+        typeof customEvent.detail?.enabled === 'boolean'
+          ? customEvent.detail.enabled
+          : getGoOfflineMode()
+      );
+      refreshList();
+    };
 
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
+    window.addEventListener('hnc_offline_materials_updated', handleUpdate);
+    window.addEventListener('hnc_go_offline_mode_changed', handleGoOfflineChanged);
+
+    refreshList();
 
     return () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('hnc_offline_materials_updated', handleUpdate);
+      window.removeEventListener('hnc_go_offline_mode_changed', handleGoOfflineChanged);
     };
-  }, []);
+  }, [refreshList]);
 
-  const refreshList = () => {
-    setOfflineMaterials(getOfflineMaterialsList());
-  };
-
-  useEffect(() => {
-    refreshList();
-    const handleUpdate = () => refreshList();
-    window.addEventListener('hnc_offline_materials_updated', handleUpdate);
-    return () => window.removeEventListener('hnc_offline_materials_updated', handleUpdate);
-  }, []);
+  const isOfflineMode = !isOnline || goOfflineMode;
 
   // Standard Curriculum Curated Study Packs available for offline caching
   const CURATED_STUDY_PACKS = [
@@ -130,14 +158,22 @@ export const OfflineStudyMaterialsHub: React.FC<OfflineStudyMaterialsHubProps> =
         questionsCount: 40,
         allocatedMinutes: 60,
         instructions: 'Attempt all questions. Offline practice mode enabled.',
+        modules: [
+          { name: 'Section A: Multiple Choice (Q1–Q25)', summary: 'Algebraic expressions, ratios, force & motion, and environmental systems.' },
+          { name: 'Section B: Structured Reasoning (Q26–Q40)', summary: 'Step-by-step worked answers and official NIE marking rubric.' },
+        ],
       },
     },
   ];
 
+  const getPackDownloadUrl = (pack: typeof CURATED_STUDY_PACKS[0]) =>
+    `/offline-materials/${pack.id}_${studentGrade.replace(/\s+/g, '_')}.${pack.fileType}`;
+
   const handleDownloadPack = async (pack: typeof CURATED_STUDY_PACKS[0]) => {
+    if (isOfflineMode) return;
     setDownloadingId(pack.id);
     try {
-      const downloadUrl = `/offline-materials/${pack.id}_${studentGrade.replace(/\s+/g, '_')}.${pack.fileType}`;
+      const downloadUrl = getPackDownloadUrl(pack);
       const payload: OfflineStudyMaterial = {
         id: pack.id,
         title: pack.title,
@@ -151,7 +187,7 @@ export const OfflineStudyMaterialsHub: React.FC<OfflineStudyMaterialsHubProps> =
       };
 
       await cacheStudyMaterialOffline(payload, JSON.stringify(pack.sampleContent, null, 2));
-      refreshList();
+      await refreshList();
     } catch (err) {
       console.warn('Offline download error:', err);
     } finally {
@@ -159,13 +195,66 @@ export const OfflineStudyMaterialsHub: React.FC<OfflineStudyMaterialsHubProps> =
     }
   };
 
+  const handleCacheAllPacks = async () => {
+    if (isOfflineMode) return;
+    setIsCachingAll(true);
+    try {
+      for (const pack of CURATED_STUDY_PACKS) {
+        const alreadyCached = verifiedResources.some((v) => v.id === pack.id);
+        if (!alreadyCached) {
+          await handleDownloadPack(pack);
+        }
+      }
+      addStudentToast({
+        type: 'info',
+        title: 'All Study Packs Saved for Offline Viewing',
+        titleTa: 'அனைத்து பாடக் குறிப்புகளும் ஆஃப்லைனுக்குச் சேமிக்கப்பட்டன',
+        titleSi: 'සියලුම අධ්‍යයන පැකේජ නොබැඳිව බැලීමට සුරකින ලදී',
+        message: 'You can now toggle Go Offline on your dashboard anytime and read these packs without internet.',
+        messageTa: 'இப்போது நீங்கள் எப்போது வேண்டுமானாலும் Go Offline-ஐ இயக்கி இணையம் இல்லாமல் படிக்கலாம்.',
+        messageSi: 'දැන් ඔබට ඕනෑම වේලාවක Go Offline සක්‍රීය කර අන්තර්ජාලය නොමැතිව කියවිය හැක.',
+        durationMs: 6500,
+      });
+    } finally {
+      setIsCachingAll(false);
+    }
+  };
+
+  const handleOpenPackFromCache = async (pack: typeof CURATED_STUDY_PACKS[0]) => {
+    const downloadUrl = getPackDownloadUrl(pack);
+    const cachedPayload = await readCachedStudyResourceContent(downloadUrl);
+    setActivePreview({
+      title: pack.title,
+      subject: pack.subject,
+      sampleContent: cachedPayload?.parsed || pack.sampleContent,
+      cachedPayload,
+    });
+  };
+
+  const handleOpenSavedMaterial = async (item: OfflineStudyMaterial) => {
+    const cachedPayload = await readCachedStudyResourceContent(item.downloadUrl);
+    setActivePreview({
+      title: item.title,
+      subject: item.subject,
+      sampleContent: cachedPayload?.parsed || null,
+      cachedPayload,
+    });
+  };
+
   const handleDeleteMaterial = async (m: OfflineStudyMaterial) => {
     await removeCachedStudyMaterial(m.id, m.downloadUrl);
-    refreshList();
-    if (activePreview?.id === m.id) {
+    await refreshList();
+    if (activePreview?.title === m.title) {
       setActivePreview(null);
     }
   };
+
+  const displayItems: Array<OfflineStudyMaterial & { verifiedInCacheStorage?: boolean }> =
+    verifiedResources.length > 0 ? verifiedResources : offlineMaterials;
+
+  const allCuratedCached = CURATED_STUDY_PACKS.every((pack) =>
+    displayItems.some((m) => m.id === pack.id)
+  );
 
   return (
     <div id="offline-study-materials-hub" className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden scroll-mt-20">
@@ -184,7 +273,7 @@ export const OfflineStudyMaterialsHub: React.FC<OfflineStudyMaterialsHubProps> =
               </h3>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 flex items-center gap-1">
                 <ShieldCheck className="w-3 h-3 text-emerald-400" />
-                <span>Service Worker Cache Ready</span>
+                <span>CacheStorage Ready</span>
               </span>
             </div>
             <p className="text-xs text-slate-300 mt-0.5">
@@ -195,25 +284,54 @@ export const OfflineStudyMaterialsHub: React.FC<OfflineStudyMaterialsHubProps> =
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0 flex-wrap">
+          {!isOfflineMode && !allCuratedCached && (
+            <button
+              type="button"
+              onClick={handleCacheAllPacks}
+              disabled={isCachingAll}
+              className="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+            >
+              {isCachingAll ? (
+                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Download className="w-3.5 h-3.5" />
+              )}
+              <span>{language === 'ta' ? 'அனைத்தும் சேமி' : 'Save All Packs'}</span>
+            </button>
+          )}
+
           <div className="px-3 py-1.5 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 text-xs text-slate-200 flex items-center gap-1.5">
             <HardDrive className="w-3.5 h-3.5 text-blue-300" />
             <span>
-              {offlineMaterials.length} {language === 'ta' ? 'கோப்புகள் சேமிப்பில்' : 'Cached Offline'}
+              {displayItems.length} {language === 'ta' ? 'கோப்புகள் சேமிப்பில்' : 'Cached Offline'}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Offline Status Alert Strip if student has no internet */}
-      {!isOnline && (
-        <div className="p-3 bg-amber-500 text-slate-950 font-bold text-xs flex items-center gap-2 px-5">
-          <WifiOff className="w-4 h-4 shrink-0 animate-pulse" />
-          <span>
-            {language === 'ta'
-              ? 'நீங்கள் தற்போது ஆஃப்லைன் பயன்முறையில் உள்ளீர்கள். சேவைப் பணியாளர் (Service Worker Cache) மூலம் பதிவிறக்கிய பாடக் குறிப்புகள் கிடைக்கின்றன!'
-              : 'You are currently in Offline Mode. All downloaded study materials below are fully accessible without internet!'}
-          </span>
+      {/* Offline Status Alert Strip when device is offline OR Go Offline mode is ON */}
+      {isOfflineMode && (
+        <div className="p-3 bg-amber-500 text-slate-950 font-bold text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-5">
+          <div className="flex items-center gap-2">
+            <WifiOff className="w-4 h-4 shrink-0 animate-pulse" />
+            <span>
+              {language === 'ta'
+                ? `ஆஃப்லைன் பயன்முறை இயக்கத்தில் உள்ளது — CacheStorage-இல் ${displayItems.length} பாட வளங்கள் தயாராக உள்ளன.`
+                : `Offline Mode Active — ${displayItems.length} study ${displayItems.length === 1 ? 'resource is' : 'resources are'} verified in CacheStorage for offline reading.`}
+            </span>
+          </div>
+
+          {goOfflineMode && isOnline && (
+            <button
+              type="button"
+              onClick={() => setGoOfflineMode(false)}
+              className="self-start sm:self-auto px-2.5 py-1 rounded-lg bg-slate-950 text-amber-300 text-[11px] font-black flex items-center gap-1 cursor-pointer hover:bg-slate-900"
+            >
+              <Wifi className="w-3 h-3" />
+              <span>{language === 'ta' ? 'ஆன்லைன் திரும்புக' : 'Switch Online'}</span>
+            </button>
+          )}
         </div>
       )}
 
@@ -237,7 +355,7 @@ export const OfflineStudyMaterialsHub: React.FC<OfflineStudyMaterialsHubProps> =
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {CURATED_STUDY_PACKS.map((pack) => {
-              const isCached = offlineMaterials.some((m) => m.id === pack.id);
+              const isCached = displayItems.some((m) => m.id === pack.id);
               const isDownloading = downloadingId === pack.id;
 
               return (
@@ -246,6 +364,8 @@ export const OfflineStudyMaterialsHub: React.FC<OfflineStudyMaterialsHubProps> =
                   className={`p-4 rounded-xl border transition-all flex flex-col justify-between gap-3 ${
                     isCached
                       ? 'bg-emerald-50/50 border-emerald-300 shadow-2xs'
+                      : isOfflineMode
+                      ? 'bg-slate-100/70 border-slate-200 opacity-80'
                       : 'bg-slate-50 border-slate-200 hover:border-blue-400'
                   }`}
                 >
@@ -284,17 +404,32 @@ export const OfflineStudyMaterialsHub: React.FC<OfflineStudyMaterialsHubProps> =
                       <div className="flex items-center justify-between w-full">
                         <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
                           <Check className="w-3 h-3 text-emerald-600" />
-                          <span>{language === 'ta' ? 'ஆஃப்லைனில் தயார்' : 'Saved Offline'}</span>
+                          <span>{language === 'ta' ? 'ஆஃப்லைனில் தயார்' : 'Available Offline'}</span>
                         </span>
 
                         <button
                           type="button"
-                          onClick={() => setActivePreview(pack)}
+                          onClick={() => handleOpenPackFromCache(pack)}
                           className="text-xs font-bold text-blue-700 hover:text-blue-900 cursor-pointer flex items-center gap-1"
                         >
                           <Eye className="w-3.5 h-3.5" />
-                          <span>{language === 'ta' ? 'படிக்க' : 'Read'}</span>
+                          <span>{language === 'ta' ? 'படிக்க' : 'Read Offline'}</span>
                         </button>
+                      </div>
+                    ) : isOfflineMode ? (
+                      <div className="w-full flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">
+                          {language === 'ta' ? 'ஆன்லைன் தேவை' : 'Online Required'}
+                        </span>
+                        {goOfflineMode && isOnline && (
+                          <button
+                            type="button"
+                            onClick={() => setGoOfflineMode(false)}
+                            className="text-[11px] font-bold text-blue-700 hover:underline cursor-pointer"
+                          >
+                            {language === 'ta' ? 'ஆன்லைன்' : 'Go Online'}
+                          </button>
+                        )}
                       </div>
                     ) : (
                       <button
@@ -324,33 +459,39 @@ export const OfflineStudyMaterialsHub: React.FC<OfflineStudyMaterialsHubProps> =
         </div>
 
         {/* Saved Offline Library Table / Cards */}
-        {offlineMaterials.length > 0 && (
+        {displayItems.length > 0 && (
           <div className="pt-2 border-t border-slate-100">
             <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5 mb-2.5">
               <FileCheck className="w-4 h-4 text-emerald-600" />
               <span>
                 {language === 'ta'
-                  ? `பதிவிறக்கம் செய்யப்பட்ட உங்கள் கோப்புகள் (${offlineMaterials.length})`
-                  : `Your Saved Offline Library (${offlineMaterials.length})`}
+                  ? `பதிவிறக்கம் செய்யப்பட்ட உங்கள் கோப்புகள் (${displayItems.length})`
+                  : `Your Saved Offline Library (${displayItems.length})`}
               </span>
             </h4>
 
             <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
-              {offlineMaterials.map((item) => (
+              {displayItems.map((item) => (
                 <div
                   key={item.id}
                   className="p-3 sm:px-4 bg-slate-50/50 hover:bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition"
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
                     <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-800 flex items-center justify-center shrink-0">
                       <FileText className="w-4 h-4" />
                     </div>
-                    <div>
-                      <h5 className="text-xs font-bold text-slate-900">{item.title}</h5>
-                      <div className="flex items-center gap-2 text-[10px] text-slate-500 mt-0.5">
+                    <div className="min-w-0">
+                      <h5 className="text-xs font-bold text-slate-900 truncate">{item.title}</h5>
+                      <div className="flex items-center gap-2 text-[10px] text-slate-500 mt-0.5 flex-wrap">
                         <span className="font-semibold text-blue-700">{item.subject}</span>
                         <span>•</span>
                         <span>{item.grade}</span>
+                        {item.sizeBytes ? (
+                          <>
+                            <span>•</span>
+                            <span className="font-mono">{formatBytes(item.sizeBytes)}</span>
+                          </>
+                        ) : null}
                         <span>•</span>
                         <span>
                           {language === 'ta' ? 'பதிவிறக்கியது: ' : 'Saved: '}
@@ -360,11 +501,20 @@ export const OfflineStudyMaterialsHub: React.FC<OfflineStudyMaterialsHubProps> =
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 justify-end">
+                  <div className="flex items-center gap-2 justify-end shrink-0">
                     <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1">
                       <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                       <span>Cache Storage</span>
                     </span>
+
+                    <button
+                      type="button"
+                      onClick={() => handleOpenSavedMaterial(item)}
+                      className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                    >
+                      <Eye className="w-3 h-3" />
+                      <span>{language === 'ta' ? 'படிக்க' : 'Open'}</span>
+                    </button>
 
                     <button
                       type="button"
@@ -410,11 +560,11 @@ export const OfflineStudyMaterialsHub: React.FC<OfflineStudyMaterialsHubProps> =
                   <span>
                     {language === 'ta'
                       ? 'இந்த ஆவணம் சேவைப் பணியாளர் கேச் (CacheStorage) இல் சேமிக்கப்பட்டுள்ளது. இணையம் இல்லாமல் இதை வாசிக்கலாம்.'
-                      : 'This document is safely stored in Service Worker CacheStorage. Available anytime without internet.'}
+                      : 'This document is safely stored in CacheStorage. Loaded offline without internet.'}
                   </span>
                 </div>
 
-                {activePreview.sampleContent?.modules && (
+                {activePreview.sampleContent?.modules ? (
                   <div className="space-y-2.5">
                     {activePreview.sampleContent.modules.map((m: any, idx: number) => (
                       <div key={idx} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
@@ -435,7 +585,34 @@ export const OfflineStudyMaterialsHub: React.FC<OfflineStudyMaterialsHubProps> =
                       </div>
                     ))}
                   </div>
-                )}
+                ) : activePreview.sampleContent?.days ? (
+                  <div className="space-y-2.5">
+                    {activePreview.sampleContent.days.map((day: any, idx: number) => (
+                      <div key={idx} className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                        <div className="flex items-center gap-1.5 font-bold text-indigo-900">
+                          <Calendar className="w-3.5 h-3.5 text-indigo-600" />
+                          <span>{day.dayName || day.day || `Day ${idx + 1}`}</span>
+                        </div>
+                        {Array.isArray(day.sessions) && (
+                          <div className="space-y-1 pl-5">
+                            {day.sessions.map((s: any, sIdx: number) => (
+                              <div key={sIdx} className="text-[11px] text-slate-700">
+                                <span className="font-bold text-slate-900">{s.time || s.slot}: </span>
+                                <span>{s.subject}</span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : activePreview.cachedPayload ? (
+                  <pre className="p-3.5 rounded-xl bg-slate-900 text-emerald-300 font-mono text-[11px] overflow-x-auto whitespace-pre-wrap break-words max-h-80">
+                    {activePreview.cachedPayload.parsed
+                      ? JSON.stringify(activePreview.cachedPayload.parsed, null, 2)
+                      : activePreview.cachedPayload.text}
+                  </pre>
+                ) : null}
               </div>
             </div>
           </div>
