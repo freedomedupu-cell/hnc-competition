@@ -2,7 +2,7 @@ import React from 'react';
 import { ShieldCheck, Globe } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { APP_LOGO } from '../../assets/logo';
-import { buildBrandedShareUrl } from '../../utils/shareLinks';
+import { buildBrandedShareUrl, getDisplayPortalHost } from '../../utils/shareLinks';
 
 interface PoweredByFooterProps {
   variant?: 'light' | 'dark';
@@ -20,13 +20,7 @@ export const PoweredByFooter: React.FC<PoweredByFooterProps> = ({
   const brandedPortalUrl = buildBrandedShareUrl({
     customPublicUrl: settings?.publicAppUrl,
   });
-  let displayHostLabel = 'HNC Competition';
-  try {
-    const parsed = new URL(brandedPortalUrl);
-    displayHostLabel = `${parsed.host}/hnc-competition`;
-  } catch {
-    displayHostLabel = 'HNC Competition';
-  }
+  const displayHostLabel = getDisplayPortalHost(settings?.publicAppUrl);
 
   const tagline =
     language === 'ta'
@@ -97,14 +91,17 @@ export const PoweredByFooter: React.FC<PoweredByFooterProps> = ({
 
         {/* Right: Canonical Portal Reference & Copyright */}
         <div className="flex flex-col sm:items-end items-center gap-0.5 text-[11px]">
-          <div
-            className={`flex items-center gap-1.5 font-mono font-semibold ${
-              isDark ? 'text-blue-300' : 'text-blue-800'
+          <a
+            href={brandedPortalUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`flex items-center gap-1.5 font-mono font-semibold hover:underline transition-colors ${
+              isDark ? 'text-blue-300 hover:text-blue-200' : 'text-blue-800 hover:text-blue-950'
             }`}
           >
             <Globe className="w-3 h-3 shrink-0" aria-hidden="true" />
             <span className="truncate max-w-[260px] sm:max-w-xs">{displayHostLabel}</span>
-          </div>
+          </a>
           <span className={isDark ? 'text-slate-500' : 'text-slate-400'}>
             © {currentYear} HNC Competition. All rights reserved.
           </span>

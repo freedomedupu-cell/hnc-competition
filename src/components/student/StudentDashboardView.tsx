@@ -1566,7 +1566,15 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
                 <span className="font-bold text-white text-xs block group-hover:text-amber-300 transition-colors">
                   {language === 'ta' ? 'அதிகாரப்பூர்வ இணையதளம்' : language === 'si' ? 'නිල වෙබ් අඩවිය' : 'Official Website'}
                 </span>
-                <span className="text-[10px] text-blue-200/70">hnc-competition</span>
+                <span className="text-[10px] text-blue-200/80 font-mono truncate max-w-[140px] block">
+                  {(() => {
+                    try {
+                      return new URL(buildBrandedShareUrl({ customPublicUrl: settings?.publicAppUrl })).host;
+                    } catch {
+                      return 'hnc-competition.vercel.app';
+                    }
+                  })()}
+                </span>
               </div>
             </div>
             <ExternalLink className="w-3.5 h-3.5 text-blue-300 group-hover:text-white" />

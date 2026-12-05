@@ -1,7 +1,21 @@
-const DEFAULT_SHARED_ORIGIN =
-  'https://ais-pre-hf3y3oosirb26omqwqx6g7-151010066822.asia-southeast1.run.app';
+export const DEFAULT_SHARED_ORIGIN = 'https://hnc-competition.vercel.app';
 
 export const BRANDED_ROUTE_PATH = '/hnc-competition';
+
+function isBrandedHostname(hostname: string): boolean {
+  const lower = hostname.toLowerCase();
+  return lower.includes('hnc-competition') || lower.includes('hnccompetition');
+}
+
+function isPreviewOrLocalHost(hostname: string): boolean {
+  const lower = hostname.toLowerCase();
+  return (
+    lower === 'localhost' ||
+    lower === '127.0.0.1' ||
+    lower.endsWith('.run.app') ||
+    lower.endsWith('.local')
+  );
+}
 
 export function sanitizePublicOrigin(rawUrl?: string | null): string | null {
   if (!rawUrl || typeof rawUrl !== 'string') return null;
@@ -59,7 +73,10 @@ export function getShareOrigin(customPublicUrl?: string | null): string {
   if (envOrigin) return envOrigin;
 
   if (typeof window !== 'undefined' && window.location?.origin) {
-    return window.location.origin;
+    const host = window.location.hostname || '';
+    if (host && !isPreviewOrLocalHost(host)) {
+      return window.location.origin;
+    }
   }
 
   return DEFAULT_SHARED_ORIGIN;
@@ -74,7 +91,8 @@ export interface BuildBrandedShareUrlOptions {
 
 /**
  * Generates clean, standardized HNC Competition links across the entire platform:
- *   e.g. https://<domain>/hnc-competition?register=true&ref=HNC-123
+ *   - Branded domains: https://hnc-competition.vercel.app/?register=true&ref=HNC-123
+ *   - Generic hosts:   https://<domain>/hnc-competition?register=true&ref=HNC-123
  */
 export function buildBrandedShareUrl(options: BuildBrandedShareUrlOptions = {}): string {
   const origin = getShareOrigin(options.customPublicUrl);
@@ -93,6 +111,28 @@ export function buildBrandedShareUrl(options: BuildBrandedShareUrlOptions = {}):
     params.set('ref', refCode);
   }
 
+  let useRootPath = false;
+  try {
+    useRootPath = isBrandedHostname(new URL(origin).hostname);
+  } catch {
+    useRootPath = false;
+  }
+
   const query = params.toString();
+  if (useRootPath) {
+    return query ? `${origin}/?${query}` : origin;
+  }
   return query ? `${origin}${BRANDED_ROUTE_PATH}?${query}` : `${origin}${BRANDED_ROUTE_PATH}`;
+}
+
+export function getDisplayPortalHost(customPublicUrl?: string | null): string {
+  const url = buildBrandedShareUrl({ customPublicUrl });
+  try {
+    const parsed = new URL(url);
+    return isBrandedHostname(parsed.hostname)
+      ? parsed.host
+      : `${parsed.host}${BRANDED_ROUTE_PATH}`;
+  } catch {
+    return 'hnc-competition.vercel.app';
+  }
 }

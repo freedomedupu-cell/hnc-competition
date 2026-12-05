@@ -345,13 +345,13 @@ export const SettingsView: React.FC = () => {
                     <span>{tr('பிராண்டட் பொதுப் பகிர்வு டொமைன் (தனிப்பயன் URL)', 'සන්නාමගත පොදු බෙදාගැනීමේ වසම (URL)', 'Branded Public Share Domain (Custom Domain / Hosting URL)')}</span>
                   </label>
                   <span className="text-[10px] font-mono font-semibold text-blue-800 bg-white px-2 py-0.5 rounded border border-blue-200">
-                    /hnc-competition
+                    hnc-competition.vercel.app
                   </span>
                 </div>
                 <input
                   id="setting-public-app-url"
                   type="text"
-                  placeholder={tr('எ.கா: https://hnccompetition.lk அல்லது https://hnc-competition.web.app', 'උදා: https://hnccompetition.lk හෝ https://hnc-competition.web.app', 'e.g. https://hnccompetition.lk or https://hnc-competition.web.app')}
+                  placeholder={tr('எ.கா: https://hnc-competition.vercel.app அல்லது https://hnccompetition.lk', 'උදා: https://hnc-competition.vercel.app හෝ https://hnccompetition.lk', 'e.g. https://hnc-competition.vercel.app or https://hnccompetition.lk')}
                   value={formData.publicAppUrl || ''}
                   onChange={(e) =>
                     setFormData({ ...formData, publicAppUrl: e.target.value })
@@ -361,18 +361,18 @@ export const SettingsView: React.FC = () => {
                 {formData.publicAppUrl?.trim() && !sanitizePublicOrigin(formData.publicAppUrl) && (
                   <p className="text-[11px] text-rose-600 font-semibold">
                     {tr(
-                      'https:// எனத் தொடங்கும் சரியான டொமைனை உள்ளிடவும் (எ.கா: https://hnccompetition.lk).',
-                      'කරුණාකර https:// වලින් ආරම්භ වන වලංගු වසමක් ඇතුළත් කරන්න (උදා: https://hnccompetition.lk).',
-                      'Please enter a valid domain starting with https:// (for example: https://hnccompetition.lk).'
+                      'https:// எனத் தொடங்கும் சரியான டொமைனை உள்ளிடவும் (எ.கா: https://hnc-competition.vercel.app).',
+                      'කරුණාකර https:// වලින් ආරම්භ වන වලංගු වසමක් ඇතුළත් කරන්න (උදා: https://hnc-competition.vercel.app).',
+                      'Please enter a valid domain starting with https:// (for example: https://hnc-competition.vercel.app).'
                     )}
                   </p>
                 )}
                 <div className="text-[11px] text-slate-600 space-y-1">
                   <p>
                     {tr(
-                      'தற்போதைய நேரடி டொமைனைத் தானாகப் பயன்படுத்த காலியாக விடவும். உங்கள் சொந்த டொமைனை இணைத்ததும் இங்கே உள்ளிடவும்.',
-                      'සක්‍රීය සජීවී වසම ස්වයංක්‍රීයව භාවිතා කිරීමට හිස්ව තබන්න. ඔබගේ වසම සම්බන්ධ කළ පසු මෙහි ඇතුළත් කරන්න.',
-                      'Leave blank to use the active live domain automatically. Once you connect your own domain (or Firebase Hosting), enter it here so every shared link uses that domain.'
+                      'காலியாக விட்டால் https://hnc-competition.vercel.app தானாகப் பயன்படுத்தப்படும். வேறு தனிப்பயன் டொமைனை இணைத்ததும் இங்கே உள்ளிடவும்.',
+                      'හිස්ව තැබුවහොත් https://hnc-competition.vercel.app ස්වයංක්‍රීයව භාවිතා වේ. වෙනත් වසමක් සම්බන්ධ කළ පසු මෙහි ඇතුළත් කරන්න.',
+                      'Defaults automatically to https://hnc-competition.vercel.app when left blank. Enter a different custom domain here anytime to update all shared links.'
                     )}
                   </p>
                   <div className="px-2.5 py-1.5 bg-white rounded-lg border border-blue-100 font-mono text-[11px] text-blue-900 break-all">
