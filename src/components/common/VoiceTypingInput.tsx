@@ -27,12 +27,19 @@ export const VoiceTypingInput: React.FC<VoiceTypingInputProps> = ({
   value,
   onChange,
   disabled = false,
-  placeholder = 'Type your answer or use voice typing...',
+  placeholder,
   portalLanguage = 'en',
   className = '',
   multiline = false,
   rows = 3,
 }) => {
+  const effectivePlaceholder =
+    placeholder ||
+    (portalLanguage === 'ta'
+      ? 'உங்கள் பதிலை தட்டச்சு செய்யவும் அல்லது குரல் வழி பேசவும்...'
+      : portalLanguage === 'si'
+      ? 'ඔබගේ පිළිතුර ටයිප් කරන්න හෝ හඬ මඟින් කියන්න...'
+      : 'Type your answer or use voice typing...');
   const [isListening, setIsListening] = useState(false);
   const [interimTranscript, setInterimTranscript] = useState('');
   const [speechLanguage, setSpeechLanguage] = useState<'ta-LK' | 'si-LK' | 'en-US'>(() => {
@@ -90,9 +97,9 @@ export const VoiceTypingInput: React.FC<VoiceTypingInputProps> = ({
       setIsSupported(false);
       setSpeechError(
         portalLanguage === 'ta'
-          ? 'உங்கள் உலாவியில் குரல் தட்டச்சு (Speech Recognition) ஆதரிக்கப்படவில்லை. Chrome/Edge உலாவியைப் பயன்படுத்தவும்.'
+          ? 'உங்கள் உலாவியில் குரல் தட்டச்சு ஆதரிக்கப்படவில்லை. Chrome அல்லது Edge உலாவியைப் பயன்படுத்தவும்.'
           : portalLanguage === 'si'
-          ? 'ඔබගේ බ්‍රවුසරය හඬ ටයිප් කිරීම සඳහා සහය නොදක්වයි. Chrome/Edge භාවිතා කරන්න.'
+          ? 'ඔබගේ බ්‍රවුසරය හඬ ටයිප් කිරීම සඳහා සහය නොදක්වයි. Chrome හෝ Edge භාවිතා කරන්න.'
           : 'Voice speech recognition is not supported in this browser. Please use Chrome or Edge.'
       );
       return;
@@ -154,7 +161,13 @@ export const VoiceTypingInput: React.FC<VoiceTypingInputProps> = ({
         } else if (event.error === 'no-speech') {
           // Normal when silent, don't crash
         } else {
-          setSpeechError(`Voice input note: ${event.error}`);
+          setSpeechError(
+            portalLanguage === 'ta'
+              ? `குரல் உள்ளீட்டு குறிப்பு: ${event.error}`
+              : portalLanguage === 'si'
+              ? `හඬ ආදාන සටහන: ${event.error}`
+              : `Voice input note: ${event.error}`
+          );
         }
       };
 
@@ -168,7 +181,14 @@ export const VoiceTypingInput: React.FC<VoiceTypingInputProps> = ({
     } catch (err: any) {
       console.warn('Failed to start speech recognition:', err);
       setIsListening(false);
-      setSpeechError(err.message || 'Could not start voice recognition.');
+      setSpeechError(
+        err.message ||
+          (portalLanguage === 'ta'
+            ? 'குரல் அங்கீகாரத்தை தொடங்க முடியவில்லை.'
+            : portalLanguage === 'si'
+            ? 'හඬ හඳුනාගැනීම ආරම්භ කළ නොහැක.'
+            : 'Could not start voice recognition.')
+      );
     }
   };
 
@@ -210,7 +230,7 @@ export const VoiceTypingInput: React.FC<VoiceTypingInputProps> = ({
               onChange(e.target.value);
             }}
             disabled={disabled}
-            placeholder={placeholder}
+            placeholder={effectivePlaceholder}
             rows={rows}
             className={`w-full bg-transparent px-4 py-3.5 pr-28 text-base text-slate-900 placeholder:text-slate-400 outline-none resize-y min-h-[90px] ${className}`}
           />
@@ -224,7 +244,7 @@ export const VoiceTypingInput: React.FC<VoiceTypingInputProps> = ({
               onChange(e.target.value);
             }}
             disabled={disabled}
-            placeholder={placeholder}
+            placeholder={effectivePlaceholder}
             className={`w-full bg-transparent px-4 py-3.5 pr-28 text-base text-slate-900 placeholder:text-slate-400 outline-none ${className}`}
           />
         )}
@@ -236,7 +256,7 @@ export const VoiceTypingInput: React.FC<VoiceTypingInputProps> = ({
               type="button"
               onClick={handleClear}
               className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-              title={portalLanguage === 'ta' ? 'அழி' : 'Clear'}
+              title={portalLanguage === 'ta' ? 'அழி' : portalLanguage === 'si' ? 'මකන්න' : 'Clear'}
             >
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
@@ -257,9 +277,13 @@ export const VoiceTypingInput: React.FC<VoiceTypingInputProps> = ({
                 isListening
                   ? portalLanguage === 'ta'
                     ? 'குரல் தட்டச்சை நிறுத்து'
+                    : portalLanguage === 'si'
+                    ? 'හඬ ටයිප් කිරීම නවතන්න'
                     : 'Stop Voice Typing'
                   : portalLanguage === 'ta'
                   ? 'குரல் தட்டச்சை தொடங்கு'
+                  : portalLanguage === 'si'
+                  ? 'හඬ ටයිප් කිරීම අරඹන්න'
                   : 'Start Voice Typing'
               }
             >
@@ -334,9 +358,15 @@ export const VoiceTypingInput: React.FC<VoiceTypingInputProps> = ({
                   ? 'bg-blue-700 text-white shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
-              title="தமிழ் குரல் தட்டச்சு (Tamil Voice Typing)"
+              title={
+                portalLanguage === 'ta'
+                  ? 'தமிழ் குரல் தட்டச்சு'
+                  : portalLanguage === 'si'
+                  ? 'දෙමළ හඬ ටයිප් කිරීම'
+                  : 'Tamil Voice Typing'
+              }
             >
-              தமிழ் (TA)
+              தமிழ்
             </button>
             <button
               type="button"
@@ -351,9 +381,15 @@ export const VoiceTypingInput: React.FC<VoiceTypingInputProps> = ({
                   ? 'bg-blue-700 text-white shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
-              title="සිංහල හඬ ටයිප් කිරීම (Sinhala Voice Typing)"
+              title={
+                portalLanguage === 'ta'
+                  ? 'சிங்கள குரல் தட்டச்சு'
+                  : portalLanguage === 'si'
+                  ? 'සිංහල හඬ ටයිප් කිරීම'
+                  : 'Sinhala Voice Typing'
+              }
             >
-              සිංහල (SI)
+              සිංහල
             </button>
             <button
               type="button"
@@ -368,9 +404,15 @@ export const VoiceTypingInput: React.FC<VoiceTypingInputProps> = ({
                   ? 'bg-blue-700 text-white shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
-              title="English Voice Typing"
+              title={
+                portalLanguage === 'ta'
+                  ? 'ஆங்கில குரல் தட்டச்சு'
+                  : portalLanguage === 'si'
+                  ? 'ඉංග්‍රීසි හඬ ටයිප් කිරීම'
+                  : 'English Voice Typing'
+              }
             >
-              English (EN)
+              English
             </button>
           </div>
         </div>

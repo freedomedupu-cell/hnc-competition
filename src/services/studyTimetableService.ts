@@ -52,6 +52,7 @@ export interface StudyTimetable {
   days: StudyDay[];
   aiCounselorTips: string[];
   isAiGenerated: boolean;
+  language?: 'ta' | 'en' | 'si';
 }
 
 export interface StudyTimetableInput {
@@ -197,6 +198,7 @@ export async function generateStudyTimetable(input: StudyTimetableInput): Promis
           studentId: input.studentId,
           generatedAt: new Date().toISOString(),
           isAiGenerated: true,
+          language: input.language || 'en',
         };
         saveTimetableLocally(input.studentId, fullTimetable);
         return fullTimetable;
@@ -212,282 +214,529 @@ export async function generateStudyTimetable(input: StudyTimetableInput): Promis
   return fallback;
 }
 
+export function localizeTimetableSubject(subject: string, language: 'ta' | 'en' | 'si' = 'en'): string {
+  const low = (subject || '').toLowerCase();
+  const tr = (en: string, ta: string, si: string) =>
+    language === 'ta' ? ta : language === 'si' ? si : en;
+  if (low.includes('math') || low.includes('கணித') || low.includes('ගණිත')) return tr('Mathematics', 'கணிதம்', 'ගණිතය');
+  if (low.includes('sci') || low.includes('விஞ்ஞான') || low.includes('විද්‍යා')) return tr('Science', 'விஞ்ஞானம்', 'විද්‍යාව');
+  if (low.includes('eng') || low.includes('ஆங்கில') || low.includes('ඉංග්‍රීසි')) return tr('English', 'ஆங்கிலம்', 'ඉංග්‍රීසි');
+  if (low.includes('iq') || low.includes('logic') || low.includes('நுண்ணறிவு') || low.includes('බුද්ධි')) return tr('IQ & Logic', 'நுண்ணறிவு & தர்க்கம்', 'බුද්ධි පරීක්ෂණය');
+  if (low.includes('env') || low.includes('era') || low.includes('சுற்றாடல்') || low.includes('පරිසර')) return tr('Environmental Studies', 'சுற்றாடல் கல்வி', 'පරිසර අධ්‍යයනය');
+  if (low.includes('ict') || low.includes('tech') || low.includes('தொழில்நுட்ப') || low.includes('තාක්ෂණ')) return tr('ICT & Technology', 'தகவல் தொழில்நுட்பம் (ICT)', 'තොරතුරු තාක්ෂණය (ICT)');
+  if (low.includes('tamil') || low.includes('தமிழ்')) return tr('Tamil Language', 'தமிழ் மொழி', 'දෙමළ භාෂාව');
+  if (low.includes('sinhala') || low.includes('සිංහල')) return tr('Sinhala Language', 'சிங்கள மொழி', 'සිංහල භාෂාව');
+  if (low.includes('general') || low.includes('பொது') || low.includes('සාමාන්‍ය')) return tr('General Knowledge', 'பொது அறிவு', 'සාමාන්‍ය දැනීම');
+  if (low.includes('all subject')) return tr('All Subjects', 'அனைத்துப் பாடங்களும்', 'සියලුම විෂයයන්');
+  return subject;
+}
+
 /**
  * Curated Sri Lankan Timetable Generator (Built-in educational intelligence)
  */
 function buildCuratedSriLankanTimetable(input: StudyTimetableInput): StudyTimetable {
-  const isTa = input.language !== 'en';
-  const primaryWeak = input.weakSubjects[0] || 'Mathematics';
-  const secondaryWeak = input.weakSubjects[1] || 'Science';
+  const lang: 'ta' | 'en' | 'si' = input.language || 'en';
+  const tr = (en: string, ta: string, si: string) =>
+    lang === 'ta' ? ta : lang === 'si' ? si : en;
+
+  const primaryWeakRaw = input.weakSubjects[0] || 'Mathematics';
+  const secondaryWeakRaw = input.weakSubjects[1] || 'Science';
+  const primaryWeak = localizeTimetableSubject(primaryWeakRaw, lang);
+  const secondaryWeak = localizeTimetableSubject(secondaryWeakRaw, lang);
   const urgentContest = input.upcomingCompetitions[0];
+  const urgentContestSubj = urgentContest
+    ? localizeTimetableSubject(urgentContest.category || urgentContest.title, lang)
+    : secondaryWeak;
 
   const daysData: StudyDay[] = [
     {
-      dayName: isTa ? 'திங்கட்கிழமை (Day 1 - Monday)' : 'Day 1 - Monday',
-      theme: isTa ? `${primaryWeak} பாடத்திற்கான அடித்தளப் பயிற்சிகள்` : `${primaryWeak} Core Foundation & Drills`,
-      dailyTargetSummary: isTa
-        ? `பலவீனமான பாடமான ${primaryWeak} இற்கு 60 நிமிட விசேட மீளாய்வு`
-        : `Targeted 60-minute reinforcement on weak subject ${primaryWeak}`,
+      dayName: tr('Monday', 'திங்கட்கிழமை', 'සඳුදා'),
+      theme: tr(
+        `${primaryWeak} Core Foundation & Drills`,
+        `${primaryWeak} பாடத்திற்கான அடித்தளப் பயிற்சிகள்`,
+        `${primaryWeak} මූලික පදනම සහ අභ්‍යාස`
+      ),
+      dailyTargetSummary: tr(
+        `Targeted 60-minute reinforcement on ${primaryWeak}`,
+        `பலவீனமான பாடமான ${primaryWeak} இற்கு 60 நிமிட விசேட மீளாய்வு`,
+        `${primaryWeak} විෂය සඳහා මිනිත්තු 60 ක විශේෂ පුනරීක්ෂණය`
+      ),
       timeSlots: [
         {
           id: 'slot_1_1',
           timeRange: '05:00 PM - 06:00 PM',
           subject: primaryWeak,
-          topic: isTa ? 'அடிப்படைக் கோட்பாடுகள் மற்றும் சூத்திரங்கள்' : 'Core Definitions & Formula Mastery',
+          topic: tr(
+            'Core Definitions & Formula Mastery',
+            'அடிப்படைக் கோட்பாடுகள் மற்றும் சூத்திரங்கள்',
+            'මූලික අර්ථ දැක්වීම් සහ සූත්‍ර ප්‍රගුණ කිරීම'
+          ),
           sessionType: 'Weak Area Booster',
-          activity: isTa
-            ? 'e-Thaksalawa பாடப்புத்தக அலகு குறிப்புகளை வாசித்து 10 மாதிரி வினாக்களை தீர்த்தல்'
-            : 'Read e-Thaksalawa unit notes and solve 10 textbook problems',
-          tips: isTa ? 'சிக்கலான பகுதிகளை ஒரு தனி குறிப்பேட்டில் குறித்து வைக்கவும்' : 'Write formulas on summary cards',
+          activity: tr(
+            'Read e-Thaksalawa unit notes and solve 10 textbook problems',
+            'e-Thaksalawa பாடப்புத்தக அலகு குறிப்புகளை வாசித்து 10 மாதிரி வினாக்களைத் தீர்த்தல்',
+            'e-Thaksalawa ඒකක සටහන් කියවා පෙළපොත් ගැටළු 10 ක් විසඳන්න'
+          ),
+          tips: tr(
+            'Write formulas on summary cards',
+            'சிக்கலான பகுதிகளை ஒரு தனி குறிப்பேட்டில் குறித்து வைக்கவும்',
+            'වැදගත් සූත්‍ර සාරාංශ කාඩ්පත්වල ලියා තබාගන්න'
+          ),
           intensity: 'High',
         },
         {
           id: 'slot_1_2',
           timeRange: '06:15 PM - 07:00 PM',
-          subject: urgentContest ? urgentContest.category || urgentContest.title : secondaryWeak,
-          topic: isTa ? 'எதிர்வரும் போட்டிப் பரீட்சைக்கான மாதிரிப் பயிற்சி' : 'Upcoming Contest Readiness',
+          subject: urgentContestSubj,
+          topic: tr(
+            'Upcoming Contest Readiness',
+            'எதிர்வரும் போட்டிப் பரீட்சைக்கான மாதிரிப் பயிற்சி',
+            'ඉදිරි තරඟ සඳහා සූදානම් වීම'
+          ),
           sessionType: 'Upcoming Contest Prep',
-          activity: isTa
-            ? `${urgentContest?.title || 'போட்டி'} வினாத்தாள் பாணியிலான 15 நிமிட வேகப் பயிற்சி`
-            : 'Rapid 15-minute question drills on HNC Platform',
-          tips: isTa ? 'நேரத்தை அவதானித்து வேகத்தை அதிகரியுங்கள்' : 'Time each question for speed practice',
+          activity: tr(
+            `Rapid 15-minute question drills for ${urgentContest?.title || 'upcoming contest'} on HNC Platform`,
+            `${urgentContest?.title || 'போட்டி'} வினாத்தாள் பாணியிலான 15 நிமிட வேகப் பயிற்சி`,
+            `${urgentContest?.title || 'ඉදිරි තරඟය'} සඳහා මිනිත්තු 15 ක වේගවත් ප්‍රශ්න අභ්‍යාස`
+          ),
+          tips: tr(
+            'Time each question for speed practice',
+            'நேரத்தை அவதானித்து வேகத்தை அதிகரியுங்கள்',
+            'වේගය වැඩි කර ගැනීමට එක් එක් ප්‍රශ්නයට ගතවන කාලය මැන බලන්න'
+          ),
           intensity: 'Medium',
         },
       ],
     },
     {
-      dayName: isTa ? 'செவ்வாய்க்கிழமை (Day 2 - Tuesday)' : 'Day 2 - Tuesday',
-      theme: isTa ? `${secondaryWeak} பாடத்தின் முக்கிய அலகுகள்` : `${secondaryWeak} High-Yield Units`,
-      dailyTargetSummary: isTa ? 'விஞ்ஞானக் கருத்துக்கள் & செய்முறைப் பயிற்சிகள்' : 'Science & Practical Reasoning',
+      dayName: tr('Tuesday', 'செவ்வாய்க்கிழமை', 'අඟහරුවාදා'),
+      theme: tr(
+        `${secondaryWeak} High-Yield Units`,
+        `${secondaryWeak} பாடத்தின் முக்கிய அலகுகள்`,
+        `${secondaryWeak} වැදගත් පාඩම් ඒකක`
+      ),
+      dailyTargetSummary: tr(
+        'Science & Practical Reasoning',
+        'விஞ்ஞானக் கருத்துக்கள் & செய்முறைப் பயிற்சிகள்',
+        'විද්‍යාත්මක සංකල්ප සහ ප්‍රායෝගික තර්කනය'
+      ),
       timeSlots: [
         {
           id: 'slot_2_1',
           timeRange: '05:00 PM - 05:50 PM',
           subject: secondaryWeak,
-          topic: isTa ? 'தேசிய பாடத்திட்ட முக்கிய வினாக்கள்' : 'NIE National Syllabus Focus Questions',
+          topic: tr(
+            'NIE National Syllabus Focus Questions',
+            'தேசிய பாடத்திட்ட முக்கிய வினாக்கள்',
+            'ජාතික විෂය නිර්දේශ ප්‍රධාන ප්‍රශ්න'
+          ),
           sessionType: 'Weak Area Booster',
-          activity: isTa
-            ? 'முந்தைய பரீட்சை வினாக்களில் தவறவிட்ட விடயங்களை மீண்டும் செய்து பார்த்தல்'
-            : 'Redo previously missed questions with step-by-step reasoning',
-          tips: isTa ? 'படம் வரைந்து பாகங்களை நினைவில் நிறுத்துங்கள்' : 'Use diagrams for active recall',
+          activity: tr(
+            'Redo previously missed questions with step-by-step reasoning',
+            'முந்தைய பரீட்சை வினாக்களில் தவறவிட்ட விடயங்களை மீண்டும் செய்து பார்த்தல்',
+            'පෙර වැරදුණු ප්‍රශ්න පියවරෙන් පියවර නැවත විසඳා බලන්න'
+          ),
+          tips: tr(
+            'Use diagrams for active recall',
+            'படம் வரைந்து பாகங்களை நினைவில் நிறுத்துங்கள்',
+            'මතකය ශක්තිමත් කිරීමට රූප සටහන් භාවිතා කරන්න'
+          ),
           intensity: 'High',
         },
         {
           id: 'slot_2_2',
           timeRange: '06:00 PM - 06:45 PM',
           subject: primaryWeak,
-          topic: isTa ? 'வேகக் கணக்கீடுகள் மற்றும் HNC கேமிங் அரங்கம்' : 'Speed Calculations & Gaming Arena',
+          topic: tr(
+            'Speed Calculations & Gaming Arena',
+            'வேகக் கணக்கீடுகள் மற்றும் கற்றல் விளையாட்டு அரங்கம்',
+            'වේගවත් ගණනය කිරීම් සහ ක්‍රීඩා පිටිය'
+          ),
           sessionType: 'Mock Test Drill',
-          activity: isTa
-            ? 'HNC Study Games Hub - வேகக் கணித சவாலில் 5 சுற்றுகள் முடித்தல்'
-            : 'Play 5 rounds in HNC Speed Math Rush',
-          tips: isTa ? 'மனக்கணக்குத் திறனை மெருகேற்றுங்கள்' : 'Build mental calculation reflex',
+          activity: tr(
+            'Play 5 rounds in HNC Speed Math Rush',
+            'HNC பயிற்சி விளையாட்டு மையத்தில் வேகக் கணித சவாலில் 5 சுற்றுகள் முடித்தல்',
+            'HNC අධ්‍යයන ක්‍රීඩා මධ්‍යස්ථානයේ වේගවත් ගණිත වට 5 ක් ක්‍රීඩා කරන්න'
+          ),
+          tips: tr(
+            'Build mental calculation reflex',
+            'மனக்கணக்குத் திறனை மெருகேற்றுங்கள்',
+            'මනෝමය ගණනය කිරීමේ වේගය දියුණු කරගන්න'
+          ),
           intensity: 'Medium',
         },
       ],
     },
     {
-      dayName: isTa ? 'புதன்கிழமை (Day 3 - Wednesday)' : 'Day 3 - Wednesday',
-      theme: isTa ? 'போட்டிப் பரீட்சை மாதிரி வினாத்தாள் ஆய்வு' : 'Olympiad & Past Paper Mock',
-      dailyTargetSummary: isTa ? 'காலவரையறை கொண்ட மாதிரித் தேர்வு' : 'Timed mock session under exam conditions',
+      dayName: tr('Wednesday', 'புதன்கிழமை', 'බදාදා'),
+      theme: tr(
+        'Olympiad & Past Paper Mock',
+        'போட்டிப் பரீட்சை மாதிரி வினாத்தாள் ஆய்வு',
+        'ඔලිම්පියාඩ් සහ පසුගිය විභාග ආදර්ශ පත්‍ර'
+      ),
+      dailyTargetSummary: tr(
+        'Timed mock session under exam conditions',
+        'காலவரையறை கொண்ட மாதிரித் தேர்வு',
+        'විභාග කාලසීමාවට අනුව ආදර්ශ පරීක්ෂණ සැසිය'
+      ),
       timeSlots: [
         {
           id: 'slot_3_1',
           timeRange: '05:00 PM - 06:15 PM',
-          subject: urgentContest?.category || primaryWeak,
-          topic: isTa ? 'முழுமையான மாதிரிப் பரீட்சை (Timed Mock)' : 'Full Mock Exam Simulation',
+          subject: urgentContest?.category ? localizeTimetableSubject(urgentContest.category, lang) : primaryWeak,
+          topic: tr(
+            'Full Mock Exam Simulation',
+            'முழுமையான நேரடி மாதிரிப் பரீட்சை',
+            'සම්පූර්ණ කාලසීමා ආදර්ශ විභාගය'
+          ),
           sessionType: 'Mock Test Drill',
-          activity: isTa
-            ? '25 வினாக்களை 30 நிமிடத்திற்குள் செய்து சுய மதிப்பீடு செய்தல்'
-            : 'Attempt 25 questions in 30 minutes with self-scoring',
-          tips: isTa ? 'சந்தேகமான வினாக்களை குறித்து வைத்து இறுதியில் பார்க்கவும்' : 'Flag difficult questions to review at the end',
+          activity: tr(
+            'Attempt 25 questions in 30 minutes with self-scoring',
+            '25 வினாக்களை 30 நிமிடத்திற்குள் செய்து சுய மதிப்பீடு செய்தல்',
+            'මිනිත්තු 30 කින් ප්‍රශ්න 25 කට පිළිතුරු සපයා ස්වයං ඇගයීමක් කරන්න'
+          ),
+          tips: tr(
+            'Flag difficult questions to review at the end',
+            'சந்தேகமான வினாக்களைக் குறித்து வைத்து இறுதியில் பார்க்கவும்',
+            'අපහසු ප්‍රශ්න සලකුණු කර අවසානයේ නැවත පරීක්ෂා කරන්න'
+          ),
           intensity: 'High',
         },
         {
           id: 'slot_3_2',
           timeRange: '06:30 PM - 07:15 PM',
-          subject: 'General Knowledge & Logic',
-          topic: isTa ? 'பொது அறிவு மற்றும் தர்க்க சிந்தனை' : 'General Knowledge & Logical IQ',
+          subject: tr('General Knowledge & Logic', 'பொது அறிவு & தர்க்கம்', 'සාමාන්‍ය දැනීම සහ තර්කනය'),
+          topic: tr(
+            'General Knowledge & Logical IQ',
+            'பொது அறிவு மற்றும் தர்க்க சிந்தனை',
+            'සාමාන්‍ය දැනීම සහ තාර්කික බුද්ධිය'
+          ),
           sessionType: 'Concept Mastery',
-          activity: isTa
-            ? 'இலங்கை வரலாறு, பூகோளம் மற்றும் சமகால நிகழ்வுகள் வாசிப்பு'
-            : 'Review Sri Lanka geography, national parks & recent landmarks',
-          tips: isTa ? 'வரைபடங்களை உற்றுநோக்கி நினைவில் வைக்கவும்' : 'Link facts to Sri Lankan districts',
+          activity: tr(
+            'Review Sri Lanka geography, national parks & recent landmarks',
+            'இலங்கை வரலாறு, பூகோளம் மற்றும் சமகால நிகழ்வுகள் வாசிப்பு',
+            'ශ්‍රී ලංකාවේ භූගෝලය, ජාතික වනෝද්‍යාන සහ වර්තමාන සිදුවීම් පුනරීක්ෂණය කරන්න'
+          ),
+          tips: tr(
+            'Link facts to Sri Lankan districts',
+            'வரைபடங்களை உற்றுநோக்கி நினைவில் வைக்கவும்',
+            'තොරතුරු ශ්‍රී ලංකාවේ දිස්ත්‍රික්ක සමඟ සම්බන්ධ කර මතක තබාගන්න'
+          ),
           intensity: 'Light',
         },
       ],
     },
     {
-      dayName: isTa ? 'வியாழக்கிழமை (Day 4 - Thursday)' : 'Day 4 - Thursday',
-      theme: isTa ? `${primaryWeak} பாடத்தின் கடினமான அலகுகள்` : `${primaryWeak} Hard Problem Solving`,
-      dailyTargetSummary: isTa ? 'தவறுகளைத் திருத்தும் சிறப்பு அமர்வு' : 'Error analysis & formula recovery',
+      dayName: tr('Thursday', 'வியாழக்கிழமை', 'බ්‍රහස්පතින්දා'),
+      theme: tr(
+        `${primaryWeak} Hard Problem Solving`,
+        `${primaryWeak} பாடத்தின் கடினமான அலகுகள்`,
+        `${primaryWeak} සංකීර්ණ ගැටළු විසඳීම`
+      ),
+      dailyTargetSummary: tr(
+        'Error analysis & formula recovery',
+        'தவறுகளைத் திருத்தும் சிறப்பு அமர்வு',
+        'වැරදි විශ්ලේෂණය සහ සූත්‍ර නැවත තහවුරු කිරීම'
+      ),
       timeSlots: [
         {
           id: 'slot_4_1',
           timeRange: '05:00 PM - 06:00 PM',
           subject: primaryWeak,
-          topic: isTa ? 'படிமுறை தீர்வு மற்றும் விரிவான விடைகள்' : 'Step-by-step Detailed Solutions',
+          topic: tr(
+            'Step-by-step Detailed Solutions',
+            'படிமுறை தீர்வு மற்றும் விரிவான விடைகள்',
+            'පියවරෙන් පියවර සවිස්තරාත්මක විසඳුම්'
+          ),
           sessionType: 'Weak Area Booster',
-          activity: isTa
-            ? 'இலங்கை பரீட்சைத் திணைக்கள புள்ளி வழங்கும் திட்டத்தை (Marking Scheme) ஒப்பிடுதல்'
-            : 'Compare answers with official Department of Examinations marking scheme',
-          tips: isTa ? 'ஒவ்வொரு படிக்கும் புள்ளி உண்டு என்பதை மறவாதீர்கள்' : 'Every correct step earns partial marks',
+          activity: tr(
+            'Compare answers with official Department of Examinations marking scheme',
+            'இலங்கை பரீட்சைத் திணைக்கள புள்ளி வழங்கும் திட்டத்துடன் ஒப்பிடுதல்',
+            'විභාග දෙපාර්තමේන්තුවේ නිල ලකුණු දීමේ පටිපාටිය සමඟ පිළිතුරු සසඳන්න'
+          ),
+          tips: tr(
+            'Every correct step earns partial marks',
+            'ஒவ்வொரு படிக்கும் புள்ளி உண்டு என்பதை மறவாதீர்கள்',
+            'සෑම නිවැරදි පියවරකටම අර්ධ ලකුණු හිමිවන බව මතක තබාගන්න'
+          ),
           intensity: 'High',
         },
         {
           id: 'slot_4_2',
           timeRange: '06:15 PM - 07:00 PM',
           subject: secondaryWeak,
-          topic: isTa ? 'குறுகிய மீளாய்வு வினாடி வினா' : 'Rapid Concept Flashcards',
+          topic: tr(
+            'Rapid Concept Flashcards',
+            'குறுகிய மீளாய்வு வினாடி வினா',
+            'වේගවත් සංකල්ප පුනරීක්ෂණ කාඩ්පත්'
+          ),
           sessionType: 'Quick Review',
-          activity: isTa
-            ? '20 சுருக்கமான வினாக்களுக்கு வாய்வழியாக விடையளித்தல்'
-            : 'Test active recall on 20 key terms without looking at notes',
-          tips: isTa ? 'ஞாபக மறதியைத் தவிர்க்க இடைவெளி மீளாய்வு அவசியம்' : 'Spaced repetition solidifies long-term memory',
+          activity: tr(
+            'Test active recall on 20 key terms without looking at notes',
+            '20 சுருக்கமான வினாக்களுக்குப் புத்தகத்தைப் பார்க்காமல் விடையளித்தல்',
+            'සටහන් නොබලා ප්‍රධාන පද 20 ක් මතකයෙන් පරීක්ෂා කරන්න'
+          ),
+          tips: tr(
+            'Spaced repetition solidifies long-term memory',
+            'ஞாபக மறதியைத் தவிர்க்க இடைவெளி மீளாய்வு அவசியம்',
+            'කාලාන්තර පුනරීක්ෂණය දිගුකාලීන මතකය ශක්තිමත් කරයි'
+          ),
           intensity: 'Light',
         },
       ],
     },
     {
-      dayName: isTa ? 'வெள்ளிக்கிழமை (Day 5 - Friday)' : 'Day 5 - Friday',
-      theme: isTa ? 'மொழித்திறன் மற்றும் சுற்றாடல் ஆய்வுகள்' : 'Language & Applied Environmental Logic',
-      dailyTargetSummary: isTa ? 'வாசிப்புத் திறன் & விரைவு விடை நுட்பங்கள்' : 'Speed reading & comprehension agility',
+      dayName: tr('Friday', 'வெள்ளிக்கிழமை', 'සිකුරාදා'),
+      theme: tr(
+        'Language & Applied Environmental Logic',
+        'மொழித்திறன் மற்றும் சுற்றாடல் ஆய்வுகள்',
+        'භාෂා හැකියාව සහ ප්‍රායෝගික පරිසර තර්කනය'
+      ),
+      dailyTargetSummary: tr(
+        'Speed reading & comprehension agility',
+        'வாசிப்புத் திறன் & விரைவு விடை நுட்பங்கள்',
+        'වේගවත් කියවීම සහ අවබෝධතා හැකියාව'
+      ),
       timeSlots: [
         {
           id: 'slot_5_1',
           timeRange: '05:00 PM - 05:45 PM',
-          subject: 'Language / English',
-          topic: isTa ? 'வாக்கிய அமைப்பு மற்றும் இலக்கணப் பயன்பாடு' : 'Grammar Precision & Comprehension Skills',
+          subject: tr('Language / English', 'மொழி / ஆங்கிலம்', 'භාෂාව / ඉංග්‍රීසි'),
+          topic: tr(
+            'Grammar Precision & Comprehension Skills',
+            'வாக்கிய அமைப்பு மற்றும் இலக்கணப் பயன்பாடு',
+            'ව්‍යාකරණ නිරවද්‍යතාව සහ අවබෝධතා කුසලතා'
+          ),
           sessionType: 'Concept Mastery',
-          activity: isTa
-            ? 'பந்தியினை வாசித்து விடையளிக்கும் வினாக்களை 15 நிமிடத்தில் முடித்தல்'
-            : 'Read passages and answer MCQs within target deadline',
-          tips: isTa ? 'முக்கிய சொற்களை அடிக்கோடிடுங்கள்' : 'Underline keywords in question stems',
+          activity: tr(
+            'Read passages and answer MCQs within target deadline',
+            'பந்தியினை வாசித்து விடையளிக்கும் வினாக்களை 15 நிமிடத்தில் முடித்தல்',
+            'ඡේද කියවා නියමිත කාලය තුළ බහුවරණ ප්‍රශ්නවලට පිළිතුරු සපයන්න'
+          ),
+          tips: tr(
+            'Underline keywords in question stems',
+            'முக்கிய சொற்களை அடிக்கோடிடுங்கள்',
+            'ප්‍රශ්නවල ප්‍රධාන මූල පද යටින් ඉරි අඳින්න'
+          ),
           intensity: 'Medium',
         },
         {
           id: 'slot_5_2',
           timeRange: '06:00 PM - 07:00 PM',
-          subject: urgentContest ? urgentContest.category || urgentContest.title : primaryWeak,
-          topic: isTa ? 'வார இறுதிப் பரீட்சைக்கான முழு தயாரிப்பு' : 'Contest Simulation & Pressure Handling',
+          subject: urgentContestSubj,
+          topic: tr(
+            'Contest Simulation & Pressure Handling',
+            'வார இறுதிப் பரீட்சைக்கான முழு தயாரிப்பு',
+            'තරඟ අනුකරණය සහ කාල කළමනාකරණය'
+          ),
           sessionType: 'Upcoming Contest Prep',
-          activity: isTa
-            ? 'HNC Edu-Arena Quest தீவுப் போட்டியில் புதிய மாவட்டங்களை விளையாடி XP திரட்டுதல்'
-            : 'Level up in HNC Edu-Arena Quest to build competitive confidence',
-          tips: isTa ? 'பதட்டமின்றி அமைதியாக யோசிக்கப் பழகுங்கள்' : 'Practice deep breathing before timed tests',
+          activity: tr(
+            'Level up in HNC Edu-Arena Quest to build competitive confidence',
+            'HNC கற்றல் அரங்கப் போட்டியில் புதிய மாவட்டங்களை விளையாடி XP திரட்டுதல்',
+            'තරඟකාරී විශ්වාසය ගොඩනගා ගැනීමට HNC අධ්‍යාපන ක්‍රීඩා පිටියේ වට සම්පූර්ණ කරන්න'
+          ),
+          tips: tr(
+            'Practice deep breathing before timed tests',
+            'பதட்டமின்றி அமைதியாக யோசிக்கப் பழகுங்கள்',
+            'කාලසීමා පරීක්ෂණවලට පෙර සන්සුන්ව සිතීමට පුහුණු වන්න'
+          ),
           intensity: 'Medium',
         },
       ],
     },
     {
-      dayName: isTa ? 'சனிக்கிழமை (Day 6 - Saturday)' : 'Day 6 - Saturday',
-      theme: isTa ? 'தீவிர மாதிரிப் பரீட்சை நாள் (Mega Practice Day)' : 'Intensive Mock Marathon Day',
-      dailyTargetSummary: isTa ? 'முழு வினாத்தாள் நேரடிப் பயிற்சி' : 'Real exam timed endurance drill',
+      dayName: tr('Saturday', 'சனிக்கிழமை', 'සෙනසුරාදා'),
+      theme: tr(
+        'Intensive Mock Marathon Day',
+        'தீவிர மாதிரிப் பரீட்சை நாள்',
+        'තීව්‍ර ආදර්ශ විභාග පුහුණු දිනය'
+      ),
+      dailyTargetSummary: tr(
+        'Real exam timed endurance drill',
+        'முழு வினாத்தாள் நேரடிப் பயிற்சி',
+        'සැබෑ විභාග කාලසීමා පුහුණුව'
+      ),
       timeSlots: [
         {
           id: 'slot_6_1',
           timeRange: '09:30 AM - 11:00 AM',
           subject: primaryWeak,
-          topic: isTa ? 'முழுமையான அலகுத் தேர்வு (Unit Master Challenge)' : 'Comprehensive Unit Exam',
+          topic: tr(
+            'Comprehensive Unit Exam',
+            'முழுமையான அலகுத் தேர்வு',
+            'පූර්ණ ඒකක විභාග අභ්‍යාසය'
+          ),
           sessionType: 'Mock Test Drill',
-          activity: isTa
-            ? 'உண்மையான பரீட்சை சூழலில் 40 நிமிடங்களுக்கு அமைதியாக அமர்ந்து பரீட்சை எழுதுதல்'
-            : 'Simulate full exam conditions with no distractions or devices',
-          tips: isTa ? 'தேர்வு தொடங்கும் முன் வினாக்களை ஒருமுறை வாசித்து திட்டமிடுங்கள்' : 'Spend first 2 minutes scanning paper',
+          activity: tr(
+            'Simulate full exam conditions with no distractions or devices',
+            'உண்மையான பரீட்சை சூழலில் 40 நிமிடங்களுக்கு அமைதியாக அமர்ந்து பரீட்சை எழுதுதல்',
+            'කිසිදු බාධාවකින් තොරව සැබෑ විභාග පරිසරයක් තුළ මිනිත්තු 40 ක් විභාගයට පිළිතුරු ලියන්න'
+          ),
+          tips: tr(
+            'Spend first 2 minutes scanning paper',
+            'தேர்வு தொடங்கும் முன் வினாக்களை ஒருமுறை வாசித்து திட்டமிடுங்கள்',
+            'පළමු මිනිත්තු 2 ප්‍රශ්න පත්‍රය කියවා සැලසුම් කිරීමට යොදවන්න'
+          ),
           intensity: 'High',
         },
         {
           id: 'slot_6_2',
           timeRange: '04:00 PM - 05:00 PM',
           subject: secondaryWeak,
-          topic: isTa ? 'தவறு ஆய்வுக் கூடம் (Error Correction)' : 'Post-Test Diagnostic & Weakness Patching',
+          topic: tr(
+            'Post-Test Diagnostic & Weakness Patching',
+            'தவறு ஆய்வு மற்றும் திருத்தப் பயிற்சி',
+            'පරීක්ෂණ පසු විශ්ලේෂණය සහ දුර්වලතා නිවැරදි කිරීම'
+          ),
           sessionType: 'Weak Area Booster',
-          activity: isTa
-            ? 'காலையில் எழுதிய வினாத்தாளில் விட்ட பிழைகளை பாடப்புத்தகத்தை வைத்து திருத்துதல்'
-            : 'Deep dive into every error made and write corrective notes',
-          tips: isTa ? 'பிழைகளே சிறந்த ஆசான்' : 'Errors are highest value learning opportunities',
+          activity: tr(
+            'Deep dive into every error made and write corrective notes',
+            'காலையில் எழுதிய வினாத்தாளில் விட்ட பிழைகளைப் பாடப்புத்தகத்தை வைத்துத் திருத்துதல்',
+            'වැරදුණු සෑම ගැටළුවක්ම ගැඹුරින් පරීක්ෂා කර නිවැරදි සටහන් ලියාගන්න'
+          ),
+          tips: tr(
+            'Errors are highest value learning opportunities',
+            'பிழைகளே சிறந்த ஆசான்',
+            'වැරදීම් යනු ඉගෙනීමේ හොඳම අවස්ථාවන්ය'
+          ),
           intensity: 'Medium',
         },
       ],
     },
     {
-      dayName: isTa ? 'ஞாயிற்றுக்கிழமை (Day 7 - Sunday)' : 'Day 7 - Sunday',
-      theme: isTa ? 'வாராந்திர மீளாய்வு மற்றும் அடுத்த வாரத் திட்டம்' : 'Weekly Review & Mental Rejuvenation',
-      dailyTargetSummary: isTa ? 'இலகுவான மீளாய்வு மற்றும் மன அமைதி' : 'Light consolidation & strategy setting',
+      dayName: tr('Sunday', 'ஞாயிற்றுக்கிழமை', 'ඉරිදා'),
+      theme: tr(
+        'Weekly Review & Mental Rejuvenation',
+        'வாராந்திர மீளாய்வு மற்றும் அடுத்த வாரத் திட்டம்',
+        'සතිපතා පුනරීක්ෂණය සහ මානසික විවේකය'
+      ),
+      dailyTargetSummary: tr(
+        'Light consolidation & strategy setting',
+        'இலகுவான மீளாய்வு மற்றும் மன அமைதி',
+        'සැහැල්ලු පුනරීක්ෂණය සහ ඉදිරි සැලසුම්'
+      ),
       timeSlots: [
         {
           id: 'slot_7_1',
           timeRange: '10:00 AM - 11:00 AM',
-          subject: 'All Subjects',
-          topic: isTa ? 'வாராந்திர சுருக்கக் குறிப்புகள் வாசிப்பு' : 'Weekly Summary Flash Review',
+          subject: tr('All Subjects', 'அனைத்துப் பாடங்களும்', 'සියලුම විෂයයන්'),
+          topic: tr(
+            'Weekly Summary Flash Review',
+            'வாராந்திர சுருக்கக் குறிப்புகள் வாசிப்பு',
+            'සතිපතා සාරාංශ සටහන් පුනරීක්ෂණය'
+          ),
           sessionType: 'Quick Review',
-          activity: isTa
-            ? 'இந்த வாரம் படித்து முடித்த அனைத்து சுருக்கக் குறிப்புகளையும் 45 நிமிடங்களில் மீள்வாசித்தல்'
-            : 'Speed scan all notes written during the week',
-          tips: isTa ? 'நம்பிக்கையுடன் இருங்கள்; நிலையான முயற்சியே வெற்றியைத் தரும்' : 'Consistency beats last-minute cramming',
+          activity: tr(
+            'Speed scan all notes written during the week',
+            'இந்த வாரம் படித்து முடித்த அனைத்து சுருக்கக் குறிப்புகளையும் 45 நிமிடங்களில் மீள்வாசித்தல்',
+            'මෙම සතිය තුළ ලියූ සියලුම සාරාංශ සටහන් ඉක්මනින් පුනරීක්ෂණය කරන්න'
+          ),
+          tips: tr(
+            'Consistency beats last-minute cramming',
+            'நம்பிக்கையுடன் இருங்கள்; நிலையான முயற்சியே வெற்றியைத் தரும்',
+            'අවසන් මොහොතේ පාඩම් කිරීමට වඩා දිනපතා නොකඩවා පුහුණු වීම සාර්ථක වේ'
+          ),
           intensity: 'Light',
         },
         {
           id: 'slot_7_2',
           timeRange: '05:00 PM - 05:45 PM',
-          subject: 'Exam Strategy & Schedule',
-          topic: isTa ? 'அடுத்த வார இலக்குகள் நிர்ணயம்' : 'Next Week Competition Strategy',
+          subject: tr('Exam Strategy & Schedule', 'பரீட்சை உத்தி & அட்டவணை', 'විභාග උපායමාර්ග සහ කාලසටහන'),
+          topic: tr(
+            'Next Week Competition Strategy',
+            'அடுத்த வார இலக்குகள் நிர்ணயம்',
+            'ඊළඟ සතියේ තරඟ සැලැස්ම'
+          ),
           sessionType: 'Concept Mastery',
-          activity: isTa
-            ? 'எதிர்வரும் HNC போட்டிகளின் திகதிகளை சரிபார்த்து தயாரிப்பை உறுதிசெய்தல்'
-            : 'Check upcoming contest dates on HNC dashboard and set target scores',
-          tips: isTa ? 'போதுமான தூக்கமும் ஓய்வும் மூளையின் ஆற்றலை அதிகரிக்கும்' : 'Prioritize 8 hours of sleep for peak performance',
+          activity: tr(
+            'Check upcoming contest dates on HNC dashboard and set target scores',
+            'எதிர்வரும் HNC போட்டிகளின் திகதிகளைச் சரிபார்த்து தயாரிப்பை உறுதிசெய்தல்',
+            'HNC පුවරුවේ ඉදිරි තරඟ දින පරීක්ෂා කර ඉලක්ක ලකුණු සකසන්න'
+          ),
+          tips: tr(
+            'Prioritize 8 hours of sleep for peak performance',
+            'போதுமான தூக்கமும் ஓய்வும் மூளையின் ஆற்றலை அதிகரிக்கும்',
+            'හොඳ කාර්ය සාධනයක් සඳහා පැය 8 ක සුව නින්දක් ලබාගන්න'
+          ),
           intensity: 'Light',
         },
       ],
     },
   ];
 
+  const localizedWeakNames = input.weakSubjects.map((s) => localizeTimetableSubject(s, lang));
+
   return {
     id: `tt_curated_${Date.now()}`,
     studentId: input.studentId,
     generatedAt: new Date().toISOString(),
-    timetableTitle: isTa
-      ? `${input.studentName} அவர்களின் தனிப்பயனாக்கப்பட்ட AI படிப்பு அட்டவணை`
-      : `${input.studentName}'s Personalized AI Study Timetable`,
+    timetableTitle: tr(
+      `${input.studentName}'s Personalized AI Study Timetable`,
+      `${input.studentName} அவர்களின் தனிப்பயனாக்கப்பட்ட AI படிப்பு அட்டவணை`,
+      `${input.studentName} ගේ පුද්ගලීකරණය කළ AI අධ්‍යයන කාලසටහන`
+    ),
     curriculumStage: input.curriculumPath,
-    targetWeek: isTa ? '7-நாள் தொடர் கல்வி வழிகாட்டல் (Mon - Sun)' : '7-Day Strategic Study Blueprint (Mon - Sun)',
-    overview: isTa
-      ? `கடந்த பரீட்சை முடிவுகளில் பலவீனமாக இனங்காணப்பட்ட பாடங்களான ${input.weakSubjects.join(', ')} இற்கு அதிக முக்கியத்துவம் அளித்து, எதிர்வரும் போட்டிகளுக்கான பிரத்தியேக அட்டவணை உருவாக்கப்பட்டுள்ளது.`
-      : `Optimized timetable focusing on identified weak subjects (${input.weakSubjects.join(', ')}) and aligning with upcoming competition schedules.`,
-    weakAreasIdentified: input.weakSubjects.map((subj) => ({
-      subject: subj,
-      scoreNote: isTa ? 'கடந்த தேர்வுகளில் கூடுதல் பயிற்சி தேவைப்படும் பாடமாக கண்டறியப்பட்டுள்ளது' : 'Identified from past results as needing targeted reinforcement',
-      focusTopics: [
-        isTa ? `${subj} அடிப்படைக் கோட்பாடுகள்` : `${subj} Core Competencies`,
-        isTa ? 'தேசிய வினாத்தாள் மாதிரி வினாக்கள்' : 'Past National Paper Questions',
-        isTa ? 'வேகக் கணக்கீட்டு நுட்பங்கள்' : 'Speed & Accuracy Drills',
-      ],
-      recommendedDailyMinutes: 50,
-    })),
+    targetWeek: tr(
+      '7-Day Strategic Study Blueprint (Mon - Sun)',
+      '7-நாள் தொடர் கல்வி வழிகாட்டல் (திங்கள் - ஞாயிறு)',
+      'දින 7 ක උපායමාර්ගික අධ්‍යයන සැලැස්ම (සඳුදා - ඉරිදා)'
+    ),
+    overview: tr(
+      `Optimized timetable focusing on identified weak subjects (${localizedWeakNames.join(', ')}) and aligning with upcoming competition schedules.`,
+      `கடந்த பரீட்சை முடிவுகளில் பலவீனமாக இனங்காணப்பட்ட பாடங்களான ${localizedWeakNames.join(', ')} இற்கு அதிக முக்கியத்துவம் அளித்து, எதிர்வரும் போட்டிகளுக்கான பிரத்தியேக அட்டவணை உருவாக்கப்பட்டுள்ளது.`,
+      `දුර්වල විෂයයන් ලෙස හඳුනාගත් (${localizedWeakNames.join(', ')}) කෙරෙහි වැඩි අවධානයක් යොමු කරමින් ඉදිරි තරඟ කාලසටහන් සමඟ ගැලපෙන පරිදි මෙම කාලසටහන සකසා ඇත.`
+    ),
+    weakAreasIdentified: input.weakSubjects.map((subj) => {
+      const locSubj = localizeTimetableSubject(subj, lang);
+      return {
+        subject: locSubj,
+        scoreNote: tr(
+          'Identified from past results as needing targeted reinforcement',
+          'கடந்த தேர்வுகளில் கூடுதல் பயிற்சி தேவைப்படும் பாடமாகக் கண்டறியப்பட்டுள்ளது',
+          'පසුගිය ප්‍රතිඵල අනුව වැඩි අභ්‍යාස අවශ්‍ය විෂයයක් ලෙස හඳුනාගෙන ඇත'
+        ),
+        focusTopics: [
+          tr(`${locSubj} Core Competencies`, `${locSubj} அடிப்படைக் கோட்பாடுகள்`, `${locSubj} මූලික සංකල්ප`),
+          tr('Past National Paper Questions', 'தேசிய வினாத்தாள் மாதிரி வினாக்கள்', 'ජාතික පසුගිය විභාග ප්‍රශ්න'),
+          tr('Speed & Accuracy Drills', 'வேகக் கணக்கீட்டு நுட்பங்கள்', 'වේගවත් සහ නිවැරදි පුහුණු අභ්‍යාස'),
+        ],
+        recommendedDailyMinutes: 50,
+      };
+    }),
     upcomingContestStrategies: input.upcomingCompetitions.slice(0, 3).map((comp) => ({
       contestTitle: comp.title,
       daysRemaining: comp.daysLeft || 7,
       priority: (comp.daysLeft || 7) <= 5 ? 'Critical' : 'High',
-      strategy: isTa
-        ? `போட்டிக்கு இன்னும் ${comp.daysLeft || 7} நாட்களே உள்ளதால் தினசரி மாதிரி வினாக்களில் ஈடுபடவும்.`
-        : `With ${comp.daysLeft || 7} days remaining, prioritize timed exam simulations and active recall.`,
+      strategy: tr(
+        `With ${comp.daysLeft || 7} days remaining, prioritize timed exam simulations and active recall.`,
+        `போட்டிக்கு இன்னும் ${comp.daysLeft || 7} நாட்களே உள்ளதால் தினசரி மாதிரி வினாக்களில் ஈடுபடவும்.`,
+        `තරඟයට තව දින ${comp.daysLeft || 7} ක් පමණක් ඇති බැවින් කාලසීමා සහිත ආදර්ශ ප්‍රශ්න අභ්‍යාසවලට ප්‍රමුඛත්වය දෙන්න.`
+      ),
     })),
     days: daysData,
-    aiCounselorTips: isTa
-      ? [
-          'பலவீனமான பாடங்களை நாள் தொடங்கும் போதே, மனம் புத்துணர்ச்சியுடன் இருக்கும் நேரத்தில் படியுங்கள்.',
-          'ஒவ்வொரு 25 நிமிட படிப்பிற்குப் பின்னரும் 5 நிமிட இடைவெளி (Pomodoro Technique) எடுத்துக் கொள்ளுங்கள்.',
-          'போட்டித் தேர்வுக்கு 24 மணித்தியாலத்திற்கு முன்னதாக புதிய பாடங்களை படிக்காமல், ஏற்கனவே படித்தவற்றை மட்டுமே மீளாய்வு செய்யுங்கள்.',
-          'HNC Edu-Arena கேம்களை ஓய்வு நேரங்களில் விளையாடி, தர்க்க சிந்தனையையும் XP புள்ளிகளையும் வெல்லுங்கள்.',
-        ]
-      : [
-          'Tackle your most challenging subjects early in your study block when cognitive focus is peak.',
-          'Apply the 25/5 Pomodoro method to maintain high concentration without burnout.',
-          '48 hours before any contest, shift from learning new theory to timed practice questions.',
-          'Consistent daily 45-minute drills yield 3x better retention than weekend cramming.',
-        ],
+    aiCounselorTips:
+      lang === 'ta'
+        ? [
+            'பலவீனமான பாடங்களை நாள் தொடங்கும் போதே, மனம் புத்துணர்ச்சியுடன் இருக்கும் நேரத்தில் படியுங்கள்.',
+            'ஒவ்வொரு 25 நிமிட படிப்பிற்குப் பின்னரும் 5 நிமிட இடைவெளி எடுத்துக் கொள்ளுங்கள்.',
+            'போட்டித் தேர்வுக்கு 24 மணித்தியாலத்திற்கு முன்னதாக புதிய பாடங்களைப் படிக்காமல், ஏற்கனவே படித்தவற்றை மட்டுமே மீளாய்வு செய்யுங்கள்.',
+            'பயிற்சி விளையாட்டு மையத்தில் ஓய்வு நேரங்களில் விளையாடி, தர்க்க சிந்தனையையும் XP புள்ளிகளையும் வெல்லுங்கள்.',
+          ]
+        : lang === 'si'
+        ? [
+            'මනස ප්‍රබෝධමත්ව ඇති දවසේ මුල් කාලයේදී දුර්වල විෂයයන් අධ්‍යයනය කරන්න.',
+            'සෑම මිනිත්තු 25 ක අධ්‍යයනයකටම පසු මිනිත්තු 5 ක කෙටි විවේකයක් ලබා ගන්න.',
+            'තරඟයට පැය 48 කට පෙර අලුත් පාඩම් ඉගෙනීම නවත්වා කාලසීමා පුහුණු ප්‍රශ්නවලට පිළිතුරු සපයන්න.',
+            'සති අන්තයේ එකවර පාඩම් කිරීමට වඩා දිනපතා මිනිත්තු 45 ක් පුහුණුවීමෙන් මතකය 3 ගුණයකින් වර්ධනය වේ.',
+          ]
+        : [
+            'Tackle your most challenging subjects early in your study block when cognitive focus is peak.',
+            'Apply the 25/5 Pomodoro method to maintain high concentration without burnout.',
+            '48 hours before any contest, shift from learning new theory to timed practice questions.',
+            'Consistent daily 45-minute drills yield 3x better retention than weekend cramming.',
+          ],
     isAiGenerated: false,
+    language: lang,
   };
 }
 

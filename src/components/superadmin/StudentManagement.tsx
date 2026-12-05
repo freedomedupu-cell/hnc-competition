@@ -105,6 +105,8 @@ export const StudentManagement: React.FC = () => {
     adjustStudentPoints,
     language,
   } = useApp();
+  const tr = (ta: string, si: string, en: string) =>
+    language === 'ta' ? ta : language === 'si' ? si : en;
   const [searchTerm, setSearchTerm] = useState('');
   const [gradeFilter, setGradeFilter] = useState('all');
   const [duplicateFilter, setDuplicateFilter] = useState<'all' | 'any_dup' | 'email_dup' | 'phone_dup' | 'identity_dup'>('all');
@@ -196,13 +198,13 @@ export const StudentManagement: React.FC = () => {
   const fillSampleStudentForm = () => {
     const suffix = Math.floor(100 + Math.random() * 900);
     setAddForm({
-      fullName: `Demo Candidate ${suffix}`,
+      fullName: `${tr('மாதிரி மாணவர்', 'නියැදි ශිෂ්‍ය', 'Demo Candidate')} ${suffix}`,
       studentId: `STU-2026-${1000 + suffix}`,
       username: `demo_student_${suffix}`,
       email: `demo.student.${suffix}@example.com`,
       phone: `+94 77 ${Math.floor(100 + Math.random() * 900)} ${Math.floor(1000 + Math.random() * 9000)}`,
       grade: 'Grade 10',
-      school: 'Jaffna Hindu College',
+      school: tr('யாழ்ப்பாணம் இந்துக் கல்லூரி', 'යාපනය හින්දු විද්‍යාලය', 'Jaffna Hindu College'),
       district: 'Jaffna',
       password: `HNC@${suffix}9`,
     });
@@ -221,9 +223,11 @@ export const StudentManagement: React.FC = () => {
 
     if (!fullName || !studentId || username.length < 3 || !email || !school || password.length < 4) {
       setAddStudentError(
-        language === 'ta'
-          ? 'பெயர், மாணவர் எண், பயனர்பெயர் (குறைந்தது 3 எழுத்துகள்), மின்னஞ்சல், பாடசாலை மற்றும் கடவுச்சொல் (குறைந்தது 4 எழுத்துகள்) ஆகியவற்றைச் சரியாக நிரப்பவும்.'
-          : 'Please complete Name, Student ID, Username (min 3 chars), Email, School, and Password (min 4 chars).'
+        tr(
+          'பெயர், மாணவர் எண், பயனர்பெயர் (குறைந்தது 3 எழுத்துகள்), மின்னஞ்சல், பாடசாலை மற்றும் கடவுச்சொல் (குறைந்தது 4 எழுத்துகள்) ஆகியவற்றைச் சரியாக நிரப்பவும்.',
+          'නම, ශිෂ්‍ය අංකය, පරිශීලක නාමය (අවම අකුරු 3), විද්‍යුත් තැපෑල, පාසල සහ මුරපදය (අවම අකුරු 4) නිවැරදිව සම්පූර්ණ කරන්න.',
+          'Please complete Name, Student ID, Username (min 3 chars), Email, School, and Password (min 4 chars).'
+        )
       );
       return;
     }
@@ -244,13 +248,15 @@ export const StudentManagement: React.FC = () => {
       });
       setIsAddModalOpen(false);
       setEditSuccessToast(
-        language === 'ta'
-          ? `"${fullName}" (${studentId}) புதிய மாணவர் வெற்றிகரமாக சேர்க்கப்பட்டார்!`
-          : `Student "${fullName}" (${studentId}) registered successfully!`
+        tr(
+          `"${fullName}" (${studentId}) புதிய மாணவர் வெற்றிகரமாக சேர்க்கப்பட்டார்!`,
+          `"${fullName}" (${studentId}) ශිෂ්‍යයා සාර්ථකව ලියාපදිංචි කරන ලදී!`,
+          `Student "${fullName}" (${studentId}) registered successfully!`
+        )
       );
       setTimeout(() => setEditSuccessToast(null), 4500);
     } catch (err: any) {
-      setAddStudentError(err?.message || 'Failed to add student.');
+      setAddStudentError(err?.message || tr('மாணவரைச் சேர்க்க முடியவில்லை.', 'ශිෂ්‍යයා එක් කිරීමට අසමත් විය.', 'Failed to add student.'));
     } finally {
       setIsCreatingStudent(false);
     }
@@ -268,9 +274,11 @@ export const StudentManagement: React.FC = () => {
   ) => {
     await updateStudentByAdmin(studentUid, updatedData);
     setEditSuccessToast(
-      language === 'ta'
-        ? 'மாணவர் விபரங்கள் வெற்றிகரமாகப் புதுப்பிக்கப்பட்டன!'
-        : 'Student details updated successfully!'
+      tr(
+        'மாணவர் விபரங்கள் வெற்றிகரமாகப் புதுப்பிக்கப்பட்டன!',
+        'ශිෂ්‍ය තොරතුරු සාර්ථකව යාවත්කාලීන කරන ලදී!',
+        'Student details updated successfully!'
+      )
     );
     setTimeout(() => setEditSuccessToast(null), 4000);
 
@@ -310,7 +318,11 @@ export const StudentManagement: React.FC = () => {
     if (!selectedStudent || !newPasswordInput.trim()) return;
     if (newPasswordInput.trim().length < 4) {
       setPasswordChangeToast(
-        language === 'ta' ? 'கடவுச்சொல் குறைந்தது 4 எழுத்துக்கள் இருக்க வேண்டும்.' : 'Password must be at least 4 characters.'
+        tr(
+          'கடவுச்சொல் குறைந்தது 4 எழுத்துக்கள் இருக்க வேண்டும்.',
+          'මුරපදය අවම වශයෙන් අකුරු 4ක් විය යුතුය.',
+          'Password must be at least 4 characters.'
+        )
       );
       return;
     }
@@ -323,15 +335,17 @@ export const StudentManagement: React.FC = () => {
         initialPassword: newPasswordInput.trim(),
       });
       setPasswordChangeToast(
-        language === 'ta'
-          ? 'கடவுச்சொல் வெற்றிகரமாக மாற்றப்பட்டது!'
-          : 'Password updated successfully!'
+        tr(
+          'கடவுச்சொல் வெற்றிகரமாக மாற்றப்பட்டது!',
+          'මුරපදය සාර්ථකව යාවත්කාලීන කරන ලදී!',
+          'Password updated successfully!'
+        )
       );
       setNewPasswordInput('');
       setTimeout(() => setPasswordChangeToast(null), 3500);
     } catch (err: any) {
       console.error('Password change error:', err);
-      setPasswordChangeToast(err.message || 'Failed to update password');
+      setPasswordChangeToast(err.message || tr('கடவுச்சொல்லைப் புதுப்பிக்க முடியவில்லை', 'මුරපදය යාවත්කාලීන කිරීමට අසමත් විය', 'Failed to update password'));
     } finally {
       setIsChangingPassword(false);
     }
@@ -375,21 +389,27 @@ export const StudentManagement: React.FC = () => {
     const rawMsg = err?.message || '';
     const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
     if (code === 'auth/unauthorized-domain' || rawMsg.includes('unauthorized-domain')) {
-      return language === 'ta'
-        ? `இந்த இணைய முகவரி (${currentHost}) Firebase Authorized Domains-இல் சேர்க்கப்படவில்லை. Firebase Console → Authentication → Settings → Authorized domains-இல் "${currentHost}" ஐச் சேர்க்கவும்.`
-        : `Domain "${currentHost}" is not authorized in Firebase Console (Authentication → Settings → Authorized domains). Add "${currentHost}" and retry.`;
+      return tr(
+        `இந்த இணைய முகவரி (${currentHost}) Firebase Authorized Domains-இல் சேர்க்கப்படவில்லை. Firebase Console → Authentication → Settings → Authorized domains-இல் "${currentHost}" ஐச் சேர்க்கவும்.`,
+        `මෙම වෙබ් ලිපිනය (${currentHost}) Firebase Authorized Domains හි එක් කර නැත. Firebase Console → Authentication → Settings → Authorized domains හි "${currentHost}" එක් කර නැවත උත්සාහ කරන්න.`,
+        `Domain "${currentHost}" is not authorized in Firebase Console (Authentication → Settings → Authorized domains). Add "${currentHost}" and retry.`
+      );
     }
     if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-      return language === 'ta'
-        ? 'Google சரிபார்ப்பு ரத்து செய்யப்பட்டது. மாணவரை நீக்க freedomedupu@gmail.com கணக்கில் Google சரிபார்ப்பை முடிக்கவும்.'
-        : 'Google verification popup was closed. Please complete Google Sign-In as freedomedupu@gmail.com to delete student registrations.';
+      return tr(
+        'Google சரிபார்ப்பு ரத்து செய்யப்பட்டது. மாணவரை நீக்க freedomedupu@gmail.com கணக்கில் Google சரிபார்ப்பை முடிக்கவும்.',
+        'Google සත්‍යාපන කවුළුව වසා දමන ලදී. ශිෂ්‍ය ලියාපදිංචි කිරීම් ඉවත් කිරීමට freedomedupu@gmail.com ලෙස Google පුරනය සම්පූර්ණ කරන්න.',
+        'Google verification popup was closed. Please complete Google Sign-In as freedomedupu@gmail.com to delete student registrations.'
+      );
     }
     if (code === 'auth/popup-blocked') {
-      return language === 'ta'
-        ? 'உலாவி popup சாளரத்தைத் தடுத்துள்ளது. Popup-ஐ அனுமதித்து மீண்டும் முயற்சிக்கவும்.'
-        : 'Browser blocked the Google sign-in popup. Allow popups for this site and click Retry.';
+      return tr(
+        'உலாவி popup சாளரத்தைத் தடுத்துள்ளது. Popup-ஐ அனுமதித்து மீண்டும் முயற்சிக்கவும்.',
+        'බ්‍රවුසරය Google පුරන popup කවුළුව අවහිර කර ඇත. මෙම අඩවිය සඳහා popups වලට ඉඩ දී නැවත උත්සාහ කරන්න.',
+        'Browser blocked the Google sign-in popup. Allow popups for this site and click Retry.'
+      );
     }
-    return rawMsg || 'Failed to delete student account.';
+    return rawMsg || tr('மாணவர் கணக்கை நீக்க முடியவில்லை.', 'ශිෂ්‍ය ගිණුම ඉවත් කිරීමට අසමත් විය.', 'Failed to delete student account.');
   };
 
   const handleDeleteStudent = async () => {
@@ -417,9 +437,11 @@ export const StudentManagement: React.FC = () => {
         return next;
       });
       setEditSuccessToast(
-        language === 'ta'
-          ? `"${studentToDelete.name}" பதிவு வெற்றிகரமாக நீக்கப்பட்டது.`
-          : `Removed registration for "${studentToDelete.name}".`
+        tr(
+          `"${studentToDelete.name}" பதிவு வெற்றிகரமாக நீக்கப்பட்டது.`,
+          `"${studentToDelete.name}" ලියාපදිංචිය සාර්ථකව ඉවත් කරන ලදී.`,
+          `Removed registration for "${studentToDelete.name}".`
+        )
       );
       setTimeout(() => setEditSuccessToast(null), 4000);
       setStudentToDelete(null);
@@ -873,16 +895,22 @@ export const StudentManagement: React.FC = () => {
       const res = await deleteDuplicateStudentAccounts(uidsToRemove);
       if (res.deletedCount > 0) {
         setEditSuccessToast(
-          language === 'ta'
-            ? `${res.deletedCount} நகல் மாணவர் பதிவுகள் வெற்றிகரமாக நீக்கப்பட்டன!`
-            : `Successfully removed ${res.deletedCount} duplicate student registration(s)!`
+          tr(
+            `${res.deletedCount} நகல் மாணவர் பதிவுகள் வெற்றிகரமாக நீக்கப்பட்டன!`,
+            `අනුපිටපත් ශිෂ්‍ය ලියාපදිංචි ${res.deletedCount}ක් සාර්ථකව ඉවත් කරන ලදී!`,
+            `Successfully removed ${res.deletedCount} duplicate student registration(s)!`
+          )
         );
         setTimeout(() => setEditSuccessToast(null), 5000);
       }
       if (res.failedCount > 0) {
         const msg =
           res.error ||
-          `Could not remove ${res.failedCount} account(s). Please verify Super Admin permissions.`;
+          tr(
+            `${res.failedCount} கணக்குகளை நீக்க முடியவில்லை. Super Admin அனுமதியைச் சரிபார்க்கவும்.`,
+            `ගිණුම් ${res.failedCount}ක් ඉවත් කළ නොහැකි විය. Super Admin අවසරයන් පරීක්ෂා කරන්න.`,
+            `Could not remove ${res.failedCount} account(s). Please verify Super Admin permissions.`
+          );
         setDeleteErrorToast(msg);
         setDeleteModalError(msg);
       }
@@ -1022,11 +1050,11 @@ export const StudentManagement: React.FC = () => {
             className="text-xs font-bold px-3.5 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white border border-blue-800 flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
           >
             <UserPlus className="w-3.5 h-3.5" />
-            <span>{language === 'ta' ? '+ புதிய மாணவர்' : '+ Add Student'}</span>
+            <span>{tr('+ புதிய மாணவர்', '+ නව ශිෂ්‍යයෙක්', '+ Add Student')}</span>
           </button>
 
           <span className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-50 text-blue-800 border border-blue-200">
-            {language === 'ta' ? 'மொத்த மாணவர்கள்: ' : 'Total Candidates: '}
+            {tr('மொத்த மாணவர்கள்: ', 'මුළු අපේක්ෂකයින්: ', 'Total Candidates: ')}
             <span className="font-bold">{students.length}</span>
           </span>
 
@@ -1041,11 +1069,11 @@ export const StudentManagement: React.FC = () => {
                   : 'bg-rose-50 text-rose-800 border-rose-300 hover:bg-rose-100'
                 : 'bg-slate-50 text-slate-600 border-slate-200'
             }`}
-            title="Toggle duplicate registrations filter"
+            title={tr('நகல் பதிவு வடிகட்டியை மாற்று', 'අනුපිටපත් ලියාපදිංචි පෙරහන මාරු කරන්න', 'Toggle duplicate registrations filter')}
           >
             <AlertTriangle className={`w-3.5 h-3.5 ${duplicateFilter !== 'all' ? 'text-white' : duplicateStudentsCount > 0 ? 'text-rose-600' : 'text-slate-400'}`} />
             <span>
-              {language === 'ta' ? 'நகல் பதிவுகள்: ' : 'Duplicates: '}
+              {tr('நகல் பதிவுகள்: ', 'අනුපිටපත්: ', 'Duplicates: ')}
               <span className="font-extrabold">{duplicateStudentsCount}</span>
             </span>
           </button>
@@ -1060,15 +1088,15 @@ export const StudentManagement: React.FC = () => {
                 ? 'bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 text-white border-rose-700 shadow-sm'
                 : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
             }`}
-            title={
-              language === 'ta'
-                ? 'நகல் மாணவர் பதிவுகளை ஆய்வு செய்து நீக்குக'
-                : 'Review and remove duplicate student registrations'
-            }
+            title={tr(
+              'நகல் மாணவர் பதிவுகளை ஆய்வு செய்து நீக்குக',
+              'අනුපිටපත් ශිෂ්‍ය ලියාපදිංචි සමාලෝචනය කර ඉවත් කරන්න',
+              'Review and remove duplicate student registrations'
+            )}
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>
-              {language === 'ta' ? 'நகல் பதிவுகளை நீக்கு' : 'Remove Duplicates'}
+              {tr('நகல் பதிவுகளை நீக்கு', 'අනුපිටපත් ඉවත් කරන්න', 'Remove Duplicates')}
               {totalExtraDuplicatesCount > 0 ? ` (${totalExtraDuplicatesCount})` : ''}
             </span>
           </button>
@@ -1076,14 +1104,14 @@ export const StudentManagement: React.FC = () => {
           <span className="text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-50 text-amber-900 border border-amber-300 flex items-center gap-1.5 shadow-2xs">
             <Coins className="w-4 h-4 text-amber-500 fill-amber-400" />
             <span>
-              {language === 'ta' ? 'சுழற்சியில் உள்ள புள்ளிகள்: ' : 'Points Circulating: '}
-              <span className="font-extrabold text-amber-800">{totalCirculatingPoints.toLocaleString()} pts</span>
+              {tr('சுழற்சியில் உள்ள புள்ளிகள்: ', 'සංසරණයේ ඇති ලකුණු: ', 'Points Circulating: ')}
+              <span className="font-extrabold text-amber-800">{totalCirculatingPoints.toLocaleString()} {tr('புள்ளிகள்', 'ලකුණු', 'pts')}</span>
             </span>
           </span>
 
           <span className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1">
             <Share2 className="w-3.5 h-3.5 text-emerald-600" />
-            <span>{totalReferralsCount} Referrals</span>
+            <span>{totalReferralsCount} {tr('பரிந்துரைகள்', 'යොමු කිරීම්', 'Referrals')}</span>
           </span>
         </div>
       </div>
@@ -1125,11 +1153,11 @@ export const StudentManagement: React.FC = () => {
           <input
             id="search-student"
             type="text"
-            placeholder={
-              language === 'ta'
-                ? 'மாணவர் பெயர், ஐடி, பாடசாலை அல்லது பரிந்துரைக் குறியீடு...'
-                : 'Search student name, ID, school, or referral code...'
-            }
+            placeholder={tr(
+              'மாணவர் பெயர், ஐடி, பாடசாலை அல்லது பரிந்துரைக் குறியீடு...',
+              'ශිෂ්‍ය නාමය, අංකය, පාසල හෝ යොමු කේතය සොයන්න...',
+              'Search student name, ID, school, or referral code...'
+            )}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600"
@@ -1140,7 +1168,7 @@ export const StudentManagement: React.FC = () => {
           <div className="flex items-center gap-1.5 text-xs text-slate-600">
             <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />
             <span className="text-[11px] font-medium text-slate-500">
-              {language === 'ta' ? 'வரிசைப்படுத்து:' : 'Sort By:'}
+              {tr('வரிசைப்படுத்து:', 'පෙළගස්වන්න:', 'Sort By:')}
             </span>
             <select
               id="sort-student-by"
@@ -1148,32 +1176,32 @@ export const StudentManagement: React.FC = () => {
               onChange={(e) => setSortBy(e.target.value as any)}
               className="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-blue-600"
             >
-              <option value="default">{language === 'ta' ? 'இயல்புநிலை' : 'Default'}</option>
+              <option value="default">{tr('இயல்புநிலை', 'පෙරනිමි', 'Default')}</option>
               <option value="points_desc">
-                🪙 {language === 'ta' ? 'அதிக புள்ளிகள் (Top Earners)' : 'Highest Points (Top Earners)'}
+                🪙 {tr('அதிக புள்ளிகள்', 'වැඩිම ලකුණු', 'Highest Points (Top Earners)')}
               </option>
               <option value="referrals_desc">
-                👥 {language === 'ta' ? 'அதிக பரிந்துரைகள்' : 'Most Referrals'}
+                👥 {tr('அதிக பரிந்துரைகள்', 'වැඩිම යොමු කිරීම්', 'Most Referrals')}
               </option>
               <option value="awards_desc">
-                🏆 {language === 'ta' ? 'அதிக விருதுகள்' : 'Most Honors / Awards'}
+                🏆 {tr('அதிக விருதுகள்', 'වැඩිම සම්මාන', 'Most Honors / Awards')}
               </option>
-              <option value="name">🔤 {language === 'ta' ? 'பெயர் (A-Z)' : 'Name (A-Z)'}</option>
+              <option value="name">🔤 {tr('பெயர் (A-Z)', 'නම (A-Z)', 'Name (A-Z)')}</option>
             </select>
           </div>
 
           <div className="flex items-center gap-1.5">
-            <span className="text-xs text-slate-500 font-medium">Grade:</span>
+            <span className="text-xs text-slate-500 font-medium">{tr('தரம்:', 'ශ්‍රේණිය:', 'Grade:')}</span>
             <select
               id="filter-student-grade"
               value={gradeFilter}
               onChange={(e) => setGradeFilter(e.target.value)}
               className="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
             >
-              <option value="all">All Grades</option>
-              <option value="10">Grade 10</option>
-              <option value="11">Grade 11</option>
-              <option value="12">Grade 12</option>
+              <option value="all">{tr('அனைத்து தரங்கள்', 'සියලුම ශ්‍රේණි', 'All Grades')}</option>
+              <option value="10">{tr('தரம் 10', '10 ශ්‍රේණිය', 'Grade 10')}</option>
+              <option value="11">{tr('தரம் 11', '11 ශ්‍රේණිය', 'Grade 11')}</option>
+              <option value="12">{tr('தரம் 12', '12 ශ්‍රේණිය', 'Grade 12')}</option>
             </select>
           </div>
         </div>
@@ -1184,7 +1212,7 @@ export const StudentManagement: React.FC = () => {
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1 shrink-0">
             <Filter className="w-3.5 h-3.5 text-slate-400" />
-            <span>{language === 'ta' ? 'நகல் வடிகட்டி:' : 'Duplicate Filter:'}</span>
+            <span>{tr('நகல் வடிகட்டி:', 'අනුපිටපත් පෙරහන:', 'Duplicate Filter:')}</span>
           </span>
 
           <div className="inline-flex bg-white p-0.5 rounded-lg border border-slate-200 text-xs shadow-2xs flex-wrap">
@@ -1197,7 +1225,7 @@ export const StudentManagement: React.FC = () => {
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              {language === 'ta' ? 'அனைத்து மாணவர்கள்' : 'All Students'} ({students.length})
+              {tr('அனைத்து மாணவர்கள்', 'සියලුම සිසුන්', 'All Students')} ({students.length})
             </button>
 
             <button
@@ -1212,7 +1240,7 @@ export const StudentManagement: React.FC = () => {
               }`}
             >
               <AlertTriangle className="w-3 h-3" />
-              <span>{language === 'ta' ? 'அனைத்து நகல்கள்' : 'All Duplicates'}</span>
+              <span>{tr('அனைத்து நகல்கள்', 'සියලුම අනුපිටපත්', 'All Duplicates')}</span>
               <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
                 duplicateFilter === 'any_dup' ? 'bg-white/25 text-white' : 'bg-rose-100 text-rose-800'
               }`}>
@@ -1232,7 +1260,7 @@ export const StudentManagement: React.FC = () => {
               }`}
             >
               <Mail className="w-3 h-3" />
-              <span>{language === 'ta' ? 'மின்னஞ்சல் நகல்' : 'Duplicate Emails'}</span>
+              <span>{tr('மின்னஞ்சல் நகல்', 'අනුපිටපත් විද්‍යුත් තැපැල්', 'Duplicate Emails')}</span>
               <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
                 duplicateFilter === 'email_dup' ? 'bg-white/25 text-white' : 'bg-amber-100 text-amber-900'
               }`}>
@@ -1252,7 +1280,7 @@ export const StudentManagement: React.FC = () => {
               }`}
             >
               <Phone className="w-3 h-3" />
-              <span>{language === 'ta' ? 'தொலைபேசி நகல்' : 'Duplicate Phones'}</span>
+              <span>{tr('தொலைபேசி நகல்', 'අනුපිටපත් දුරකථන', 'Duplicate Phones')}</span>
               <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
                 duplicateFilter === 'phone_dup' ? 'bg-white/25 text-white' : 'bg-purple-100 text-purple-900'
               }`}>
@@ -1272,7 +1300,7 @@ export const StudentManagement: React.FC = () => {
               }`}
             >
               <User className="w-3 h-3" />
-              <span>{language === 'ta' ? 'பெயர் & வகுப்பு நகல்' : 'Same Name & Grade'}</span>
+              <span>{tr('பெயர் & வகுப்பு நகல்', 'එකම නම සහ ශ්‍රේණිය', 'Same Name & Grade')}</span>
               <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
                 duplicateFilter === 'identity_dup' ? 'bg-white/25 text-white' : 'bg-indigo-100 text-indigo-900'
               }`}>
@@ -1289,7 +1317,7 @@ export const StudentManagement: React.FC = () => {
               onClick={() => setDuplicateFilter('all')}
               className="text-xs font-semibold text-rose-700 hover:text-rose-900 hover:underline flex items-center gap-1"
             >
-              <span>✕ {language === 'ta' ? 'வடிகட்டியை மீட்டமை' : 'Clear Filter'}</span>
+              <span>✕ {tr('வடிகட்டியை மீட்டமை', 'පෙරහන ඉවත් කරන්න', 'Clear Filter')}</span>
             </button>
           )}
           {totalExtraDuplicatesCount > 0 && (
@@ -1299,7 +1327,7 @@ export const StudentManagement: React.FC = () => {
               className="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-2xs flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              <span>{language === 'ta' ? 'நகல்களை அகற்று' : 'Clean Up Duplicates'} ({totalExtraDuplicatesCount})</span>
+              <span>{tr('நகல்களை அகற்று', 'අනුපිටපත් පිරිසිදු කරන්න', 'Clean Up Duplicates')} ({totalExtraDuplicatesCount})</span>
             </button>
           )}
         </div>
@@ -1312,14 +1340,18 @@ export const StudentManagement: React.FC = () => {
             <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
             <div>
               <span className="font-extrabold text-rose-900 block">
-                {language === 'ta'
-                  ? `நகல் பதிவுகள் வடிகட்டப்பட்டுள்ளன (${filteredStudents.length} மாணவர்கள் கண்டறியப்பட்டனர்)`
-                  : `Duplicate Filter Active (${filteredStudents.length} Candidates Displayed)`}
+                {tr(
+                  `நகல் பதிவுகள் வடிகட்டப்பட்டுள்ளன (${filteredStudents.length} மாணவர்கள் கண்டறியப்பட்டனர்)`,
+                  `අනුපිටපත් පෙරහන සක්‍රීයයි (අපේක්ෂකයින් ${filteredStudents.length}ක් පෙන්වයි)`,
+                  `Duplicate Filter Active (${filteredStudents.length} Candidates Displayed)`
+                )}
               </span>
               <span className="text-[11px] text-rose-800 mt-0.5 block leading-relaxed">
-                {language === 'ta'
-                  ? 'ஒரே மின்னஞ்சல், தொலைபேசி அல்லது பெயர்-வகுப்பைப் பகிர்ந்துகொள்ளும் மாணவர்கள் பக்கத்துப்பக்கமாக தொகுக்கப்பட்டுள்ளனர். தேர்ந்தெடுத்து மொத்தமாகவோ அல்லது ஒவ்வொன்றாகவோ நகல்களை நீக்கலாம்.'
-                  : 'Candidates sharing identical emails, phone numbers, or name & grade are clustered together. Select checkboxes to bulk remove or open the Smart Duplicate Cleanup Tool.'}
+                {tr(
+                  'ஒரே மின்னஞ்சல், தொலைபேசி அல்லது பெயர்-வகுப்பைப் பகிர்ந்துகொள்ளும் மாணவர்கள் பக்கத்துப்பக்கமாக தொகுக்கப்பட்டுள்ளனர். தேர்ந்தெடுத்து மொத்தமாகவோ அல்லது ஒவ்வொன்றாகவோ நகல்களை நீக்கலாம்.',
+                  'එකම විද්‍යුත් තැපෑල, දුරකථන අංකය හෝ නම සහ ශ්‍රේණිය බෙදා ගන්නා අපේක්ෂකයින් එකට පෙන්වා ඇත. තොග වශයෙන් ඉවත් කිරීමට හෝ ස්මාර්ට් මෙවලම භාවිතා කිරීමට තෝරන්න.',
+                  'Candidates sharing identical emails, phone numbers, or name & grade are clustered together. Select checkboxes to bulk remove or open the Smart Duplicate Cleanup Tool.'
+                )}
               </span>
             </div>
           </div>
@@ -1332,7 +1364,7 @@ export const StudentManagement: React.FC = () => {
                 className="px-3 py-1.5 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white rounded-lg shadow-2xs flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                <span>{language === 'ta' ? 'ஸ்மார்ட் நகல் நீக்கம்' : 'Smart Duplicate Remover'}</span>
+                <span>{tr('ஸ்மார்ட் நகல் நீக்கம்', 'ස්මාර්ට් අනුපිටපත් ඉවත්කරණය', 'Smart Duplicate Remover')}</span>
               </button>
             </div>
           )}
@@ -1347,9 +1379,11 @@ export const StudentManagement: React.FC = () => {
               {selectedRowIds.size}
             </span>
             <span className="font-bold">
-              {language === 'ta'
-                ? `${selectedRowIds.size} மாணவர் பதிவுகள் தேர்ந்தெடுக்கப்பட்டுள்ளன`
-                : `${selectedRowIds.size} registration(s) selected`}
+              {tr(
+                `${selectedRowIds.size} மாணவர் பதிவுகள் தேர்ந்தெடுக்கப்பட்டுள்ளன`,
+                `ලියාපදිංචි කිරීම් ${selectedRowIds.size}ක් තෝරා ඇත`,
+                `${selectedRowIds.size} registration(s) selected`
+              )}
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -1358,7 +1392,7 @@ export const StudentManagement: React.FC = () => {
               onClick={() => setSelectedRowIds(new Set())}
               className="px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-lg border border-slate-700 transition-colors cursor-pointer"
             >
-              {language === 'ta' ? 'தேர்வை நீக்கு' : 'Clear Selection'}
+              {tr('தேர்வை நீக்கு', 'තේරීම ඉවත් කරන්න', 'Clear Selection')}
             </button>
             <button
               id="btn-bulk-remove-selected"
@@ -1368,9 +1402,11 @@ export const StudentManagement: React.FC = () => {
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>
-                {language === 'ta'
-                  ? `தேர்ந்தெடுத்தவற்றை நீக்கு (${selectedRowIds.size})`
-                  : `Remove Selected (${selectedRowIds.size})`}
+                {tr(
+                  `தேர்ந்தெடுத்தவற்றை நீக்கு (${selectedRowIds.size})`,
+                  `තෝරාගත් ඒවා ඉවත් කරන්න (${selectedRowIds.size})`,
+                  `Remove Selected (${selectedRowIds.size})`
+                )}
               </span>
             </button>
           </div>
@@ -1400,7 +1436,7 @@ export const StudentManagement: React.FC = () => {
                       });
                     }}
                     className="text-slate-400 hover:text-blue-600 transition-colors flex items-center justify-center cursor-pointer"
-                    title="Select / Deselect all on current page"
+                    title={tr('தற்போதைய பக்கத்தில் அனைத்தையும் தேர்ந்தெடு / நீக்கு', 'වත්මන් පිටුවේ සියල්ල තෝරන්න / ඉවත් කරන්න', 'Select / Deselect all on current page')}
                   >
                     {paginatedStudents.length > 0 && paginatedStudents.every((s) => selectedRowIds.has(s.id)) ? (
                       <CheckSquare className="w-4 h-4 text-blue-600" />
@@ -1409,23 +1445,23 @@ export const StudentManagement: React.FC = () => {
                     )}
                   </button>
                 </th>
-                <th className="px-4 py-3.5">Candidate & ID</th>
-                <th className="px-5 py-3.5">Educational Institution</th>
-                <th className="px-5 py-3.5">Grade Level</th>
+                <th className="px-4 py-3.5">{tr('மாணவர் & அடையாள எண்', 'අපේක්ෂකයා සහ අංකය', 'Candidate & ID')}</th>
+                <th className="px-5 py-3.5">{tr('கல்வி நிறுவனம் / பாடசாலை', 'අධ්‍යාපන ආයතනය', 'Educational Institution')}</th>
+                <th className="px-5 py-3.5">{tr('வகுப்பு / தரம்', 'ශ්‍රේණි මට්ටම', 'Grade Level')}</th>
                 <th className="px-5 py-3.5 text-center">
                   <div className="flex items-center justify-center gap-1">
                     <Coins className="w-3.5 h-3.5 text-amber-500" />
-                    <span>{language === 'ta' ? 'மொத்த புள்ளிகள் & பரிந்துரைகள்' : 'Total Points & Referrals'}</span>
+                    <span>{tr('மொத்த புள்ளிகள் & பரிந்துரைகள்', 'මුළු ලකුණු සහ යොමු කිරීම්', 'Total Points & Referrals')}</span>
                   </div>
                 </th>
                 <th className="px-5 py-3.5 text-center">
-                  {language === 'ta' ? 'பரீட்சைகள் (முடிந்தது/பதிவு)' : 'Exams (Done/Enrolled)'}
+                  {tr('பரீட்சைகள் (முடிந்தது/பதிவு)', 'විභාග (අවසන්/ලියාපදිංචි)', 'Exams (Done/Enrolled)')}
                 </th>
                 <th className="px-5 py-3.5 text-center">
-                  {language === 'ta' ? 'கௌரவங்கள் / பதக்கங்கள்' : 'Honors / Medals'}
+                  {tr('கௌரவங்கள் / பதக்கங்கள்', 'ගෞරව / පදක්කම්', 'Honors / Medals')}
                 </th>
-                <th className="px-5 py-3.5">Status</th>
-                <th className="px-5 py-3.5 text-right">Actions</th>
+                <th className="px-5 py-3.5">{tr('நிலை', 'තත්ත්වය', 'Status')}</th>
+                <th className="px-5 py-3.5 text-right">{tr('செயல்கள்', 'ක්‍රියාමාර්ග', 'Actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -1433,8 +1469,8 @@ export const StudentManagement: React.FC = () => {
                 <tr>
                   <td colSpan={9} className="px-5 py-8 text-center text-slate-400">
                     {duplicateFilter !== 'all'
-                      ? (language === 'ta' ? 'தேர்ந்தெடுக்கப்பட்ட வகைக்குரிய நகல் பதிவுகள் எதுவும் இல்லை.' : 'No duplicate records found for the selected filter.')
-                      : 'No student records match your query.'}
+                      ? tr('தேர்ந்தெடுக்கப்பட்ட வகைக்குரிய நகல் பதிவுகள் எதுவும் இல்லை.', 'තෝරාගත් පෙරහන සඳහා අනුපිටපත් වාර්තා හමු නොවීය.', 'No duplicate records found for the selected filter.')
+                      : tr('உங்கள் தேடலுக்குப் பொருந்தும் மாணவர் பதிவுகள் எதுவும் இல்லை.', 'ඔබගේ සෙවුමට ගැලපෙන ශිෂ්‍ය වාර්තා නොමැත.', 'No student records match your query.')}
                   </td>
                 </tr>
               ) : (
@@ -1488,11 +1524,15 @@ export const StudentManagement: React.FC = () => {
                           </div>
                           <div>
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <p className="font-bold text-slate-900">{safeStr(std.name) || 'Unnamed Student'}</p>
+                              <p className="font-bold text-slate-900">{safeStr(std.name) || tr('பெயரிடப்படாத மாணவர்', 'නමක් නැති ශිෂ්‍යයා', 'Unnamed Student')}</p>
                               {dup.isAnyDup && (
                                 <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase text-rose-700 bg-rose-100/90 px-1.5 py-0.2 rounded border border-rose-300">
                                   <AlertTriangle className="w-2.5 h-2.5 text-rose-600" />
-                                  <span>{dup.isIdentityDup ? 'Same Name & Grade' : 'Duplicate Entry'}</span>
+                                  <span>
+                                    {dup.isIdentityDup
+                                      ? tr('ஒரே பெயர் & வகுப்பு', 'එකම නම සහ ශ්‍රේණිය', 'Same Name & Grade')
+                                      : tr('நகல் பதிவு', 'අනුපිටපත් සටහන', 'Duplicate Entry')}
+                                  </span>
                                 </span>
                               )}
                             </div>
@@ -1506,12 +1546,16 @@ export const StudentManagement: React.FC = () => {
                                 dup.isEmailDup ? (
                                   <span
                                     className="inline-flex items-center gap-1 text-[10px] font-bold text-rose-800 bg-rose-100/90 px-1.5 py-0.5 rounded border border-rose-300 shadow-2xs"
-                                    title={`Duplicate email detected across ${dup.emailClashCount} candidate registrations`}
+                                    title={tr(
+                                      `${dup.emailClashCount} மாணவர் பதிவுகளில் ஒரே மின்னஞ்சல் கண்டறியப்பட்டது`,
+                                      `අපේක්ෂක ලියාපදිංචි කිරීම් ${dup.emailClashCount}ක අනුපිටපත් විද්‍යුත් තැපෑලක් හමු විය`,
+                                      `Duplicate email detected across ${dup.emailClashCount} candidate registrations`
+                                    )}
                                   >
                                     <Mail className="w-3 h-3 text-rose-600 shrink-0" />
                                     <span className="truncate max-w-[150px]">{std.email}</span>
                                     <span className="bg-rose-200 text-rose-950 px-1 rounded text-[9px] font-black">
-                                      {dup.emailClashCount}x Email
+                                      {dup.emailClashCount}x {tr('மின்னஞ்சல்', 'වි.තැපෑල', 'Email')}
                                     </span>
                                   </span>
                                 ) : (
@@ -1526,12 +1570,16 @@ export const StudentManagement: React.FC = () => {
                                 dup.isPhoneDup ? (
                                   <span
                                     className="inline-flex items-center gap-1 text-[10px] font-bold text-purple-900 bg-purple-100/90 px-1.5 py-0.5 rounded border border-purple-300 font-mono shadow-2xs"
-                                    title={`Duplicate phone number detected across ${dup.phoneClashCount} candidate registrations`}
+                                    title={tr(
+                                      `${dup.phoneClashCount} மாணவர் பதிவுகளில் ஒரே தொலைபேசி எண் கண்டறியப்பட்டது`,
+                                      `අපේක්ෂක ලියාපදිංචි කිරීම් ${dup.phoneClashCount}ක අනුපිටපත් දුරකථන අංකයක් හමු විය`,
+                                      `Duplicate phone number detected across ${dup.phoneClashCount} candidate registrations`
+                                    )}
                                   >
                                     <Phone className="w-3 h-3 text-purple-600 shrink-0" />
                                     <span>{std.phone}</span>
                                     <span className="bg-purple-200 text-purple-950 px-1 rounded text-[9px] font-black">
-                                      {dup.phoneClashCount}x Phone
+                                      {dup.phoneClashCount}x {tr('தொலைபேசி', 'දුරකථන', 'Phone')}
                                     </span>
                                   </span>
                                 ) : (
@@ -1545,7 +1593,7 @@ export const StudentManagement: React.FC = () => {
 
                             {std.referralCode && (
                               <span className="text-[10px] font-mono text-amber-700 bg-amber-50/80 px-1.5 py-0.5 rounded border border-amber-200/50 inline-block mt-1">
-                                Ref: {std.referralCode}
+                                {tr('பரிந்துரை:', 'යොමු:', 'Ref:')} {std.referralCode}
                               </span>
                             )}
                           </div>
@@ -1568,12 +1616,12 @@ export const StudentManagement: React.FC = () => {
                         <div className="inline-flex flex-col items-center gap-0.5">
                           <span className="inline-flex items-center gap-1.5 font-black text-amber-800 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-300/80 px-2.5 py-1 rounded-lg text-xs shadow-2xs">
                             <Coins className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />
-                            <span>{points} pts</span>
+                            <span>{points} {tr('புள்ளிகள்', 'ලකුණු', 'pts')}</span>
                           </span>
                           <span className="text-[10px] text-slate-500 flex items-center gap-1 font-medium mt-0.5">
-                            <span className="text-emerald-700 font-semibold">👥 {std.totalReferrals || 0} refs</span>
+                            <span className="text-emerald-700 font-semibold">👥 {std.totalReferrals || 0} {tr('பரிந்துரை', 'යොමු', 'refs')}</span>
                             <span>•</span>
-                            <span className="text-blue-700">🔗 {std.sharesCount || 0} shares</span>
+                            <span className="text-blue-700">🔗 {std.sharesCount || 0} {tr('பகிர்வு', 'බෙදාගැනීම්', 'shares')}</span>
                           </span>
                         </div>
                       </td>
@@ -1596,15 +1644,15 @@ export const StudentManagement: React.FC = () => {
                                 <div className="inline-flex flex-col items-center gap-0.5">
                                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 shadow-2xs">
                                     <CheckCircle className="w-3 h-3 text-emerald-600" />
-                                    <span>{examCount} {language === 'ta' ? 'முடிந்தது' : 'Done'}</span>
+                                    <span>{examCount} {tr('முடிந்தது', 'අවසන්', 'Done')}</span>
                                   </span>
                                   <span className="text-[10px] text-slate-400">
-                                    {std.competitionsEnrolled || 0} {language === 'ta' ? 'பதிவு' : 'enrolled'}
+                                    {std.competitionsEnrolled || 0} {tr('பதிவு', 'ලියාපදිංචි', 'enrolled')}
                                   </span>
                                 </div>
                               ) : (
                                 <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
-                                  {std.competitionsEnrolled || 0} {language === 'ta' ? 'பதிவு' : 'enrolled'}
+                                  {std.competitionsEnrolled || 0} {tr('பதிவு', 'ලියාපදිංචි', 'enrolled')}
                                 </span>
                               )}
                             </td>
@@ -1613,11 +1661,11 @@ export const StudentManagement: React.FC = () => {
                               <div className="inline-flex flex-col items-center gap-0.5">
                                 <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 px-2.5 py-0.5 rounded-full shadow-2xs">
                                   <Trophy className="w-3 h-3 text-amber-600 fill-amber-400" />
-                                  <span>{medalsWon > 0 ? medalsWon : std.awardsCount} {language === 'ta' ? 'விருதுகள்' : 'Honors'}</span>
+                                  <span>{medalsWon > 0 ? medalsWon : std.awardsCount} {tr('விருதுகள்', 'සම්මාන', 'Honors')}</span>
                                 </span>
                                 {examCount > 0 && (
                                   <span className="text-[10px] font-semibold text-blue-700">
-                                    avg {avgPct}%
+                                    {tr('சராசரி', 'සාමාන්‍යය', 'avg')} {avgPct}%
                                   </span>
                                 )}
                               </div>
@@ -1630,14 +1678,14 @@ export const StudentManagement: React.FC = () => {
                         {dup.isAnyDup ? (
                           <span
                             className="inline-flex items-center gap-1 text-[10px] font-bold text-rose-800 bg-rose-100 border border-rose-300 px-2 py-0.5 rounded-full shadow-2xs"
-                            title="Action Needed: Duplicate email or phone"
+                            title={tr('நடவடிக்கை தேவை: நகல் மின்னஞ்சல் அல்லது தொலைபேசி', 'ක්‍රියාමාර්ග අවශ්‍යයි: අනුපිටපත් විද්‍යුත් තැපෑල හෝ දුරකථනය', 'Action Needed: Duplicate email or phone')}
                           >
                             <AlertTriangle className="w-3 h-3 text-rose-600" />
-                            <span>Duplicate</span>
+                            <span>{tr('நகல்', 'අනුපිටපත්', 'Duplicate')}</span>
                           </span>
                         ) : (
                           <Badge variant="emerald" dot>
-                            Verified
+                            {tr('சரிபார்க்கப்பட்டது', 'තහවුරු කරන ලදී', 'Verified')}
                           </Badge>
                         )}
                       </td>
@@ -1654,14 +1702,12 @@ export const StudentManagement: React.FC = () => {
                             }`}
                             title={
                               dup.isAnyDup
-                                ? 'Resolve duplicate email/phone registration'
-                                : language === 'ta'
-                                ? 'மாணவர் விபரங்களைத் திருத்து'
-                                : 'Edit Student Details'
+                                ? tr('நகல் மின்னஞ்சல்/தொலைபேசி பதிவைத் திருத்துக', 'අනුපිටපත් විද්‍යුත් තැපැල්/දුරකථන ලියාපදිංචිය විසඳන්න', 'Resolve duplicate email/phone registration')
+                                : tr('மாணவர் விபரங்களைத் திருத்து', 'ශිෂ්‍ය තොරතුරු සංස්කරණය කරන්න', 'Edit Student Details')
                             }
                           >
                             <Pencil className="w-3.5 h-3.5 text-amber-700" />
-                            <span>{dup.isAnyDup ? (language === 'ta' ? 'நகலைத் திருத்து' : 'Resolve') : (language === 'ta' ? 'திருத்து' : 'Edit')}</span>
+                            <span>{dup.isAnyDup ? tr('நகலைத் திருத்து', 'විසඳන්න', 'Resolve') : tr('திருத்து', 'සංස්කරණය', 'Edit')}</span>
                           </button>
                           <button
                             id={`btn-view-student-${std.id}`}
@@ -1670,16 +1716,16 @@ export const StudentManagement: React.FC = () => {
                               setPointAdjustToast(null);
                             }}
                             className="px-2.5 py-1 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors flex items-center gap-1 border border-blue-200"
-                            title="View Dossier & Manage Points"
+                            title={tr('விபரங்களைப் பார் & புள்ளிகளை நிர்வகி', 'තොරතුරු බලන්න සහ ලකුණු කළමනාකරණය කරන්න', 'View Dossier & Manage Points')}
                           >
                             <Eye className="w-3.5 h-3.5" />
-                            <span>{language === 'ta' ? 'விபரம்' : 'Manage'}</span>
+                            <span>{tr('விபரம்', 'කළමනාකරණය', 'Manage')}</span>
                           </button>
                           <button
                             id={`btn-delete-student-${std.id}`}
                             onClick={() => setStudentToDelete(std)}
                             className="p-1.5 text-red-600 hover:bg-red-50 rounded-md transition-colors"
-                            title={language === 'ta' ? 'மாணவரை நீக்குக' : language === 'si' ? 'ශිෂ්‍යයා ඉවත් කරන්න' : 'Remove Student'}
+                            title={tr('மாணவரை நீக்குக', 'ශිෂ්‍යයා ඉවත් කරන්න', 'Remove Student')}
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -1697,7 +1743,7 @@ export const StudentManagement: React.FC = () => {
         <div className="bg-slate-50 border-t border-slate-200 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
           <div className="flex items-center gap-2 flex-wrap">
             <span>
-              {language === 'ta' ? 'காண்பிக்கப்படுகிறது: ' : 'Showing: '}
+              {tr('காண்பிக்கப்படுகிறது: ', 'පෙන්වන්නේ: ', 'Showing: ')}
               <span className="font-bold text-slate-900">
                 {filteredStudents.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}
               </span>
@@ -1705,18 +1751,18 @@ export const StudentManagement: React.FC = () => {
               <span className="font-bold text-slate-900">
                 {Math.min(currentPage * pageSize, filteredStudents.length)}
               </span>
-              {' of '}
+              {tr(' / ', ' / ', ' of ')}
               <span className="font-bold text-slate-900">{filteredStudents.length}</span>
-              {language === 'ta' ? ' மாணவர்கள்' : ' candidates'}
+              {tr(' மாணவர்கள்', ' අපේක්ෂකයින්', ' candidates')}
             </span>
 
             {filteredStudents.length > 10 && (
               <div className="flex items-center gap-1.5 sm:ml-3 sm:pl-3 sm:border-l sm:border-slate-200">
                 <span className="text-[11px] text-slate-500">
-                  {language === 'ta' ? 'பக்கத்திற்கு:' : 'Per page:'}
+                  {tr('பக்கத்திற்கு:', 'පිටුවකට:', 'Per page:')}
                 </span>
                 <select
-                  aria-label="Candidates per page"
+                  aria-label={tr('பக்கத்திற்கு மாணவர்கள்', 'පිටුවකට අපේක්ෂකයින්', 'Candidates per page')}
                   value={pageSize}
                   onChange={(e) => setPageSize(Number(e.target.value))}
                   className="bg-white border border-slate-200 rounded px-1.5 py-0.5 text-xs text-slate-800 font-medium focus:ring-1 focus:ring-blue-600 focus:outline-none cursor-pointer"
@@ -1738,10 +1784,10 @@ export const StudentManagement: React.FC = () => {
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
                 className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-1 font-semibold text-slate-700 cursor-pointer shadow-2xs"
-                title="Previous Page"
+                title={tr('முந்தைய பக்கம்', 'පෙර පිටුව', 'Previous Page')}
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{language === 'ta' ? 'முந்தைய' : 'Prev'}</span>
+                <span className="hidden sm:inline">{tr('முந்தைய', 'පෙර', 'Prev')}</span>
               </button>
 
               <div className="flex items-center gap-1 px-1">
@@ -1774,9 +1820,9 @@ export const StudentManagement: React.FC = () => {
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
                 className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-1 font-semibold text-slate-700 cursor-pointer shadow-2xs"
-                title="Next Page"
+                title={tr('அடுத்த பக்கம்', 'ඊළඟ පිටුව', 'Next Page')}
               >
-                <span className="hidden sm:inline">{language === 'ta' ? 'அடுத்த' : 'Next'}</span>
+                <span className="hidden sm:inline">{tr('அடுத்த', 'ඊළඟ', 'Next')}</span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -1789,8 +1835,8 @@ export const StudentManagement: React.FC = () => {
         <Modal
           isOpen={!!selectedStudent}
           onClose={() => setSelectedStudent(null)}
-          title={`Candidate Dossier: ${selectedStudent.name}`}
-          subtitle={`Registration Reference: ${selectedStudent.studentId} • Points & Academic Oversight`}
+          title={`${tr('மாணவர் விபரக் கோவை', 'අපේක්ෂක ලිපිගොනුව', 'Candidate Dossier')}: ${selectedStudent.name}`}
+          subtitle={`${tr('பதிவு எண்', 'ලියාපදිංචි අංකය', 'Registration Reference')}: ${selectedStudent.studentId} • ${tr('புள்ளிகள் & கல்வி மேற்பார்வை', 'ලකුණු සහ අධ්‍යයන අධීක්ෂණය', 'Points & Academic Oversight')}`}
         >
           <div className="space-y-5">
             {/* Candidate Summary */}
@@ -1805,16 +1851,16 @@ export const StudentManagement: React.FC = () => {
                       {selectedStudent.name}
                     </h4>
                     <Badge variant="emerald" dot>
-                      Active Candidate
+                      {tr('செயலில் உள்ள மாணவர்', 'සක්‍රීය අපේක්ෂක', 'Active Candidate')}
                     </Badge>
                   </div>
                   <button
                     onClick={() => setStudentToEdit(selectedStudent)}
                     className="px-2.5 py-1 text-xs font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 rounded-lg transition-colors flex items-center gap-1 shadow-2xs"
-                    title="Edit Student Registration & Info"
+                    title={tr('மாணவர் பதிவு & விபரங்களைத் திருத்து', 'ශිෂ්‍ය ලියාපදිංචිය සහ තොරතුරු සංස්කරණය කරන්න', 'Edit Student Registration & Info')}
                   >
                     <Pencil className="w-3.5 h-3.5 text-amber-700" />
-                    <span>{language === 'ta' ? 'விபரங்களைத் திருத்து' : 'Edit Details'}</span>
+                    <span>{tr('விபரங்களைத் திருத்து', 'තොරතුරු සංස්කරණය', 'Edit Details')}</span>
                   </button>
                 </div>
                 <p className="text-xs text-slate-600 flex items-center gap-1.5">
@@ -1822,7 +1868,7 @@ export const StudentManagement: React.FC = () => {
                   {selectedStudent.institution} ({selectedStudent.gradeLevel})
                 </p>
                 <p className="text-xs text-slate-500 italic">
-                  "{selectedStudent.bio || 'Registered academic competitor.'}"
+                  "{selectedStudent.bio || tr('பதிவுசெய்யப்பட்ட கல்விப் போட்டியாளர்.', 'ලියාපදිංචි අධ්‍යයන තරඟකරුවෙකි.', 'Registered academic competitor.')}"
                 </p>
               </div>
             </div>
@@ -1836,13 +1882,13 @@ export const StudentManagement: React.FC = () => {
                   </div>
                   <div>
                     <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 block">
-                      {language === 'ta' ? 'மாணவர் மொத்த வெகுமதி புள்ளிகள்' : 'Candidate Total Reward Points'}
+                      {tr('மாணவர் மொத்த வெகுமதி புள்ளிகள்', 'ශිෂ්‍ය මුළු ත්‍යාග ලකුණු', 'Candidate Total Reward Points')}
                     </span>
                     <div className="flex items-baseline gap-2">
                       <span className="text-2xl font-black text-amber-900">
                         {selectedStudent.referralPoints !== undefined ? selectedStudent.referralPoints : 25}
                       </span>
-                      <span className="text-xs font-bold text-amber-700">Points (புள்ளிகள்)</span>
+                      <span className="text-xs font-bold text-amber-700">{tr('புள்ளிகள்', 'ලකුණු', 'Points')}</span>
                     </div>
                   </div>
                 </div>
@@ -1850,7 +1896,7 @@ export const StudentManagement: React.FC = () => {
                 {/* Referral Code & Copy */}
                 <div className="bg-white px-3 py-2 rounded-xl border border-amber-200 shadow-2xs">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                    {language === 'ta' ? 'பரிந்துரைக் குறியீடு:' : 'Referral Code:'}
+                    {tr('பரிந்துரைக் குறியீடு:', 'යොමු කේතය:', 'Referral Code:')}
                   </span>
                   <div className="flex items-center gap-2 mt-0.5">
                     <span className="font-mono font-bold text-xs text-slate-800">
@@ -1864,7 +1910,7 @@ export const StudentManagement: React.FC = () => {
                         setTimeout(() => setCopiedCode(false), 2000);
                       }}
                       className="p-1 hover:bg-slate-100 rounded text-slate-500 transition-colors"
-                      title="Copy Code"
+                      title={tr('குறியீட்டை நகலெடு', 'කේතය පිටපත් කරන්න', 'Copy Code')}
                     >
                       {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                     </button>
@@ -1876,26 +1922,26 @@ export const StudentManagement: React.FC = () => {
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div className="bg-white/80 p-2.5 rounded-xl border border-amber-200">
                   <span className="text-[10px] text-slate-500 font-medium block">
-                    {language === 'ta' ? 'வெற்றிகரமான பரிந்துரைகள்' : 'Successful Referrals'}
+                    {tr('வெற்றிகரமான பரிந்துரைகள்', 'සාර්ථක යොමු කිරීම්', 'Successful Referrals')}
                   </span>
                   <span className="text-sm font-extrabold text-slate-800">
-                    👥 {selectedStudent.totalReferrals || 0} friends
+                    👥 {selectedStudent.totalReferrals || 0} {tr('நண்பர்கள்', 'මිතුරන්', 'friends')}
                   </span>
                 </div>
                 <div className="bg-white/80 p-2.5 rounded-xl border border-amber-200">
                   <span className="text-[10px] text-slate-500 font-medium block">
-                    {language === 'ta' ? 'பகிர்வு எண்ணிக்கைகள்' : 'Links Shared'}
+                    {tr('பகிர்வு எண்ணிக்கைகள்', 'බෙදාගත් වාර ගණන', 'Links Shared')}
                   </span>
                   <span className="text-sm font-extrabold text-slate-800">
-                    🔗 {selectedStudent.sharesCount || 0} times
+                    🔗 {selectedStudent.sharesCount || 0} {tr('முறை', 'වතාවක්', 'times')}
                   </span>
                 </div>
                 <div className="bg-white/80 p-2.5 rounded-xl border border-amber-200">
                   <span className="text-[10px] text-slate-500 font-medium block">
-                    {language === 'ta' ? 'பரிந்துரைத்தவர்' : 'Referred By'}
+                    {tr('பரிந்துரைத்தவர்', 'යොමු කළ අය', 'Referred By')}
                   </span>
                   <span className="text-xs font-mono font-bold text-slate-700 truncate block">
-                    {selectedStudent.referredBy || (language === 'ta' ? 'நேரடிப் பதிவு' : 'Direct')}
+                    {selectedStudent.referredBy || tr('நேரடிப் பதிவு', 'සෘජු ලියාපදිංචිය', 'Direct')}
                   </span>
                 </div>
               </div>
@@ -1906,7 +1952,7 @@ export const StudentManagement: React.FC = () => {
                   <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                     <span>
-                      {language === 'ta' ? 'நிர்வாக புள்ளி சரிசெய்தல் / போனஸ் புள்ளிகளை வழங்கு' : 'Admin Point Management / Award Bonus Points'}
+                      {tr('நிர்வாக புள்ளி சரிசெய்தல் / போனஸ் புள்ளிகளை வழங்கு', 'පරිපාලක ලකුණු කළමනාකරණය / ප්‍රසාද ලකුණු', 'Admin Point Management / Award Bonus Points')}
                     </span>
                   </span>
                   {pointAdjustToast && (
@@ -1917,48 +1963,48 @@ export const StudentManagement: React.FC = () => {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[11px] text-slate-500 font-medium">Quick Grant:</span>
+                  <span className="text-[11px] text-slate-500 font-medium">{tr('விரைவு வழங்கு:', 'ක්ෂණික ප්‍රදානය:', 'Quick Grant:')}</span>
                   <button
                     disabled={isAdjustingPoints}
                     onClick={() => handleAdjustPoints(selectedStudent.id, 25, 'Quick bonus +25')}
                     className="px-2.5 py-1 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors flex items-center gap-1"
                   >
-                    <Plus className="w-3 h-3" /> 25 pts
+                    <Plus className="w-3 h-3" /> 25 {tr('புள்ளிகள்', 'ලකුණු', 'pts')}
                   </button>
                   <button
                     disabled={isAdjustingPoints}
                     onClick={() => handleAdjustPoints(selectedStudent.id, 50, 'Ambassador reward +50')}
                     className="px-2.5 py-1 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors flex items-center gap-1"
                   >
-                    <Plus className="w-3 h-3" /> 50 pts
+                    <Plus className="w-3 h-3" /> 50 {tr('புள்ளிகள்', 'ලකුණු', 'pts')}
                   </button>
                   <button
                     disabled={isAdjustingPoints}
                     onClick={() => handleAdjustPoints(selectedStudent.id, 100, 'Milestone award +100')}
                     className="px-2.5 py-1 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors flex items-center gap-1"
                   >
-                    <Plus className="w-3 h-3" /> 100 pts
+                    <Plus className="w-3 h-3" /> 100 {tr('புள்ளிகள்', 'ලකුණු', 'pts')}
                   </button>
                   <button
                     disabled={isAdjustingPoints}
                     onClick={() => handleAdjustPoints(selectedStudent.id, -25, 'Point correction -25')}
                     className="px-2.5 py-1 text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition-colors"
                   >
-                    -25 pts
+                    -25 {tr('புள்ளிகள்', 'ලකුණු', 'pts')}
                   </button>
                 </div>
 
                 <div className="flex items-center gap-2 pt-1 border-t border-slate-100">
                   <input
                     type="number"
-                    placeholder="Custom pts (+/-)"
+                    placeholder={tr('தனிப்பயன் (+/-)', 'ලකුණු (+/-)', 'Custom pts (+/-)')}
                     value={customPointsInput}
                     onChange={(e) => setCustomPointsInput(e.target.value)}
                     className="w-32 px-2.5 py-1 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
                   />
                   <input
                     type="text"
-                    placeholder="Reason (optional)"
+                    placeholder={tr('காரணம் (விருப்பம்)', 'හේතුව (විකල්ප)', 'Reason (optional)')}
                     value={pointsReason}
                     onChange={(e) => setPointsReason(e.target.value)}
                     className="flex-1 px-2.5 py-1 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600"
@@ -1973,7 +2019,7 @@ export const StudentManagement: React.FC = () => {
                     }}
                     className="px-3 py-1 text-xs font-bold text-white bg-blue-700 hover:bg-blue-800 disabled:opacity-50 rounded-lg transition-colors"
                   >
-                    Apply
+                    {tr('சேர்க்க', 'යොදන්න', 'Apply')}
                   </button>
                 </div>
               </div>
@@ -1983,7 +2029,7 @@ export const StudentManagement: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div className="p-3 border border-slate-200 rounded-lg space-y-2 bg-white">
                 <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-                  Contact & Accreditation
+                  {tr('தொடர்பு & அங்கீகாரம்', 'සම්බන්ධතා සහ ප්‍රතීතනය', 'Contact & Accreditation')}
                 </span>
                 <div className="flex items-center gap-2 text-slate-700">
                   <Mail className="w-3.5 h-3.5 text-slate-400" />
@@ -1992,34 +2038,34 @@ export const StudentManagement: React.FC = () => {
                 {selectedStudent.username && (
                   <div className="flex items-center gap-2 text-slate-700 font-mono">
                     <span className="text-slate-400">@</span>
-                    <span>Username: {selectedStudent.username}</span>
+                    <span>{tr('பயனர்பெயர்', 'පරිශීලක නාමය', 'Username')}: {selectedStudent.username}</span>
                   </div>
                 )}
                 <div className="flex items-center gap-2 text-slate-700">
                   <Phone className="w-3.5 h-3.5 text-slate-400" />
-                  <span>{selectedStudent.phone || 'Not provided'}</span>
+                  <span>{selectedStudent.phone || tr('வழங்கப்படவில்லை', 'සපයා නැත', 'Not provided')}</span>
                 </div>
                 {selectedStudent.district && (
                   <div className="flex items-center gap-2 text-slate-700">
                     <span className="text-slate-400 font-bold">📍</span>
-                    <span>District: {selectedStudent.district}</span>
+                    <span>{tr('மாவட்டம்', 'දිස්ත්‍රික්කය', 'District')}: {selectedStudent.district}</span>
                   </div>
                 )}
                 {selectedStudent.address && (
                   <div className="flex items-center gap-2 text-slate-700">
                     <span className="text-slate-400 font-bold">🏠</span>
-                    <span>Address: {selectedStudent.address}</span>
+                    <span>{tr('முகவரி', 'ලිපිනය', 'Address')}: {selectedStudent.address}</span>
                   </div>
                 )}
                 {selectedStudent.dateOfBirth && (
                   <div className="flex items-center gap-2 text-slate-700">
                     <span className="text-slate-400 font-bold">🎂</span>
-                    <span>DOB: {selectedStudent.dateOfBirth}</span>
+                    <span>{tr('பிறந்த தேதி', 'උපන් දිනය', 'DOB')}: {selectedStudent.dateOfBirth}</span>
                   </div>
                 )}
                 <div className="flex items-center gap-2 text-slate-700">
                   <User className="w-3.5 h-3.5 text-slate-400" />
-                  <span>Guardian: {selectedStudent.guardianName || 'N/A'}</span>
+                  <span>{tr('பாதுகாவலர்', 'භාරකරු', 'Guardian')}: {selectedStudent.guardianName || '—'}</span>
                 </div>
               </div>
 
@@ -2041,11 +2087,11 @@ export const StudentManagement: React.FC = () => {
                   <div className="p-3 border border-slate-200 rounded-lg space-y-2 bg-white flex flex-col justify-between">
                     <div>
                       <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-2">
-                        {language === 'ta' ? 'தானியங்கி பரீட்சை புள்ளிவிவரங்கள்' : 'Live Academic & Exam Metrics'}
+                        {tr('தானியங்கி பரீட்சை புள்ளிவிவரங்கள்', 'සජීවී අධ්‍යයන සහ විභාග දත්ත', 'Live Academic & Exam Metrics')}
                       </span>
                       <div className="flex justify-between py-1 border-b border-slate-100">
                         <span className="text-slate-500">
-                          {language === 'ta' ? 'செயலில் உள்ள போட்டிகள்:' : 'Enrolled Competitions:'}
+                          {tr('செயலில் உள்ள போட்டிகள்:', 'ලියාපදිංචි තරඟ:', 'Enrolled Competitions:')}
                         </span>
                         <span className="font-bold text-slate-800">
                           {selectedStudent.competitionsEnrolled || 0}
@@ -2053,23 +2099,23 @@ export const StudentManagement: React.FC = () => {
                       </div>
                       <div className="flex justify-between py-1 border-b border-slate-100">
                         <span className="text-slate-500">
-                          {language === 'ta' ? 'முடித்த பரீட்சைகள் (Auto):' : 'Exams Completed (Auto):'}
+                          {tr('முடித்த பரீட்சைகள்:', 'අවසන් කළ විභාග:', 'Exams Completed (Auto):')}
                         </span>
                         <span className="font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
-                          ✓ {dossierExamsCompleted} {language === 'ta' ? 'முடிந்தது' : 'Done'}
+                          ✓ {dossierExamsCompleted} {tr('முடிந்தது', 'අවසන්', 'Done')}
                         </span>
                       </div>
                       <div className="flex justify-between py-1 border-b border-slate-100">
                         <span className="text-slate-500">
-                          {language === 'ta' ? 'பதக்கங்கள் / கௌரவங்கள்:' : 'Olympiad Awards & Medals:'}
+                          {tr('பதக்கங்கள் / கௌரவங்கள்:', 'සම්මාන සහ පදක්කම්:', 'Olympiad Awards & Medals:')}
                         </span>
                         <span className="font-bold text-amber-700">
-                          🏆 {dossierMedals > 0 ? dossierMedals : selectedStudent.awardsCount} Honors
+                          🏆 {dossierMedals > 0 ? dossierMedals : selectedStudent.awardsCount} {tr('விருதுகள்', 'සම්මාන', 'Honors')}
                         </span>
                       </div>
                       <div className="flex justify-between py-1">
                         <span className="text-slate-500">
-                          {language === 'ta' ? 'சராசரி மதிப்பெண்:' : 'Average Score:'}
+                          {tr('சராசரி மதிப்பெண்:', 'සාමාන්‍ය ලකුණු:', 'Average Score:')}
                         </span>
                         <span className="font-bold text-blue-700">
                           {dossierAvgScore}%
@@ -2106,29 +2152,33 @@ export const StudentManagement: React.FC = () => {
                       <div>
                         <h4 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                           <span>
-                            {language === 'ta'
-                              ? 'தானியங்கி பரீட்சை & வினாடி வினா விபரங்கள்'
-                              : 'Auto-Counted Exam & Quiz Submissions'}
+                            {tr(
+                              'தானியங்கி பரீட்சை & வினாடி வினா விபரங்கள்',
+                              'ස්වයංක්‍රීය විභාග සහ ප්‍රශ්නාවලි ඉදිරිපත් කිරීම්',
+                              'Auto-Counted Exam & Quiz Submissions'
+                            )}
                           </span>
                           <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-extrabold">
-                            {totalExamsCount} {language === 'ta' ? 'முடிந்தது' : 'Submitted'}
+                            {totalExamsCount} {tr('முடிந்தது', 'ඉදිරිපත් කළා', 'Submitted')}
                           </span>
                         </h4>
                         <p className="text-[10px] text-slate-500">
-                          {language === 'ta'
-                            ? 'மாணவர் சமர்ப்பித்தவுடன் மதிப்பெண், தரம், சான்றிதழ் மற்றும் தரவரிசை தானாகக் கணக்கிடப்படும்.'
-                            : 'All exams, quiz competitions, marks, rankings, and certificates are automatically logged here.'}
+                          {tr(
+                            'மாணவர் சமர்ப்பித்தவுடன் மதிப்பெண், தரம், சான்றிதழ் மற்றும் தரவரிசை தானாகக் கணக்கிடப்படும்.',
+                            'සියලුම විභාග, තරඟ ප්‍රශ්නාවලි, ලකුණු, ශ්‍රේණිගත කිරීම් සහ සහතික ස්වයංක්‍රීයව මෙහි සටහන් වේ.',
+                            'All exams, quiz competitions, marks, rankings, and certificates are automatically logged here.'
+                          )}
                         </p>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2">
                       <div className="px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-center">
-                        <span className="text-[9px] text-slate-400 uppercase font-bold block">Avg Score</span>
+                        <span className="text-[9px] text-slate-400 uppercase font-bold block">{tr('சராசரி', 'සාමාන්‍යය', 'Avg Score')}</span>
                         <span className="text-xs font-black text-slate-800">{avgScore}%</span>
                       </div>
                       <div className="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-center">
-                        <span className="text-[9px] text-amber-600 uppercase font-bold block">Medals</span>
+                        <span className="text-[9px] text-amber-600 uppercase font-bold block">{tr('பதக்கங்கள்', 'පදක්කම්', 'Medals')}</span>
                         <span className="text-xs font-black text-amber-900">{totalMedalsCount}</span>
                       </div>
                     </div>
@@ -2137,14 +2187,18 @@ export const StudentManagement: React.FC = () => {
                   {totalExamsCount === 0 ? (
                     <div className="p-4 text-center bg-slate-50 border border-dashed border-slate-200 rounded-xl space-y-1">
                       <p className="text-xs font-medium text-slate-600">
-                        {language === 'ta'
-                          ? 'இந்த மாணவர் இன்னும் எந்த பரீட்சையையும் அல்லது வினாடி வினாவையும் முடிக்கவில்லை.'
-                          : 'This candidate has not completed any exams or competition quizzes yet.'}
+                        {tr(
+                          'இந்த மாணவர் இன்னும் எந்த பரீட்சையையும் அல்லது வினாடி வினாவையும் முடிக்கவில்லை.',
+                          'මෙම අපේක්ෂකයා තවමත් කිසිදු විභාගයක් හෝ තරඟ ප්‍රශ්නාවලියක් සම්පූර්ණ කර නැත.',
+                          'This candidate has not completed any exams or competition quizzes yet.'
+                        )}
                       </p>
                       <p className="text-[10px] text-slate-400">
-                        {language === 'ta'
-                          ? 'மாணவர் தனது மாணவர் பக்கத்தில் பரீட்சையை முடித்தவுடன், அனைத்து மதிப்பெண் மற்றும் முடிவுகள் தானாக இங்கே உடனுக்குடன் சேமிக்கப்பட்டு கணக்கிடப்படும்.'
-                          : 'As soon as the student takes an exam or quiz, results are calculated and recorded automatically.'}
+                        {tr(
+                          'மாணவர் தனது மாணவர் பக்கத்தில் பரீட்சையை முடித்தவுடன், அனைத்து மதிப்பெண் மற்றும் முடிவுகள் தானாக இங்கே உடனுக்குடன் சேமிக்கப்பட்டு கணக்கிடப்படும்.',
+                          'ශිෂ්‍යයා විභාගයක් හෝ ප්‍රශ්නාවලියක් කළ වහාම, ප්‍රතිඵල ගණනය කර ස්වයංක්‍රීයව සටහන් වේ.',
+                          'As soon as the student takes an exam or quiz, results are calculated and recorded automatically.'
+                        )}
                       </p>
                     </div>
                   ) : (
@@ -2157,7 +2211,7 @@ export const StudentManagement: React.FC = () => {
                           <div className="space-y-0.5 min-w-0 flex-1">
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span className="font-bold text-slate-900 truncate max-w-[200px]">
-                                {res.competitionTitle || 'Academic Exam'}
+                                {res.competitionTitle || tr('கல்விப் பரீட்சை', 'අධ්‍යයන විභාගය', 'Academic Exam')}
                               </span>
                               {res.award && res.award !== 'Participation' && (
                                 <span className="inline-flex items-center gap-1 text-[10px] font-black px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300">
@@ -2167,13 +2221,13 @@ export const StudentManagement: React.FC = () => {
                               )}
                               {res.rank && (
                                 <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-900">
-                                  Rank #{res.rank}
+                                  {tr('தரவரிசை', 'ශ්‍රේණිය', 'Rank')} #{res.rank}
                                 </span>
                               )}
                             </div>
                             <div className="flex items-center gap-2 text-[10px] text-slate-500">
                               <span>
-                                Score: <b className="text-slate-800">{res.score} / {res.maxScore || res.totalMarks}</b> ({res.percentage}%)
+                                {tr('மதிப்பெண்:', 'ලකුණු:', 'Score:')} <b className="text-slate-800">{res.score} / {res.maxScore || res.totalMarks}</b> ({res.percentage}%)
                               </span>
                               {res.submittedAt && formatDateLabel(res.submittedAt) && (
                                 <>
@@ -2194,7 +2248,11 @@ export const StudentManagement: React.FC = () => {
                                   : 'bg-amber-100 text-amber-800'
                               }`}
                             >
-                              {res.percentage >= 75 ? 'Distinction' : res.percentage >= 50 ? 'Credit' : 'Completed'}
+                              {res.percentage >= 75
+                                ? tr('சிறப்புத் தேர்ச்சி', 'විශිෂ්ට සාමාර්ථය', 'Distinction')
+                                : res.percentage >= 50
+                                ? tr('திறமைத் தேர்ச்சி', 'සම්මාන සාමාර්ථය', 'Credit')
+                                : tr('முடிந்தது', 'සම්පූර්ණයි', 'Completed')}
                             </span>
                             {res.certificateId && (
                               <span className="text-[9px] font-mono text-slate-400 block mt-0.5">
@@ -2216,7 +2274,7 @@ export const StudentManagement: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <Key className="w-4 h-4 text-amber-400" />
                   <span className="text-xs font-bold text-amber-300">
-                    {language === 'ta' ? 'கடவுச்சொல் மீட்டமைப்பு (Password Reset)' : 'Student Password Reset'}
+                    {tr('கடவுச்சொல் மீட்டமைப்பு', 'ශිෂ්‍ය මුරපද යළි පිහිටුවීම', 'Student Password Reset')}
                   </span>
                 </div>
                 {passwordChangeToast && (
@@ -2229,11 +2287,11 @@ export const StudentManagement: React.FC = () => {
               <div className="flex items-center justify-between gap-2 bg-slate-800/80 p-2.5 rounded-xl border border-slate-700">
                 <div>
                   <span className="text-[10px] text-slate-400 block font-semibold">
-                    {language === 'ta' ? 'கடவுச்சொல் நிலை:' : 'Password Security Status:'}
+                    {tr('கடவுச்சொல் நிலை:', 'මුරපද ආරක්ෂක තත්ත්වය:', 'Password Security Status:')}
                   </span>
                   <span className="font-mono text-xs font-bold text-emerald-400 flex items-center gap-1.5 mt-0.5">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>{language === 'ta' ? 'பாதுகாக்கப்பட்டது & மறைக்கப்பட்டது' : 'Encrypted & Protected'}</span>
+                    <span>{tr('பாதுகாக்கப்பட்டது & மறைக்கப்பட்டது', 'සංකේතාංකනය කර ආරක්ෂා කර ඇත', 'Encrypted & Protected')}</span>
                   </span>
                 </div>
               </div>
@@ -2244,7 +2302,7 @@ export const StudentManagement: React.FC = () => {
                   <Lock className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-2.5" />
                   <input
                     type="text"
-                    placeholder={language === 'ta' ? 'புதிய கடவுச்சொல் தட்டச்சு செய்க...' : 'Enter new password for student...'}
+                    placeholder={tr('புதிய கடவுச்சொல் தட்டச்சு செய்க...', 'ශිෂ්‍යයා සඳහා නව මුරපදය ඇතුළත් කරන්න...', 'Enter new password for student...')}
                     value={newPasswordInput}
                     onChange={(e) => setNewPasswordInput(e.target.value)}
                     className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-800 border border-slate-700 text-white rounded-xl placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500 font-mono"
@@ -2259,10 +2317,10 @@ export const StudentManagement: React.FC = () => {
                     setNewPasswordInput(gen);
                   }}
                   className="px-2.5 py-1.5 text-xs font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl transition-colors flex items-center gap-1"
-                  title="Generate Random Password"
+                  title={tr('சீரற்ற கடவுச்சொல்லை உருவாக்கு', 'අහඹු මුරපදයක් සාදන්න', 'Generate Random Password')}
                 >
                   <RotateCcw className="w-3 h-3 text-amber-400" />
-                  <span>Gen</span>
+                  <span>{tr('உருவாக்கு', 'සාදන්න', 'Gen')}</span>
                 </button>
                 <button
                   type="button"
@@ -2270,7 +2328,9 @@ export const StudentManagement: React.FC = () => {
                   onClick={handleUpdateStudentPassword}
                   className="px-3.5 py-1.5 text-xs font-bold text-slate-950 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 rounded-xl transition-all shadow-md disabled:opacity-50"
                 >
-                  {isChangingPassword ? 'Saving...' : (language === 'ta' ? 'மாற்று' : 'Save Password')}
+                  {isChangingPassword
+                    ? tr('சேமிக்கிறது...', 'සුරකිමින්...', 'Saving...')
+                    : tr('மாற்று', 'මුරපදය සුරකින්න', 'Save Password')}
                 </button>
               </div>
             </div>
@@ -2282,7 +2342,7 @@ export const StudentManagement: React.FC = () => {
                 className="px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 border border-red-200 rounded-lg transition-colors flex items-center gap-1.5"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                <span>{language === 'ta' ? 'மாணவரை நீக்குக' : language === 'si' ? 'ශිෂ්‍යයා ඉවත් කරන්න' : 'Remove Student Account'}</span>
+                <span>{tr('மாணவரை நீக்குக', 'ශිෂ්‍ය ගිණුම ඉවත් කරන්න', 'Remove Student Account')}</span>
               </button>
               <div className="flex items-center gap-2">
                 <button
@@ -2290,13 +2350,13 @@ export const StudentManagement: React.FC = () => {
                   className="px-3 py-2 text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-lg transition-colors flex items-center gap-1.5"
                 >
                   <Pencil className="w-3.5 h-3.5 text-amber-700" />
-                  <span>{language === 'ta' ? 'விபரங்களைத் திருத்து (Edit)' : 'Edit Details'}</span>
+                  <span>{tr('விபரங்களைத் திருத்து', 'තොරතුරු සංස්කරණය', 'Edit Details')}</span>
                 </button>
                 <button
                   onClick={() => setSelectedStudent(null)}
                   className="px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors"
                 >
-                  Close Dossier
+                  {tr('மூடு', 'වසන්න', 'Close Dossier')}
                 </button>
               </div>
             </div>
@@ -2347,9 +2407,11 @@ export const StudentManagement: React.FC = () => {
               <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl flex items-start gap-2.5 text-[11px] text-blue-900">
                 <ShieldCheck className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
                 <span>
-                  {language === 'ta'
-                    ? 'பாதுகாப்பு உறுதிப்படுத்தல்: "ஆம், நீக்குக" என்பதை அழுத்தும்போது Super Admin Google கணக்கு (freedomedupu@gmail.com) சரிபார்ப்புக் கேட்கப்படும்.'
-                    : 'Security Check: Clicking Delete will ask you to confirm via Google Sign-In (freedomedupu@gmail.com) once for this session.'}
+                  {tr(
+                    'பாதுகாப்பு உறுதிப்படுத்தல்: "ஆம், நீக்குக" என்பதை அழுத்தும்போது Super Admin Google கணக்கு (freedomedupu@gmail.com) சரிபார்ப்புக் கேட்கப்படும்.',
+                    'ආරක්ෂක පරීක්ෂාව: මකන්න ක්ලික් කිරීමෙන් මෙම සැසිය සඳහා එක් වරක් Google පුරනය (freedomedupu@gmail.com) හරහා තහවුරු කිරීමට අසනු ඇත.',
+                    'Security Check: Clicking Delete will ask you to confirm via Google Sign-In (freedomedupu@gmail.com) once for this session.'
+                  )}
                 </span>
               </div>
             )}
@@ -2370,7 +2432,7 @@ export const StudentManagement: React.FC = () => {
                 }}
                 className="px-4 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
               >
-                {language === 'ta' ? 'ரத்து செய்க' : language === 'si' ? 'අවලංගු කරන්න' : 'Cancel'}
+                {tr('ரத்து செய்க', 'අවලංගු කරන්න', 'Cancel')}
               </button>
               <button
                 id="btn-confirm-delete-student"
@@ -2381,10 +2443,10 @@ export const StudentManagement: React.FC = () => {
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>
                   {isDeleting
-                    ? (language === 'ta' ? 'நீக்கப்படுகிறது...' : language === 'si' ? 'ඉවත් කරමින්...' : 'Deleting...')
+                    ? tr('நீக்கப்படுகிறது...', 'ඉවත් කරමින්...', 'Deleting...')
                     : deleteModalError
-                    ? (language === 'ta' ? 'Google சரிபார்த்து நீக்குக' : 'Verify Google & Retry')
-                    : (language === 'ta' ? 'ஆம், நீக்குக' : language === 'si' ? 'ඔව්, ඉවත් කරන්න' : 'Yes, Remove Candidate')}
+                    ? tr('Google சரிபார்த்து நீக்குக', 'Google සත්‍යාපනය කර නැවත උත්සාහ කරන්න', 'Verify Google & Retry')
+                    : tr('ஆம், நீக்குக', 'ඔව්, ඉවත් කරන්න', 'Yes, Remove Candidate')}
                 </span>
               </button>
             </div>
@@ -2414,25 +2476,29 @@ export const StudentManagement: React.FC = () => {
         <Modal
           isOpen={showBulkDeleteConfirm}
           onClose={() => !isBulkDeleting && setShowBulkDeleteConfirm(false)}
-          title={
-            language === 'ta'
-              ? `தேர்ந்தெடுக்கப்பட்ட ${selectedRowIds.size} பதிவுகளை நீக்குக`
-              : `Remove ${selectedRowIds.size} Selected Registration(s)`
-          }
+          title={tr(
+            `தேர்ந்தெடுக்கப்பட்ட ${selectedRowIds.size} பதிவுகளை நீக்குக`,
+            `තෝරාගත් ලියාපදිංචි කිරීම් ${selectedRowIds.size}ක් ඉවත් කරන්න`,
+            `Remove ${selectedRowIds.size} Selected Registration(s)`
+          )}
         >
           <div className="space-y-4">
             <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl flex items-start gap-3">
               <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
               <div className="space-y-1 text-xs">
                 <p className="font-bold text-rose-950">
-                  {language === 'ta'
-                    ? `தேர்ந்தெடுக்கப்பட்ட ${selectedRowIds.size} மாணவர் பதிவுகளையும் நிரந்தரமாக நீக்க விரும்புகிறீர்களா?`
-                    : `Are you sure you want to permanently remove ${selectedRowIds.size} selected student registration(s)?`}
+                  {tr(
+                    `தேர்ந்தெடுக்கப்பட்ட ${selectedRowIds.size} மாணவர் பதிவுகளையும் நிரந்தரமாக நீக்க விரும்புகிறீர்களா?`,
+                    `තෝරාගත් ශිෂ්‍ය ලියාපදිංචි ${selectedRowIds.size}ක් ස්ථිරවම ඉවත් කිරීමට ඔබට විශ්වාසද?`,
+                    `Are you sure you want to permanently remove ${selectedRowIds.size} selected student registration(s)?`
+                  )}
                 </p>
                 <p className="text-[11px] text-rose-800">
-                  {language === 'ta'
-                    ? 'நீக்கப்படும் கணக்குகளின் தரவுகள், உள்நுழைவு மற்றும் பரீட்சை முயற்சிகள் தரவுத்தளத்திலிருந்து அகற்றப்படும்.'
-                    : 'Selected accounts, login credentials, and related incomplete attempts will be permanently deleted from Firestore.'}
+                  {tr(
+                    'நீக்கப்படும் கணக்குகளின் தரவுகள், உள்நுழைவு மற்றும் பரீட்சை முயற்சிகள் தரவுத்தளத்திலிருந்து அகற்றப்படும்.',
+                    'තෝරාගත් ගිණුම්, පිවිසුම් තොරතුරු සහ අසම්පූර්ණ උත්සාහයන් දත්ත සමුදායෙන් ස්ථිරවම මකා දැමෙනු ඇත.',
+                    'Selected accounts, login credentials, and related incomplete attempts will be permanently deleted from Firestore.'
+                  )}
                 </p>
               </div>
             </div>
@@ -2468,7 +2534,7 @@ export const StudentManagement: React.FC = () => {
                 }}
                 className="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer"
               >
-                {language === 'ta' ? 'ரத்து செய்க' : 'Cancel'}
+                {tr('ரத்து செய்க', 'අවලංගු කරන්න', 'Cancel')}
               </button>
               <button
                 type="button"
@@ -2479,12 +2545,12 @@ export const StudentManagement: React.FC = () => {
                 {isBulkDeleting ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
                 <span>
                   {isBulkDeleting
-                    ? language === 'ta'
-                      ? 'நீக்கப்படுகிறது...'
-                      : 'Removing...'
-                    : language === 'ta'
-                    ? `ஆம், ${selectedRowIds.size} பதிவுகளை நீக்குக`
-                    : `Yes, Remove ${selectedRowIds.size} Account(s)`}
+                    ? tr('நீக்கப்படுகிறது...', 'ඉවත් කරමින්...', 'Removing...')
+                    : tr(
+                        `ஆம், ${selectedRowIds.size} பதிவுகளை நீக்குக`,
+                        `ඔව්, ගිණුම් ${selectedRowIds.size}ක් ඉවත් කරන්න`,
+                        `Yes, Remove ${selectedRowIds.size} Account(s)`
+                      )}
                 </span>
               </button>
             </div>
@@ -2497,16 +2563,16 @@ export const StudentManagement: React.FC = () => {
         <Modal
           isOpen={isDupModalOpen}
           onClose={() => !isBulkDeleting && setIsDupModalOpen(false)}
-          title={
-            language === 'ta'
-              ? 'நகல் பதிவுகள் மேலாளர் & நீக்கம் (Duplicate Registrations Remover)'
-              : 'Duplicate Registrations Manager & Removal Tool'
-          }
-          subtitle={
-            language === 'ta'
-              ? 'ஒரே மின்னஞ்சல், தொலைபேசி அல்லது பெயர்-வகுப்பு கொண்ட கணக்குகளை ஒப்பிட்டு தேவையற்ற நகல்களை நீக்குக'
-              : 'Compare clustered accounts by email, phone, or name & grade and remove duplicate registrations safely'
-          }
+          title={tr(
+            'நகல் பதிவுகள் மேலாளர் & நீக்கம்',
+            'අනුපිටපත් ලියාපදිංචි කළමනාකරු සහ ඉවත්කරණය',
+            'Duplicate Registrations Manager & Removal Tool'
+          )}
+          subtitle={tr(
+            'ஒரே மின்னஞ்சல், தொலைபேசி அல்லது பெயர்-வகுப்பு கொண்ட கணக்குகளை ஒப்பிட்டு தேவையற்ற நகல்களை நீக்குக',
+            'විද්‍යුත් තැපෑල, දුරකථනය හෝ නම සහ ශ්‍රේණිය අනුව ගිණුම් සසඳා අනුපිටපත් ආරක්ෂිතව ඉවත් කරන්න',
+            'Compare clustered accounts by email, phone, or name & grade and remove duplicate registrations safely'
+          )}
           maxWidthClass="max-w-5xl"
         >
           <div className="space-y-4 text-xs">
@@ -2518,9 +2584,9 @@ export const StudentManagement: React.FC = () => {
                 </div>
                 <div>
                   <span className="text-[10px] font-bold uppercase text-slate-500 block">
-                    {language === 'ta' ? 'நகல் தொகுப்புகள்' : 'Duplicate Clusters'}
+                    {tr('நகல் தொகுப்புகள்', 'අනුපිටපත් පොකුරු', 'Duplicate Clusters')}
                   </span>
-                  <span className="text-base font-black text-slate-900">{duplicateGroups.length} Groups</span>
+                  <span className="text-base font-black text-slate-900">{duplicateGroups.length} {tr('தொகுப்புகள்', 'කණ්ඩායම්', 'Groups')}</span>
                 </div>
               </div>
 
@@ -2530,9 +2596,9 @@ export const StudentManagement: React.FC = () => {
                 </div>
                 <div>
                   <span className="text-[10px] font-bold uppercase text-amber-800 block">
-                    {language === 'ta' ? 'கூடுதல் நகல் கணக்குகள்' : 'Extra Registrations'}
+                    {tr('கூடுதல் நகல் கணக்குகள்', 'අමතර ලියාපදිංචි කිරීම්', 'Extra Registrations')}
                   </span>
-                  <span className="text-base font-black text-amber-950">{totalExtraDuplicatesCount} Extra</span>
+                  <span className="text-base font-black text-amber-950">{totalExtraDuplicatesCount} {tr('கூடுதல்', 'අමතර', 'Extra')}</span>
                 </div>
               </div>
 
@@ -2542,9 +2608,9 @@ export const StudentManagement: React.FC = () => {
                 </div>
                 <div>
                   <span className="text-[10px] font-bold uppercase text-rose-800 block">
-                    {language === 'ta' ? 'நீக்கத் தேர்ந்தெடுக்கப்பட்டவை' : 'Marked for Removal'}
+                    {tr('நீக்கத் தேர்ந்தெடுக்கப்பட்டவை', 'ඉවත් කිරීමට ලකුණු කළ', 'Marked for Removal')}
                   </span>
-                  <span className="text-base font-black text-rose-950">{dupRemovalSelectedIds.size} Selected</span>
+                  <span className="text-base font-black text-rose-950">{dupRemovalSelectedIds.size} {tr('தேர்வு', 'තෝරා ඇත', 'Selected')}</span>
                 </div>
               </div>
             </div>
@@ -2553,14 +2619,14 @@ export const StudentManagement: React.FC = () => {
               <div className="p-10 text-center bg-emerald-50/70 border border-emerald-200 rounded-2xl space-y-2">
                 <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
                 <h4 className="text-sm font-bold text-emerald-950">
-                  {language === 'ta'
-                    ? 'நகல் மாணவர் பதிவுகள் எதுவும் இல்லை!'
-                    : 'No Duplicate Registrations Found!'}
+                  {tr('நகல் மாணவர் பதிவுகள் எதுவும் இல்லை!', 'අනුපිටපත් ලියාපදිංචි හමු නොවීය!', 'No Duplicate Registrations Found!')}
                 </h4>
                 <p className="text-xs text-emerald-800 max-w-md mx-auto">
-                  {language === 'ta'
-                    ? 'அனைத்து மாணவர் பதிவுகளும் தனித்துவமான மின்னஞ்சல், தொலைபேசி மற்றும் பெயர்களுடன் சுத்தமாக உள்ளன.'
-                    : 'All registered candidate accounts appear unique across email, phone, name & grade, and Student ID.'}
+                  {tr(
+                    'அனைத்து மாணவர் பதிவுகளும் தனித்துவமான மின்னஞ்சல், தொலைபேசி மற்றும் பெயர்களுடன் சுத்தமாக உள்ளன.',
+                    'ලියාපදිංචි සියලුම අපේක්ෂක ගිණුම් විද්‍යුත් තැපෑල, දුරකථනය, නම සහ ශ්‍රේණිය අනුව අද්විතීය වේ.',
+                    'All registered candidate accounts appear unique across email, phone, name & grade, and Student ID.'
+                  )}
                 </p>
               </div>
             ) : (
@@ -2575,9 +2641,11 @@ export const StudentManagement: React.FC = () => {
                     >
                       <Sparkles className="w-3.5 h-3.5" />
                       <span>
-                        {language === 'ta'
-                          ? 'ஒரே மாணவர் நகல்களை மட்டும் தேர்ந்தெடு'
-                          : 'Auto-Select Exact Duplicates (Same Student)'}
+                        {tr(
+                          'ஒரே மாணவர் நகல்களை மட்டும் தேர்ந்தெடு',
+                          'නිවැරදි අනුපිටපත් ස්වයංක්‍රීයව තෝරන්න (එකම ශිෂ්‍යයා)',
+                          'Auto-Select Exact Duplicates (Same Student)'
+                        )}
                       </span>
                     </button>
                     <button
@@ -2587,9 +2655,11 @@ export const StudentManagement: React.FC = () => {
                     >
                       <CheckSquare className="w-3.5 h-3.5" />
                       <span>
-                        {language === 'ta'
-                          ? 'அனைத்து தொகுப்புகளிலும் 1 பிரதான கணக்கை மட்டும் வைத்து மற்றவற்றைத் தேர்ந்தெடு'
-                          : 'Auto-Select All Extras (Keep 1 Best per Group)'}
+                        {tr(
+                          'அனைத்து தொகுப்புகளிலும் 1 பிரதான கணக்கை மட்டும் வைத்து மற்றவற்றைத் தேர்ந்தெடு',
+                          'සියලු අමතර ගිණුම් ස්වයංක්‍රීයව තෝරන්න (කණ්ඩායමකට 1 හොඳම ගිණුමක් තබන්න)',
+                          'Auto-Select All Extras (Keep 1 Best per Group)'
+                        )}
                       </span>
                     </button>
                     <button
@@ -2600,13 +2670,15 @@ export const StudentManagement: React.FC = () => {
                       }}
                       className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-[11px] cursor-pointer"
                     >
-                      {language === 'ta' ? 'தேர்வை அழி' : 'Clear Selection'}
+                      {tr('தேர்வை அழி', 'තේරීම ඉවත් කරන්න', 'Clear Selection')}
                     </button>
                   </div>
                   <span className="text-[11px] text-slate-500">
-                    {language === 'ta'
-                      ? 'குறிப்பு: சகோதரர்கள் ஒரே பெற்றோர் மின்னஞ்சலைப் பகிரலாம்'
-                      : 'Tip: Siblings may share parent email/phone; verify names before deleting'}
+                    {tr(
+                      'குறிப்பு: சகோதரர்கள் ஒரே பெற்றோர் மின்னஞ்சலைப் பகிரலாம்',
+                      'ඉඟිය: සහෝදර සහෝදරියන් දෙමාපිය විද්‍යුත් තැපෑල/දුරකථනය බෙදා ගත හැක; මකා දැමීමට පෙර නම් පරීක්ෂා කරන්න',
+                      'Tip: Siblings may share parent email/phone; verify names before deleting'
+                    )}
                   </span>
                 </div>
 
@@ -2617,6 +2689,17 @@ export const StudentManagement: React.FC = () => {
                       dupKeepOverrides[grp.groupId] && grp.members.some((m) => m.id === dupKeepOverrides[grp.groupId])
                         ? dupKeepOverrides[grp.groupId]
                         : grp.recommendedKeepId;
+
+                    const translateDupReason = (r: string) => {
+                      if (r === 'Same Name & Grade') return tr('ஒரே பெயர் & வகுப்பு', 'එකම නම සහ ශ්‍රේණිය', 'Same Name & Grade');
+                      if (r === 'Same Name') return tr('ஒரே பெயர்', 'එකම නම', 'Same Name');
+                      if (r === 'Shared Email') return tr('பகிரப்பட்ட மின்னஞ்சல்', 'බෙදාගත් විද්‍යුත් තැපෑල', 'Shared Email');
+                      if (r === 'Shared Phone') return tr('பகிரப்பட்ட தொலைபேசி', 'බෙදාගත් දුරකථනය', 'Shared Phone');
+                      if (r === 'Duplicate Student ID') return tr('நகல் மாணவர் எண்', 'අනුපිටපත් ශිෂ්‍ය අංකය', 'Duplicate Student ID');
+                      if (r === 'Duplicate Username') return tr('நகல் பயனர்பெயர்', 'අනුපිටපත් පරිශීලක නාමය', 'Duplicate Username');
+                      if (r === 'Matching Details') return tr('பொருந்தும் விபரங்கள்', 'ගැලපෙන තොරතුරු', 'Matching Details');
+                      return r;
+                    };
 
                     return (
                       <div
@@ -2645,24 +2728,20 @@ export const StudentManagement: React.FC = () => {
                               }`}
                             >
                               {grp.isLikelySameStudent
-                                ? language === 'ta'
-                                  ? 'ஒரே மாணவர் நகல்'
-                                  : 'Likely Same Student'
-                                : language === 'ta'
-                                ? 'பகிரப்பட்ட தொடர்பு (சகோதரர்களாக இருக்கலாம்)'
-                                : 'Shared Contact (Verify Names)'}
+                                ? tr('ஒரே மாணவர் நகல்', 'එකම ශිෂ්‍යයා විය හැකිය', 'Likely Same Student')
+                                : tr('பகிரப்பட்ட தொடர்பு (சகோதரர்களாக இருக்கலாம்)', 'බෙදාගත් සම්බන්ධතාවය (නම් පරීක්ෂා කරන්න)', 'Shared Contact (Verify Names)')}
                             </span>
                             {grp.reasons.map((reason) => (
                               <span
                                 key={reason}
                                 className="px-2 py-0.5 rounded bg-white/90 border border-slate-200 text-[10px] font-semibold text-slate-700"
                               >
-                                {reason}
+                                {translateDupReason(reason)}
                               </span>
                             ))}
                           </div>
                           <span className="text-[11px] font-bold text-slate-700">
-                            {grp.members.length} Accounts
+                            {grp.members.length} {tr('கணக்குகள்', 'ගිණුම්', 'Accounts')}
                           </span>
                         </div>
 
@@ -2690,16 +2769,16 @@ export const StudentManagement: React.FC = () => {
                                   <div className="min-w-0">
                                     <div className="flex items-center gap-1.5 flex-wrap">
                                       <span className="font-extrabold text-slate-900 text-xs truncate">
-                                        {safeStr(m.name) || 'Unnamed Student'}
+                                        {safeStr(m.name) || tr('பெயரிடப்படாத மாணவர்', 'නමක් නැති ශිෂ්‍යයා', 'Unnamed Student')}
                                       </span>
                                       {isKept && (
                                         <span className="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-black uppercase">
-                                          {language === 'ta' ? 'பிரதான கணக்கு (Keep)' : 'Primary Keep'}
+                                          {tr('பிரதான கணக்கு', 'ප්‍රධාන ගිණුම', 'Primary Keep')}
                                         </span>
                                       )}
                                       {isMarkedRemove && (
                                         <span className="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-black uppercase">
-                                          {language === 'ta' ? 'நீக்கப்படும்' : 'Will Remove'}
+                                          {tr('நீக்கப்படும்', 'ඉවත් කෙරේ', 'Will Remove')}
                                         </span>
                                       )}
                                     </div>
@@ -2717,9 +2796,9 @@ export const StudentManagement: React.FC = () => {
                                         type="button"
                                         onClick={() => handleSetPrimaryKeepForGroup(grp.groupId, m.id)}
                                         className="px-2 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-[10px] border border-emerald-300 cursor-pointer"
-                                        title="Keep this account as Primary"
+                                        title={tr('இதனைப் பிரதான கணக்காக வைத்திரு', 'මෙය ප්‍රධාන ගිණුම ලෙස තබා ගන්න', 'Keep this account as Primary')}
                                       >
-                                        Keep This
+                                        {tr('இதை வைத்திரு', 'මෙය තබන්න', 'Keep This')}
                                       </button>
                                     )}
                                     <button
@@ -2742,12 +2821,12 @@ export const StudentManagement: React.FC = () => {
                                       {isMarkedRemove ? (
                                         <>
                                           <CheckSquare className="w-3 h-3" />
-                                          <span>Selected</span>
+                                          <span>{tr('தேர்ந்தெடுத்தது', 'තෝරා ඇත', 'Selected')}</span>
                                         </>
                                       ) : (
                                         <>
                                           <Square className="w-3 h-3" />
-                                          <span>Remove</span>
+                                          <span>{tr('நீக்கு', 'ඉවත් කරන්න', 'Remove')}</span>
                                         </>
                                       )}
                                     </button>
@@ -2761,10 +2840,10 @@ export const StudentManagement: React.FC = () => {
                                   </div>
                                   <div className="flex items-center gap-1.5 shrink-0">
                                     <span className="px-1.5 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 font-bold">
-                                      {mStats.examCount} Exams
+                                      {mStats.examCount} {tr('பரீட்சைகள்', 'විභාග', 'Exams')}
                                     </span>
                                     <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-bold">
-                                      {mPoints} pts
+                                      {mPoints} {tr('புள்ளிகள்', 'ලකුණු', 'pts')}
                                     </span>
                                     <span className="text-slate-400 font-mono">{formatDateLabel(m.createdAt)}</span>
                                     <button
@@ -2772,7 +2851,7 @@ export const StudentManagement: React.FC = () => {
                                       disabled={isDeleting || isBulkDeleting}
                                       onClick={() => setStudentToDelete(m)}
                                       className="p-1 text-rose-600 hover:bg-rose-100 rounded cursor-pointer"
-                                      title="Delete this single registration immediately"
+                                      title={tr('இந்த ஒற்றைப் பதிவை உடனே நீக்குக', 'මෙම තනි ලියාපදිංචිය වහාම ඉවත් කරන්න', 'Delete this single registration immediately')}
                                     >
                                       <Trash2 className="w-3.5 h-3.5" />
                                     </button>
@@ -2808,7 +2887,7 @@ export const StudentManagement: React.FC = () => {
                 }}
                 className="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer"
               >
-                {language === 'ta' ? 'மூடு' : 'Close'}
+                {tr('மூடு', 'වසන්න', 'Close')}
               </button>
 
               {duplicateGroups.length > 0 && (
@@ -2816,9 +2895,11 @@ export const StudentManagement: React.FC = () => {
                   {dupModalConfirming ? (
                     <div className="flex items-center gap-2 bg-rose-50 border border-rose-300 px-3 py-1.5 rounded-xl">
                       <span className="text-xs font-bold text-rose-900">
-                        {language === 'ta'
-                          ? `${dupRemovalSelectedIds.size} நகல் கணக்குகளை நிரந்தரமாக நீக்கவா?`
-                          : `Permanently delete ${dupRemovalSelectedIds.size} duplicate(s)?`}
+                        {tr(
+                          `${dupRemovalSelectedIds.size} நகல் கணக்குகளை நிரந்தரமாக நீக்கவா?`,
+                          `අනුපිටපත් ${dupRemovalSelectedIds.size}ක් ස්ථිරවම මකන්නද?`,
+                          `Permanently delete ${dupRemovalSelectedIds.size} duplicate(s)?`
+                        )}
                       </span>
                       <button
                         type="button"
@@ -2826,7 +2907,7 @@ export const StudentManagement: React.FC = () => {
                         onClick={() => setDupModalConfirming(false)}
                         className="px-2.5 py-1 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg cursor-pointer"
                       >
-                        Cancel
+                        {tr('ரத்து செய்க', 'අවලංගු කරන්න', 'Cancel')}
                       </button>
                       <button
                         id="btn-confirm-dup-cleanup"
@@ -2842,7 +2923,11 @@ export const StudentManagement: React.FC = () => {
                         ) : (
                           <Trash2 className="w-3.5 h-3.5" />
                         )}
-                        <span>{isBulkDeleting ? 'Removing...' : 'Confirm Remove'}</span>
+                        <span>
+                          {isBulkDeleting
+                            ? tr('நீக்கப்படுகிறது...', 'ඉවත් කරමින්...', 'Removing...')
+                            : tr('நீக்குவதை உறுதிப்படுத்து', 'ඉවත් කිරීම තහවුරු කරන්න', 'Confirm Remove')}
+                        </span>
                       </button>
                     </div>
                   ) : (
@@ -2855,9 +2940,11 @@ export const StudentManagement: React.FC = () => {
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>
-                        {language === 'ta'
-                          ? `தேர்ந்தெடுக்கப்பட்ட நகல்களை நீக்கு (${dupRemovalSelectedIds.size})`
-                          : `Remove Selected Duplicates (${dupRemovalSelectedIds.size})`}
+                        {tr(
+                          `தேர்ந்தெடுக்கப்பட்ட நகல்களை நீக்கு (${dupRemovalSelectedIds.size})`,
+                          `තෝරාගත් අනුපිටපත් ඉවත් කරන්න (${dupRemovalSelectedIds.size})`,
+                          `Remove Selected Duplicates (${dupRemovalSelectedIds.size})`
+                        )}
                       </span>
                     </button>
                   )}
@@ -2873,23 +2960,25 @@ export const StudentManagement: React.FC = () => {
         <Modal
           isOpen={isAddModalOpen}
           onClose={() => !isCreatingStudent && setIsAddModalOpen(false)}
-          title={
-            language === 'ta'
-              ? 'புதிய மாணவரைச் சேர்க்க (Add Student)'
-              : 'Register New Student Candidate'
-          }
-          subtitle={
-            language === 'ta'
-              ? 'மாணவர் விபரங்களை நேரடியாகத் தரவுத்தளத்தில் பதிவு செய்க'
-              : 'Create a student account directly in Firestore without leaving Super Admin'
-          }
+          title={tr(
+            'புதிய மாணவரைச் சேர்க்க',
+            'නව ශිෂ්‍ය අපේක්ෂකයෙකු ලියාපදිංචි කරන්න',
+            'Register New Student Candidate'
+          )}
+          subtitle={tr(
+            'மாணவர் விபரங்களை நேரடியாகத் தரவுத்தளத்தில் பதிவு செய்க',
+            'Super Admin පුවරුවෙන් පිටව නොගොස් Firestore හි සෘජුවම ශිෂ්‍ය ගිණුමක් සාදන්න',
+            'Create a student account directly in Firestore without leaving Super Admin'
+          )}
         >
           <form onSubmit={handleCreateStudent} className="space-y-4 text-xs">
             <div className="flex items-center justify-between gap-2 p-2.5 bg-blue-50 border border-blue-200 rounded-xl">
               <span className="text-[11px] text-blue-900 font-medium">
-                {language === 'ta'
-                  ? 'சோதனைக்காக விரைவாக மாதிரி மாணவர் விபரங்களை நிரப்ப வேண்டுமா?'
-                  : 'Need a quick test/demo candidate entry?'}
+                {tr(
+                  'சோதனைக்காக விரைவாக மாதிரி மாணவர் விபரங்களை நிரப்ப வேண்டுமா?',
+                  'ඉක්මන් පරීක්ෂණ / නියැදි ශිෂ්‍ය තොරතුරු අවශ්‍යද?',
+                  'Need a quick test/demo candidate entry?'
+                )}
               </span>
               <button
                 type="button"
@@ -2897,7 +2986,7 @@ export const StudentManagement: React.FC = () => {
                 className="px-2.5 py-1 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-bold text-[11px] shrink-0 flex items-center gap-1 cursor-pointer"
               >
                 <Sparkles className="w-3 h-3" />
-                <span>{language === 'ta' ? 'சோதனை விபரம் நிரப்பு' : 'Fill Sample Student'}</span>
+                <span>{tr('சோதனை விபரம் நிரப்பு', 'නියැදි ශිෂ්‍යයා පුරවන්න', 'Fill Sample Student')}</span>
               </button>
             </div>
 
@@ -2911,20 +3000,20 @@ export const StudentManagement: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="sm:col-span-2">
                 <label className="block font-bold text-slate-700 mb-1">
-                  {language === 'ta' ? 'முழுப் பெயர் *' : 'Full Name *'}
+                  {tr('முழுப் பெயர் *', 'සම්පූර්ණ නම *', 'Full Name *')}
                 </label>
                 <input
                   type="text"
                   required
                   value={addForm.fullName}
                   onChange={(e) => setAddForm({ ...addForm, fullName: e.target.value })}
-                  placeholder="e.g. Kavinraj S."
+                  placeholder={tr('உ-ம்: கவின்ராஜ் ச.', 'උදා: කවින්රාජ් එස්.', 'e.g. Kavinraj S.')}
                   className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Student ID *</label>
+                <label className="block font-bold text-slate-700 mb-1">{tr('மாணவர் அடையாள எண் *', 'ශිෂ්‍ය හැඳුනුම්පත් අංකය *', 'Student ID *')}</label>
                 <input
                   type="text"
                   required
@@ -2935,19 +3024,19 @@ export const StudentManagement: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Username *</label>
+                <label className="block font-bold text-slate-700 mb-1">{tr('பயனர்பெயர் *', 'පරිශීලක නාමය *', 'Username *')}</label>
                 <input
                   type="text"
                   required
                   value={addForm.username}
                   onChange={(e) => setAddForm({ ...addForm, username: e.target.value })}
-                  placeholder="e.g. kavin_2026"
+                  placeholder={tr('உ-ம்: kavin_2026', 'උදා: kavin_2026', 'e.g. kavin_2026')}
                   className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg font-mono focus:outline-none focus:ring-2 focus:ring-blue-600"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Email *</label>
+                <label className="block font-bold text-slate-700 mb-1">{tr('மின்னஞ்சல் *', 'විද්‍යුත් තැපෑල *', 'Email *')}</label>
                 <input
                   type="email"
                   required
@@ -2959,7 +3048,7 @@ export const StudentManagement: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Phone</label>
+                <label className="block font-bold text-slate-700 mb-1">{tr('தொலைபேசி எண்', 'දුරකථන අංකය', 'Phone')}</label>
                 <input
                   type="text"
                   value={addForm.phone}
@@ -2970,7 +3059,7 @@ export const StudentManagement: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Grade *</label>
+                <label className="block font-bold text-slate-700 mb-1">{tr('தரம் / வகுப்பு *', 'ශ්‍රේණිය *', 'Grade *')}</label>
                 <select
                   value={addForm.grade}
                   onChange={(e) => setAddForm({ ...addForm, grade: e.target.value })}
@@ -2985,7 +3074,7 @@ export const StudentManagement: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">District *</label>
+                <label className="block font-bold text-slate-700 mb-1">{tr('மாவட்டம் *', 'දිස්ත්‍රික්කය *', 'District *')}</label>
                 <select
                   value={addForm.district}
                   onChange={(e) => setAddForm({ ...addForm, district: e.target.value })}
@@ -3000,19 +3089,19 @@ export const StudentManagement: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">School / Institution *</label>
+                <label className="block font-bold text-slate-700 mb-1">{tr('பாடசாலை / கல்வி நிறுவனம் *', 'පාසල / ආයතනය *', 'School / Institution *')}</label>
                 <input
                   type="text"
                   required
                   value={addForm.school}
                   onChange={(e) => setAddForm({ ...addForm, school: e.target.value })}
-                  placeholder="e.g. Jaffna Hindu College"
+                  placeholder={tr('உ-ம்: யாழ்ப்பாணம் இந்துக் கல்லூரி', 'උදා: යාපනය හින්දු විද්‍යාලය', 'e.g. Jaffna Hindu College')}
                   className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Initial Password *</label>
+                <label className="block font-bold text-slate-700 mb-1">{tr('ஆரம்பக் கடவுச்சொல் *', 'ආරම්භක මුරපදය *', 'Initial Password *')}</label>
                 <input
                   type="text"
                   required
@@ -3030,7 +3119,7 @@ export const StudentManagement: React.FC = () => {
                 onClick={() => setIsAddModalOpen(false)}
                 className="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer"
               >
-                {language === 'ta' ? 'ரத்து செய்க' : 'Cancel'}
+                {tr('ரத்து செய்க', 'අවලංගු කරන්න', 'Cancel')}
               </button>
               <button
                 id="btn-submit-add-student"
@@ -3041,12 +3130,8 @@ export const StudentManagement: React.FC = () => {
                 <UserPlus className="w-3.5 h-3.5" />
                 <span>
                   {isCreatingStudent
-                    ? language === 'ta'
-                      ? 'சேர்க்கப்படுகிறது...'
-                      : 'Adding...'
-                    : language === 'ta'
-                    ? 'மாணவரைச் சேர்க்க'
-                    : 'Register Student'}
+                    ? tr('சேர்க்கப்படுகிறது...', 'එක් කරමින්...', 'Adding...')
+                    : tr('மாணவரைச் சேர்க்க', 'ශිෂ්‍යයා ලියාපදිංචි කරන්න', 'Register Student')}
                 </span>
               </button>
             </div>

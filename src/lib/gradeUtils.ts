@@ -25,7 +25,8 @@ export function extractGradeNumbers(gradeStr?: string): number[] {
     normalized.includes('open') ||
     normalized.includes('all') ||
     normalized.includes('general') ||
-    normalized.includes('அனைத்து')
+    normalized.includes('அனைத்து') ||
+    normalized.includes('සියලු')
   ) {
     return [];
   }
@@ -77,6 +78,7 @@ export function isGradeEligible(
     compNorm.includes('all') ||
     compNorm.includes('general') ||
     compNorm.includes('அனைத்து') ||
+    compNorm.includes('සියලු') ||
     compNorm === 'open (all grades)' ||
     compNorm === 'all grades' ||
     compNorm === '';
@@ -98,35 +100,51 @@ export function isGradeEligible(
   if (
     compNorm.includes('after school') ||
     compNorm.includes('teaching') ||
+    compNorm.includes('ஆசிரியர்') ||
+    compNorm.includes('ගුරු') ||
     compNorm.includes('gs') ||
     compNorm.includes('gramasewaka') ||
+    compNorm.includes('கிராம உத்தியோகத்தர்') ||
+    compNorm.includes('ග්‍රාම') ||
     compNorm.includes('ma') ||
     compNorm.includes('management assistant') ||
+    compNorm.includes('மேலாண்மை') ||
+    compNorm.includes('முகாமைத்துவ') ||
+    compNorm.includes('කළමනාකරණ') ||
     compNorm.includes('sleas') ||
     compNorm.includes('slas') ||
     compNorm.includes('competitive') ||
-    compNorm.includes('போட்டி')
+    compNorm.includes('போட்டி') ||
+    compNorm.includes('තරඟ')
   ) {
     if (
       stuNorm.includes('after school') ||
       stuNorm.includes('teaching') ||
+      stuNorm.includes('ஆசிரியர்') ||
+      stuNorm.includes('ගුරු') ||
       stuNorm.includes('gs') ||
       stuNorm.includes('gramasewaka') ||
+      stuNorm.includes('கிராம உத்தியோகத்தர்') ||
+      stuNorm.includes('ග්‍රාම') ||
       stuNorm.includes('ma') ||
       stuNorm.includes('management assistant') ||
+      stuNorm.includes('மேலாண்மை') ||
+      stuNorm.includes('முகாமைத்துவ') ||
+      stuNorm.includes('කළමනාකරණ') ||
       stuNorm.includes('sleas') ||
       stuNorm.includes('slas') ||
       stuNorm.includes('competitive') ||
-      stuNorm.includes('போட்டி')
+      stuNorm.includes('போட்டி') ||
+      stuNorm.includes('තරඟ')
     ) {
       // Check for specific sub-matches or overlapping terms
-      if (compNorm.includes('teaching') && stuNorm.includes('teaching')) return true;
-      if ((compNorm.includes('gs') || compNorm.includes('gramasewaka')) && (stuNorm.includes('gs') || stuNorm.includes('gramasewaka'))) return true;
-      if ((compNorm.includes('ma') || compNorm.includes('management assistant')) && (stuNorm.includes('ma') || stuNorm.includes('management assistant'))) return true;
+      if ((compNorm.includes('teaching') || compNorm.includes('ஆசிரியர்') || compNorm.includes('ගුරු')) && (stuNorm.includes('teaching') || stuNorm.includes('ஆசிரியர்') || stuNorm.includes('ගුරු'))) return true;
+      if ((compNorm.includes('gs') || compNorm.includes('gramasewaka') || compNorm.includes('ග්‍රාම')) && (stuNorm.includes('gs') || stuNorm.includes('gramasewaka') || stuNorm.includes('ග්‍රාම'))) return true;
+      if ((compNorm.includes('ma') || compNorm.includes('management assistant') || compNorm.includes('කළමනාකරණ')) && (stuNorm.includes('ma') || stuNorm.includes('management assistant') || stuNorm.includes('කළමනාකරණ'))) return true;
       if (compNorm.includes('sleas') && stuNorm.includes('sleas')) return true;
       if (compNorm.includes('slas') && stuNorm.includes('slas')) return true;
       if (compNorm.includes('after school') && stuNorm.includes('after school')) return true;
-      if (compNorm.includes('competitive') && stuNorm.includes('competitive')) return true;
+      if ((compNorm.includes('competitive') || compNorm.includes('போட்டி') || compNorm.includes('තරඟ')) && (stuNorm.includes('competitive') || stuNorm.includes('போட்டி') || stuNorm.includes('තරඟ'))) return true;
     }
   }
 
@@ -196,6 +214,7 @@ export interface StudentCurriculumPath {
   grades: number[];
   gradeRangeLabelTa: string;
   gradeRangeLabelEn: string;
+  gradeRangeLabelSi: string;
   icon: string;
   badgeColor: string;
   cardGradient: string;
@@ -203,8 +222,10 @@ export interface StudentCurriculumPath {
   curriculumStandard: string;
   coreSubjectsTa: string[];
   coreSubjectsEn: string[];
+  coreSubjectsSi: string[];
   descriptionTa: string;
   descriptionEn: string;
+  descriptionSi: string;
 }
 
 export const CURRICULUM_PATHS_REGISTRY: Record<CurriculumPathId, StudentCurriculumPath> = {
@@ -219,6 +240,7 @@ export const CURRICULUM_PATHS_REGISTRY: Record<CurriculumPathId, StudentCurricul
     grades: [1, 2],
     gradeRangeLabelTa: 'தரம் 1 முதல் 2 வரை',
     gradeRangeLabelEn: 'Grades 1 to 2',
+    gradeRangeLabelSi: '1 සිට 2 ශ්‍රේණිය දක්වා',
     icon: '🌱',
     badgeColor: 'bg-emerald-600 text-white border-emerald-400',
     cardGradient: 'from-emerald-950 via-teal-900 to-slate-900',
@@ -226,8 +248,10 @@ export const CURRICULUM_PATHS_REGISTRY: Record<CurriculumPathId, StudentCurricul
     curriculumStandard: 'National Institute of Education (NIE) / e-Thaksalawa Early Primary Activity-Based Curriculum (2026 Reforms Active)',
     coreSubjectsTa: ['ஆரம்பக் கணிதம்', 'சுற்றாடல்சார் செயற்பாடுகள் (ERA)', 'தமிழ் மொழி', 'ஆங்கிலம்'],
     coreSubjectsEn: ['Early Mathematics', 'Environmental Studies (ERA)', 'Language', 'Basic English'],
+    coreSubjectsSi: ['මූලික ගණිතය', 'පරිසරය ආශ්‍රිත ක්‍රියාකාරකම් (ERA)', 'සිංහල භාෂාව', 'මූලික ඉංග්‍රීසි'],
     descriptionTa: 'எளிய ஒற்றை இலக்க கூட்டல்/கழித்தல், வண்ணப் புதிர்கள் மற்றும் ஆரம்ப மொழிப் பயிற்சிகள் கொண்ட தனித்துவ பாடத்திட்டப் பாதை.',
     descriptionEn: 'Single-digit arithmetic, basic foundational visual logic & play-based early primary learning.',
+    descriptionSi: 'තනි ඉලක්කම් එකතු කිරීම/අඩු කිරීම, මූලික දෘශ්‍ය තර්කනය සහ ක්‍රියාකාරකම් පදනම් කරගත් මූලික ප්‍රාථමික ඉගෙනුම.',
   },
   primary_late: {
     id: 'primary_late',
@@ -240,6 +264,7 @@ export const CURRICULUM_PATHS_REGISTRY: Record<CurriculumPathId, StudentCurricul
     grades: [3, 4, 5],
     gradeRangeLabelTa: 'தரம் 3 முதல் 5 வரை',
     gradeRangeLabelEn: 'Grades 3 to 5',
+    gradeRangeLabelSi: '3 සිට 5 ශ්‍රේණිය දක්වා',
     icon: '🌿',
     badgeColor: 'bg-teal-600 text-white border-teal-400',
     cardGradient: 'from-teal-950 via-emerald-900 to-slate-900',
@@ -247,8 +272,10 @@ export const CURRICULUM_PATHS_REGISTRY: Record<CurriculumPathId, StudentCurricul
     curriculumStandard: 'Department of Examinations Sri Lanka Grade 5 Scholarship Examination Standards',
     coreSubjectsTa: ['புலமைப்பரிசில் நுண்ணறிவு (Scholarship IQ)', 'கணிதம்', 'மொழித்திறன்', 'சுற்றாடல்'],
     coreSubjectsEn: ['Scholarship IQ & Logic', 'Primary Mathematics', 'First Language', 'Environmental Studies'],
+    coreSubjectsSi: ['ශිෂ්‍යත්ව බුද්ධි පරීක්ෂණය (IQ)', 'ප්‍රාථමික ගණිතය', 'පළමු බස', 'පරිසරය'],
     descriptionTa: 'இலங்கை பரீட்சைத் திணைக்கள தரம் 5 புலமைப்பரிசில் பரீட்சைக்கான மாதிரி வினாக்கள், வாய்ப்பாடுகள் மற்றும் நுண்ணறிவுப் பயிற்சிகள்.',
     descriptionEn: 'Double-digit arithmetic, multiplication tables, visual aptitude & official Sri Lankan Grade 5 Scholarship prep.',
+    descriptionSi: 'ශ්‍රී ලංකා විභාග දෙපාර්තමේන්තුවේ 5 ශ්‍රේණිය ශිෂ්‍යත්ව විභාගය සඳහා ආදර්ශ ප්‍රශ්න, ගුණ කිරීමේ වගු සහ බුද්ධි පරීක්ෂණ අභ්‍යාස.',
   },
   junior: {
     id: 'junior',
@@ -261,6 +288,7 @@ export const CURRICULUM_PATHS_REGISTRY: Record<CurriculumPathId, StudentCurricul
     grades: [6, 7, 8, 9],
     gradeRangeLabelTa: 'தரம் 6 முதல் 9 வரை',
     gradeRangeLabelEn: 'Grades 6 to 9',
+    gradeRangeLabelSi: '6 සිට 9 ශ්‍රේණිය දක්වා',
     icon: '📘',
     badgeColor: 'bg-blue-600 text-white border-blue-400',
     cardGradient: 'from-blue-950 via-indigo-900 to-slate-900',
@@ -268,8 +296,10 @@ export const CURRICULUM_PATHS_REGISTRY: Record<CurriculumPathId, StudentCurricul
     curriculumStandard: 'NIE Junior Secondary Modular Curriculum Framework (2026 Modular Reform Aligned)',
     coreSubjectsTa: ['கணிதம்', 'விஞ்ஞானம்', 'வரலாறு', 'ICT & தொழில்நுட்பம்', 'தமிழ்/சிங்களம்', 'ஆங்கிலம்'],
     coreSubjectsEn: ['Mathematics', 'Science', 'History', 'Information Technology', 'Language', 'English'],
+    coreSubjectsSi: ['ගණිතය', 'විද්‍යාව', 'ඉතිහාසය', 'තොරතුරු තාක්ෂණය (ICT)', 'සිංහල/දෙමළ', 'ඉංග්‍රීසි'],
     descriptionTa: 'அடிப்படை இயற்கணிதம், இருபடி எண்கள், விஞ்ஞான வினாக்கள் மற்றும் ஜூனியர் ஒலிம்பியாட் பாடத்திட்டப் பாதை.',
     descriptionEn: 'Squares, division, rapid order of operations, junior science & modular secondary education.',
+    descriptionSi: 'වර්ග සංඛ්‍යා, බෙදීම, වේගවත් ගණිත කර්ම, කනිෂ්ඨ විද්‍යාව සහ මොඩියුලර් ද්විතීයික අධ්‍යාපන මාවත.',
   },
   senior: {
     id: 'senior',
@@ -282,6 +312,7 @@ export const CURRICULUM_PATHS_REGISTRY: Record<CurriculumPathId, StudentCurricul
     grades: [10, 11],
     gradeRangeLabelTa: 'தரம் 10 முதல் 11 வரை (O/L)',
     gradeRangeLabelEn: 'Grades 10 to 11 (O/L)',
+    gradeRangeLabelSi: '10 සිට 11 ශ්‍රේණිය දක්වා (සා/පෙ)',
     icon: '🎓',
     badgeColor: 'bg-indigo-600 text-white border-indigo-400',
     cardGradient: 'from-indigo-950 via-purple-900 to-slate-900',
@@ -289,8 +320,10 @@ export const CURRICULUM_PATHS_REGISTRY: Record<CurriculumPathId, StudentCurricul
     curriculumStandard: 'Sri Lanka Department of Examinations National G.C.E. O/L Examination Standard',
     coreSubjectsTa: ['O/L கணிதம்', 'விஞ்ஞானம்', 'வரலாறு', 'வணிகம் / ICT', 'முதல் மொழி', 'ஆங்கிலம்'],
     coreSubjectsEn: ['O/L Mathematics', 'Science', 'History', 'Commerce / ICT', 'First Language', 'English'],
+    coreSubjectsSi: ['සා/පෙ ගණිතය', 'විද්‍යාව', 'ඉතිහාසය', 'වාණිජ්‍යය / ICT', 'පළමු බස', 'ඉංග්‍රීසි'],
     descriptionTa: 'இலங்கை க.பொ.த சாதாரண தரப் பரீட்சைக்கான பிரத்தியேக தேசிய மாதிரிப் பரீட்சைகள், வர்க்கமூலம், சதவீதங்கள் மற்றும் தர்க்க சிந்தனை.',
     descriptionEn: 'Square roots, percentages, fast mental algebra, national past paper questions & O/L logic.',
+    descriptionSi: 'වර්ගමූල, ප්‍රතිශත, වේගවත් වීජ ගණිතය, ජාතික පසුගිය විභාග ප්‍රශ්න සහ අ.පො.ස. සා/පෙ තර්කනය.',
   },
   advanced: {
     id: 'advanced',
@@ -303,6 +336,7 @@ export const CURRICULUM_PATHS_REGISTRY: Record<CurriculumPathId, StudentCurricul
     grades: [12, 13],
     gradeRangeLabelTa: 'தரம் 12 முதல் 13 வரை (A/L)',
     gradeRangeLabelEn: 'Grades 12 to 13 (A/L)',
+    gradeRangeLabelSi: '12 සිට 13 ශ්‍රේණිය දක්වා (උ/පෙ)',
     icon: '🚀',
     badgeColor: 'bg-purple-600 text-white border-purple-400',
     cardGradient: 'from-purple-950 via-indigo-950 to-slate-900',
@@ -310,8 +344,10 @@ export const CURRICULUM_PATHS_REGISTRY: Record<CurriculumPathId, StudentCurricul
     curriculumStandard: 'Sri Lanka Department of Examinations National G.C.E. A/L Subject Syllabuses',
     coreSubjectsTa: ['இணைந்த கணிதம்', 'உயிரியல்', 'பௌதிகவியல்', 'இரசாயனவியல்', 'தொழில்நுட்பவியல்', 'வர்த்தகம் & கலை'],
     coreSubjectsEn: ['Combined Maths', 'Biology', 'Physics', 'Chemistry', 'Technology', 'Commerce & Arts'],
+    coreSubjectsSi: ['සංයුක්ත ගණිතය', 'ජීව විද්‍යාව', 'භෞතික විද්‍යාව', 'රසායන විද්‍යාව', 'තාක්ෂණවේදය', 'වාණිජ සහ කලා'],
     descriptionTa: 'இலங்கை க.பொ.த உயர்தர பாடத்திட்டத்திற்கான வேகக் கணக்கீடுகள், உயர்நிலை அறிவியல் தர்க்கம் மற்றும் துறைசார் மாதிரி வினாக்கள்.',
     descriptionEn: 'A/L rapid powers, higher roots, calculus aptitude, scientific reasoning & advanced stream practice.',
+    descriptionSi: 'අ.පො.ස. උ/පෙ විෂය නිර්දේශය සඳහා වේගවත් ගණනය කිරීම්, කලනය, විද්‍යාත්මක තර්කනය සහ උසස් විෂය අභ්‍යාස.',
   },
   career_competitive: {
     id: 'career_competitive',
@@ -324,6 +360,7 @@ export const CURRICULUM_PATHS_REGISTRY: Record<CurriculumPathId, StudentCurricul
     grades: [],
     gradeRangeLabelTa: 'பாடசாலைக்குப் பிந்திய போட்டிப் பரீட்சைகள்',
     gradeRangeLabelEn: 'After School & Public Service Competitive Exams',
+    gradeRangeLabelSi: 'පාසලෙන් පසු රාජ්‍ය සේවා තරඟ විභාග',
     icon: '🏛️',
     badgeColor: 'bg-slate-800 text-white border-slate-600',
     cardGradient: 'from-slate-950 via-indigo-950 to-slate-900',
@@ -331,10 +368,106 @@ export const CURRICULUM_PATHS_REGISTRY: Record<CurriculumPathId, StudentCurricul
     curriculumStandard: 'Official Sri Lanka Government Gazette & Schemes of Recruitment (SOR)',
     coreSubjectsTa: ['பொது அறிவு (GK)', 'நுண்ணறிவு & தர்க்கம் (IQ)', 'அரச நிர்வாக நடைமுறைகள்', 'மொழித்திறன்'],
     coreSubjectsEn: ['General Knowledge (GK)', 'IQ & Logical Reasoning', 'Public Administration', 'Official Language Proficiency'],
+    coreSubjectsSi: ['සාමාන්‍ය දැනීම (GK)', 'බුද්ධි පරීක්ෂණය සහ තර්කනය (IQ)', 'රාජ්‍ය පරිපාලනය', 'රාජ්‍ය භාෂා ප්‍රවීණතාව'],
     descriptionTa: 'முகாமைத்துவ சேவை (MSO), கல்வி நிர்வாக சேவை (SLEAS), அதிபர் சேவை (SLPS), ஆசிரியர் மற்றும் நிர்வாக சேவை (SLAS) பரீட்சைகளுக்கான தயாரிப்பு.',
     descriptionEn: 'Gazette-aligned competitive examination prep for MSO, SLEAS, SLPS, SLAS & Island-wide Public Services.',
+    descriptionSi: 'කළමනාකරණ සේවා (MSO), අධ්‍යාපන පරිපාලන සේවා (SLEAS), විදුහල්පති සේවා (SLPS), ගුරු සහ පරිපාලන සේවා (SLAS) තරඟ විභාග සූදානම.',
   },
 };
+
+export function formatGradeLabel(
+  gradeStr: string | undefined,
+  language: 'en' | 'ta' | 'si'
+): string {
+  if (!gradeStr) return '';
+  const trimmed = gradeStr.trim();
+  const low = trimmed.toLowerCase();
+
+  if (low.includes('open') || low.includes('all grades') || low.includes('அனைத்து') || low.includes('සියලු')) {
+    return language === 'ta' ? 'அனைத்து தரங்களும்' : language === 'si' ? 'සියලුම ශ්‍රේණි' : 'All Grades (Open)';
+  }
+  if (low.includes('teaching') || low.includes('ஆசிரியர்')) {
+    return language === 'ta'
+      ? 'பாடசாலைக்குப் பிந்திய - ஆசிரியர் பரீட்சை'
+      : language === 'si'
+      ? 'පාසලෙන් පසු - ගුරු විභාගය'
+      : 'After School - Teaching Exam';
+  }
+  if (low.includes('gramasewaka') || low.includes('கிராம உத்தியோகத்தர்')) {
+    return language === 'ta'
+      ? 'பாடசாலைக்குப் பிந்திய - கிராம உத்தியோகத்தர் (GS)'
+      : language === 'si'
+      ? 'පාසලෙන් පසු - ග්‍රාම නිලධාරී (GS)'
+      : 'After School - GS (Gramasewaka)';
+  }
+  if (low.includes('management assistant') || low.includes('மேலாண்மை')) {
+    return language === 'ta'
+      ? 'பாடசாலைக்குப் பிந்திய - முகாமைத்துவ உதவியாளர் (MA)'
+      : language === 'si'
+      ? 'පාසලෙන් පසු - කළමනාකරණ සහකාර (MA)'
+      : 'After School - Management Assistant (MA)';
+  }
+  if (low.includes('sleas')) {
+    return language === 'ta'
+      ? 'பாடசாலைக்குப் பிந்திய - SLEAS'
+      : language === 'si'
+      ? 'පාසලෙන් පසු - SLEAS'
+      : 'After School - SLEAS (SL Education Admin Service)';
+  }
+  if (low.includes('slas')) {
+    return language === 'ta'
+      ? 'பாடசாலைக்குப் பிந்திய - SLAS'
+      : language === 'si'
+      ? 'පාසලෙන් පසු - SLAS'
+      : 'After School - SLAS (SL Administrative Service)';
+  }
+  if (low.includes('general competitive') || low.includes('பொது போட்டிப் பரீட்சை')) {
+    return language === 'ta'
+      ? 'பாடசாலைக்குப் பிந்திய - பொது போட்டிப் பரீட்சை'
+      : language === 'si'
+      ? 'පාසලෙන් පසු - පොදු තරඟ විභාගය'
+      : 'After School - General Competitive Exam';
+  }
+  if (low.includes('scholarship') || low.includes('புலமைப்பரிசில்')) {
+    return language === 'ta'
+      ? 'தரம் 5 (புலமைப்பரிசில்)'
+      : language === 'si'
+      ? '5 ශ්‍රේණිය (ශිෂ්‍යත්ව)'
+      : 'Grade 5 (Scholarship)';
+  }
+
+  const rangeMatch = trimmed.match(/(\d+)\s*(?:-|to|–|—)\s*(\d+)/);
+  if (rangeMatch) {
+    const [, a, b] = rangeMatch;
+    const suffix = low.includes('o/l')
+      ? language === 'ta' ? ' (O/L)' : language === 'si' ? ' (සා.පෙළ)' : ' (O/L)'
+      : low.includes('a/l')
+      ? language === 'ta' ? ' (A/L)' : language === 'si' ? ' (උ.පෙළ)' : ' (A/L)'
+      : '';
+    return language === 'ta'
+      ? `தரம் ${a} - ${b}${suffix}`
+      : language === 'si'
+      ? `${a} - ${b} ශ්‍රේණි${suffix}`
+      : `Grades ${a} - ${b}${suffix}`;
+  }
+
+  const numMatch = trimmed.match(/\b(\d{1,2})\b/);
+  if (numMatch) {
+    const n = numMatch[1];
+    const suffix = low.includes('o/l')
+      ? language === 'ta' ? ' (O/L)' : language === 'si' ? ' (සා.පෙළ)' : ' (O/L)'
+      : low.includes('a/l')
+      ? language === 'ta' ? ' (A/L)' : language === 'si' ? ' (උ.පෙළ)' : ' (A/L)'
+      : '';
+    return language === 'ta'
+      ? `தரம் ${n}${suffix}`
+      : language === 'si'
+      ? `${n} ශ්‍රේණිය${suffix}`
+      : `Grade ${n}${suffix}`;
+  }
+
+  return trimmed;
+}
 
 /**
  * Automatically detects the student's academic curriculum path from their grade string.
@@ -351,19 +484,24 @@ export function detectStudentCurriculumPath(gradeStr?: string): StudentCurriculu
     s.includes('after school') ||
     s.includes('teaching') ||
     s.includes('ஆசிரியர்') ||
+    s.includes('ගුරු') ||
     s.includes('gs') ||
     s.includes('gramasewaka') ||
     s.includes('கிராம உத்தியோகத்தர்') ||
+    s.includes('ග්‍රාම') ||
     s.includes('ma') ||
     s.includes('management assistant') ||
     s.includes('மேலாண்மை') ||
+    s.includes('முகாமைத்துவ') ||
+    s.includes('කළමනාකරණ') ||
     s.includes('mso') ||
     s.includes('sleas') ||
     s.includes('slas') ||
     s.includes('slps') ||
     s.includes('career') ||
     s.includes('competitive') ||
-    s.includes('போட்டிப் பரீட்சை')
+    s.includes('போட்டிப் பரீட்சை') ||
+    s.includes('තරඟ විභාග')
   ) {
     return CURRICULUM_PATHS_REGISTRY.career_competitive;
   }

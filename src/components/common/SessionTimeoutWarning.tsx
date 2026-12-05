@@ -407,7 +407,7 @@ export const SessionTimeoutWarning: React.FC<SessionTimeoutWarningProps> = ({
                     {formatTime(secondsRemaining)}
                   </span>
                   <span className="text-[9px] uppercase tracking-widest font-sans opacity-70 block">
-                    {language === 'ta' ? 'மீதமுள்ளது' : 'Remaining'}
+                    {language === 'ta' ? 'மீதமுள்ளது' : language === 'si' ? 'ඉතිරිය' : 'Remaining'}
                   </span>
                 </div>
               </div>
@@ -429,7 +429,11 @@ export const SessionTimeoutWarning: React.FC<SessionTimeoutWarningProps> = ({
                 <div className="flex items-center gap-2 pt-2 border-t border-slate-200 text-slate-500 text-[11px]">
                   <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                   <span className="truncate">
-                    {language === 'ta' ? 'உள்நுழைந்துள்ள பயனர்:' : 'Signed in as:'}{' '}
+                    {language === 'ta'
+                      ? 'உள்நுழைந்துள்ள பயனர்:'
+                      : language === 'si'
+                      ? 'පිවිස සිටින පරිශීලක:'
+                      : 'Signed in as:'}{' '}
                     <strong className="text-slate-700 font-bold">
                       {currentAuthUser.fullName}
                     </strong>{' '}
@@ -466,9 +470,9 @@ export const SessionTimeoutWarning: React.FC<SessionTimeoutWarningProps> = ({
                   <RefreshCw className="w-4 h-4" />
                   <span>
                     {language === 'ta'
-                      ? 'அமர்வை நீட்டிக்கவும் (Extend)'
+                      ? 'அமர்வை நீட்டிக்கவும்'
                       : language === 'si'
-                      ? 'සැසිය දීර්ඝ කරන්න (Extend)'
+                      ? 'සැසිය දීර්ඝ කරන්න'
                       : 'Extend Session'}
                   </span>
                 </button>
@@ -494,6 +498,8 @@ export const SessionTimeoutWarning: React.FC<SessionTimeoutWarningProps> = ({
               <p className="text-[10px] text-center text-slate-400">
                 {language === 'ta'
                   ? 'விசைப்பலகை குறுக்குவழி: அமர்வை நீட்டிக்க Space அல்லது Enter அழுத்தவும்.'
+                  : language === 'si'
+                  ? 'කෙටිමග: ඔබේ සැසිය දීර්ඝ කිරීමට Space හෝ Enter ඔබන්න.'
                   : 'Press Space or Enter to immediately extend your session.'}
               </p>
             </div>

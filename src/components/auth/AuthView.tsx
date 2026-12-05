@@ -45,35 +45,11 @@ import {
   configureSuperAdminPasswordWithGoogle,
 } from '../../services/firebaseService';
 import { AVAILABLE_GRADES } from '../../lib/gradeUtils';
+import { SRI_LANKA_25_DISTRICTS } from '../../data/sriLankaDistricts';
 import { ShareModal } from '../common/ShareModal';
+import { PoweredByFooter } from '../common/PoweredByFooter';
 
-const SRI_LANKA_DISTRICTS = [
-  'Jaffna',
-  'Kilinochchi',
-  'Mullaitivu',
-  'Vavuniya',
-  'Mannar',
-  'Batticaloa',
-  'Trincomalee',
-  'Ampara',
-  'Colombo',
-  'Gampaha',
-  'Kalutara',
-  'Kandy',
-  'Matale',
-  'Nuwara Eliya',
-  'Galle',
-  'Matara',
-  'Hambantota',
-  'Kurunegala',
-  'Puttalam',
-  'Anuradhapura',
-  'Polonnaruwa',
-  'Badulla',
-  'Monaragala',
-  'Ratnapura',
-  'Kegalle',
-];
+const SRI_LANKA_DISTRICTS = SRI_LANKA_25_DISTRICTS.map((d) => d.nameEn);
 
 const generateSuggestedStudentId = () => {
   const year = new Date().getFullYear();
@@ -299,7 +275,13 @@ export const AuthView: React.FC = () => {
             : 'No account found matching this Student ID, Username, or Email. Please verify and try again.'
         );
       } else {
-        setForgotError(rawMsg || 'Failed to locate user account. Please check Student ID / Username.');
+        setForgotError(
+          language === 'ta'
+            ? 'பயனர் கணக்கைக் கண்டறிய முடியவில்லை. உங்கள் மாணவர் எண் அல்லது பயனர் பெயரைச் சரிபார்க்கவும்.'
+            : language === 'si'
+            ? 'පරිශීලක ගිණුම සොයාගත නොහැකි විය. කරුණාකර ශිෂ්‍ය අංකය හෝ පරිශීලක නාමය පරීක්ෂා කරන්න.'
+            : rawMsg || 'Failed to locate user account. Please check Student ID / Username.'
+        );
       }
     } finally {
       setIsForgotLoading(false);
@@ -323,7 +305,7 @@ export const AuthView: React.FC = () => {
         setForgotResendCooldown(60);
         setForgotSuccess(
           language === 'ta'
-            ? `6 இலக்க சரிபார்ப்புக் குறியீடு (${forgotChannel === 'email' ? 'Email' : 'SMS OTP'}) ${res.maskedTarget} முகவரிக்கு அனுப்பப்பட்டது.`
+            ? `6 இலக்க சரிபார்ப்புக் குறியீடு (${forgotChannel === 'email' ? 'மின்னஞ்சல்' : 'SMS OTP'}) ${res.maskedTarget} முகவரிக்கு அனுப்பப்பட்டது.`
             : language === 'si'
             ? `අංක 6ක සත්‍යාපන කේතය ${res.maskedTarget} වෙත යවන ලදී.`
             : `A 6-digit verification code has been sent to ${res.maskedTarget}.`
@@ -331,17 +313,23 @@ export const AuthView: React.FC = () => {
       } else if (res.mode === 'firebase_reset_link') {
         setForgotSuccess(
           language === 'ta'
-            ? `கடவுச்சொல் மீட்டமைப்பு இணைப்பு (Password Reset Link) ${res.maskedTarget} மின்னஞ்சலுக்கு அனுப்பப்பட்டது. Inbox / Spam-ஐச் சரிபார்க்கவும்.`
+            ? `கடவுச்சொல் மீட்டமைப்பு இணைப்பு ${res.maskedTarget} மின்னஞ்சலுக்கு அனுப்பப்பட்டது. Inbox / Spam-ஐச் சரிபார்க்கவும்.`
+            : language === 'si'
+            ? `මුරපදය යළි සැකසීමේ සබැඳිය ${res.maskedTarget} වෙත යවන ලදී. කරුණාකර ඔබගේ විද්‍යුත් තැපෑල පරීක්ෂා කරන්න.`
             : `A password reset link was sent to ${res.maskedTarget}. Please check your inbox and spam folder.`
         );
       } else {
         setForgotError(
           forgotChannel === 'email'
             ? language === 'ta'
-              ? 'Email OTP சேவை (RESEND_API_KEY) இன்னும் அமைக்கப்படவில்லை. Phone SMS OTP முறையை முயற்சிக்கவும் அல்லது நிர்வாகியைத் தொடர்பு கொள்ளவும்.'
+              ? 'மின்னஞ்சல் OTP சேவை இன்னும் அமைக்கப்படவில்லை. தொலைபேசி SMS OTP முறையை முயற்சிக்கவும் அல்லது நிர்வாகியைத் தொடர்பு கொள்ளவும்.'
+              : language === 'si'
+              ? 'විද්‍යුත් තැපැල් OTP සේවාව තවම සකසා නොමැත. කරුණාකර දුරකථන SMS OTP උත්සාහ කරන්න හෝ පරිපාලකයෙකු අමතන්න.'
               : 'Email OTP delivery is not configured on the server yet. Please try Phone SMS OTP or contact an administrator.'
             : language === 'ta'
-            ? 'Phone SMS OTP சேவை இன்னும் இயக்கப்படவில்லை (Firebase Authentication → Phone அல்லது Twilio Secrets அமைக்கப்பட வேண்டும்). Email முறையை முயற்சிக்கவும்.'
+            ? 'தொலைபேசி SMS OTP சேவை இன்னும் இயக்கப்படவில்லை. மின்னஞ்சல் முறையை முயற்சிக்கவும்.'
+            : language === 'si'
+            ? 'දුරකථන SMS OTP සේවාව තවම සක්‍රීය කර නොමැත. කරුණාකර විද්‍යුත් තැපැල් සත්‍යාපනය උත්සාහ කරන්න.'
             : 'Phone SMS OTP is not enabled yet (enable Phone Sign-In in Firebase Console or configure Twilio Secrets). Please try Email verification.'
         );
       }
@@ -350,13 +338,17 @@ export const AuthView: React.FC = () => {
       if (raw === 'NO_EMAIL_ON_ACCOUNT') {
         setForgotError(
           language === 'ta'
-            ? 'இந்தக் கணக்கில் மின்னஞ்சல் முகவரி பதிவு செய்யப்படவில்லை. Phone OTP முறையைத் தேர்ந்தெடுக்கவும்.'
+            ? 'இந்தக் கணக்கில் மின்னஞ்சல் முகவரி பதிவு செய்யப்படவில்லை. தொலைபேசி OTP முறையைத் தேர்ந்தெடுக்கவும்.'
+            : language === 'si'
+            ? 'මෙම ගිණුමේ විද්‍යුත් තැපැල් ලිපිනයක් ලියාපදිංචි කර නොමැත. කරුණාකර දුරකථන OTP උත්සාහ කරන්න.'
             : 'No email address is registered on this account. Please try Phone OTP.'
         );
       } else if (raw === 'NO_PHONE_ON_ACCOUNT') {
         setForgotError(
           language === 'ta'
-            ? 'இந்தக் கணக்கில் செல்லுபடியாகும் தொலைபேசி எண் பதிவு செய்யப்படவில்லை. Email முறையைத் தேர்ந்தெடுக்கவும்.'
+            ? 'இந்தக் கணக்கில் செல்லுபடியாகும் தொலைபேசி எண் பதிவு செய்யப்படவில்லை. மின்னஞ்சல் முறையைத் தேர்ந்தெடுக்கவும்.'
+            : language === 'si'
+            ? 'මෙම ගිණුමේ වලංගු දුරකථන අංකයක් ලියාපදිංචි කර නොමැත. කරුණාකර විද්‍යුත් තැපැල් සත්‍යාපනය උත්සාහ කරන්න.'
             : 'No valid phone number is registered on this account. Please try Email verification.'
         );
       } else if (raw.startsWith('RATE_LIMITED:')) {
@@ -364,12 +356,16 @@ export const AuthView: React.FC = () => {
         setForgotError(
           language === 'ta'
             ? `தயவுசெய்து ${secs} வினாடிகள் காத்திருந்து மீண்டும் குறியீட்டை அனுப்பவும்.`
+            : language === 'si'
+            ? `නව කේතයක් ඉල්ලීමට පෙර කරුණාකර තත්පර ${secs}ක් රැඳී සිටින්න.`
             : `Please wait ${secs} seconds before requesting another code.`
         );
       } else {
         setForgotError(
           language === 'ta'
             ? 'சரிபார்ப்புக் குறியீட்டை அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்.'
+            : language === 'si'
+            ? 'සත්‍යාපන කේතය යැවීමට නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.'
             : raw || 'Could not send verification code. Please try again.'
         );
       }
@@ -390,6 +386,8 @@ export const AuthView: React.FC = () => {
       setForgotError(
         language === 'ta'
           ? 'சரியான 6 இலக்க OTP குறியீட்டை உள்ளிடவும்.'
+          : language === 'si'
+          ? 'කරුණාකර නිවැරදි අංක 6 සත්‍යාපන කේතය ඇතුළත් කරන්න.'
           : 'Please enter the 6-digit verification code.'
       );
       return;
@@ -398,6 +396,8 @@ export const AuthView: React.FC = () => {
       setForgotError(
         language === 'ta'
           ? 'புதிய கடவுச்சொல் குறைந்தது 6 எழுத்துகள் இருக்க வேண்டும்.'
+          : language === 'si'
+          ? 'නව මුරපදය අවම වශයෙන් අක්ෂර 6ක් විය යුතුය.'
           : 'New password must be at least 6 characters long.'
       );
       return;
@@ -406,6 +406,8 @@ export const AuthView: React.FC = () => {
       setForgotError(
         language === 'ta'
           ? 'கடவுச்சொற்கள் பொருந்தவில்லை. மீண்டும் சரிபார்க்கவும்.'
+          : language === 'si'
+          ? 'මුරපද නොගැලපේ. කරුණාකර ක්ෂේත්‍ර දෙකම පරීක්ෂා කරන්න.'
           : 'Passwords do not match. Please verify both fields.'
       );
       return;
@@ -438,23 +440,35 @@ export const AuthView: React.FC = () => {
       if (code.includes('INCORRECT_CODE') || code.includes('invalid-verification-code')) {
         setForgotError(
           language === 'ta'
-            ? 'தவறான சரிபார்ப்புக் குறியீடு (OTP). உங்கள் Email / SMS-ஐச் சரிபார்த்து மீண்டும் உள்ளிடவும்.'
+            ? 'தவறான சரிபார்ப்புக் குறியீடு (OTP). உங்கள் மின்னஞ்சல் / SMS-ஐச் சரிபார்த்து மீண்டும் உள்ளிடவும்.'
+            : language === 'si'
+            ? 'වැරදි සත්‍යාපන කේතයකි. කරුණාකර ඔබගේ විද්‍යුත් තැපෑල / SMS පරීක්ෂා කර නැවත උත්සාහ කරන්න.'
             : 'Invalid verification code. Please check your Email / SMS and try again.'
         );
       } else if (code.includes('CODE_EXPIRED') || code.includes('code-expired')) {
         setForgotError(
           language === 'ta'
             ? 'குறியீட்டின் நேரம் முடிந்துவிட்டது. புதிய குறியீட்டை மீண்டும் அனுப்பவும்.'
+            : language === 'si'
+            ? 'සත්‍යාපන කේතය කල් ඉකුත් වී ඇත. කරුණාකර නව කේතයක් ඉල්ලන්න.'
             : 'Verification code expired. Please request a new code.'
         );
       } else if (code.includes('TOO_MANY_ATTEMPTS')) {
         setForgotError(
           language === 'ta'
             ? 'பல தவறான முயற்சிகள். புதிய குறியீட்டை மீண்டும் அனுப்பவும்.'
+            : language === 'si'
+            ? 'වැරදි උත්සාහයන් වැඩිය. කරුණාකර නව සත්‍යාපන කේතයක් ඉල්ලන්න.'
             : 'Too many failed attempts. Please request a new verification code.'
         );
       } else {
-        setForgotError(err?.message || 'Verification failed. Please check the code and try again.');
+        setForgotError(
+          language === 'ta'
+            ? 'சரிபார்ப்பு தோல்வியடைந்தது. குறியீட்டைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'
+            : language === 'si'
+            ? 'සත්‍යාපනය අසාර්ථක විය. කේතය පරීක්ෂා කර නැවත උත්සාහ කරන්න.'
+            : err?.message || 'Verification failed. Please check the code and try again.'
+        );
       }
     } finally {
       setIsForgotLoading(false);
@@ -532,6 +546,7 @@ export const AuthView: React.FC = () => {
         err.code === 'auth/network-request-failed' ||
         rawMsg.includes('network-request-failed') ||
         rawMsg.includes('Network offline') ||
+        rawMsg.includes('timed out') ||
         rawMsg.includes('Failed to fetch')
       ) {
         msg =
@@ -539,14 +554,25 @@ export const AuthView: React.FC = () => {
             ? 'இணைய இணைப்பு பிழை அல்லது சேவையக இணைப்பு தாமதமாகிறது. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.'
             : language === 'si'
             ? 'ජාල සම්බන්ධතා දෝෂයක්. කරුණාකර නැවත උත්සාහ කරන්න.'
-            : 'Network connection issue. Please check your connection and try again.';
-      } else if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password') {
+            : 'Network connection issue or request timed out. Please check your connection and try again.';
+      } else if (
+        err.code === 'auth/invalid-credential' ||
+        err.code === 'auth/wrong-password' ||
+        rawMsg.includes('Invalid password')
+      ) {
         msg =
           language === 'ta'
             ? 'தவறான கடவுச்சொல் அல்லது பயனர் விபரம். தயவுசெய்து மீண்டும் சரிபார்க்கவும்.'
             : language === 'si'
             ? 'වැරදි මුරපදය හෝ පරිශීලක තොරතුරු. කරුණාකර නැවත පරීක්ෂා කරන්න.'
-            : 'Invalid password or credentials. Please verify your details.';
+            : 'Invalid password. Please check your credentials.';
+      } else if (rawMsg.includes('inactive or suspended')) {
+        msg =
+          language === 'ta'
+            ? 'உங்கள் கணக்கு தற்போது செயலிழந்துள்ளது அல்லது இடைநிறுத்தப்பட்டுள்ளது. நிர்வாகியைத் தொடர்பு கொள்ளவும்.'
+            : language === 'si'
+            ? 'ඔබගේ ගිණුම දැනට අක්‍රිය හෝ අත්හිටුවා ඇත. කරුණාකර පරිපාලක අමතන්න.'
+            : 'Your account is currently inactive or suspended. Please contact the administrator.';
       } else if (err.code === 'auth/user-not-found') {
         msg =
           language === 'ta'
@@ -584,22 +610,34 @@ export const AuthView: React.FC = () => {
         setError(
           language === 'ta'
             ? `இந்த இணைய முகவரி (${currentHost}) Firebase Authorized Domains-இல் சேர்க்கப்படவில்லை. Firebase Console → Authentication → Settings → Authorized domains-இல் "${currentHost}" முகவரியைச் சேர்த்து மீண்டும் முயற்சிக்கவும்.`
+            : language === 'si'
+            ? `මෙම වෙබ් ලිපිනය (${currentHost}) Firebase Authorized Domains හි අනුමත කර නොමැත. කරුණාකර Firebase Console → Authentication → Settings → Authorized domains වෙත "${currentHost}" එක් කර නැවත උත්සාහ කරන්න.`
             : `Domain "${currentHost}" is not authorized for Google Sign-In. Add "${currentHost}" under Firebase Console → Authentication → Settings → Authorized domains and retry.`
         );
       } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
         setError(
           language === 'ta'
             ? 'Google சரிபார்ப்பு சாளரம் மூடப்பட்டது. மீண்டும் முயற்சிக்கவும்.'
+            : language === 'si'
+            ? 'Google සත්‍යාපන කවුළුව වසා දමන ලදී. කරුණාකර නැවත උත්සාහ කරන්න.'
             : 'Google verification popup was closed. Please try again.'
         );
       } else if (code === 'auth/popup-blocked') {
         setError(
           language === 'ta'
             ? 'உலாவி Popup-ஐ தடுத்துள்ளது. அனுமதி வழங்கி மீண்டும் முயற்சிக்கவும்.'
+            : language === 'si'
+            ? 'බ්‍රවුසරය මගින් Popup අවහිර කර ඇත. කරුණාකර අවසර දී නැවත උත්සාහ කරන්න.'
             : 'Browser blocked the Google popup. Please allow popups and try again.'
         );
       } else {
-        setError(rawMsg || 'Verification failed. Access denied.');
+        setError(
+          language === 'ta'
+            ? 'சரிபார்ப்பு தோல்வியடைந்தது. அணுகல் மறுக்கப்பட்டது.'
+            : language === 'si'
+            ? 'සත්‍යාපනය අසාර්ථක විය. ප්‍රවේශය ප්‍රතික්ෂේප විය.'
+            : rawMsg || 'Verification failed. Access denied.'
+        );
       }
     } finally {
       setLoading(false);
@@ -629,6 +667,8 @@ export const AuthView: React.FC = () => {
         setError(
           language === 'ta'
             ? `இந்த இணைய முகவரி (${currentHost}) Firebase Authorized Domains-இல் சேர்க்கப்படவில்லை. Firebase Console → Authentication → Settings → Authorized domains-இல் "${currentHost}" முகவரியைச் சேர்த்து மீண்டும் முயற்சிக்கவும்.`
+            : language === 'si'
+            ? `මෙම වෙබ් ලිපිනය (${currentHost}) Firebase Authorized Domains හි අනුමත කර නොමැත. කරුණාකර Firebase Console → Authentication → Settings → Authorized domains වෙත "${currentHost}" එක් කර නැවත උත්සාහ කරන්න.`
             : `Domain "${currentHost}" is not authorized for Google Sign-In. Add "${currentHost}" under Firebase Console → Authentication → Settings → Authorized domains and retry.`
         );
       } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
@@ -643,10 +683,18 @@ export const AuthView: React.FC = () => {
         setError(
           language === 'ta'
             ? 'உலாவி Popup-ஐ தடுத்துள்ளது. அனுமதி வழங்கி மீண்டும் முயற்சிக்கவும்.'
+            : language === 'si'
+            ? 'බ්‍රවුසරය මගින් Popup අවහිර කර ඇත. කරුණාකර අවසර දී නැවත උත්සාහ කරන්න.'
             : 'Browser blocked the Google sign-in popup. Please allow popups and try again.'
         );
       } else {
-        setError(rawMsg || 'Verification failed. Access denied.');
+        setError(
+          language === 'ta'
+            ? 'சரிபார்ப்பு தோல்வியடைந்தது. அணுகல் மறுக்கப்பட்டது.'
+            : language === 'si'
+            ? 'සත්‍යාපනය අසාර්ථක විය. ප්‍රවේශය ප්‍රතික්ෂේප විය.'
+            : rawMsg || 'Verification failed. Access denied.'
+        );
       }
     } finally {
       setLoading(false);
@@ -686,7 +734,7 @@ export const AuthView: React.FC = () => {
     if (!studentForm.email.includes('@') || !studentForm.email.includes('.')) {
       setError(
         language === 'ta'
-          ? 'சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும் (e.g. name@domain.com).'
+          ? 'சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும் (உ.தா: name@domain.com).'
           : language === 'si'
           ? 'කරුණාකර නිවැරදි විද්‍යුත් තැපැල් ලිපිනයක් ඇතුළත් කරන්න.'
           : 'Please enter a valid email address.'
@@ -758,7 +806,13 @@ export const AuthView: React.FC = () => {
       setStudentNav('Dashboard');
     } catch (err: any) {
       console.warn('Registration validation notice:', err?.message || err);
-      let msg = err.message || 'Registration failed.';
+      let msg =
+        err.message ||
+        (language === 'ta'
+          ? 'பதிவு தோல்வியடைந்தது. மீண்டும் முயற்சிக்கவும்.'
+          : language === 'si'
+          ? 'ලියාපදිංචිය අසාර්ථක විය. කරුණාකර නැවත උත්සාහ කරන්න.'
+          : 'Registration failed.');
       const rawMsg = err.message || '';
       if (rawMsg.includes('already taken by another student') || rawMsg.includes('choose a different unique username')) {
         msg =
@@ -779,7 +833,7 @@ export const AuthView: React.FC = () => {
           language === 'ta'
             ? 'இந்த மின்னஞ்சல் முகவரி ஏற்கனவே பயன்பாட்டில் உள்ளது. தயவுசெய்து உள்நுழையவும்.'
             : language === 'si'
-            ? 'මෙම විද්‍යත් තැපෑල දැනටමත් භාවිතයේ ඇත. කරුණාකර ලොග් වන්න.'
+            ? 'මෙම විද්‍යුත් තැපැල් ලිපිනය දැනටමත් භාවිතයේ ඇත. කරුණාකර පිවිසෙන්න.'
             : 'This email is already registered. Please sign in instead.';
       }
       setError(msg);
@@ -871,9 +925,9 @@ export const AuthView: React.FC = () => {
                 <div>
                   <p className="font-bold text-xs">
                     {language === 'ta'
-                      ? '🏆 போட்டி அழைப்பு (Competition Invitation)'
+                      ? '🏆 போட்டி அழைப்பு'
                       : language === 'si'
-                      ? '🏆 තරඟ ආරාධනය (Competition Invitation)'
+                      ? '🏆 තරඟ ආරාධනය'
                       : '🏆 Competition Invitation'}
                   </p>
                   <p className="text-[11px] text-blue-200 mt-0.5">
@@ -907,10 +961,10 @@ export const AuthView: React.FC = () => {
               <Lock className="w-4 h-4" />
               <span>
                 {language === 'ta'
-                  ? 'உள்நுழைவு (Login)'
+                  ? 'உள்நுழைவு'
                   : language === 'si'
-                  ? 'පද්ධති ප්‍රවේශය (Login)'
-                  : 'Sign In (Login)'}
+                  ? 'පද්ධති ප්‍රවේශය'
+                  : 'Sign In'}
               </span>
             </button>
 
@@ -931,9 +985,9 @@ export const AuthView: React.FC = () => {
               <GraduationCap className="w-4 h-4" />
               <span>
                 {language === 'ta'
-                  ? 'மாணவர் பதிவு (Registration)'
+                  ? 'மாணவர் பதிவு'
                   : language === 'si'
-                  ? 'ශිෂ්‍ය ලියාපදිංචිය (Registration)'
+                  ? 'ශිෂ්‍ය ලියාපදිංචිය'
                   : 'Student Registration'}
               </span>
             </button>
@@ -948,7 +1002,7 @@ export const AuthView: React.FC = () => {
                 type="button"
                 onClick={() => setSessionTimeoutNotice(null)}
                 className="text-amber-600 hover:text-amber-800 text-xs font-bold px-1"
-                title="Dismiss"
+                title={language === 'ta' ? 'மூடு' : language === 'si' ? 'වසන්න' : 'Dismiss'}
               >
                 ✕
               </button>
@@ -961,7 +1015,10 @@ export const AuthView: React.FC = () => {
                 <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                 <div className="flex-1 font-medium">{error}</div>
               </div>
-              {error.includes('No user account found') && (
+              {(error.includes('No user account found') ||
+                error.includes('கணக்கு காணப்படவில்லை') ||
+                error.includes('கணக்கு இல்லை') ||
+                error.includes('ගිණුමක් හමු නොවීය')) && (
                 <div className="mt-1 pt-2 border-t border-rose-200 flex items-center justify-between gap-2">
                   <span className="text-[11px] text-rose-700 font-normal">
                     {language === 'ta'
@@ -1000,10 +1057,10 @@ export const AuthView: React.FC = () => {
               <div className="space-y-1">
                 <label className="block text-xs font-bold text-slate-700">
                   {language === 'ta'
-                    ? 'Student ID / username (மாணவர் ID / பயனர் பெயர்) *'
+                    ? 'மாணவர் எண் / பயனர் பெயர் *'
                     : language === 'si'
-                    ? 'Student ID / username (ශිෂ්‍ය ID / පරිශීලක නාමය) *'
-                    : 'Student ID / username *'}
+                    ? 'ශිෂ්‍ය හැඳුනුම්පත / පරිශීලක නාමය *'
+                    : 'Student ID / Username *'}
                 </label>
                 <div className="relative">
                   <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
@@ -1012,7 +1069,13 @@ export const AuthView: React.FC = () => {
                     type="text"
                     autoComplete="username"
                     required
-                    placeholder="Student ID / username..."
+                    placeholder={
+                      language === 'ta'
+                        ? 'மாணவர் எண் / பயனர் பெயர்...'
+                        : language === 'si'
+                        ? 'ශිෂ්‍ය අංකය / පරිශීලක නාමය...'
+                        : 'Student ID / username...'
+                    }
                     value={loginIdentifier}
                     onChange={(e) => setLoginIdentifier(e.target.value)}
                     className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white"
@@ -1024,9 +1087,9 @@ export const AuthView: React.FC = () => {
                 <div className="flex items-center justify-between">
                   <label className="block text-xs font-bold text-slate-700">
                     {language === 'ta'
-                      ? 'கடவுச்சொல் (Password) *'
+                      ? 'கடவுச்சொல் *'
                       : language === 'si'
-                      ? 'මුරපදය (Password) *'
+                      ? 'මුරපදය *'
                       : 'Password *'}
                   </label>
                 </div>
@@ -1054,7 +1117,11 @@ export const AuthView: React.FC = () => {
 
                 <div className="flex items-center justify-between text-xs pt-1">
                   <span className="text-slate-500 font-medium">
-                    {language === 'ta' ? 'கடவுச்சொல் நினைவில் இல்லையா?' : 'Forgot your password?'}
+                    {language === 'ta'
+                      ? 'கடவுச்சொல் நினைவில் இல்லையா?'
+                      : language === 'si'
+                      ? 'මුරපදය අමතක වුණාද?'
+                      : 'Forgot your password?'}
                   </span>
                   <button
                     type="button"
@@ -1065,7 +1132,13 @@ export const AuthView: React.FC = () => {
                     className="font-bold text-blue-700 hover:text-blue-900 hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <Key className="w-3.5 h-3.5" />
-                    <span>{language === 'ta' ? 'கடவுச்சொல்லை மீட்டெடுக்க' : 'Forgot Password?'}</span>
+                    <span>
+                      {language === 'ta'
+                        ? 'கடவுச்சொல்லை மீட்டெடுக்க'
+                        : language === 'si'
+                        ? 'මුරපදය නැවත සකසන්න'
+                        : 'Forgot Password?'}
+                    </span>
                   </button>
                 </div>
               </div>
@@ -1080,7 +1153,11 @@ export const AuthView: React.FC = () => {
                   {loading ? (
                     <span className="flex items-center gap-2">
                       <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      Authenticating...
+                      {language === 'ta'
+                        ? 'சரிபார்க்கிறது...'
+                        : language === 'si'
+                        ? 'සත්‍යාපනය වෙමින්...'
+                        : 'Authenticating...'}
                     </span>
                   ) : (
                     <>
@@ -1114,9 +1191,9 @@ export const AuthView: React.FC = () => {
                   className="font-bold text-blue-700 hover:text-blue-900 underline"
                 >
                   {language === 'ta'
-                    ? 'இங்கு பதிவு செய்க (Register)'
+                    ? 'இங்கு பதிவு செய்க'
                     : language === 'si'
-                    ? 'මෙහි ලියාපදිංචි වන්න (Register)'
+                    ? 'මෙහි ලියාපදිංචි වන්න'
                     : 'Create Student Account'}
                 </button>
               </div>
@@ -1133,9 +1210,9 @@ export const AuthView: React.FC = () => {
               <div className="border-b border-slate-100 pb-2">
                 <span className="text-xs font-bold text-slate-800">
                   {language === 'ta'
-                    ? 'மாணவர் பதிவு (Registration)'
+                    ? 'மாணவர் பதிவு'
                     : language === 'si'
-                    ? 'ශිෂ්‍ය ලියාපදිංචිය (Registration)'
+                    ? 'ශිෂ්‍ය ලියාපදිංචිය'
                     : 'Student Registration'}
                 </span>
               </div>
@@ -1180,9 +1257,9 @@ export const AuthView: React.FC = () => {
                 <div className="space-y-1">
                   <label className="block text-xs font-bold text-slate-700">
                     {language === 'ta'
-                      ? 'முழுப் பெயர் (Full name) *'
+                      ? 'முழுப் பெயர் *'
                       : language === 'si'
-                      ? 'සම්පූර්ණ නම (Full name) *'
+                      ? 'සම්පූර්ණ නම *'
                       : 'Full Name *'}
                   </label>
                   <div className="relative">
@@ -1191,7 +1268,13 @@ export const AuthView: React.FC = () => {
                       id="input-reg-fullname"
                       type="text"
                       required
-                      placeholder="Enter Full Name / முழுப் பெயர்"
+                      placeholder={
+                        language === 'ta'
+                          ? 'உங்கள் முழுப் பெயரை உள்ளிடவும்'
+                          : language === 'si'
+                          ? 'සම්පූර්ණ නම ඇතුළත් කරන්න'
+                          : 'Enter Full Name'
+                      }
                       value={studentForm.fullName}
                       onChange={(e) => setStudentForm({ ...studentForm, fullName: e.target.value })}
                       className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white"
@@ -1204,9 +1287,9 @@ export const AuthView: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <label className="block text-xs font-bold text-slate-700">
                       {language === 'ta'
-                        ? 'வகுப்பு / தரம் (Grade) *'
+                        ? 'வகுப்பு / தரம் *'
                         : language === 'si'
-                        ? 'ශ්‍රේණිය (Grade) *'
+                        ? 'ශ්‍රේණිය *'
                         : 'Grade *'}
                     </label>
                     <span className="text-[10px] text-blue-600 font-bold bg-blue-50 px-1.5 py-0.5 rounded">
@@ -1220,7 +1303,13 @@ export const AuthView: React.FC = () => {
                       type="text"
                       list="registration-grade-suggestions"
                       required
-                      placeholder={language === 'ta' ? 'எ.கா: Grade 11 (O/L), Grade 10, Grade 6...' : 'e.g. Grade 11 (O/L), Grade 10, Grade 6...'}
+                      placeholder={
+                        language === 'ta'
+                          ? 'எ.கா: தரம் 11 (O/L), தரம் 10, தரம் 6...'
+                          : language === 'si'
+                          ? 'උදා: 11 ශ්‍රේණිය (O/L), 10 ශ්‍රේණිය...'
+                          : 'e.g. Grade 11 (O/L), Grade 10, Grade 6...'
+                      }
                       value={studentForm.grade}
                       onChange={(e) => setStudentForm({ ...studentForm, grade: e.target.value })}
                       className="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 font-medium shadow-2xs"
@@ -1242,9 +1331,9 @@ export const AuthView: React.FC = () => {
                 <div className="space-y-1">
                   <label className="block text-xs font-bold text-slate-700">
                     {language === 'ta'
-                      ? 'பிறந்த திகதி (Date of birth) *'
+                      ? 'பிறந்த திகதி *'
                       : language === 'si'
-                      ? 'උපන් දිනය (Date of birth) *'
+                      ? 'උපන් දිනය *'
                       : 'Date of Birth *'}
                   </label>
                   <div className="relative">
@@ -1267,9 +1356,9 @@ export const AuthView: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <label className="block text-xs font-bold text-slate-700">
                       {language === 'ta'
-                        ? 'மாணவர் அடையாள எண் (Student ID) *'
+                        ? 'மாணவர் அடையாள எண் *'
                         : language === 'si'
-                        ? 'ශිෂ්‍ය හැඳුනුම් අංකය (Student ID) *'
+                        ? 'ශිෂ්‍ය හැඳුනුම් අංකය *'
                         : 'Student ID *'}
                     </label>
                     <button
@@ -1281,7 +1370,7 @@ export const AuthView: React.FC = () => {
                         })
                       }
                       className="text-[10px] font-bold text-blue-700 hover:text-blue-900 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200 flex items-center gap-1"
-                      title="Generate unique Student ID"
+                      title={language === 'ta' ? 'புதிய மாணவர் எண் உருவாக்குக' : language === 'si' ? 'නව ශිෂ්‍ය අංකයක් සාදන්න' : 'Generate unique Student ID'}
                     >
                       <RefreshCw className="w-2.5 h-2.5" />
                       <span>{language === 'ta' ? 'புதிய எண்' : language === 'si' ? 'සාදන්න' : 'Generate'}</span>
@@ -1293,7 +1382,13 @@ export const AuthView: React.FC = () => {
                       id="input-reg-studentid"
                       type="text"
                       required
-                      placeholder="e.g. STU-2026-1042 or School ID"
+                      placeholder={
+                        language === 'ta'
+                          ? 'எ.கா: STU-2026-1042 அல்லது பாடசாலை எண்'
+                          : language === 'si'
+                          ? 'උදා: STU-2026-1042 හෝ පාසල් අංකය'
+                          : 'e.g. STU-2026-1042 or School ID'
+                      }
                       value={studentForm.studentId}
                       onChange={(e) => setStudentForm({ ...studentForm, studentId: e.target.value })}
                       className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white font-semibold"
@@ -1305,9 +1400,9 @@ export const AuthView: React.FC = () => {
                 <div className="space-y-1 sm:col-span-2">
                   <label className="block text-xs font-bold text-slate-700">
                     {language === 'ta'
-                      ? 'பாடசாலை (School) *'
+                      ? 'பாடசாலை *'
                       : language === 'si'
-                      ? 'පාසල (School) *'
+                      ? 'පාසල *'
                       : 'School *'}
                   </label>
                   <div className="relative">
@@ -1316,7 +1411,13 @@ export const AuthView: React.FC = () => {
                       id="input-reg-school"
                       type="text"
                       required
-                      placeholder="e.g. Hartley College, Jaffna / Royal College, Colombo"
+                      placeholder={
+                        language === 'ta'
+                          ? 'எ.கா: ஹார்ட்லி கல்லூரி, யாழ்ப்பாணம்'
+                          : language === 'si'
+                          ? 'උදා: රාජකීය විද්‍යාලය, කොළඹ'
+                          : 'e.g. Hartley College, Jaffna / Royal College, Colombo'
+                      }
                       value={studentForm.school}
                       onChange={(e) => setStudentForm({ ...studentForm, school: e.target.value })}
                       className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white"
@@ -1329,9 +1430,9 @@ export const AuthView: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <label className="block text-xs font-bold text-slate-700">
                       {language === 'ta'
-                        ? 'மாவட்டம் (District) *'
+                        ? 'மாவட்டம் *'
                         : language === 'si'
-                        ? 'දිස්ත්‍රික්කය (District) *'
+                        ? 'දිස්ත්‍රික්කය *'
                         : 'District *'}
                     </label>
                     <button
@@ -1368,9 +1469,9 @@ export const AuthView: React.FC = () => {
                         }}
                         className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white font-medium"
                       >
-                        {SRI_LANKA_DISTRICTS.map((d) => (
-                          <option key={d} value={d}>
-                            {d}
+                        {SRI_LANKA_25_DISTRICTS.map((d) => (
+                          <option key={d.id} value={d.nameEn}>
+                            {language === 'ta' ? d.nameTa : language === 'si' ? (d.nameSi || d.nameEn) : d.nameEn}
                           </option>
                         ))}
                         <option value="__other__">✍️ {language === 'ta' ? 'வேறு மாவட்டம் தட்டச்சு செய்க...' : language === 'si' ? 'වෙනත් දිස්ත්‍රික්කයක් ටයිප් කරන්න...' : 'Type other district...'}</option>
@@ -1383,7 +1484,7 @@ export const AuthView: React.FC = () => {
                         id="input-reg-district-custom"
                         type="text"
                         required
-                        placeholder="e.g. Jaffna, Colombo, Kandy..."
+                        placeholder={language === 'ta' ? 'எ.கா: யாழ்ப்பாணம், கொழும்பு...' : language === 'si' ? 'උදා: යාපනය, කොළඹ, මහනුවර...' : 'e.g. Jaffna, Colombo, Kandy...'}
                         value={studentForm.district}
                         onChange={(e) => setStudentForm({ ...studentForm, district: e.target.value })}
                         className="w-full pl-9 pr-3 py-1.5 text-xs bg-white border border-blue-400 ring-2 ring-blue-100 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 font-medium"
@@ -1396,9 +1497,9 @@ export const AuthView: React.FC = () => {
                 <div className="space-y-1">
                   <label className="block text-xs font-bold text-slate-700">
                     {language === 'ta'
-                      ? 'முகவரி (Address) *'
+                      ? 'முகவரி *'
                       : language === 'si'
-                      ? 'ලිපිනය (Address) *'
+                      ? 'ලිපිනය *'
                       : 'Address *'}
                   </label>
                   <div className="relative">
@@ -1407,7 +1508,7 @@ export const AuthView: React.FC = () => {
                       id="input-reg-address"
                       type="text"
                       required
-                      placeholder="e.g. No. 24, Main Street, Point Pedro"
+                      placeholder={language === 'ta' ? 'வீட்டு முகவரியை உள்ளிடவும்' : language === 'si' ? 'ඔබගේ ලිපිනය ඇතුළත් කරන්න' : 'e.g. No. 24, Main Street, Point Pedro'}
                       value={studentForm.address}
                       onChange={(e) => setStudentForm({ ...studentForm, address: e.target.value })}
                       className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white"
@@ -1419,9 +1520,9 @@ export const AuthView: React.FC = () => {
                 <div className="space-y-1">
                   <label className="block text-xs font-bold text-slate-700">
                     {language === 'ta'
-                      ? 'தொலைபேசி எண் (Phone number) *'
+                      ? 'தொலைபேசி எண் *'
                       : language === 'si'
-                      ? 'දුරකථන අංකය (Phone number) *'
+                      ? 'දුරකථන අංකය *'
                       : 'Phone Number *'}
                   </label>
                   <div className="relative">
@@ -1442,9 +1543,9 @@ export const AuthView: React.FC = () => {
                 <div className="space-y-1">
                   <label className="block text-xs font-bold text-slate-700">
                     {language === 'ta'
-                      ? 'மின்னஞ்சல் (Email) *'
+                      ? 'மின்னஞ்சல் *'
                       : language === 'si'
-                      ? 'විද්‍යුත් තැපෑල (Email) *'
+                      ? 'විද්‍යුත් තැපෑල *'
                       : 'Email *'}
                   </label>
                   <div className="relative">
@@ -1465,9 +1566,9 @@ export const AuthView: React.FC = () => {
                 <div className="space-y-1 sm:col-span-2">
                   <label className="block text-xs font-bold text-slate-700">
                     {language === 'ta'
-                      ? 'பயனர் பெயர் (Username) *'
+                      ? 'பயனர் பெயர் *'
                       : language === 'si'
-                      ? 'පරිශීලක නාමය (Username) *'
+                      ? 'පරිශීලක නාමය *'
                       : 'Username *'}
                   </label>
                   <div className="relative">
@@ -1476,7 +1577,7 @@ export const AuthView: React.FC = () => {
                       id="input-reg-username"
                       type="text"
                       required
-                      placeholder="e.g. username"
+                      placeholder={language === 'ta' ? 'உங்கள் பயனர் பெயரை உள்ளிடவும்' : language === 'si' ? 'පරිශීලක නාමයක් ඇතුළත් කරන්න' : 'e.g. username'}
                       value={studentForm.username}
                       onChange={(e) =>
                         setStudentForm({
@@ -1493,9 +1594,9 @@ export const AuthView: React.FC = () => {
                 <div className="space-y-1">
                   <label className="block text-xs font-bold text-slate-700">
                     {language === 'ta'
-                      ? 'கடவுச்சொல் (Password) *'
+                      ? 'கடவுச்சொல் *'
                       : language === 'si'
-                      ? 'මුරපදය (Password) *'
+                      ? 'මුරපදය *'
                       : 'Password *'}
                   </label>
                   <div className="relative">
@@ -1504,7 +1605,7 @@ export const AuthView: React.FC = () => {
                       id="input-reg-password"
                       type={showRegPassword ? 'text' : 'password'}
                       required
-                      placeholder="Min 6 characters"
+                      placeholder={language === 'ta' ? 'குறைந்தது 6 எழுத்துகள்' : language === 'si' ? 'අවම අක්ෂර 6ක්' : 'Min 6 characters'}
                       value={studentForm.password}
                       onChange={(e) =>
                         setStudentForm({ ...studentForm, password: e.target.value })
@@ -1526,9 +1627,9 @@ export const AuthView: React.FC = () => {
                 <div className="space-y-1">
                   <label className="block text-xs font-bold text-slate-700">
                     {language === 'ta'
-                      ? 'கடவுச்சொல்லை உறுதிப்படுத்துக (Confirm password) *'
+                      ? 'கடவுச்சொல்லை உறுதிப்படுத்துக *'
                       : language === 'si'
-                      ? 'මුරපදය තහවුරු කරන්න (Confirm password) *'
+                      ? 'මුරපදය තහවුරු කරන්න *'
                       : 'Confirm Password *'}
                   </label>
                   <div className="relative">
@@ -1537,7 +1638,7 @@ export const AuthView: React.FC = () => {
                       id="input-reg-confirmpassword"
                       type={showRegConfirmPassword ? 'text' : 'password'}
                       required
-                      placeholder="Re-enter password"
+                      placeholder={language === 'ta' ? 'கடவுச்சொல்லை மீண்டும் உள்ளிடவும்' : language === 'si' ? 'මුරපදය නැවත ඇතුළත් කරන්න' : 'Re-enter password'}
                       value={studentForm.confirmPassword}
                       onChange={(e) =>
                         setStudentForm({ ...studentForm, confirmPassword: e.target.value })
@@ -1586,9 +1687,9 @@ export const AuthView: React.FC = () => {
                       <Gift className={`w-3.5 h-3.5 ${studentForm.referralCode ? 'text-emerald-600' : 'text-amber-600'}`} />
                       <span>
                         {language === 'ta'
-                          ? 'நண்பரின் பரிந்துரை குறியீடு (Referral Code - விருப்பத்தேர்வு)'
+                          ? 'நண்பரின் பரிந்துரை குறியீடு (விருப்பத்தேர்வு)'
                           : language === 'si'
-                          ? 'මිතුරාගේ නිර්දේශ කේතය (Referral Code - Optional)'
+                          ? 'මිතුරාගේ නිර්දේශ කේතය (විකල්ප)'
                           : 'Friend Referral Code (Optional)'}
                       </span>
                     </label>
@@ -1597,14 +1698,30 @@ export const AuthView: React.FC = () => {
                         ? 'text-emerald-800 bg-emerald-100 border-emerald-300'
                         : 'text-amber-800 bg-amber-100 border-amber-300'
                     }`}>
-                      {studentForm.referralCode ? '🎁 +25 BONUS PTS ACTIVE' : '🎁 +25 BONUS PTS'}
+                      {studentForm.referralCode
+                        ? language === 'ta'
+                          ? '🎁 +25 போனஸ் செயலில்'
+                          : language === 'si'
+                          ? '🎁 +25 ලකුණු සක්‍රීයයි'
+                          : '🎁 +25 BONUS PTS ACTIVE'
+                        : language === 'ta'
+                        ? '🎁 +25 போனஸ் புள்ளிகள்'
+                        : language === 'si'
+                        ? '🎁 +25 බෝනස් ලකුණු'
+                        : '🎁 +25 BONUS PTS'}
                     </span>
                   </div>
                   <div className="relative">
                     <input
                       id="input-reg-referral"
                       type="text"
-                      placeholder="Referral Code / பரிந்துரை குறியீடு (Leave empty if none)"
+                      placeholder={
+                        language === 'ta'
+                          ? 'பரிந்துரை குறியீடு (இல்லையெனில் காலியாக விடவும்)'
+                          : language === 'si'
+                          ? 'නිර්දේශ කේතය (නොමැති නම් හිස්ව තබන්න)'
+                          : 'Referral Code (Leave empty if none)'
+                      }
                       value={studentForm.referralCode}
                       onChange={(e) =>
                         setStudentForm({ ...studentForm, referralCode: e.target.value.toUpperCase() })
@@ -1648,15 +1765,19 @@ export const AuthView: React.FC = () => {
                   {loading ? (
                     <span className="flex items-center gap-2">
                       <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      Registering Candidate...
+                      {language === 'ta'
+                        ? 'மாணவர் பதிவு செய்யப்படுகிறது...'
+                        : language === 'si'
+                        ? 'ලියාපදිංචි වෙමින් පවතී...'
+                        : 'Registering Candidate...'}
                     </span>
                   ) : (
                     <>
                       <span>
                         {language === 'ta'
-                          ? 'மாணவர் கணக்கை உருவாக்குக (Complete Registration)'
+                          ? 'மாணவர் கணக்கை உருவாக்குக'
                           : language === 'si'
-                          ? 'ලියාපදිංචිය සම්පූර්ණ කරන්න (Complete Registration)'
+                          ? 'ලියාපදිංචිය සම්පූර්ණ කරන්න'
                           : 'Complete Student Registration'}
                       </span>
                       <ArrowRight className="w-4 h-4" />
@@ -1676,9 +1797,9 @@ export const AuthView: React.FC = () => {
                   className="font-bold text-blue-700 hover:text-blue-900 underline ml-1"
                 >
                   {language === 'ta'
-                    ? 'இங்கு உள்நுழையவும் (Sign In)'
+                    ? 'இங்கு உள்நுழையவும்'
                     : language === 'si'
-                    ? 'මෙහි ප්‍රවේශ වන්න (Sign In)'
+                    ? 'මෙහි ප්‍රවේශ වන්න'
                     : 'Sign In with Student ID / Username'}
                 </button>
               </div>
@@ -1697,7 +1818,7 @@ export const AuthView: React.FC = () => {
               type="button"
               onClick={() => setIsShareModalOpen(true)}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-bold transition-colors border border-blue-200 shadow-2xs self-start sm:self-auto shrink-0"
-              title="Share Registration Link"
+              title={language === 'ta' ? 'பதிவு இணைப்பைப் பகிர்க' : language === 'si' ? 'ලියාපදිංචි සබැඳිය බෙදාගන්න' : 'Share Registration Link'}
             >
               <Share2 className="w-3.5 h-3.5 text-blue-600" />
               <span>
@@ -1713,7 +1834,13 @@ export const AuthView: React.FC = () => {
 
         {/* Security Assurance Footer */}
         <div className="mt-4 text-center text-[11px] text-slate-400">
-          <span>Protected by Firebase Auth & Cloud Firestore Rules • HNC Competition Governance</span>
+          <span>
+            {language === 'ta'
+              ? 'Firebase பாதுகாப்பு மற்றும் HNC Competition கல்வி விதிமுறைகளால் பாதுகாக்கப்படுகிறது'
+              : language === 'si'
+              ? 'Firebase ආරක්ෂාව සහ HNC Competition පාලන නීති මඟින් ආරක්ෂිතයි'
+              : 'Protected by Firebase Auth & Cloud Firestore Rules • HNC Competition Governance'}
+          </span>
         </div>
       </div>
 
@@ -1736,19 +1863,29 @@ export const AuthView: React.FC = () => {
 
             <div>
               <h3 className="text-lg font-black text-slate-900">
-                {language === 'ta' ? 'கடவுச்சொல்லை மீட்டெடுத்தல் (OTP)' : 'Forgot Password Recovery'}
+                {language === 'ta'
+                  ? 'கடவுச்சொல்லை மீட்டெடுத்தல்'
+                  : language === 'si'
+                  ? 'මුරපදය නැවත සැකසීම'
+                  : 'Forgot Password Recovery'}
               </h3>
               <p className="text-xs text-slate-500 mt-1 leading-relaxed">
                 {forgotStep === 'lookup'
                   ? language === 'ta'
-                    ? 'உங்கள் மாணவர் அடையாள எண் (Student ID), பயனர் பெயர் (Username) அல்லது மின்னஞ்சலை உள்ளிட்டு Email / Phone OTP மூலம் மீட்டெடுக்கவும்.'
+                    ? 'உங்கள் மாணவர் அடையாள எண், பயனர் பெயர் அல்லது மின்னஞ்சலை உள்ளிட்டு Email / Phone OTP மூலம் மீட்டெடுக்கவும்.'
+                    : language === 'si'
+                    ? 'Email කේතයක් හෝ දුරකථන SMS OTP මඟින් සත්‍යාපනය කිරීමට ඔබගේ ශිෂ්‍ය අංකය, පරිශීලක නාමය හෝ විද්‍යුත් තැපෑල ඇතුළත් කරන්න.'
                     : 'Enter your Student ID, Username, or Email to verify via Email code or Phone SMS OTP.'
                   : forgotStep === 'verify'
                   ? language === 'ta'
-                    ? 'உங்கள் Email அல்லது Phone எண்ணுக்கு 6 இலக்க OTP குறியீட்டைப் பெற்று புதிய கடவுச்சொல்லை அமைக்கவும்.'
+                    ? 'உங்கள் மின்னஞ்சல் அல்லது தொலைபேசி எண்ணுக்கு 6 இலக்க OTP குறியீட்டைப் பெற்று புதிய கடவுச்சொல்லை அமைக்கவும்.'
+                    : language === 'si'
+                    ? 'ඔබගේ විද්‍යුත් තැපෑලට හෝ දුරකථනයට අංක 6ක සත්‍යාපන කේතය ලබාගෙන නව මුරපදයක් සකසන්න.'
                     : 'Receive a 6-digit verification code via Email or Phone OTP and set your new password.'
                   : language === 'ta'
                   ? 'கடவுச்சொல் வெற்றிகரமாக மாற்றப்பட்டது.'
+                  : language === 'si'
+                  ? 'මුරපදය නැවත සැකසීම සම්පූර්ණයි.'
                   : 'Password reset completed.'}
               </p>
             </div>
@@ -1771,14 +1908,24 @@ export const AuthView: React.FC = () => {
               <form onSubmit={handleForgotLookupSubmit} className="space-y-3 text-left">
                 <div className="space-y-1">
                   <label className="block text-xs font-bold text-slate-700">
-                    {language === 'ta' ? 'மாணவர் ID / பயனர் பெயர் / மின்னஞ்சல் *' : 'Student ID / Username / Email *'}
+                    {language === 'ta'
+                      ? 'மாணவர் எண் / பயனர் பெயர் / மின்னஞ்சல் *'
+                      : language === 'si'
+                      ? 'ශිෂ්‍ය අංකය / පරිශීලක නාමය / විද්‍යුත් තැපෑල *'
+                      : 'Student ID / Username / Email *'}
                   </label>
                   <div className="relative">
                     <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                     <input
                       type="text"
                       required
-                      placeholder="e.g. STU-2026-1002 or username"
+                      placeholder={
+                        language === 'ta'
+                          ? 'எ.கா: STU-2026-1002 அல்லது பயனர் பெயர்'
+                          : language === 'si'
+                          ? 'උදා: STU-2026-1002 හෝ පරිශීලක නාමය'
+                          : 'e.g. STU-2026-1002 or username'
+                      }
                       value={forgotIdentifier}
                       onChange={(e) => setForgotIdentifier(e.target.value)}
                       className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 font-medium"
@@ -1792,7 +1939,7 @@ export const AuthView: React.FC = () => {
                     onClick={() => setShowForgotPasswordModal(false)}
                     className="px-4 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors cursor-pointer"
                   >
-                    {language === 'ta' ? 'ரத்து செய்' : 'Cancel'}
+                    {language === 'ta' ? 'ரத்து செய்' : language === 'si' ? 'අවලංගු කරන්න' : 'Cancel'}
                   </button>
                   <button
                     type="submit"
@@ -1800,10 +1947,10 @@ export const AuthView: React.FC = () => {
                     className="px-5 py-2 text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white rounded-xl transition-colors shadow-md disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
                   >
                     {isForgotLoading ? (
-                      <span>{language === 'ta' ? 'தேடுகிறது...' : 'Searching...'}</span>
+                      <span>{language === 'ta' ? 'தேடுகிறது...' : language === 'si' ? 'සොයමින්...' : 'Searching...'}</span>
                     ) : (
                       <>
-                        <span>{language === 'ta' ? 'கணக்கைக் கண்டறிக' : 'Find Account'}</span>
+                        <span>{language === 'ta' ? 'கணக்கைக் கண்டறிக' : language === 'si' ? 'ගිණුම සොයන්න' : 'Find Account'}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </>
                     )}
@@ -1831,7 +1978,7 @@ export const AuthView: React.FC = () => {
                     }}
                     className="text-[11px] font-bold text-blue-700 hover:underline cursor-pointer"
                   >
-                    {language === 'ta' ? 'மாற்று' : 'Change'}
+                    {language === 'ta' ? 'மாற்று' : language === 'si' ? 'වෙනස් කරන්න' : 'Change'}
                   </button>
                 </div>
 
@@ -1853,10 +2000,10 @@ export const AuthView: React.FC = () => {
                   >
                     <div className="flex items-center gap-1.5 text-xs font-bold">
                       <Mail className="w-3.5 h-3.5 text-blue-600" />
-                      <span>{language === 'ta' ? 'Email குறியீடு' : 'Email Code'}</span>
+                      <span>{language === 'ta' ? 'மின்னஞ்சல் குறியீடு' : language === 'si' ? 'විද්‍යුත් තැපැල් කේතය' : 'Email Code'}</span>
                     </div>
                     <div className="text-[10px] text-slate-500 mt-1 truncate font-mono">
-                      {forgotAccount.maskedEmail || (language === 'ta' ? 'இல்லை' : 'Unavailable')}
+                      {forgotAccount.maskedEmail || (language === 'ta' ? 'இல்லை' : language === 'si' ? 'නොමැත' : 'Unavailable')}
                     </div>
                   </button>
 
@@ -1877,10 +2024,10 @@ export const AuthView: React.FC = () => {
                   >
                     <div className="flex items-center gap-1.5 text-xs font-bold">
                       <Phone className="w-3.5 h-3.5 text-emerald-600" />
-                      <span>{language === 'ta' ? 'Phone OTP' : 'Phone SMS OTP'}</span>
+                      <span>{language === 'ta' ? 'தொலைபேசி OTP' : language === 'si' ? 'දුරකථන SMS OTP' : 'Phone SMS OTP'}</span>
                     </div>
                     <div className="text-[10px] text-slate-500 mt-1 truncate font-mono">
-                      {forgotAccount.maskedPhone || (language === 'ta' ? 'இல்லை' : 'Unavailable')}
+                      {forgotAccount.maskedPhone || (language === 'ta' ? 'இல்லை' : language === 'si' ? 'නොමැත' : 'Unavailable')}
                     </div>
                   </button>
                 </div>
@@ -1894,17 +2041,23 @@ export const AuthView: React.FC = () => {
                   <RefreshCw className={`w-3.5 h-3.5 ${isForgotLoading ? 'animate-spin' : ''}`} />
                   <span>
                     {forgotResendCooldown > 0
-                      ? `${language === 'ta' ? 'மீண்டும் அனுப்ப' : 'Resend in'} (${forgotResendCooldown}s)`
+                      ? `${language === 'ta' ? 'மீண்டும் அனுப்ப' : language === 'si' ? 'නැවත යැවීමට' : 'Resend in'} (${forgotResendCooldown}s)`
                       : forgotSendState && (forgotSendState.mode === 'server_otp' || forgotSendState.mode === 'firebase_phone_otp')
                       ? language === 'ta'
                         ? 'OTP குறியீட்டை மீண்டும் அனுப்பு'
+                        : language === 'si'
+                        ? 'සත්‍යාපන කේතය නැවත යවන්න'
                         : 'Resend Verification Code'
                       : forgotChannel === 'email'
                       ? language === 'ta'
-                        ? 'Email-க்கு 6 இலக்க குறியீட்டை அனுப்பு'
+                        ? 'மின்னஞ்சலுக்கு 6 இலக்க குறியீட்டை அனுப்பு'
+                        : language === 'si'
+                        ? 'විද්‍යුත් තැපෑලට අංක 6 කේතය යවන්න'
                         : 'Send 6-Digit Email Code'
                       : language === 'ta'
-                      ? 'Phone-க்கு SMS OTP அனுப்பு'
+                      ? 'தொலைபேசிக்கு SMS OTP அனுப்பு'
+                      : language === 'si'
+                      ? 'දුරකථනයට SMS OTP යවන්න'
                       : 'Send Phone SMS OTP'}
                   </span>
                 </button>
@@ -1914,7 +2067,7 @@ export const AuthView: React.FC = () => {
                     <form onSubmit={handleVerifyForgotOtpAndReset} className="space-y-3 pt-2 border-t border-slate-200">
                       <div className="space-y-1">
                         <label className="block text-xs font-bold text-slate-700">
-                          {language === 'ta' ? '6 இலக்க சரிபார்ப்புக் குறியீடு (OTP) *' : '6-Digit Verification Code *'}
+                          {language === 'ta' ? '6 இலக்க சரிபார்ப்புக் குறியீடு *' : language === 'si' ? 'අංක 6 සත්‍යාපන කේතය *' : '6-Digit Verification Code *'}
                         </label>
                         <input
                           type="text"
@@ -1930,7 +2083,7 @@ export const AuthView: React.FC = () => {
 
                       <div className="space-y-1">
                         <label className="block text-xs font-bold text-slate-700">
-                          {language === 'ta' ? 'புதிய கடவுச்சொல் (குறைந்தது 6 எழுத்துகள்) *' : 'New Password (min 6 chars) *'}
+                          {language === 'ta' ? 'புதிய கடவுச்சொல் (குறைந்தது 6 எழுத்துகள்) *' : language === 'si' ? 'නව මුරපදය (අවම අක්ෂර 6ක්) *' : 'New Password (min 6 chars) *'}
                         </label>
                         <div className="relative">
                           <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
@@ -1956,7 +2109,7 @@ export const AuthView: React.FC = () => {
 
                       <div className="space-y-1">
                         <label className="block text-xs font-bold text-slate-700">
-                          {language === 'ta' ? 'புதிய கடவுச்சொல்லை உறுதிப்படுத்தவும் *' : 'Confirm New Password *'}
+                          {language === 'ta' ? 'புதிய கடவுச்சொல்லை உறுதிப்படுத்தவும் *' : language === 'si' ? 'නව මුරපදය තහවුරු කරන්න *' : 'Confirm New Password *'}
                         </label>
                         <div className="relative">
                           <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
@@ -1982,9 +2135,13 @@ export const AuthView: React.FC = () => {
                           {isForgotLoading
                             ? language === 'ta'
                               ? 'சரிபார்க்கிறது...'
+                              : language === 'si'
+                              ? 'සත්‍යාපනය වෙමින්...'
                               : 'Verifying...'
                             : language === 'ta'
                             ? 'OTP சரிபார்த்து கடவுச்சொல்லை மாற்றுக'
+                            : language === 'si'
+                            ? 'කේතය සත්‍යාපනය කර මුරපදය යළි සකසන්න'
                             : 'Verify Code & Reset Password'}
                         </span>
                       </button>
@@ -1997,7 +2154,7 @@ export const AuthView: React.FC = () => {
                     onClick={() => setShowForgotPasswordModal(false)}
                     className="px-4 py-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer"
                   >
-                    {language === 'ta' ? 'மூடு' : 'Close'}
+                    {language === 'ta' ? 'மூடு' : language === 'si' ? 'වසන්න' : 'Close'}
                   </button>
                 </div>
               </div>
@@ -2007,7 +2164,9 @@ export const AuthView: React.FC = () => {
               <div className="space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-left text-xs">
                 <p className="text-xs text-slate-600 leading-relaxed">
                   {language === 'ta'
-                    ? 'உள்நுழைவு படிவத்தில் உங்கள் Username மற்றும் புதிய கடவுச்சொல் தானாக நிரப்பப்பட்டுள்ளது. இப்போது உள்நுழையலாம்!'
+                    ? 'உள்நுழைவு படிவத்தில் உங்கள் பயனர் பெயர் மற்றும் புதிய கடவுச்சொல் தானாக நிரப்பப்பட்டுள்ளது. இப்போது உள்நுழையலாம்!'
+                    : language === 'si'
+                    ? 'ඔබගේ පරිශීලක නාමය සහ නව මුරපදය පිවිසුම් පෝරමයේ ස්වයංක්‍රීයව පුරවා ඇත. දැන් පිවිසිය හැක!'
                     : 'Your username and new password have been filled into the Sign In form. You can sign in directly now!'}
                 </p>
                 <button
@@ -2015,7 +2174,7 @@ export const AuthView: React.FC = () => {
                   onClick={() => setShowForgotPasswordModal(false)}
                   className="w-full py-2.5 text-xs font-black bg-blue-700 hover:bg-blue-800 text-white rounded-xl transition-all shadow-md text-center cursor-pointer"
                 >
-                  {language === 'ta' ? 'உள்நுழைவு படிவத்திற்குச் செல்க' : 'Proceed to Sign In'}
+                  {language === 'ta' ? 'உள்நுழைவு படிவத்திற்குச் செல்க' : language === 'si' ? 'පිවිසුම් පෝරමය වෙත යන්න' : 'Proceed to Sign In'}
                 </button>
               </div>
             )}
@@ -2032,11 +2191,13 @@ export const AuthView: React.FC = () => {
             </div>
             <div>
               <h3 className="text-base font-black text-slate-900">
-                {language === 'ta' ? 'அங்கீகரிக்கப்பட்ட உள்நுழைவு' : 'Authorized Account Verification'}
+                {language === 'ta' ? 'அங்கீகரிக்கப்பட்ட உள்நுழைவு' : language === 'si' ? 'බලයලත් ගිණුම් සත්‍යාපනය' : 'Authorized Account Verification'}
               </h3>
               <p className="text-xs text-slate-500 mt-1">
                 {language === 'ta'
                   ? 'Google கணக்கு சரிபார்ப்பு மூலம் மட்டும் தொடரவும்.'
+                  : language === 'si'
+                  ? 'ඉදිරියට යාමට ඔබගේ බලයලත් Google ගිණුමෙන් සත්‍යාපනය කරන්න.'
                   : 'Verify with your authorized Google account to continue.'}
               </p>
             </div>
@@ -2053,7 +2214,19 @@ export const AuthView: React.FC = () => {
                 className="w-full py-2.5 px-4 text-xs sm:text-sm font-bold rounded-xl text-white bg-blue-700 hover:bg-blue-800 transition-colors shadow-sm disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
               >
                 <ShieldCheck className="w-4 h-4" />
-                <span>{loading ? 'Verifying...' : language === 'ta' ? 'Google மூலம் சரிபார்' : 'Continue with Google'}</span>
+                <span>
+                  {loading
+                    ? language === 'ta'
+                      ? 'சரிபார்க்கிறது...'
+                      : language === 'si'
+                      ? 'සත්‍යාපනය වෙමින්...'
+                      : 'Verifying...'
+                    : language === 'ta'
+                    ? 'Google மூலம் சரிபார்'
+                    : language === 'si'
+                    ? 'Google සමඟ ඉදිරියට යන්න'
+                    : 'Continue with Google'}
+                </span>
               </button>
               <button
                 type="button"
@@ -2063,7 +2236,7 @@ export const AuthView: React.FC = () => {
                 }}
                 className="w-full py-2 text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer"
               >
-                {language === 'ta' ? 'மூடு' : 'Cancel'}
+                {language === 'ta' ? 'மூடு' : language === 'si' ? 'අවලංගු කරන්න' : 'Cancel'}
               </button>
             </div>
           </div>
@@ -2079,11 +2252,13 @@ export const AuthView: React.FC = () => {
             </div>
             <div>
               <h3 className="text-base font-black text-slate-900">
-                {language === 'ta' ? 'முதல்முறை Google சரிபார்ப்பு' : 'One-Time Google Verification'}
+                {language === 'ta' ? 'முதல்முறை Google சரிபார்ப்பு' : language === 'si' ? 'එක්වර Google සත්‍යාපනය' : 'One-Time Google Verification'}
               </h3>
               <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
                 {language === 'ta'
-                  ? 'நீங்கள் உள்ளிட்ட கடவுச்சொல்லை உங்கள் கணக்கில் பாதுகாப்பாக இணைக்க ஒருமுறை மட்டும் Google மூலம் சரிபார்க்கவும். இதன் பிறகு Email & Password மூலம் நேரடியாக உள்நுழையலாம்.'
+                  ? 'நீங்கள் உள்ளிட்ட கடவுச்சொல்லை உங்கள் கணக்கில் பாதுகாப்பாக இணைக்க ஒருமுறை மட்டும் Google மூலம் சரிபார்க்கவும். இதன் பிறகு மின்னஞ்சல் & கடவுச்சொல் மூலம் நேரடியாக உள்நுழையலாம்.'
+                  : language === 'si'
+                  ? 'සෘජු විද්‍යුත් තැපැල් සහ මුරපද පිවිසුම සක්‍රීය කිරීමට Google Sign-In හරහා එක් වරක් ගිණුම් හිමිකාරිත්වය සත්‍යාපනය කරන්න.'
                   : 'Verify account ownership once via Google Sign-In to activate your chosen password for direct Email & Password sign-in.'}
               </p>
             </div>
@@ -2102,9 +2277,15 @@ export const AuthView: React.FC = () => {
                 <ShieldCheck className="w-4 h-4" />
                 <span>
                   {loading
-                    ? 'Verifying...'
+                    ? language === 'ta'
+                      ? 'சரிபார்க்கிறது...'
+                      : language === 'si'
+                      ? 'සත්‍යාපනය වෙමින්...'
+                      : 'Verifying...'
                     : language === 'ta'
                     ? 'Google மூலம் சரிபார்த்து உள்நுழைக'
+                    : language === 'si'
+                    ? 'Google සමඟ සත්‍යාපනය කර සක්‍රීය කරන්න'
                     : 'Verify with Google & Activate'}
                 </span>
               </button>
@@ -2116,12 +2297,15 @@ export const AuthView: React.FC = () => {
                 }}
                 className="w-full py-2 text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer"
               >
-                {language === 'ta' ? 'ரத்து செய்' : 'Cancel'}
+                {language === 'ta' ? 'ரத்து செய்' : language === 'si' ? 'අවලංගු කරන්න' : 'Cancel'}
               </button>
             </div>
           </div>
         </div>
       )}
+      <div className="mt-8 z-10 relative">
+        <PoweredByFooter variant="dark" className="rounded-2xl border border-slate-800/80 max-w-2xl mx-auto" />
+      </div>
     </div>
   );
 };

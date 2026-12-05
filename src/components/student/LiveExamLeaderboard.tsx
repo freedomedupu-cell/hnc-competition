@@ -43,7 +43,7 @@ export const LiveExamLeaderboard: React.FC<LiveExamLeaderboardProps> = ({
   const [selectedCompId, setSelectedCompId] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [isExpanded, setIsExpanded] = useState(false);
-  const [lastSyncTime, setLastSyncTime] = useState<string>('Just now');
+  const [lastSyncTime, setLastSyncTime] = useState<string>('');
 
   // Filter Active / Published / Ongoing / Completed competitions
   const activeCompetitions = competitions.filter((c) => {
@@ -176,7 +176,7 @@ export const LiveExamLeaderboard: React.FC<LiveExamLeaderboardProps> = ({
               </span>
               <span>
                 {language === 'ta'
-                  ? 'நேரலைத் தரவரிசைப் பட்டியல் (Real-Time Sync)'
+                  ? 'நேரலைத் தரவரிசைப் பட்டியல்'
                   : language === 'si'
                   ? 'තත්‍ය කාලීන නායකත්ව පුවරුව'
                   : 'Real-Time Live Leaderboard'}
@@ -185,7 +185,10 @@ export const LiveExamLeaderboard: React.FC<LiveExamLeaderboardProps> = ({
 
             <span className="text-[11px] text-indigo-300 font-mono font-semibold px-2.5 py-0.5 rounded-full bg-indigo-900/60 border border-indigo-700/50 flex items-center gap-1">
               <Clock className="w-3 h-3 text-indigo-400" />
-              <span>Synced: {lastSyncTime}</span>
+              <span>
+                {language === 'ta' ? 'ஒத்திசைவு:' : language === 'si' ? 'යාවත්කාලීන:' : 'Synced:'}{' '}
+                {lastSyncTime || (language === 'ta' ? 'சற்றுமுன்' : language === 'si' ? 'දැන්' : 'Just now')}
+              </span>
             </span>
           </div>
 
@@ -215,10 +218,13 @@ export const LiveExamLeaderboard: React.FC<LiveExamLeaderboardProps> = ({
           <div className="bg-white/10 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/15 text-center min-w-[120px]">
             <div className="text-[10px] uppercase font-bold text-amber-300 tracking-wider flex items-center justify-center gap-1">
               <Users className="w-3 h-3" />
-              <span>Contenders</span>
+              <span>{language === 'ta' ? 'போட்டியாளர்கள்' : language === 'si' ? 'තරඟකරුවන්' : 'Contenders'}</span>
             </div>
             <div className="text-xl font-black text-white mt-0.5">
-              {rankedLeaderboard.length} <span className="text-xs font-semibold text-slate-400">Live</span>
+              {rankedLeaderboard.length}{' '}
+              <span className="text-xs font-semibold text-slate-400">
+                {language === 'ta' ? 'நேரலை' : language === 'si' ? 'සජීවී' : 'Live'}
+              </span>
             </div>
           </div>
         </div>
@@ -230,11 +236,16 @@ export const LiveExamLeaderboard: React.FC<LiveExamLeaderboardProps> = ({
           <span className="flex items-center gap-1.5">
             <Zap className="w-4 h-4 text-amber-400" />
             <span>
-              {language === 'ta' ? 'சක්‍ரிய பரீட்சையைத் தேர்ந்தெடுக்க:' : 'Select Active Contest:'}
+              {language === 'ta'
+                ? 'செயலில் உள்ள பரீட்சையைத் தேர்ந்தெடுக்க:'
+                : language === 'si'
+                ? 'සක්‍රිය තරඟය තෝරන්න:'
+                : 'Select Active Contest:'}
             </span>
           </span>
           <span className="text-[11px] text-indigo-300 font-mono">
-            {activeCompetitions.length} Active Contests
+            {activeCompetitions.length}{' '}
+            {language === 'ta' ? 'செயலில் உள்ள போட்டிகள்' : language === 'si' ? 'සක්‍රිය තරඟ' : 'Active Contests'}
           </span>
         </div>
 
@@ -250,7 +261,7 @@ export const LiveExamLeaderboard: React.FC<LiveExamLeaderboardProps> = ({
           >
             <Globe className="w-3.5 h-3.5" />
             <span>
-              {language === 'ta' ? 'அனைத்து பரீட்சைகளும்' : 'All Contests'}
+              {language === 'ta' ? 'அனைத்து பரீட்சைகளும்' : language === 'si' ? 'සියලුම තරඟ' : 'All Contests'}
             </span>
             <span className="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-slate-900/40 font-mono">
               {combinedLeaderboard.length}
@@ -293,21 +304,30 @@ export const LiveExamLeaderboard: React.FC<LiveExamLeaderboardProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-extrabold text-white text-sm">
-                  {language === 'ta' ? 'உங்கள் தற்போதைய நேரலை தரம்:' : 'Your Live Standings:'}
+                  {language === 'ta'
+                    ? 'உங்கள் தற்போதைய நேரலை தரம்:'
+                    : language === 'si'
+                    ? 'ඔබේ සජීවී ස්ථානය:'
+                    : 'Your Live Standings:'}
                 </span>
                 <span className="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[10px] font-black uppercase">
-                  📍 Position #{currentStudentRankEntry.liveRank}
+                  📍 {language === 'ta' ? 'நிலை' : language === 'si' ? 'ස්ථානය' : 'Position'} #{currentStudentRankEntry.liveRank}
                 </span>
               </div>
               <p className="text-xs text-blue-200 mt-0.5">
-                {currentStudentRankEntry.competitionTitle} • Score: {currentStudentRankEntry.score} / {currentStudentRankEntry.maxScore || 100} ({currentStudentRankEntry.percentage || 0}%)
+                {currentStudentRankEntry.competitionTitle} •{' '}
+                {language === 'ta' ? 'மதிப்பெண்:' : language === 'si' ? 'ලකුණු:' : 'Score:'}{' '}
+                {currentStudentRankEntry.score} / {currentStudentRankEntry.maxScore || 100} ({currentStudentRankEntry.percentage || 0}%)
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 text-xs font-bold text-amber-300 bg-black/30 px-3 py-1.5 rounded-xl border border-white/10 self-start sm:self-auto">
             <Award className="w-4 h-4 text-amber-400" />
-            <span>Award Status: {currentStudentRankEntry.award || 'Gold Contender'}</span>
+            <span>
+              {language === 'ta' ? 'விருது நிலை:' : language === 'si' ? 'සම්මාන තත්ත්වය:' : 'Award Status:'}{' '}
+              {currentStudentRankEntry.award || (language === 'ta' ? 'தங்கப் போட்டியாளர்' : language === 'si' ? 'රන් තරඟකරු' : 'Gold Contender')}
+            </span>
           </div>
         </div>
       )}
@@ -317,7 +337,13 @@ export const LiveExamLeaderboard: React.FC<LiveExamLeaderboardProps> = ({
         <div className="space-y-3">
           <h3 className="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-spin" />
-            <span>Top Performing Champions (Podium Leaders)</span>
+            <span>
+              {language === 'ta'
+                ? 'முதல் 3 வெற்றியாளர்கள்'
+                : language === 'si'
+                ? 'ඉහළම ජයග්‍රාහකයින්'
+                : 'Top Performing Champions (Podium Leaders)'}
+            </span>
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-end">
@@ -326,7 +352,7 @@ export const LiveExamLeaderboard: React.FC<LiveExamLeaderboardProps> = ({
               <div className="bg-gradient-to-b from-slate-800 via-slate-800/90 to-slate-900 rounded-2xl p-4.5 border-2 border-slate-300/80 relative overflow-hidden flex flex-col justify-between space-y-3 shadow-xl shadow-slate-500/10 order-2 sm:order-1 transform transition hover:-translate-y-1">
                 <div className="absolute top-0 right-0 px-3 py-1 bg-gradient-to-l from-slate-300 to-slate-400 text-slate-950 text-[10px] font-black uppercase tracking-wider rounded-bl-xl shadow-sm flex items-center gap-1">
                   <Medal className="w-3 h-3 text-slate-900" />
-                  <span>🥈 Silver Medalist</span>
+                  <span>🥈 {language === 'ta' ? 'வெள்ளிப் பதக்கம்' : language === 'si' ? 'රිදී පදක්කම' : 'Silver Medalist'}</span>
                 </div>
 
                 <div className="flex items-start justify-between pt-3">
@@ -334,7 +360,7 @@ export const LiveExamLeaderboard: React.FC<LiveExamLeaderboardProps> = ({
                     2
                   </div>
                   <span className="text-[10px] font-mono font-bold text-slate-200 bg-slate-700/90 px-2.5 py-1 rounded-full border border-slate-500/50 shadow-xs">
-                    {top2.percentage || 0}% Accuracy
+                    {top2.percentage || 0}% {language === 'ta' ? 'துல்லியம்' : language === 'si' ? 'නිරවද්‍යතාවය' : 'Accuracy'}
                   </span>
                 </div>
 
@@ -352,13 +378,13 @@ export const LiveExamLeaderboard: React.FC<LiveExamLeaderboardProps> = ({
                 <div className="pt-2 border-t border-slate-700/80 flex items-center justify-between text-xs">
                   <span className="font-extrabold text-slate-200">{top2.score} / {top2.maxScore || 100} pts</span>
                   <span className="text-[10px] font-black text-slate-900 bg-slate-200 px-2.5 py-0.5 rounded-lg shadow-xs">
-                    {top2.award || 'Silver Award'}
+                    {top2.award || (language === 'ta' ? 'வெள்ளி விருது' : language === 'si' ? 'රිදී සම්මානය' : 'Silver Award')}
                   </span>
                 </div>
               </div>
             ) : (
               <div className="bg-slate-800/30 rounded-2xl p-4 border border-dashed border-slate-700 flex items-center justify-center text-xs text-slate-500 order-2 sm:order-1 h-36">
-                Awaiting 2nd Place
+                {language === 'ta' ? '2ஆம் இடத்திற்காகக் காத்திருக்கிறது' : language === 'si' ? '2වන ස්ථානය බලාපොරොත්තුවෙන්' : 'Awaiting 2nd Place'}
               </div>
             )}
 
@@ -369,7 +395,7 @@ export const LiveExamLeaderboard: React.FC<LiveExamLeaderboardProps> = ({
 
                 <div className="absolute top-0 right-0 px-3.5 py-1 bg-gradient-to-l from-amber-400 via-yellow-300 to-amber-500 text-slate-950 text-[10px] font-black uppercase tracking-wider rounded-bl-xl shadow-md flex items-center gap-1.5 border-b border-l border-amber-300 animate-pulse">
                   <Crown className="w-3.5 h-3.5 fill-slate-950 text-slate-950" />
-                  <span>🥇 Gold Champion</span>
+                  <span>🥇 {language === 'ta' ? 'தங்க சாம்பியன்' : language === 'si' ? 'රන් ශූරයා' : 'Gold Champion'}</span>
                 </div>
 
                 <div className="flex items-start justify-between pt-3 z-10">
@@ -377,7 +403,7 @@ export const LiveExamLeaderboard: React.FC<LiveExamLeaderboardProps> = ({
                     1
                   </div>
                   <span className="text-xs font-mono font-black text-amber-200 bg-amber-950/90 px-3 py-1 rounded-full border border-amber-400/80 shadow-md">
-                    🔥 {top1.percentage || 0}% Accuracy
+                    🔥 {top1.percentage || 0}% {language === 'ta' ? 'துல்லியம்' : language === 'si' ? 'නිරවද්‍යතාවය' : 'Accuracy'}
                   </span>
                 </div>
 
@@ -396,13 +422,13 @@ export const LiveExamLeaderboard: React.FC<LiveExamLeaderboardProps> = ({
                 <div className="pt-2.5 border-t border-amber-500/40 flex items-center justify-between text-xs z-10">
                   <span className="font-black text-base text-amber-300">{top1.score} / {top1.maxScore || 100} pts</span>
                   <span className="text-[11px] font-black text-slate-950 bg-gradient-to-r from-amber-300 to-yellow-400 px-3 py-1 rounded-xl shadow-md border border-amber-200">
-                    {top1.award || 'Grand Champion'}
+                    {top1.award || (language === 'ta' ? 'மகா சாம்பியன்' : language === 'si' ? 'මහා ශූරයා' : 'Grand Champion')}
                   </span>
                 </div>
               </div>
             ) : (
               <div className="bg-slate-800/30 rounded-2xl p-4 border border-dashed border-slate-700 flex items-center justify-center text-xs text-slate-500 order-1 sm:order-2 h-40">
-                Awaiting 1st Place
+                {language === 'ta' ? '1ஆம் இடத்திற்காகக் காத்திருக்கிறது' : language === 'si' ? '1වන ස්ථානය බලාපොරොත්තුවෙන්' : 'Awaiting 1st Place'}
               </div>
             )}
 
@@ -411,7 +437,7 @@ export const LiveExamLeaderboard: React.FC<LiveExamLeaderboardProps> = ({
               <div className="bg-gradient-to-b from-amber-950/50 via-slate-900 to-slate-950 rounded-2xl p-4.5 border-2 border-amber-700/80 relative overflow-hidden flex flex-col justify-between space-y-3 shadow-xl shadow-amber-900/10 order-3 transform transition hover:-translate-y-1">
                 <div className="absolute top-0 right-0 px-3 py-1 bg-gradient-to-l from-amber-700 to-amber-800 text-amber-100 text-[10px] font-black uppercase tracking-wider rounded-bl-xl shadow-sm flex items-center gap-1 border-b border-l border-amber-600">
                   <Award className="w-3 h-3 text-amber-200" />
-                  <span>🥉 Bronze Contender</span>
+                  <span>🥉 {language === 'ta' ? 'வெண்கலப் பதக்கம்' : language === 'si' ? 'ලෝකඩ පදක්කම' : 'Bronze Contender'}</span>
                 </div>
 
                 <div className="flex items-start justify-between pt-3">
@@ -419,7 +445,7 @@ export const LiveExamLeaderboard: React.FC<LiveExamLeaderboardProps> = ({
                     3
                   </div>
                   <span className="text-[10px] font-mono font-bold text-amber-200 bg-amber-950/90 px-2.5 py-1 rounded-full border border-amber-700/60 shadow-xs">
-                    {top3.percentage || 0}% Accuracy
+                    {top3.percentage || 0}% {language === 'ta' ? 'துல்லியம்' : language === 'si' ? 'නිරවද්‍යතාවය' : 'Accuracy'}
                   </span>
                 </div>
 
@@ -435,13 +461,13 @@ export const LiveExamLeaderboard: React.FC<LiveExamLeaderboardProps> = ({
                 <div className="pt-2 border-t border-amber-800/60 flex items-center justify-between text-xs">
                   <span className="font-extrabold text-amber-300">{top3.score} / {top3.maxScore || 100} pts</span>
                   <span className="text-[10px] font-black text-amber-950 bg-amber-300 px-2.5 py-0.5 rounded-lg shadow-xs">
-                    {top3.award || 'Bronze Award'}
+                    {top3.award || (language === 'ta' ? 'வெண்கல விருது' : language === 'si' ? 'ලෝකඩ සම්මානය' : 'Bronze Award')}
                   </span>
                 </div>
               </div>
             ) : (
               <div className="bg-slate-800/30 rounded-2xl p-4 border border-dashed border-slate-700 flex items-center justify-center text-xs text-slate-500 order-3 h-36">
-                Awaiting 3rd Place
+                {language === 'ta' ? '3ஆம் இடத்திற்காகக் காத்திருக்கிறது' : language === 'si' ? '3වන ස්ථානය බලාපොරොත්තුවෙන්' : 'Awaiting 3rd Place'}
               </div>
             )}
           </div>
@@ -457,6 +483,8 @@ export const LiveExamLeaderboard: React.FC<LiveExamLeaderboardProps> = ({
             placeholder={
               language === 'ta'
                 ? 'மாணவர் பெயர் அல்லது பாடசாலை மூலம் தேடுக...'
+                : language === 'si'
+                ? 'තරඟකරු හෝ පාසල සොයන්න...'
                 : 'Search contender or school...'
             }
             value={searchQuery}
@@ -466,7 +494,11 @@ export const LiveExamLeaderboard: React.FC<LiveExamLeaderboardProps> = ({
         </div>
 
         <span className="text-xs text-slate-400 font-semibold self-end sm:self-auto">
-          Showing {visibleList.length} of {displayedLeaderboard.length} Contenders
+          {language === 'ta'
+            ? `${displayedLeaderboard.length} பேரில் ${visibleList.length} காட்டப்படுகிறது`
+            : language === 'si'
+            ? `තරඟකරුවන් ${displayedLeaderboard.length} න් ${visibleList.length} පෙන්වයි`
+            : `Showing ${visibleList.length} of ${displayedLeaderboard.length} Contenders`}
         </span>
       </div>
 
@@ -476,12 +508,24 @@ export const LiveExamLeaderboard: React.FC<LiveExamLeaderboardProps> = ({
           <table className="w-full text-left text-xs text-slate-300">
             <thead className="bg-slate-800/90 border-b border-slate-700 text-[11px] font-extrabold text-amber-300 uppercase tracking-wider">
               <tr>
-                <th className="px-4 py-3 text-center">Rank</th>
-                <th className="px-4 py-3">Candidate & Institution</th>
-                <th className="px-4 py-3">Exam Contest</th>
-                <th className="px-4 py-3 text-center">Score / Total</th>
-                <th className="px-4 py-3 text-center">Accuracy %</th>
-                <th className="px-4 py-3 text-center">Status / Award</th>
+                <th className="px-4 py-3 text-center">
+                  {language === 'ta' ? 'தரம்' : language === 'si' ? 'ස්ථානය' : 'Rank'}
+                </th>
+                <th className="px-4 py-3">
+                  {language === 'ta' ? 'மாணவர் & நிறுவனம்' : language === 'si' ? 'අපේක්ෂකයා සහ ආයතනය' : 'Candidate & Institution'}
+                </th>
+                <th className="px-4 py-3">
+                  {language === 'ta' ? 'போட்டித் தேர்வு' : language === 'si' ? 'විභාග තරඟය' : 'Exam Contest'}
+                </th>
+                <th className="px-4 py-3 text-center">
+                  {language === 'ta' ? 'மதிப்பெண் / மொத்தம்' : language === 'si' ? 'ලකුණු / මුළු' : 'Score / Total'}
+                </th>
+                <th className="px-4 py-3 text-center">
+                  {language === 'ta' ? 'துல்லியம் %' : language === 'si' ? 'නිරවද්‍යතාවය %' : 'Accuracy %'}
+                </th>
+                <th className="px-4 py-3 text-center">
+                  {language === 'ta' ? 'நிலை / விருது' : language === 'si' ? 'තත්ත්වය / සම්මානය' : 'Status / Award'}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800">
@@ -490,6 +534,8 @@ export const LiveExamLeaderboard: React.FC<LiveExamLeaderboardProps> = ({
                   <td colSpan={6} className="px-4 py-8 text-center text-slate-400">
                     {language === 'ta'
                       ? 'தற்போது நேரலைத் தரவரிசை முடிவுகள் எதுவுமில்லை.'
+                      : language === 'si'
+                      ? 'ඔබේ සෙවුමට ගැලපෙන සජීවී ප්‍රතිඵල නොමැත.'
                       : 'No live exam submissions match your search.'}
                   </td>
                 </tr>
@@ -560,12 +606,12 @@ export const LiveExamLeaderboard: React.FC<LiveExamLeaderboardProps> = ({
                               <span className="font-extrabold text-white text-xs">{item.studentName}</span>
                               {isCurrentStudent && (
                                 <span className="px-1.5 py-0.2 rounded bg-amber-400 text-slate-950 font-black text-[9px] uppercase">
-                                  You
+                                  {language === 'ta' ? 'நீங்கள்' : language === 'si' ? 'ඔබ' : 'You'}
                                 </span>
                               )}
                               {isRank1 && (
                                 <span className="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-400/50 font-bold text-[9px] uppercase">
-                                  Gold Champion
+                                  {language === 'ta' ? 'தங்க சாம்பியன்' : language === 'si' ? 'රන් ශූරයා' : 'Gold Champion'}
                                 </span>
                               )}
                             </div>
@@ -609,7 +655,7 @@ export const LiveExamLeaderboard: React.FC<LiveExamLeaderboardProps> = ({
                       <td className="px-4 py-3 text-center">
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-slate-800 border border-slate-700 text-amber-300">
                           <Award className="w-3 h-3 text-amber-400 shrink-0" />
-                          <span>{item.award || 'Completed'}</span>
+                          <span>{item.award || (language === 'ta' ? 'முடிந்தது' : language === 'si' ? 'සම්පූර්ණයි' : 'Completed')}</span>
                         </span>
                       </td>
                     </tr>
@@ -631,7 +677,13 @@ export const LiveExamLeaderboard: React.FC<LiveExamLeaderboardProps> = ({
               {isExpanded ? (
                 <>
                   <ChevronUp className="w-4 h-4" />
-                  <span>Show Top 8 Only</span>
+                  <span>
+                    {language === 'ta'
+                      ? 'முதல் 8 இடங்களை மட்டும் காட்டு'
+                      : language === 'si'
+                      ? 'පළමු 8 දෙනා පමණක් පෙන්වන්න'
+                      : 'Show Top 8 Only'}
+                  </span>
                 </>
               ) : (
                 <>
@@ -639,6 +691,8 @@ export const LiveExamLeaderboard: React.FC<LiveExamLeaderboardProps> = ({
                   <span>
                     {language === 'ta'
                       ? `அனைத்து ${displayedLeaderboard.length} போட்டியாளர்களையும் காண்க`
+                      : language === 'si'
+                      ? `සියලුම තරඟකරුවන් ${displayedLeaderboard.length} බලන්න`
                       : `View All ${displayedLeaderboard.length} Contenders`}
                   </span>
                 </>

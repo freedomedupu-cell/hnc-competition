@@ -47,7 +47,11 @@ export const SettingsView: React.FC = () => {
     updateMembershipSettings,
     reviewMembershipPayment,
     refreshMembershipData,
+    language,
   } = useApp();
+
+  const tr = (ta: string, si: string, en: string) =>
+    language === 'ta' ? ta : language === 'si' ? si : en;
 
   const [activeTab, setActiveTab] = useState<'general' | 'payments' | 'membership' | 'notifications' | 'security'>('general');
   const [formData, setFormData] = useState({ ...settings });
@@ -188,15 +192,19 @@ export const SettingsView: React.FC = () => {
         <div>
           <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
             <Settings className="w-5 h-5 text-blue-700" />
-            <span>System Settings & Payment Gateways Governance</span>
+            <span>{tr('கணினி அமைப்புகள் & கட்டண நுழைவாயில்கள்', 'පද්ධති සැකසුම් සහ ගෙවීම් පාලනය', 'System Settings & Payment Gateways Governance')}</span>
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Institutional parameters, bank accounts, Sri Lankan payment channels, and Firestore security.
+            {tr(
+              'நிறுவன அளவுருக்கள், வங்கிக் கணக்குகள், இலங்கை கட்டண வழிகள் மற்றும் தரவுத்தளப் பாதுகாப்பு.',
+              'ආයතනික පරාමිතීන්, බැංකු ගිණුම්, ශ්‍රී ලංකා ගෙවීම් ක්‍රම සහ ආරක්ෂක පාලනය.',
+              'Institutional parameters, bank accounts, Sri Lankan payment channels, and Firestore security.'
+            )}
           </p>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200 text-xs self-start sm:self-auto">
+        <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200 text-xs self-start sm:self-auto flex-wrap">
           <button
             type="button"
             id="tab-settings-general"
@@ -207,7 +215,7 @@ export const SettingsView: React.FC = () => {
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            General Governance
+            {tr('பொது நிர்வாகம்', 'සාමාන්‍ය පාලනය', 'General Governance')}
           </button>
           <button
             type="button"
@@ -220,7 +228,7 @@ export const SettingsView: React.FC = () => {
             }`}
           >
             <CreditCard className="w-3.5 h-3.5 text-blue-600" />
-            <span>Payment Methods & Banking</span>
+            <span>{tr('கட்டண வழிகள் & வங்கி', 'ගෙවීම් ක්‍රම සහ බැංකු', 'Payment Methods & Banking')}</span>
           </button>
           <button
             type="button"
@@ -233,7 +241,7 @@ export const SettingsView: React.FC = () => {
             }`}
           >
             <Shield className="w-3.5 h-3.5 text-indigo-600" />
-            <span>Monthly Membership</span>
+            <span>{tr('மாதாந்திர உறுப்பினர்', 'මාසික සාමාජිකත්වය', 'Monthly Membership')}</span>
           </button>
           <button
             type="button"
@@ -246,7 +254,7 @@ export const SettingsView: React.FC = () => {
             }`}
           >
             <MessageSquare className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Notifications & WhatsApp</span>
+            <span>{tr('அறிவிப்புகள் & WhatsApp', 'දැනුම්දීම් සහ WhatsApp', 'Notifications & WhatsApp')}</span>
           </button>
           <button
             type="button"
@@ -258,7 +266,7 @@ export const SettingsView: React.FC = () => {
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Security & Architecture
+            {tr('பாதுகாப்பு & கட்டமைப்பு', 'ආරක්ෂාව සහ ව්‍යුහය', 'Security & Architecture')}
           </button>
         </div>
       </div>
@@ -266,7 +274,7 @@ export const SettingsView: React.FC = () => {
       {savedSuccess && (
         <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-lg flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span>Platform configuration and payment settings saved successfully to Firestore.</span>
+          <span>{tr('தள அமைப்புகள் மற்றும் கட்டண விபரங்கள் Firestore இல் வெற்றிகரமாகச் சேமிக்கப்பட்டன.', 'වේදිකා සැකසුම් සහ ගෙවීම් විස්තර සාර්ථකව සුරැකිණි.', 'Platform configuration and payment settings saved successfully to Firestore.')}</span>
         </div>
       )}
 
@@ -276,12 +284,12 @@ export const SettingsView: React.FC = () => {
           <div className="lg:col-span-2 bg-white border border-slate-200 rounded-xl p-6 shadow-2xs space-y-6">
             <form onSubmit={handleSubmit} className="space-y-5">
               <h2 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">
-                Academic Platform Parameters
+                {tr('கல்வித் தள அளவுருக்கள்', 'අධ්‍යයන වේදිකා පරාමිතීන්', 'Academic Platform Parameters')}
               </h2>
 
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-slate-700">
-                  Official Platform Title
+                  {tr('அதிகாரப்பூர்வ தளத் தலைப்பு', 'නිල වේදිකා නාමය', 'Official Platform Title')}
                 </label>
                 <input
                   id="setting-platform-name"
@@ -297,7 +305,7 @@ export const SettingsView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-slate-700">
-                    Current Academic Cycle
+                    {tr('தற்போதைய கல்வியாண்டு சுழற்சி', 'වත්මන් අධ්‍යයන වර්ෂය', 'Current Academic Cycle')}
                   </label>
                   <div className="relative">
                     <input
@@ -315,7 +323,7 @@ export const SettingsView: React.FC = () => {
 
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-slate-700">
-                    Institutional Support Email
+                    {tr('நிறுவன ஆதரவு மின்னஞ்சல்', 'ආයතනික සහාය විද්‍යුත් තැපෑල', 'Institutional Support Email')}
                   </label>
                   <input
                     id="setting-support-email"
@@ -334,7 +342,7 @@ export const SettingsView: React.FC = () => {
                 <div className="flex items-center justify-between gap-2">
                   <label htmlFor="setting-public-app-url" className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                     <Globe className="w-3.5 h-3.5 text-blue-700" />
-                    <span>Branded Public Share Domain (Custom Domain / Hosting URL)</span>
+                    <span>{tr('பிராண்டட் பொதுப் பகிர்வு டொமைன் (தனிப்பயன் URL)', 'සන්නාමගත පොදු බෙදාගැනීමේ වසම (URL)', 'Branded Public Share Domain (Custom Domain / Hosting URL)')}</span>
                   </label>
                   <span className="text-[10px] font-mono font-semibold text-blue-800 bg-white px-2 py-0.5 rounded border border-blue-200">
                     /hnc-competition
@@ -343,7 +351,7 @@ export const SettingsView: React.FC = () => {
                 <input
                   id="setting-public-app-url"
                   type="text"
-                  placeholder="e.g. https://hnccompetition.lk or https://hnc-competition.web.app"
+                  placeholder={tr('எ.கா: https://hnccompetition.lk அல்லது https://hnc-competition.web.app', 'උදා: https://hnccompetition.lk හෝ https://hnc-competition.web.app', 'e.g. https://hnccompetition.lk or https://hnc-competition.web.app')}
                   value={formData.publicAppUrl || ''}
                   onChange={(e) =>
                     setFormData({ ...formData, publicAppUrl: e.target.value })
@@ -352,31 +360,43 @@ export const SettingsView: React.FC = () => {
                 />
                 {formData.publicAppUrl?.trim() && !sanitizePublicOrigin(formData.publicAppUrl) && (
                   <p className="text-[11px] text-rose-600 font-semibold">
-                    Please enter a valid domain starting with https:// (for example: https://hnccompetition.lk).
+                    {tr(
+                      'https:// எனத் தொடங்கும் சரியான டொமைனை உள்ளிடவும் (எ.கா: https://hnccompetition.lk).',
+                      'කරුණාකර https:// වලින් ආරම්භ වන වලංගු වසමක් ඇතුළත් කරන්න (උදා: https://hnccompetition.lk).',
+                      'Please enter a valid domain starting with https:// (for example: https://hnccompetition.lk).'
+                    )}
                   </p>
                 )}
                 <div className="text-[11px] text-slate-600 space-y-1">
                   <p>
-                    Leave blank to use the active live domain automatically. Once you connect your own domain (or Firebase Hosting), enter it here so every shared link uses that domain.
+                    {tr(
+                      'தற்போதைய நேரடி டொமைனைத் தானாகப் பயன்படுத்த காலியாக விடவும். உங்கள் சொந்த டொமைனை இணைத்ததும் இங்கே உள்ளிடவும்.',
+                      'සක්‍රීය සජීවී වසම ස්වයංක්‍රීයව භාවිතා කිරීමට හිස්ව තබන්න. ඔබගේ වසම සම්බන්ධ කළ පසු මෙහි ඇතුළත් කරන්න.',
+                      'Leave blank to use the active live domain automatically. Once you connect your own domain (or Firebase Hosting), enter it here so every shared link uses that domain.'
+                    )}
                   </p>
                   <div className="px-2.5 py-1.5 bg-white rounded-lg border border-blue-100 font-mono text-[11px] text-blue-900 break-all">
-                    Preview: {buildBrandedShareUrl({ customPublicUrl: formData.publicAppUrl, register: true })}
+                    {tr('முன்னோட்டம்:', 'පෙරදසුන:', 'Preview:')} {buildBrandedShareUrl({ customPublicUrl: formData.publicAppUrl, register: true })}
                   </div>
                 </div>
               </div>
 
               <div className="space-y-3 pt-2">
                 <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                  Governance & Access Rules
+                  {tr('ஆளுகை & அணுகல் விதிகள்', 'පාලනය සහ ප්‍රවේශ නීති', 'Governance & Access Rules')}
                 </h3>
 
                 <label className="flex items-center justify-between p-3 rounded-lg border border-slate-200 bg-slate-50/50 cursor-pointer hover:bg-slate-50">
                   <div className="space-y-0.5">
                     <span className="text-xs font-semibold text-slate-900 block">
-                      Allow Student Self-Registration
+                      {tr('மாணவர் சுய-பதிவை அனுமதி', 'සිසුන්ට ස්වයං ලියාපදිංචියට ඉඩ දෙන්න', 'Allow Student Self-Registration')}
                     </span>
                     <span className="text-[11px] text-slate-500">
-                      Enable high school & undergraduate students to enroll directly via the registration portal.
+                      {tr(
+                        'உயர்தரப் பாடசாலை மற்றும் பல்கலைக்கழக மாணவர்கள் பதிவு போர்ட்டல் மூலம் நேரடியாகப் பதிவு செய்ய அனுமதிக்கவும்.',
+                        'ලියාපදිංචි ද්වාරය හරහා සිසුන්ට සෘජුවම ලියාපදිංචි වීමට ඉඩ සලසන්න.',
+                        'Enable high school & undergraduate students to enroll directly via the registration portal.'
+                      )}
                     </span>
                   </div>
                   <input
@@ -396,10 +416,14 @@ export const SettingsView: React.FC = () => {
                 <label className="flex items-center justify-between p-3 rounded-lg border border-slate-200 bg-slate-50/50 cursor-pointer hover:bg-slate-50">
                   <div className="space-y-0.5">
                     <span className="text-xs font-semibold text-slate-900 block">
-                      Maintenance Mode
+                      {tr('பராமரிப்பு நிலை', 'නඩත්තු මාදිලිය', 'Maintenance Mode')}
                     </span>
                     <span className="text-[11px] text-slate-500">
-                      Temporarily suspend student test submissions during database indexing.
+                      {tr(
+                        'தரவுத்தளப் பராமரிப்பின் போது மாணவர் தேர்வுச் சமர்ப்பிப்புகளைத் தற்காலிகமாக நிறுத்தி வைக்கவும்.',
+                        'දත්ත සමුදාය යාවත්කාලීන කිරීමේදී සිසු විභාග ඉදිරිපත් කිරීම් තාවකාලිකව අත්හිටුවන්න.',
+                        'Temporarily suspend student test submissions during database indexing.'
+                      )}
                     </span>
                   </div>
                   <input
@@ -416,7 +440,7 @@ export const SettingsView: React.FC = () => {
                   />
                 </label>
 
-                {/* SUPER ADMIN SPINNING OPTIONS CONTROL (அதிர்ஷ்ட சுழல் சக்கரம் கட்டுப்பாடு) */}
+                {/* SUPER ADMIN SPINNING OPTIONS CONTROL */}
                 <div className="p-4 rounded-xl border border-amber-300 bg-gradient-to-br from-amber-50/80 via-orange-50/40 to-yellow-50/60 shadow-2xs space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3">
@@ -426,7 +450,7 @@ export const SettingsView: React.FC = () => {
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-xs font-bold text-slate-900">
-                            அதிர்ஷ்ட சுழல் சக்கரம் (Daily Lucky Spin Wheel)
+                            {tr('தினசரி அதிர்ஷ்ட சுழல் சக்கரம்', 'දෛනික වාසනා රෝදය', 'Daily Lucky Spin Wheel')}
                           </span>
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -436,16 +460,16 @@ export const SettingsView: React.FC = () => {
                             }`}
                           >
                             {formData.enableDailySpinWheel !== false
-                              ? 'இயங்குகிறது (Active)'
-                              : 'முடக்கப்பட்டுள்ளது (Disabled)'}
+                              ? tr('இயங்குகிறது', 'සක්‍රීයයි', 'Active')
+                              : tr('முடக்கப்பட்டுள்ளது', 'අක්‍රීයයි', 'Disabled')}
                           </span>
                         </div>
                         <p className="text-[11px] text-slate-600 leading-relaxed">
-                          மாணவர்கள் Study Games Hub மற்றும் முகப்புப் பக்கத்தில் தினமும் ஒருமுறை சுழற்றி போனஸ் புள்ளிகளைப் பெறும் Lucky Spin சக்கரத்தின் Super Admin கட்டுப்பாடு.
-                          <br />
-                          <span className="text-[10px] text-slate-500">
-                            (Super Admin Master On/Off switch for the student Spin & Win feature across the platform.)
-                          </span>
+                          {tr(
+                            'மாணவர்கள் கல்வி கேம் மையம் மற்றும் முகப்புப் பக்கத்தில் தினமும் ஒருமுறை சுழற்றி போனஸ் புள்ளிகளைப் பெறும் சுழல் சக்கரத்தின் முதன்மைக் கட்டுப்பாடு.',
+                            'සිසුන්ට දිනපතා වරක් කරකවා ප්‍රසාද ලකුණු ලබාගත හැකි වාසනා රෝදයේ ප්‍රධාන පාලනය.',
+                            'Super Admin Master On/Off switch for the student Spin & Win feature across the platform.'
+                          )}
                         </p>
                       </div>
                     </div>
@@ -467,7 +491,7 @@ export const SettingsView: React.FC = () => {
                       className={`w-12 h-6 rounded-full transition-colors relative cursor-pointer shrink-0 mt-1 ${
                         formData.enableDailySpinWheel !== false ? 'bg-amber-500' : 'bg-slate-300'
                       }`}
-                      aria-label="Toggle Daily Spin Wheel"
+                      aria-label={tr('தினசரி சுழல் சக்கரத்தை மாற்று', 'දෛනික වාසනා රෝදය මාරු කරන්න', 'Toggle Daily Spin Wheel')}
                     >
                       <span
                         className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-transform ${
@@ -480,11 +504,11 @@ export const SettingsView: React.FC = () => {
                   <div className="pt-2 border-t border-amber-200/60 flex items-center justify-between text-[11px]">
                     <span className="text-amber-900 font-medium">
                       {formData.enableDailySpinWheel !== false
-                        ? '✓ மாணவர்கள் தினமும் 1 முறை இலவசமாக சுழற்றி புள்ளிகள் பெறலாம்.'
-                        : '⚠️ சுழல் சக்கரம் மாணவர்களுக்கு தற்காலிகமாக மறைக்கப்பட்டு இடைநிறுத்தப்பட்டுள்ளது.'}
+                        ? tr('✓ மாணவர்கள் தினமும் 1 முறை இலவசமாக சுழற்றி புள்ளிகள் பெறலாம்.', '✓ සිසුන්ට දිනපතා නොමිලේ 1 වරක් කරකවා ලකුණු ලබාගත හැක.', '✓ Students can spin free once daily to earn bonus points.')
+                        : tr('⚠️ சுழல் சக்கரம் மாணவர்களுக்கு தற்காலிகமாக மறைக்கப்பட்டு இடைநிறுத்தப்பட்டுள்ளது.', '⚠️ වාසනා රෝදය සිසුන්ගෙන් තාවකාලිකව සඟවා ඇත.', '⚠️ Spin Wheel is temporarily hidden and paused for students.')}
                     </span>
                     <span className="text-[10px] font-mono font-bold text-amber-800 bg-white/70 px-2 py-0.5 rounded border border-amber-200">
-                      Super Admin Override
+                      {tr('முதன்மைக் கட்டுப்பாடு', 'සුපිරි පාලනය', 'Super Admin Override')}
                     </span>
                   </div>
                 </div>
@@ -499,7 +523,7 @@ export const SettingsView: React.FC = () => {
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-xs font-bold text-slate-900">
-                            மாணவர் பாட அறிவிப்புகள் (Student Subject Alerts Banner)
+                            {tr('மாணவர் பாட அறிவிப்புகள் பேனர்', 'සිසු විෂය දැනුම්දීම් බැනරය', 'Student Subject Alerts Banner')}
                           </span>
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -509,16 +533,16 @@ export const SettingsView: React.FC = () => {
                             }`}
                           >
                             {formData.enableSubjectAlerts !== false
-                              ? 'இயங்குகிறது (Active - ON)'
-                              : 'முடக்கப்பட்டுள்ளது (Disabled - OFF)'}
+                              ? tr('இயங்குகிறது', 'සක්‍රීයයි', 'Active - ON')
+                              : tr('முடக்கப்பட்டுள்ளது', 'අක්‍රීයයි', 'Disabled - OFF')}
                           </span>
                         </div>
                         <p className="text-[11px] text-slate-600 leading-relaxed">
-                          மாணவர் முகப்பில் தோன்றும் "Subject Alerts: English, Enable Push, 🔔 Test, Manage Subjects" பேனர்.
-                          <br />
-                          <span className="text-[10px] text-slate-500">
-                            (Super Admin Master On/Off switch for student enrolled subject publication alerts and push prompts.)
-                          </span>
+                          {tr(
+                            'மாணவர் முகப்பில் தோன்றும் பதிவுசெய்த பாட அறிவிப்புகள் மற்றும் புஷ் வசதி பேனரைக் கட்டுப்படுத்துகிறது.',
+                            'ශිෂ්‍ය මුහුණතේ විෂය දැනුම්දීම් සහ තල්ලු දැනුම්දීම් බැනරය පාලනය කරයි.',
+                            'Super Admin Master On/Off switch for student enrolled subject publication alerts and push prompts.'
+                          )}
                         </p>
                       </div>
                     </div>
@@ -540,7 +564,7 @@ export const SettingsView: React.FC = () => {
                       className={`w-12 h-6 rounded-full transition-colors relative cursor-pointer shrink-0 mt-1 ${
                         formData.enableSubjectAlerts !== false ? 'bg-blue-600' : 'bg-slate-300'
                       }`}
-                      aria-label="Toggle Subject Alerts Banner"
+                      aria-label={tr('பாட அறிவிப்புகள் பேனரை மாற்று', 'විෂය දැනුම්දීම් බැනරය මාරු කරන්න', 'Toggle Subject Alerts Banner')}
                     >
                       <span
                         className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-transform ${
@@ -553,11 +577,11 @@ export const SettingsView: React.FC = () => {
                   <div className="pt-2 border-t border-blue-200/60 flex items-center justify-between text-[11px]">
                     <span className="text-blue-900 font-medium">
                       {formData.enableSubjectAlerts !== false
-                        ? '✓ மாணவர்களுக்கு பாட அறிவிப்புகள் மற்றும் புஷ் வசதி இயக்கத்தில் உள்ளது.'
-                        : '⚠️ பாட அறிவிப்புகள் பேனர் மாணவர் திரையிலிருந்து மறைக்கப்பட்டுள்ளது.'}
+                        ? tr('✓ மாணவர்களுக்கு பாட அறிவிப்புகள் மற்றும் புஷ் வசதி இயக்கத்தில் உள்ளது.', '✓ සිසුන් සඳහා විෂය දැනුම්දීම් සහ තල්ලු පහසුකම සක්‍රීයයි.', '✓ Subject alerts and push prompts are active for students.')
+                        : tr('⚠️ பாட அறிவிப்புகள் பேனர் மாணவர் திரையிலிருந்து மறைக்கப்பட்டுள்ளது.', '⚠️ විෂය දැනුම්දීම් බැනරය ශිෂ්‍ය තිරයෙන් සඟවා ඇත.', '⚠️ Subject Alerts banner is hidden from student view.')}
                     </span>
                     <span className="text-[10px] font-mono font-bold text-blue-800 bg-white/70 px-2 py-0.5 rounded border border-blue-200">
-                      Super Admin Override
+                      {tr('முதன்மைக் கட்டுப்பாடு', 'සුපිරි පාලනය', 'Super Admin Override')}
                     </span>
                   </div>
                 </div>
@@ -572,7 +596,7 @@ export const SettingsView: React.FC = () => {
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-xs font-bold text-slate-900">
-                            கெடுநிலை & புஷ் அறிவிப்புகள் (Deadlines Status & Push Alerts)
+                            {tr('கெடுநிலை & புஷ் அறிவிப்புகள்', 'අවසාන දින සහ තල්ලු දැනුම්දීම්', 'Deadlines Status & Push Alerts')}
                           </span>
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -582,16 +606,16 @@ export const SettingsView: React.FC = () => {
                             }`}
                           >
                             {formData.enableDeadlineAlerts !== false
-                              ? 'இயங்குகிறது (Active - ON)'
-                              : 'முடக்கப்பட்டுள்ளது (Disabled - OFF)'}
+                              ? tr('இயங்குகிறது', 'සක්‍රීයයි', 'Active - ON')
+                              : tr('முடக்கப்பட்டுள்ளது', 'අක්‍රීයයි', 'Disabled - OFF')}
                           </span>
                         </div>
                         <p className="text-[11px] text-slate-600 leading-relaxed">
-                          மாணவர் முகப்பில் தோன்றும் "Deadlines Status: No Critical Deadlines Pending... Enable Push Alerts" பேனர்.
-                          <br />
-                          <span className="text-[10px] text-slate-500">
-                            (Super Admin Master On/Off switch for student deadline alert warnings and local push notifications.)
-                          </span>
+                          {tr(
+                            'மாணவர் முகப்பில் தோன்றும் காலக்கெடு எச்சரிக்கைகள் மற்றும் புஷ் அறிவிப்புகள் பேனரைக் கட்டுப்படுத்துகிறது.',
+                            'ශිෂ්‍ය මුහුණතේ අවසාන දින අනතුරු ඇඟවීම් සහ තල්ලු දැනුම්දීම් පාලනය කරයි.',
+                            'Super Admin Master On/Off switch for student deadline alert warnings and local push notifications.'
+                          )}
                         </p>
                       </div>
                     </div>
@@ -613,7 +637,7 @@ export const SettingsView: React.FC = () => {
                       className={`w-12 h-6 rounded-full transition-colors relative cursor-pointer shrink-0 mt-1 ${
                         formData.enableDeadlineAlerts !== false ? 'bg-amber-500' : 'bg-slate-300'
                       }`}
-                      aria-label="Toggle Deadline Alerts Banner"
+                      aria-label={tr('கெடுநிலை அறிவிப்புகள் பேனரை மாற்று', 'අවසාන දින දැනුම්දීම් බැනරය මාරු කරන්න', 'Toggle Deadline Alerts Banner')}
                     >
                       <span
                         className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-transform ${
@@ -626,11 +650,11 @@ export const SettingsView: React.FC = () => {
                   <div className="pt-2 border-t border-amber-200/60 flex items-center justify-between text-[11px]">
                     <span className="text-amber-900 font-medium">
                       {formData.enableDeadlineAlerts !== false
-                        ? '✓ மாணவர்களுக்கு காலக்கெடு எச்சரிக்கை மற்றும் புஷ் பொத்தான் இயக்கத்தில் உள்ளது.'
-                        : '⚠️ கெடுநிலை பேனர் மாணவர் திரையிலிருந்து மறைக்கப்பட்டுள்ளது.'}
+                        ? tr('✓ மாணவர்களுக்கு காலக்கெடு எச்சரிக்கை மற்றும் புஷ் பொத்தான் இயக்கத்தில் உள்ளது.', '✓ සිසුන් සඳහා අවසාන දින අනතුරු ඇඟවීම සක්‍රීයයි.', '✓ Deadline alerts and push prompt are enabled for students.')
+                        : tr('⚠️ கெடுநிலை பேனர் மாணவர் திரையிலிருந்து மறைக்கப்பட்டுள்ளது.', '⚠️ අවසාන දින බැනරය ශිෂ්‍ය තිරයෙන් සඟවා ඇත.', '⚠️ Deadlines banner is hidden from student view.')}
                     </span>
                     <span className="text-[10px] font-mono font-bold text-amber-800 bg-white/70 px-2 py-0.5 rounded border border-amber-200">
-                      Super Admin Override
+                      {tr('முதன்மைக் கட்டுப்பாடு', 'සුපිරි පාලනය', 'Super Admin Override')}
                     </span>
                   </div>
                 </div>
@@ -642,11 +666,15 @@ export const SettingsView: React.FC = () => {
                       <div className="flex items-center gap-2">
                         <Gamepad2 className="w-5 h-5 text-indigo-700" />
                         <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-                          மாணவர் முகப்புப் பலகை & கல்வி விளையாட்டுகள் கட்டுப்பாடு (Dashboard Layout & Games Deck)
+                          {tr('மாணவர் முகப்புப் பலகை & கல்வி விளையாட்டுகள் கட்டுப்பாடு', 'ශිෂ්‍ය මුහුණත සහ අධ්‍යයන ක්‍රීඩා පාලනය', 'Student Dashboard Layout & Games Deck')}
                         </h4>
                       </div>
                       <p className="text-[11px] text-slate-600">
-                        மாணவர் முகப்பில் பல அட்டைகள் தோன்றுவதை சீரமைக்க (Declutter) குறைந்தபட்ச முகப்பு அல்லது முழு முகப்பைத் தேர்வு செய்யவும்.
+                        {tr(
+                          'மாணவர் முகப்பில் பல அட்டைகள் தோன்றுவதைச் சீரமைக்க குறைந்தபட்ச முகப்பு அல்லது முழு முகப்பைத் தேர்வு செய்யவும்.',
+                          'ශිෂ්‍ය මුහුණත සරල කිරීමට අවම මාදිලිය හෝ සම්පූර්ණ මාදිලිය තෝරන්න.',
+                          'Choose Clean Minimal Mode or Full Mode to organize and declutter cards on the student dashboard.'
+                        )}
                       </p>
                     </div>
 
@@ -677,7 +705,7 @@ export const SettingsView: React.FC = () => {
                         className="px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-slate-900 text-amber-300 hover:bg-slate-800 cursor-pointer shadow-xs flex items-center gap-1"
                       >
                         <span>🎯</span>
-                        <span>சுத்த முகப்பு (Clean Mode)</span>
+                        <span>{tr('சுத்த முகப்பு', 'පිරිසිදු මාදිලිය', 'Clean Mode')}</span>
                       </button>
                       <button
                         type="button"
@@ -705,7 +733,7 @@ export const SettingsView: React.FC = () => {
                         className="px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 cursor-pointer shadow-xs flex items-center gap-1"
                       >
                         <span>🌟</span>
-                        <span>முழு முகப்பு (Full Mode)</span>
+                        <span>{tr('முழு முகப்பு', 'සම්පූර්ණ මාදිලිය', 'Full Mode')}</span>
                       </button>
                     </div>
                   </div>
@@ -715,10 +743,10 @@ export const SettingsView: React.FC = () => {
                     <div className="p-3 bg-white rounded-lg border border-purple-200 flex items-center justify-between">
                       <div className="space-y-0.5 pr-2">
                         <span className="text-xs font-bold text-slate-900 block">
-                          🎮 Daily Study Games & Focus Lounge (4-in-1)
+                          {tr('🎮 தினசரி கல்வி கேம்கள் & கவன மையம் (4-இல்-1)', '🎮 දෛනික අධ්‍යයන ක්‍රීඩා සහ අවධාන කලාපය', '🎮 Daily Study Games & Focus Lounge (4-in-1)')}
                         </span>
                         <span className="text-[10px] text-slate-500 block">
-                          Lucky spin, 60s brain challenge, speed math rush & Lo-Fi Pomodoro study cam
+                          {tr('அதிர்ஷ்ட சுழல், 60 விநாடி சவால், விரைவு கணிதம் & கவனக் கடிகாரம்', 'වාසනා රෝදය, තත්පර 60 අභියෝගය, වේග ගණිතය සහ අධ්‍යයන ටයිමරය', 'Lucky spin, 60s brain challenge, speed math rush & Lo-Fi Pomodoro study cam')}
                         </span>
                       </div>
                       <button
@@ -742,10 +770,10 @@ export const SettingsView: React.FC = () => {
                     <div className="p-3 bg-white rounded-lg border border-amber-200 flex items-center justify-between">
                       <div className="space-y-0.5 pr-2">
                         <span className="text-xs font-bold text-slate-900 block">
-                          🎡 Daily Lucky Spin Wheel
+                          {tr('🎡 தினசரி அதிர்ஷ்ட சுழல் சக்கரம்', '🎡 දෛනික වාසනා රෝදය', '🎡 Daily Lucky Spin Wheel')}
                         </span>
                         <span className="text-[10px] text-slate-500 block">
-                          24h Spin limit with 5-50 point sectors
+                          {tr('5-50 புள்ளி பிரிவுகளுடன் 24 மணி சுழற்சி வரம்பு', 'ලකුණු 5-50 අංශ සමඟ පැය 24 සීමාව', '24h Spin limit with 5-50 point sectors')}
                         </span>
                       </div>
                       <button
@@ -769,10 +797,10 @@ export const SettingsView: React.FC = () => {
                     <div className="p-3 bg-white rounded-lg border border-emerald-200 flex items-center justify-between">
                       <div className="space-y-0.5 pr-2">
                         <span className="text-xs font-bold text-slate-900 block">
-                          🎯 HNC Edu-Arena: Island Quest
+                          {tr('🎯 HNC Edu-Arena: தீவுப் பயணம்', '🎯 HNC Edu-Arena: දූපත් තරඟය', '🎯 HNC Edu-Arena: Island Quest')}
                         </span>
                         <span className="text-[10px] text-slate-500 block">
-                          25 Districts gamified quiz map banner
+                          {tr('25 மாவட்டங்கள் கேமிஃபைட் வினாடி வினா வரைபடம்', 'දිස්ත්‍රික්ක 25 ක්‍රීඩා ප්‍රශ්නාවලි සිතියම් බැනරය', '25 Districts gamified quiz map banner')}
                         </span>
                       </div>
                       <button
@@ -796,10 +824,10 @@ export const SettingsView: React.FC = () => {
                     <div className="p-3 bg-white rounded-lg border border-indigo-200 flex items-center justify-between">
                       <div className="space-y-0.5 pr-2">
                         <span className="text-xs font-bold text-slate-900 block">
-                          📅 Gemini AI Study Timetable
+                          {tr('📅 AI கற்றல் நேர அட்டவணை', '📅 AI අධ්‍යයන කාලසටහන', '📅 Gemini AI Study Timetable')}
                         </span>
                         <span className="text-[10px] text-slate-500 block">
-                          Personalized revision timetable banner
+                          {tr('தனிப்பயனாக்கப்பட்ட மீள்பார்வை நேர அட்டவணை பேனர்', 'පුද්ගලික පුනරීක්ෂණ කාලසටහන් බැනරය', 'Personalized revision timetable banner')}
                         </span>
                       </div>
                       <button
@@ -823,10 +851,10 @@ export const SettingsView: React.FC = () => {
                     <div className="p-3 bg-white rounded-lg border border-slate-200 flex items-center justify-between">
                       <div className="space-y-0.5 pr-2">
                         <span className="text-xs font-bold text-slate-900 block">
-                          💡 Smart Daily Tips & Exam Tricks
+                          {tr('💡 தினசரி அறிவார்ந்த குறிப்புகள் & பரீட்சை யுக்திகள்', '💡 දෛනික ඉගෙනුම් ඉඟි සහ විභාග උපක්‍රම', '💡 Smart Daily Tips & Exam Tricks')}
                         </span>
                         <span className="text-[10px] text-slate-500 block">
-                          Daily motivation & exam tricks card
+                          {tr('தினசரி ஊக்கம் & பரீட்சை யுக்திகள் அட்டை', 'දෛනික අභිප්‍රේරණ සහ විභාග ඉඟි කාඩ්පත', 'Daily motivation & exam tricks card')}
                         </span>
                       </div>
                       <button
@@ -850,10 +878,10 @@ export const SettingsView: React.FC = () => {
                     <div className="p-3 bg-white rounded-lg border border-slate-200 flex items-center justify-between">
                       <div className="space-y-0.5 pr-2">
                         <span className="text-xs font-bold text-slate-900 block">
-                          📦 Offline Study Materials Hub
+                          {tr('📦 ஆஃப்லைன் கற்றல் வள மையம்', '📦 නොබැඳි අධ්‍යයන ද්‍රව්‍ය මධ්‍යස්ථානය', '📦 Offline Study Materials Hub')}
                         </span>
                         <span className="text-[10px] text-slate-500 block">
-                          Service Worker Cache download deck
+                          {tr('ஆஃப்லைன் சேமிப்பு & பதிவிறக்கப் பலகை', 'නොබැඳි හැඹිලි බාගැනීම් කාඩ්පත', 'Service Worker Cache download deck')}
                         </span>
                       </div>
                       <button
@@ -877,10 +905,10 @@ export const SettingsView: React.FC = () => {
                     <div className="p-3 bg-white rounded-lg border border-slate-200 flex items-center justify-between">
                       <div className="space-y-0.5 pr-2">
                         <span className="text-xs font-bold text-slate-900 block">
-                          🎁 Referral & Share Points Card
+                          {tr('🎁 பரிந்துரை & பகிர்வு புள்ளி அட்டை', '🎁 මිතුරන් ආරාධනා සහ ලකුණු කාඩ්පත', '🎁 Referral & Share Points Card')}
                         </span>
                         <span className="text-[10px] text-slate-500 block">
-                          Invitation links and bonus points banner
+                          {tr('அழைப்பிதழ் இணைப்புகள் & போனஸ் புள்ளிகள் பேனர்', 'ආරාධනා සබැඳි සහ ප්‍රසාද ලකුණු බැනරය', 'Invitation links and bonus points banner')}
                         </span>
                       </div>
                       <button
@@ -904,10 +932,10 @@ export const SettingsView: React.FC = () => {
                     <div className="p-3 bg-white rounded-lg border border-slate-200 flex items-center justify-between">
                       <div className="space-y-0.5 pr-2">
                         <span className="text-xs font-bold text-slate-900 block">
-                          🎖️ Student Achievements & Medals
+                          {tr('🎖️ மாணவர் சாதனைகள் & பதக்கங்கள்', '🎖️ ශිෂ්‍ය ජයග්‍රහණ සහ පදක්කම්', '🎖️ Student Achievements & Medals')}
                         </span>
                         <span className="text-[10px] text-slate-500 block">
-                          Unlocked and locked milestone badges
+                          {tr('திறக்கப்பட்ட மற்றும் பூட்டப்பட்ட மைல்கல் சின்னங்கள்', 'අගුළු හරින ලද සහ ඉදිරි සන්ධිස්ථාන ලාංඡන', 'Unlocked and locked milestone badges')}
                         </span>
                       </div>
                       <button
@@ -937,7 +965,7 @@ export const SettingsView: React.FC = () => {
                   className="px-4 py-2 text-xs font-semibold bg-blue-700 hover:bg-blue-800 text-white rounded-lg transition-colors shadow-xs flex items-center gap-1.5"
                 >
                   <Save className="w-3.5 h-3.5" />
-                  <span>Save General Settings</span>
+                  <span>{tr('பொது அமைப்புகளைச் சேமி', 'සාමාන්‍ය සැකසුම් සුරකින්න', 'Save General Settings')}</span>
                 </button>
               </div>
             </form>
@@ -948,11 +976,15 @@ export const SettingsView: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Shield className="w-4 h-4 text-blue-700" />
                 <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-                  Platform Status
+                  {tr('தள நிலை', 'වේදිකා තත්ත්වය', 'Platform Status')}
                 </h2>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                HNC Competition Central Governance platform active with multi-role access control and automated result computation.
+                {tr(
+                  'HNC Competition மத்திய ஆளுகைத் தளம் பல-பங்கு அணுகல் கட்டுப்பாடு மற்றும் தானியங்கி முடிவுக் கணக்கீட்டுடன் செயலில் உள்ளது.',
+                  'බහු-භූමිකා ප්‍රවේශ පාලනය සහ ස්වයංක්‍රීය ප්‍රතිඵල ගණනය කිරීම සමඟ HNC Competition මධ්‍යම පාලන වේදිකාව සක්‍රීයව පවතී.',
+                  'HNC Competition Central Governance platform active with multi-role access control and automated result computation.'
+                )}
               </p>
             </div>
           </div>
@@ -967,10 +999,14 @@ export const SettingsView: React.FC = () => {
             <div>
               <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <CreditCard className="w-4 h-4 text-blue-700" />
-                <span>Enabled Payment Channels (கட்டண வழிமுறைகள்)</span>
+                <span>{tr('செயலில் உள்ள கட்டண வழிமுறைகள்', 'සක්‍රීය ගෙවීම් ක්‍රම', 'Enabled Payment Channels')}</span>
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Turn on or off student payment methods for competition entry fees and examination registrations.
+                {tr(
+                  'போட்டி நுழைவுக் கட்டணம் மற்றும் பரீட்சை பதிவுகளுக்கான மாணவர் கட்டண முறைகளை இயக்கவும் அல்லது முடக்கவும்.',
+                  'තරඟ ප්‍රවේශ ගාස්තු සහ විභාග ලියාපදිංචි කිරීම් සඳහා ශිෂ්‍ය ගෙවීම් ක්‍රම ක්‍රියාත්මක හෝ අක්‍රීය කරන්න.',
+                  'Turn on or off student payment methods for competition entry fees and examination registrations.'
+                )}
               </p>
             </div>
 
@@ -983,7 +1019,7 @@ export const SettingsView: React.FC = () => {
                   </div>
                   <div>
                     <span className="text-xs font-bold text-slate-900 block">
-                      Credit / Debit Cards
+                      {tr('கிரெடிட் / டெபிட் அட்டைகள்', 'ක්‍රෙඩිට් / ඩෙබිට් කාඩ්පත්', 'Credit / Debit Cards')}
                     </span>
                     <span className="text-[11px] text-slate-500">
                       Visa, Mastercard, LankaPay IPG
@@ -1008,10 +1044,10 @@ export const SettingsView: React.FC = () => {
                   </div>
                   <div>
                     <span className="text-xs font-bold text-slate-900 block">
-                      Bank Transfer & Slip Upload
+                      {tr('வங்கிப் பரிமாற்றம் & பற்றுச்சீட்டு பதிவேற்றம்', 'බැංකු හුවමාරු සහ රිසිට්පත් උඩුගත කිරීම', 'Bank Transfer & Slip Upload')}
                     </span>
                     <span className="text-[11px] text-slate-500">
-                      BOC, ComBank, CDM, Cash deposit receipt
+                      {tr('BOC, ComBank, CDM, பண வைப்பு பற்றுச்சீட்டு', 'BOC, ComBank, CDM, මුදල් තැන්පතු රිසිට්පත', 'BOC, ComBank, CDM, Cash deposit receipt')}
                     </span>
                   </div>
                 </div>
@@ -1033,7 +1069,7 @@ export const SettingsView: React.FC = () => {
                   </div>
                   <div>
                     <span className="text-xs font-bold text-slate-900 block">
-                      LankaQR (Scan & Pay)
+                      {tr('LankaQR (ஸ்கேன் செய்து செலுத்தவும்)', 'LankaQR (ස්කෑන් කර ගෙවන්න)', 'LankaQR (Scan & Pay)')}
                     </span>
                     <span className="text-[11px] text-slate-500">
                       FriMi, ComBank Q+, BOC SmartPay, iPay
@@ -1058,7 +1094,7 @@ export const SettingsView: React.FC = () => {
                   </div>
                   <div>
                     <span className="text-xs font-bold text-slate-900 block">
-                      Mobile Digital Wallets
+                      {tr('மொபைல் டிஜிட்டல் பணப்பைகள்', 'ජංගම ඩිජිටල් පසුම්බි', 'Mobile Digital Wallets')}
                     </span>
                     <span className="text-[11px] text-slate-500">
                       Dialog eZ Cash, Mobitel mCash, Genie
@@ -1083,10 +1119,14 @@ export const SettingsView: React.FC = () => {
               <div>
                 <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                   <Building2 className="w-4 h-4 text-indigo-700" />
-                  <span>Institutional Bank Accounts (வங்கி கணக்குகள்)</span>
+                  <span>{tr('நிறுவன வங்கி கணக்குகள்', 'ආයතනික බැංකු ගිණුම්', 'Institutional Bank Accounts')}</span>
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Official bank accounts displayed to candidates for entry fee deposits and slip verification.
+                  {tr(
+                    'நுழைவுக் கட்டண வைப்புகள் & பற்றுச்சீட்டு சரிபார்ப்புக்காக மாணவர்களுக்குக் காட்டப்படும் அதிகாரப்பூர்வ வங்கி கணக்குகள்.',
+                    'ප්‍රවේශ ගාස්තු තැන්පතු සහ රිසිට්පත් සත්‍යාපනය සඳහා අපේක්ෂකයින්ට පෙන්වන නිල බැංකු ගිණුම්.',
+                    'Official bank accounts displayed to candidates for entry fee deposits and slip verification.'
+                  )}
                 </p>
               </div>
 
@@ -1097,20 +1137,20 @@ export const SettingsView: React.FC = () => {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg border border-indigo-200 transition"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Add Bank Account</span>
+                <span>{tr('வங்கி கணக்கைச் சேர்', 'බැංකු ගිණුමක් එක් කරන්න', 'Add Bank Account')}</span>
               </button>
             </div>
 
             {/* Add Bank Form */}
             {showAddBank && (
               <div className="p-4 rounded-xl border border-indigo-200 bg-indigo-50/40 space-y-3 animate-in fade-in duration-150">
-                <h3 className="text-xs font-bold text-indigo-950">Add New Official Bank Account</h3>
+                <h3 className="text-xs font-bold text-indigo-950">{tr('புதிய அதிகாரப்பூர்வ வங்கி கணக்கைச் சேர்', 'නව නිල බැංකු ගිණුමක් එක් කරන්න', 'Add New Official Bank Account')}</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div className="space-y-1">
-                    <label className="font-semibold text-slate-700">Bank Name *</label>
+                    <label className="font-semibold text-slate-700">{tr('வங்கியின் பெயர் *', 'බැංකුවේ නම *', 'Bank Name *')}</label>
                     <input
                       type="text"
-                      placeholder="e.g. Hatton National Bank (HNB)"
+                      placeholder={tr('எ.கா. Hatton National Bank (HNB)', 'උදා. Hatton National Bank (HNB)', 'e.g. Hatton National Bank (HNB)')}
                       value={newBank.bankName}
                       onChange={(e) => setNewBank({ ...newBank, bankName: e.target.value })}
                       className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs"
@@ -1118,10 +1158,10 @@ export const SettingsView: React.FC = () => {
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="font-semibold text-slate-700">Account Holder Name *</label>
+                    <label className="font-semibold text-slate-700">{tr('கணக்கு வைத்திருப்பவர் பெயர் *', 'ගිණුම් හිමියාගේ නම *', 'Account Holder Name *')}</label>
                     <input
                       type="text"
-                      placeholder="e.g. HNC Competition Academic Board"
+                      placeholder={tr('எ.கா. HNC Competition Academic Board', 'උදා. HNC Competition Academic Board', 'e.g. HNC Competition Academic Board')}
                       value={newBank.accountName}
                       onChange={(e) => setNewBank({ ...newBank, accountName: e.target.value })}
                       className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs"
@@ -1129,10 +1169,10 @@ export const SettingsView: React.FC = () => {
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="font-semibold text-slate-700">Account Number *</label>
+                    <label className="font-semibold text-slate-700">{tr('கணக்கு எண் *', 'ගිණුම් අංකය *', 'Account Number *')}</label>
                     <input
                       type="text"
-                      placeholder="e.g. 082010482910"
+                      placeholder={tr('எ.கா. 082010482910', 'උදා. 082010482910', 'e.g. 082010482910')}
                       value={newBank.accountNumber}
                       onChange={(e) => setNewBank({ ...newBank, accountNumber: e.target.value })}
                       className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono"
@@ -1140,10 +1180,10 @@ export const SettingsView: React.FC = () => {
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="font-semibold text-slate-700">Branch Name *</label>
+                    <label className="font-semibold text-slate-700">{tr('கிளையின் பெயர் *', 'ශාඛාවේ නම *', 'Branch Name *')}</label>
                     <input
                       type="text"
-                      placeholder="e.g. Colombo City Branch"
+                      placeholder={tr('எ.கா. Colombo City Branch', 'උදා. Colombo City Branch', 'e.g. Colombo City Branch')}
                       value={newBank.branch}
                       onChange={(e) => setNewBank({ ...newBank, branch: e.target.value })}
                       className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs"
@@ -1151,10 +1191,10 @@ export const SettingsView: React.FC = () => {
                     />
                   </div>
                   <div className="space-y-1 sm:col-span-2">
-                    <label className="font-semibold text-slate-700">SWIFT / Bank Code (Optional)</label>
+                    <label className="font-semibold text-slate-700">{tr('SWIFT / வங்கி குறியீடு (விருப்பத்தேர்வு)', 'SWIFT / බැංකු කේතය (විකල්ප)', 'SWIFT / Bank Code (Optional)')}</label>
                     <input
                       type="text"
-                      placeholder="e.g. HNBLLKLX"
+                      placeholder={tr('எ.கா. HNBLLKLX', 'උදා. HNBLLKLX', 'e.g. HNBLLKLX')}
                       value={newBank.swiftCode}
                       onChange={(e) => setNewBank({ ...newBank, swiftCode: e.target.value })}
                       className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono"
@@ -1168,14 +1208,14 @@ export const SettingsView: React.FC = () => {
                     onClick={() => setShowAddBank(false)}
                     className="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-200/60 rounded-lg"
                   >
-                    Cancel
+                    {tr('ரத்து செய்', 'අවලංගු කරන්න', 'Cancel')}
                   </button>
                   <button
                     type="button"
                     onClick={handleAddBankAccount}
                     className="px-4 py-1.5 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow-xs"
                   >
-                    Add Bank Account
+                    {tr('வங்கி கணக்கைச் சேர்', 'බැංකු ගිණුම එක් කරන්න', 'Add Bank Account')}
                   </button>
                 </div>
               </div>
@@ -1193,7 +1233,7 @@ export const SettingsView: React.FC = () => {
                       <span className="font-bold text-slate-900 text-sm">{account.bankName}</span>
                       {account.isPrimary ? (
                         <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
-                          Primary Account
+                          {tr('முதன்மைக் கணக்கு', 'ප්‍රධාන ගිණුම', 'Primary Account')}
                         </span>
                       ) : (
                         <button
@@ -1201,12 +1241,12 @@ export const SettingsView: React.FC = () => {
                           onClick={() => handleSetPrimaryBank(account.id)}
                           className="text-[10px] text-blue-600 hover:underline font-medium"
                         >
-                          Make Primary
+                          {tr('முதன்மையாக்கு', 'ප්‍රධාන ගිණුම කරන්න', 'Make Primary')}
                         </button>
                       )}
                     </div>
                     <p className="text-slate-600">
-                      A/C Name: <strong>{account.accountName}</strong> • Branch: {account.branch}
+                      {tr('கணக்குப் பெயர்:', 'ගිණුම් නාමය:', 'A/C Name:')} <strong>{account.accountName}</strong> • {tr('கிளை:', 'ශාඛාව:', 'Branch:')} {account.branch}
                     </p>
                     {account.swiftCode && (
                       <p className="text-[11px] text-slate-500 font-mono">SWIFT: {account.swiftCode}</p>
@@ -1221,7 +1261,7 @@ export const SettingsView: React.FC = () => {
                       type="button"
                       onClick={() => handleDeleteBankAccount(account.id)}
                       className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
-                      title="Remove Account"
+                      title={tr('கணக்கை நீக்கு', 'ගිණුම ඉවත් කරන්න', 'Remove Account')}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -1238,16 +1278,16 @@ export const SettingsView: React.FC = () => {
               <div>
                 <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                   <QrCode className="w-4 h-4 text-emerald-600" />
-                  <span>LankaQR Scheme Configuration</span>
+                  <span>{tr('LankaQR திட்ட அமைப்பு', 'LankaQR යෝජනා ක්‍රම වින්‍යාසය', 'LankaQR Scheme Configuration')}</span>
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Sri Lankan National EMVCo QR Switch details
+                  {tr('இலங்கை தேசிய EMVCo QR பரிமாற்ற விவரங்கள்', 'ශ්‍රී ලංකා ජාතික EMVCo QR විස්තර', 'Sri Lankan National EMVCo QR Switch details')}
                 </p>
               </div>
 
               <div className="space-y-3 text-xs">
                 <div className="space-y-1">
-                  <label className="font-semibold text-slate-700">LankaQR Registered Merchant Name</label>
+                  <label className="font-semibold text-slate-700">{tr('LankaQR பதிவு செய்யப்பட்ட வணிகர் பெயர்', 'LankaQR ලියාපදිංචි වෙළඳ නාමය', 'LankaQR Registered Merchant Name')}</label>
                   <input
                     type="text"
                     value={paymentSettings.lankaQrMerchantName}
@@ -1257,7 +1297,7 @@ export const SettingsView: React.FC = () => {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="font-semibold text-slate-700">Merchant Identification Code (MID)</label>
+                  <label className="font-semibold text-slate-700">{tr('வணிகர் அடையாளக் குறியீடு (MID)', 'වෙළඳ හැඳුනුම් කේතය (MID)', 'Merchant Identification Code (MID)')}</label>
                   <input
                     type="text"
                     value={paymentSettings.lankaQrMerchantId}
@@ -1267,7 +1307,7 @@ export const SettingsView: React.FC = () => {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="font-semibold text-slate-700">Settlement Bank</label>
+                  <label className="font-semibold text-slate-700">{tr('தீர்வு வங்கி', 'පියවීම් බැංකුව', 'Settlement Bank')}</label>
                   <input
                     type="text"
                     value={paymentSettings.lankaQrBank}
@@ -1283,16 +1323,16 @@ export const SettingsView: React.FC = () => {
               <div>
                 <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                   <Smartphone className="w-4 h-4 text-purple-600" />
-                  <span>Digital Wallets Merchant Codes</span>
+                  <span>{tr('டிஜிட்டல் பணப்பை வணிகர் குறியீடுகள்', 'ඩිජිටල් පසුම්බි වෙළඳ කේත', 'Digital Wallets Merchant Codes')}</span>
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  eZ Cash, mCash, and Dialog Genie merchant numbers
+                  {tr('eZ Cash, mCash மற்றும் Dialog Genie வணிகர் எண்கள்', 'eZ Cash, mCash සහ Dialog Genie වෙළඳ අංක', 'eZ Cash, mCash, and Dialog Genie merchant numbers')}
                 </p>
               </div>
 
               <div className="space-y-3 text-xs">
                 <div className="space-y-1">
-                  <label className="font-semibold text-slate-700">Dialog eZ Cash Merchant Code / USSD</label>
+                  <label className="font-semibold text-slate-700">{tr('Dialog eZ Cash வணிகர் குறியீடு / USSD', 'Dialog eZ Cash වෙළඳ කේතය / USSD', 'Dialog eZ Cash Merchant Code / USSD')}</label>
                   <input
                     type="text"
                     value={paymentSettings.mobileWalletNumbers?.ezCash || ''}
@@ -1309,7 +1349,7 @@ export const SettingsView: React.FC = () => {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="font-semibold text-slate-700">Mobitel mCash Merchant Mobile Number</label>
+                  <label className="font-semibold text-slate-700">{tr('Mobitel mCash வணிகர் மொபைல் எண்', 'Mobitel mCash වෙළඳ ජංගම අංකය', 'Mobitel mCash Merchant Mobile Number')}</label>
                   <input
                     type="text"
                     value={paymentSettings.mobileWalletNumbers?.mcash || ''}
@@ -1326,7 +1366,7 @@ export const SettingsView: React.FC = () => {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="font-semibold text-slate-700">Dialog Genie Business Number</label>
+                  <label className="font-semibold text-slate-700">{tr('Dialog Genie வணிக எண்', 'Dialog Genie ව්‍යාපාර අංකය', 'Dialog Genie Business Number')}</label>
                   <input
                     type="text"
                     value={paymentSettings.mobileWalletNumbers?.dialogGenie || ''}
@@ -1353,7 +1393,7 @@ export const SettingsView: React.FC = () => {
               className="px-6 py-2.5 text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white rounded-xl shadow-md transition flex items-center gap-2"
             >
               <Save className="w-4 h-4" />
-              <span>Save All Payment & Gateway Settings</span>
+              <span>{tr('அனைத்து கட்டணம் & நுழைவாயில் அமைப்புகளையும் சேமி', 'සියලු ගෙවීම් සහ ද්වාර සැකසුම් සුරකින්න', 'Save All Payment & Gateway Settings')}</span>
             </button>
           </div>
         </form>
@@ -1366,24 +1406,36 @@ export const SettingsView: React.FC = () => {
             <div className="flex items-center gap-2">
               <Database className="w-5 h-5 text-blue-700" />
               <h2 className="text-sm font-bold text-slate-900">
-                Firestore Database & Production Architecture
+                {tr('Firestore தரவுத்தளம் & நடைமுறை கட்டமைப்பு', 'Firestore දත්ත ගබඩාව සහ නිෂ්පාදන ගෘහනිර්මාණ ශිල්පය', 'Firestore Database & Production Architecture')}
               </h2>
             </div>
             <p className="text-xs text-slate-600 leading-relaxed">
-              All collections (<code>users</code>, <code>competitions</code>, <code>results</code>, <code>student_attempts</code>, <code>payments</code>, <code>audit_logs</code>) are synced directly with Google Cloud Firestore via real-time WebSocket listeners with strict schema validations.
+              {tr(
+                'அனைத்து சேகரிப்புகளும் (users, competitions, results, student_attempts, payments, audit_logs) கடுமையான திட்ட சரிபார்ப்புகளுடன் நிகழ்நேர WebSocket வழியாக Google Cloud Firestore உடன் நேரடியாக ஒத்திசைக்கப்படுகின்றன.',
+                'සියලුම එකතු කිරීම් (users, competitions, results, student_attempts, payments, audit_logs) දැඩි ව්‍යුහ පරීක්ෂණ සහිතව සජීවී WebSocket හරහා Google Cloud Firestore සමඟ සමමුහුර්ත වේ.',
+                'All collections (users, competitions, results, student_attempts, payments, audit_logs) are synced directly with Google Cloud Firestore via real-time WebSocket listeners with strict schema validations.'
+              )}
             </p>
 
             <div className="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-                <span className="font-bold text-slate-900 block">Collections Isolation</span>
+                <span className="font-bold text-slate-900 block">{tr('சேகரிப்பு தனிமைப்படுத்தல்', 'එකතු කිරීම් හුදකලා කිරීම', 'Collections Isolation')}</span>
                 <span className="text-[11px] text-slate-500">
-                  Role-based query filtering ensures students cannot access other candidates' submissions or answers.
+                  {tr(
+                    'பங்கு அடிப்படையிலான வினவல் வடிகட்டல் மாணவர்கள் மற்றவர்களின் பதில்களையோ சமர்ப்பிப்புகளையோ அணுகுவதைத் தடுக்கிறது.',
+                    'භූමිකාව මත පදනම් වූ පෙරීම මඟින් සිසුන්ට අනෙකුත් අපේක්ෂකයින්ගේ පිළිතුරු වෙත ප්‍රවේශ වීම වළක්වයි.',
+                    'Role-based query filtering ensures students cannot access other candidates\' submissions or answers.'
+                  )}
                 </span>
               </div>
               <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-                <span className="font-bold text-slate-900 block">Payment Integrity</span>
+                <span className="font-bold text-slate-900 block">{tr('கட்டண நேர்மை', 'ගෙවීම් අඛණ්ඩතාව', 'Payment Integrity')}</span>
                 <span className="text-[11px] text-slate-500">
-                  Transaction references and slip images are stored with immutable audit log entries.
+                  {tr(
+                    'பரிவர்த்தனை குறிப்புகளும் பற்றுச்சீட்டு படங்களும் மாற்ற முடியாத தணிக்கை பதிவுகளுடன் சேமிக்கப்படுகின்றன.',
+                    'ගනුදෙනු යොමු සහ රිසිට්පත් රූප වෙනස් කළ නොහැකි විගණන සටහන් සමඟ ගබඩා කෙරේ.',
+                    'Transaction references and slip images are stored with immutable audit log entries.'
+                  )}
                 </span>
               </div>
             </div>
@@ -1393,11 +1445,15 @@ export const SettingsView: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Shield className="w-4 h-4 text-blue-700" />
                 <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-                  Super Admin Login Password Setup
+                  {tr('சூப்பர் நிர்வாகி உள்நுழைவு கடவுச்சொல் அமைப்பு', 'සුපිරි පරිපාලක පිවිසුම් මුරපද සැකසුම', 'Super Admin Login Password Setup')}
                 </h3>
               </div>
               <p className="text-[11px] text-slate-600">
-                Set or update the direct Email &amp; Password login credential for your Super Admin account. Requires Google verification if not already verified in this browser session.
+                {tr(
+                  'உங்கள் சூப்பர் நிர்வாகி கணக்கிற்கான நேரடி மின்னஞ்சல் & கடவுச்சொல் உள்நுழைவு சான்றை அமைக்கவும் அல்லது புதுப்பிக்கவும். இந்த உலாவியில் சரிபார்க்கப்படாவிட்டால் Google சரிபார்ப்பு தேவை.',
+                  'ඔබගේ සුපිරි පරිපාලක ගිණුම සඳහා සෘජු විද්‍යුත් තැපැල් සහ මුරපද පිවිසුම් අක්තපත්‍ර සකසන්න හෝ යාවත්කාලීන කරන්න. මෙම බ්‍රවුසර සැසියේදී සත්‍යාපනය කර නොමැති නම් Google සත්‍යාපනය අවශ්‍ය වේ.',
+                  'Set or update the direct Email & Password login credential for your Super Admin account. Requires Google verification if not already verified in this browser session.'
+                )}
               </p>
               {ownerPassMsg && (
                 <div
@@ -1415,14 +1471,14 @@ export const SettingsView: React.FC = () => {
                   type="password"
                   value={newOwnerPass}
                   onChange={(e) => setNewOwnerPass(e.target.value)}
-                  placeholder="New Password (min 6 chars)"
+                  placeholder={tr('புதிய கடவுச்சொல் (குறைந்தது 6 எழுத்துகள்)', 'නව මුරපදය (අවම අක්ෂර 6)', 'New Password (min 6 chars)')}
                   className="px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
                 />
                 <input
                   type="password"
                   value={confirmOwnerPass}
                   onChange={(e) => setConfirmOwnerPass(e.target.value)}
-                  placeholder="Confirm New Password"
+                  placeholder={tr('புதிய கடவுச்சொல்லை உறுதிப்படுத்து', 'නව මුරපදය තහවුරු කරන්න', 'Confirm New Password')}
                   className="px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
                 />
               </div>
@@ -1432,11 +1488,11 @@ export const SettingsView: React.FC = () => {
                 onClick={async () => {
                   setOwnerPassMsg(null);
                   if (newOwnerPass.trim().length < 6) {
-                    setOwnerPassMsg({ type: 'err', text: 'Password must be at least 6 characters.' });
+                    setOwnerPassMsg({ type: 'err', text: tr('கடவுச்சொல் குறைந்தது 6 எழுத்துகளைக் கொண்டிருக்க வேண்டும்.', 'මුරපදය අවම වශයෙන් අක්ෂර 6ක් විය යුතුය.', 'Password must be at least 6 characters.') });
                     return;
                   }
                   if (newOwnerPass !== confirmOwnerPass) {
-                    setOwnerPassMsg({ type: 'err', text: 'Passwords do not match.' });
+                    setOwnerPassMsg({ type: 'err', text: tr('கடவுச்சொற்கள் பொருந்தவில்லை.', 'මුරපද නොගැලපේ.', 'Passwords do not match.') });
                     return;
                   }
                   setOwnerPassBusy(true);
@@ -1444,16 +1500,18 @@ export const SettingsView: React.FC = () => {
                     await configureSuperAdminPasswordWithGoogle(newOwnerPass, { skipPopupIfSignedIn: true });
                     setNewOwnerPass('');
                     setConfirmOwnerPass('');
-                    setOwnerPassMsg({ type: 'ok', text: 'Super Admin password updated securely.' });
+                    setOwnerPassMsg({ type: 'ok', text: tr('சூப்பர் நிர்வாகி கடவுச்சொல் பாதுகாப்பாகப் புதுப்பிக்கப்பட்டது.', 'සුපිරි පරිපාලක මුරපදය ආරක්ෂිතව යාවත්කාලීන කරන ලදී.', 'Super Admin password updated securely.') });
                   } catch (e: any) {
-                    setOwnerPassMsg({ type: 'err', text: e?.message || 'Failed to update password.' });
+                    setOwnerPassMsg({ type: 'err', text: e?.message || tr('கடவுச்சொல்லைப் புதுப்பிக்க முடியவில்லை.', 'මුරපදය යාවත්කාලීන කිරීමට අසමත් විය.', 'Failed to update password.') });
                   } finally {
                     setOwnerPassBusy(false);
                   }
                 }}
                 className="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-lg shadow-2xs transition disabled:opacity-50 cursor-pointer"
               >
-                {ownerPassBusy ? 'Updating...' : 'Save Super Admin Password'}
+                {ownerPassBusy
+                  ? tr('புதுப்பிக்கப்படுகிறது...', 'යාවත්කාලීන කරමින් පවතී...', 'Updating...')
+                  : tr('சூப்பர் நிர்வாகி கடவுச்சொல்லைச் சேமி', 'සුපිරි පරිපාලක මුරපදය සුරකින්න', 'Save Super Admin Password')}
               </button>
             </div>
           </div>
@@ -1463,21 +1521,21 @@ export const SettingsView: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Lock className="w-4 h-4 text-blue-700" />
                 <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-                  Security Parameters
+                  {tr('பாதுகாப்பு அளவுருக்கள்', 'ආරක්ෂක පරාමිතීන්', 'Security Parameters')}
                 </h2>
               </div>
               <div className="space-y-2 text-xs text-slate-600">
                 <div className="flex justify-between py-1 border-b border-slate-100">
-                  <span className="text-slate-500">RBAC Enforcement:</span>
-                  <span className="font-semibold text-emerald-700">Active</span>
+                  <span className="text-slate-500">{tr('RBAC அமலாக்கம்:', 'RBAC බලාත්මක කිරීම:', 'RBAC Enforcement:')}</span>
+                  <span className="font-semibold text-emerald-700">{tr('செயலில்', 'සක්‍රීයයි', 'Active')}</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-100">
-                  <span className="text-slate-500">Audit Logging:</span>
-                  <span className="font-semibold text-blue-700">Full Real-Time Log</span>
+                  <span className="text-slate-500">{tr('தணிக்கை பதிவு:', 'විගණන සටහන්:', 'Audit Logging:')}</span>
+                  <span className="font-semibold text-blue-700">{tr('முழு நேரடிப் பதிவு', 'සම්පූර්ණ සජීවී සටහන', 'Full Real-Time Log')}</span>
                 </div>
                 <div className="flex justify-between py-1">
-                  <span className="text-slate-500">Idle Session Limit:</span>
-                  <span className="font-semibold text-amber-700">15 Minutes</span>
+                  <span className="text-slate-500">{tr('செயலற்ற அமர்வு வரம்பு:', 'අක්‍රීය සැසි සීමාව:', 'Idle Session Limit:')}</span>
+                  <span className="font-semibold text-amber-700">{tr('15 நிமிடங்கள்', 'මිනිත්තු 15', '15 Minutes')}</span>
                 </div>
               </div>
             </div>
@@ -1487,11 +1545,15 @@ export const SettingsView: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-amber-600" />
                 <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-                  Inactivity Timeout Protection
+                  {tr('செயலற்ற நேர வெளியேற்றப் பாதுகாப்பு', 'අක්‍රීය කාල ඉකුත්වීමේ ආරක්ෂාව', 'Inactivity Timeout Protection')}
                 </h2>
               </div>
               <p className="text-[11px] text-slate-500 leading-relaxed">
-                Protects sensitive student examination records by prompting users with a 2-minute countdown warning when no mouse, keyboard, or touch events occur.
+                {tr(
+                  'எலி, விசைப்பலகை அல்லது தொடுதல் செயல்பாடு இல்லாதபோது 2 நிமிட எச்சரிக்கையைக் காட்டி முக்கிய மாணவர் பரீட்சை பதிவுகளைப் பாதுகாக்கிறது.',
+                  'මූසිකය, යතුරුපුවරුව හෝ ස්පර්ශ ක්‍රියාකාරකම් නොමැති විට මිනිත්තු 2ක ගණන් කිරීමේ අනතුරු ඇඟවීමක් පෙන්වමින් ශිෂ්‍ය විභාග වාර්තා ආරක්ෂා කරයි.',
+                  'Protects sensitive student examination records by prompting users with a 2-minute countdown warning when no mouse, keyboard, or touch events occur.'
+                )}
               </p>
               <div className="pt-2 border-t border-slate-100">
                 <button
@@ -1501,7 +1563,7 @@ export const SettingsView: React.FC = () => {
                   className="w-full py-2 px-3 bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-bold text-xs rounded-lg transition-colors flex items-center justify-center gap-1.5 shadow-2xs"
                 >
                   <Clock className="w-3.5 h-3.5 text-amber-600" />
-                  <span>Preview Warning Modal (60s)</span>
+                  <span>{tr('எச்சரிக்கை சாளர முன்னோட்டம் (60s)', 'අනතුරු ඇඟවීමේ කවුළුව පෙරදසුන් කරන්න (60s)', 'Preview Warning Modal (60s)')}</span>
                 </button>
               </div>
             </div>
@@ -1515,40 +1577,40 @@ export const SettingsView: React.FC = () => {
           {memSaveSuccess && (
             <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>Membership configuration saved successfully.</span>
+              <span>{tr('உறுப்பினர் கட்டமைப்பு வெற்றிகரமாக சேமிக்கப்பட்டது.', 'සාමාජිකත්ව වින්‍යාසය සාර්ථකව සුරකින ලදී.', 'Membership configuration saved successfully.')}</span>
             </div>
           )}
 
           {/* Membership Overview Metrics */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
             <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-              <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total Members</p>
+              <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{tr('மொத்த உறுப்பினர்கள்', 'මුළු සාමාජිකයින්', 'Total Members')}</p>
               <p className="text-xl font-bold text-slate-900 mt-1">{memberships.length}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">Registered students</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">{tr('பதிவுசெய்யப்பட்ட மாணவர்கள்', 'ලියාපදිංචි සිසුන්', 'Registered students')}</p>
             </div>
             <div className="bg-white p-4 rounded-xl border border-emerald-200 bg-emerald-50/20 shadow-2xs">
-              <p className="text-[11px] font-semibold text-emerald-700 uppercase tracking-wider">Active Members</p>
+              <p className="text-[11px] font-semibold text-emerald-700 uppercase tracking-wider">{tr('செயலில் உள்ள உறுப்பினர்கள்', 'සක්‍රීය සාමාජිකයින්', 'Active Members')}</p>
               <p className="text-xl font-bold text-emerald-800 mt-1">
                 {memberships.filter((m) => m.status === 'active' || m.status === 'expiring_soon').length}
               </p>
-              <p className="text-[10px] text-emerald-600 mt-0.5">Valid access</p>
+              <p className="text-[10px] text-emerald-600 mt-0.5">{tr('செல்லுபடியாகும் அணுகல்', 'වලංගු ප්‍රවේශය', 'Valid access')}</p>
             </div>
             <div className="bg-white p-4 rounded-xl border border-amber-200 bg-amber-50/20 shadow-2xs">
-              <p className="text-[11px] font-semibold text-amber-700 uppercase tracking-wider">Pending Payments</p>
+              <p className="text-[11px] font-semibold text-amber-700 uppercase tracking-wider">{tr('நிலுவை கட்டணங்கள்', 'අපේක්ෂිත ගෙවීම්', 'Pending Payments')}</p>
               <p className="text-xl font-bold text-amber-800 mt-1">
                 {membershipPayments.filter((p) => p.status === 'pending').length}
               </p>
-              <p className="text-[10px] text-amber-600 mt-0.5">Needs review</p>
+              <p className="text-[10px] text-amber-600 mt-0.5">{tr('ஆய்வு தேவை', 'සමාලෝචනය අවශ්‍යයි', 'Needs review')}</p>
             </div>
             <div className="bg-white p-4 rounded-xl border border-rose-200 bg-rose-50/20 shadow-2xs">
-              <p className="text-[11px] font-semibold text-rose-700 uppercase tracking-wider">Expired Members</p>
+              <p className="text-[11px] font-semibold text-rose-700 uppercase tracking-wider">{tr('காலாவதியான உறுப்பினர்கள்', 'කල් ඉකුත් වූ සාමාජිකයින්', 'Expired Members')}</p>
               <p className="text-xl font-bold text-rose-800 mt-1">
                 {memberships.filter((m) => m.status === 'expired').length}
               </p>
-              <p className="text-[10px] text-rose-600 mt-0.5">Requires renewal</p>
+              <p className="text-[10px] text-rose-600 mt-0.5">{tr('புதுப்பித்தல் தேவை', 'අලුත් කිරීම අවශ්‍යයි', 'Requires renewal')}</p>
             </div>
             <div className="bg-white p-4 rounded-xl border border-blue-200 bg-blue-50/20 shadow-2xs col-span-2 sm:col-span-1">
-              <p className="text-[11px] font-semibold text-blue-700 uppercase tracking-wider">Membership Revenue</p>
+              <p className="text-[11px] font-semibold text-blue-700 uppercase tracking-wider">{tr('உறுப்பினர் வருவாய்', 'සාමාජිකත්ව ආදායම', 'Membership Revenue')}</p>
               <p className="text-xl font-bold text-blue-900 mt-1">
                 {membershipPayments
                   .filter((p) => p.status === 'approved')
@@ -1556,7 +1618,7 @@ export const SettingsView: React.FC = () => {
                   .toLocaleString()}{' '}
                 <span className="text-xs font-normal text-slate-500">LKR</span>
               </p>
-              <p className="text-[10px] text-blue-600 mt-0.5">Approved subscriptions</p>
+              <p className="text-[10px] text-blue-600 mt-0.5">{tr('அங்கீகரிக்கப்பட்ட சந்தாக்கள்', 'අනුමත දායකත්වයන්', 'Approved subscriptions')}</p>
             </div>
           </div>
 
@@ -1566,10 +1628,14 @@ export const SettingsView: React.FC = () => {
               <div>
                 <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                   <Shield className="w-4 h-4 text-indigo-600" />
-                  <span>Monthly Membership System Configuration</span>
+                  <span>{tr('மாதாந்திர உறுப்பினர் அமைப்பு', 'මාසික සාමාජිකත්ව පද්ධති වින්‍යාසය', 'Monthly Membership System Configuration')}</span>
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Set standard pricing, duration in days, and global access enforcement for student subscriptions.
+                  {tr(
+                    'மாணவர் சந்தாக்களுக்கான நிலையான கட்டணம், நாட்கள் எண்ணிக்கை மற்றும் அணுகல் விதிகளை அமைக்கவும்.',
+                    'ශිෂ්‍ය දායකත්වයන් සඳහා සම්මත මිල ගණන්, දින ගණන සහ ගෝලීය ප්‍රවේශ බලාත්මක කිරීම සකසන්න.',
+                    'Set standard pricing, duration in days, and global access enforcement for student subscriptions.'
+                  )}
                 </p>
               </div>
               <label className="flex items-center gap-2 cursor-pointer bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
@@ -1580,14 +1646,14 @@ export const SettingsView: React.FC = () => {
                   className="rounded text-indigo-600 focus:ring-indigo-500 h-4 w-4"
                 />
                 <span className="text-xs font-bold text-slate-800">
-                  {memConfig.enabled ? 'Membership Enabled' : 'Membership Disabled'}
+                  {memConfig.enabled ? tr('உறுப்பினர் இயக்கத்தில்', 'සාමාජිකත්වය සක්‍රීයයි', 'Membership Enabled') : tr('உறுப்பினர் முடக்கப்பட்டது', 'සාමාජිකත්වය අක්‍රීයයි', 'Membership Disabled')}
                 </span>
               </label>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
               <div className="space-y-1">
-                <label className="font-semibold text-slate-700">Monthly Membership Fee (LKR)</label>
+                <label className="font-semibold text-slate-700">{tr('மாதாந்திர உறுப்பினர் கட்டணம் (LKR)', 'මාසික සාමාජික ගාස්තුව (LKR)', 'Monthly Membership Fee (LKR)')}</label>
                 <div className="relative">
                   <span className="absolute left-3 top-2 text-slate-400 font-bold">LKR</span>
                   <input
@@ -1599,11 +1665,11 @@ export const SettingsView: React.FC = () => {
                     className="w-full pl-12 pr-3 py-2 border border-slate-200 rounded-lg text-slate-900 font-bold focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>
-                <p className="text-[10px] text-slate-400">Default recurring monthly fee for all students.</p>
+                <p className="text-[10px] text-slate-400">{tr('அனைத்து மாணவர்களுக்கும் இயல்புநிலை மாதாந்திர கட்டணம்.', 'සියලුම සිසුන් සඳහා පෙරනිමි පුනරාවර්තන මාසික ගාස්තුව.', 'Default recurring monthly fee for all students.')}</p>
               </div>
 
               <div className="space-y-1">
-                <label className="font-semibold text-slate-700">Membership Duration (Days)</label>
+                <label className="font-semibold text-slate-700">{tr('உறுப்பினர் கால அளவு (நாட்கள்)', 'සාමාජිකත්ව කාලසීමාව (දින)', 'Membership Duration (Days)')}</label>
                 <input
                   type="number"
                   min={1}
@@ -1612,19 +1678,19 @@ export const SettingsView: React.FC = () => {
                   onChange={(e) => setMemConfig({ ...memConfig, durationDays: Number(e.target.value) })}
                   className="w-full px-3 py-2 border border-slate-200 rounded-lg text-slate-900 font-bold focus:ring-2 focus:ring-indigo-500"
                 />
-                <p className="text-[10px] text-slate-400">Default validity duration (default: 30 days).</p>
+                <p className="text-[10px] text-slate-400">{tr('இயல்புநிலை செல்லுபடியாகும் காலம் (இயல்புநிலை: 30 நாட்கள்).', 'පෙරනිමි වලංගු කාලසීමාව (පෙරනිමිය: දින 30).', 'Default validity duration (default: 30 days).')}</p>
               </div>
 
               <div className="space-y-1">
-                <label className="font-semibold text-slate-700">Membership Access Rules Note</label>
+                <label className="font-semibold text-slate-700">{tr('உறுப்பினர் அணுகல் விதி குறிப்பு', 'සාමාජිකත්ව ප්‍රවේශ නීති සටහන', 'Membership Access Rules Note')}</label>
                 <input
                   type="text"
                   value={memConfig.accessRulesNote || ''}
                   onChange={(e) => setMemConfig({ ...memConfig, accessRulesNote: e.target.value })}
-                  placeholder="e.g. Active monthly membership is required for premium competitions."
+                  placeholder={tr('எ.கா. பிரீமியம் போட்டிகளுக்கு செயலில் உள்ள மாதாந்திர உறுப்பினர் தேவை.', 'උදා. වාරික තරඟ සඳහා සක්‍රීය මාසික සාමාජිකත්වය අවශ්‍ය වේ.', 'e.g. Active monthly membership is required for premium competitions.')}
                   className="w-full px-3 py-2 border border-slate-200 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500"
                 />
-                <p className="text-[10px] text-slate-400">Notice displayed when competition requires membership.</p>
+                <p className="text-[10px] text-slate-400">{tr('போட்டிக்கு உறுப்பினர் தேவைப்படும்போது காட்டப்படும் அறிவிப்பு.', 'තරඟයට සාමාජිකත්වය අවශ්‍ය වූ විට පෙන්වන දැන්වීම.', 'Notice displayed when competition requires membership.')}</p>
               </div>
             </div>
 
@@ -1640,7 +1706,7 @@ export const SettingsView: React.FC = () => {
                 className="px-4 py-2 bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-xs rounded-lg transition-colors flex items-center gap-1.5 shadow-xs"
               >
                 <Save className="w-3.5 h-3.5" />
-                <span>Save Membership Settings</span>
+                <span>{tr('உறுப்பினர் அமைப்புகளைச் சேமி', 'සාමාජිකත්ව සැකසුම් සුරකින්න', 'Save Membership Settings')}</span>
               </button>
             </div>
           </div>
@@ -1651,10 +1717,14 @@ export const SettingsView: React.FC = () => {
               <div>
                 <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                   <CreditCard className="w-4 h-4 text-blue-700" />
-                  <span>Student Membership Payment Records & Verification</span>
+                  <span>{tr('மாணவர் உறுப்பினர் கட்டண பதிவுகள் & சரிபார்ப்பு', 'ශිෂ්‍ය සාමාජිකත්ව ගෙවීම් වාර්තා සහ සත්‍යාපනය', 'Student Membership Payment Records & Verification')}</span>
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Review student payment slips, approve subscriptions, or reject invalid bank transfers.
+                  {tr(
+                    'மாணவர் கட்டணப் பற்றுச்சீட்டுகளை ஆய்வு செய்து சந்தாக்களை அங்கீகரிக்கவும் அல்லது தவறான வங்கிப் பரிமாற்றங்களை நிராகரிக்கவும்.',
+                    'ශිෂ්‍ය ගෙවීම් රිසිට්පත් සමාලෝචනය කර දායකත්වයන් අනුමත කරන්න හෝ වලංගු නොවන බැංකු හුවමාරු ප්‍රතික්ෂේප කරන්න.',
+                    'Review student payment slips, approve subscriptions, or reject invalid bank transfers.'
+                  )}
                 </p>
               </div>
               <button
@@ -1662,26 +1732,26 @@ export const SettingsView: React.FC = () => {
                 onClick={() => refreshMembershipData()}
                 className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold flex items-center gap-1"
               >
-                <span>Refresh Records</span>
+                <span>{tr('பதிவுகளைப் புதுப்பி', 'වාර්තා නැවුම් කරන්න', 'Refresh Records')}</span>
               </button>
             </div>
 
             {membershipPayments.length === 0 ? (
               <div className="text-center py-10 bg-slate-50 rounded-xl border border-dashed border-slate-200 text-slate-500 text-xs">
-                No membership subscription payments submitted yet.
+                {tr('இதுவரை உறுப்பினர் சந்தா கட்டணங்கள் எதுவும் சமர்ப்பிக்கப்படவில்லை.', 'තවමත් සාමාජිකත්ව දායකත්ව ගෙවීම් ඉදිරිපත් කර නොමැත.', 'No membership subscription payments submitted yet.')}
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase text-[10px]">
                     <tr>
-                      <th className="py-2.5 px-3">Student</th>
-                      <th className="py-2.5 px-3">Reference</th>
-                      <th className="py-2.5 px-3">Amount</th>
-                      <th className="py-2.5 px-3">Submitted At</th>
-                      <th className="py-2.5 px-3">Receipt / Slip</th>
-                      <th className="py-2.5 px-3">Status</th>
-                      <th className="py-2.5 px-3 text-right">Actions</th>
+                      <th className="py-2.5 px-3">{tr('மாணவர்', 'ශිෂ්‍යයා', 'Student')}</th>
+                      <th className="py-2.5 px-3">{tr('குறிப்பு எண்', 'යොමු අංකය', 'Reference')}</th>
+                      <th className="py-2.5 px-3">{tr('தொகை', 'මුදල', 'Amount')}</th>
+                      <th className="py-2.5 px-3">{tr('சமர்ப்பிக்கப்பட்டது', 'ඉදිරිපත් කළේ', 'Submitted At')}</th>
+                      <th className="py-2.5 px-3">{tr('பற்றுச்சீட்டு', 'රිසිට්පත', 'Receipt / Slip')}</th>
+                      <th className="py-2.5 px-3">{tr('நிலை', 'තත්ත්වය', 'Status')}</th>
+                      <th className="py-2.5 px-3 text-right">{tr('செயல்கள்', 'ක්‍රියා', 'Actions')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -1690,7 +1760,7 @@ export const SettingsView: React.FC = () => {
                       return (
                         <tr key={p.id} className="hover:bg-slate-50/70 transition-colors">
                           <td className="py-2.5 px-3">
-                            <p className="font-bold text-slate-900">{p.studentName || 'Student'}</p>
+                            <p className="font-bold text-slate-900">{p.studentName || tr('மாணவர்', 'ශිෂ්‍යයා', 'Student')}</p>
                             <p className="text-[10px] text-slate-400 font-mono">{p.studentId}</p>
                           </td>
                           <td className="py-2.5 px-3 font-mono text-[11px] text-slate-700">
@@ -1710,26 +1780,26 @@ export const SettingsView: React.FC = () => {
                                 className="px-2 py-1 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded font-semibold text-[11px] flex items-center gap-1"
                               >
                                 <Eye className="w-3 h-3" />
-                                <span>View Slip</span>
+                                <span>{tr('பற்றுச்சீட்டைப் பார்', 'රිසිට්පත බලන්න', 'View Slip')}</span>
                               </button>
                             ) : (
-                              <span className="text-slate-400 text-[11px]">Online Ref</span>
+                              <span className="text-slate-400 text-[11px]">{tr('ஆன்லைன் குறிப்பு', 'මාර්ගගත යොමුව', 'Online Ref')}</span>
                             )}
                           </td>
                           <td className="py-2.5 px-3">
                             {p.status === 'approved' && (
                               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                                Approved
+                                {tr('அங்கீகரிக்கப்பட்டது', 'අනුමතයි', 'Approved')}
                               </span>
                             )}
                             {p.status === 'pending' && (
                               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
-                                Pending Review
+                                {tr('ஆய்வில் உள்ளது', 'සමාලෝචනය බලාපොරොත්තුවෙන්', 'Pending Review')}
                               </span>
                             )}
                             {p.status === 'rejected' && (
                               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">
-                                Rejected
+                                {tr('நிராகரிக்கப்பட்டது', 'ප්‍රතික්ෂේපිතයි', 'Rejected')}
                               </span>
                             )}
                           </td>
@@ -1749,7 +1819,7 @@ export const SettingsView: React.FC = () => {
                                   }}
                                   className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded font-bold text-[11px] transition shadow-2xs disabled:opacity-50"
                                 >
-                                  Approve
+                                  {tr('அங்கீகரி', 'අනුමත කරන්න', 'Approve')}
                                 </button>
                                 <button
                                   type="button"
@@ -1764,12 +1834,12 @@ export const SettingsView: React.FC = () => {
                                   }}
                                   className="px-2.5 py-1 bg-rose-100 hover:bg-rose-200 text-rose-800 rounded font-bold text-[11px] transition disabled:opacity-50"
                                 >
-                                  Reject
+                                  {tr('நிராகரி', 'ප්‍රතික්ෂේප කරන්න', 'Reject')}
                                 </button>
                               </div>
                             ) : (
                               <span className="text-[10px] text-slate-400">
-                                Reviewed by {p.reviewedBy || 'Admin'}
+                                {tr('மதிப்பாய்வு:', 'සමාලෝචනය:', 'Reviewed by')} {p.reviewedBy || tr('நிர்வாகி', 'පරිපාලක', 'Admin')}
                               </span>
                             )}
                           </td>
@@ -1792,7 +1862,7 @@ export const SettingsView: React.FC = () => {
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-lg w-full p-4 space-y-3 shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-              <h3 className="text-sm font-bold text-slate-900">Student Payment Receipt Slip</h3>
+              <h3 className="text-sm font-bold text-slate-900">{tr('மாணவர் கட்டணப் பற்றுச்சீட்டு', 'ශිෂ්‍ය ගෙවීම් රිසිට්පත', 'Student Payment Receipt Slip')}</h3>
               <button
                 type="button"
                 onClick={() => setViewingSlipUrl(null)}
@@ -1802,7 +1872,7 @@ export const SettingsView: React.FC = () => {
               </button>
             </div>
             <div className="max-h-[70vh] overflow-auto rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-center p-2">
-              <img src={viewingSlipUrl} alt="Bank Transfer Receipt" className="max-w-full h-auto rounded" />
+              <img src={viewingSlipUrl} alt={tr('வங்கிப் பரிமாற்றப் பற்றுச்சீட்டு', 'බැංකු හුවමාරු රිසිට්පත', 'Bank Transfer Receipt')} className="max-w-full h-auto rounded" />
             </div>
             <div className="flex justify-end pt-1">
               <button
@@ -1810,7 +1880,7 @@ export const SettingsView: React.FC = () => {
                 onClick={() => setViewingSlipUrl(null)}
                 className="px-4 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs rounded-lg"
               >
-                Close
+                {tr('மூடு', 'වසන්න', 'Close')}
               </button>
             </div>
           </div>

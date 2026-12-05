@@ -139,17 +139,23 @@ export const AdminFeedbackView: React.FC = () => {
             <span>
               {language === 'ta'
                 ? 'மாணவர் கருத்து மேலாண்மை'
+                : language === 'si'
+                ? 'සිසු ප්‍රතිචාර කළමනාකරණය'
                 : 'Student Feedback & Governance'}
             </span>
           </div>
           <h1 className="text-2xl font-black text-slate-900">
             {language === 'ta'
               ? 'மாணவர் கருத்துக்கள் & பரிந்துரைகள்'
+              : language === 'si'
+              ? 'සිසු ප්‍රතිචාර සහ යෝජනා'
               : 'Student Feedback & Inquiries'}
           </h1>
           <p className="text-slate-500 text-xs sm:text-sm mt-1">
             {language === 'ta'
               ? 'மாணவர்கள் சமர்ப்பித்த போட்டிகள், வினாக்கள் மற்றும் தளம் பற்றிய கருத்துக்களை மதிப்பாய்வு செய்து பதிலளியுங்கள்.'
+              : language === 'si'
+              ? 'සිසුන් ඉදිරිපත් කළ තරඟ, ප්‍රශ්න සහ වේදිකාව පිළිබඳ ප්‍රතිචාර සමාලෝචනය කර පිළිතුරු දෙන්න.'
               : 'Review, respond, and evaluate candidate feedback, contest experiences, and feature requests.'}
           </p>
         </div>
@@ -158,25 +164,41 @@ export const AdminFeedbackView: React.FC = () => {
         <div className="flex flex-wrap items-center gap-3">
           <div className="px-4 py-2.5 bg-blue-50 border border-blue-200 rounded-xl text-center">
             <div className="text-[11px] text-blue-700 font-semibold">
-              {language === 'ta' ? 'மொத்தம்' : 'Total Submissions'}
+              {language === 'ta'
+                ? 'மொத்தம்'
+                : language === 'si'
+                ? 'මුළු එකතුව'
+                : 'Total Submissions'}
             </div>
             <div className="text-xl font-black text-blue-900">{totalCount}</div>
           </div>
           <div className="px-4 py-2.5 bg-amber-50 border border-amber-200 rounded-xl text-center">
             <div className="text-[11px] text-amber-700 font-semibold">
-              {language === 'ta' ? 'ஆய்வில்' : 'Pending'}
+              {language === 'ta'
+                ? 'ஆய்வில்'
+                : language === 'si'
+                ? 'පොරොත්තු'
+                : 'Pending'}
             </div>
             <div className="text-xl font-black text-amber-900">{pendingCount}</div>
           </div>
           <div className="px-4 py-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-center">
             <div className="text-[11px] text-emerald-700 font-semibold">
-              {language === 'ta' ? 'பதிலளிக்கப்பட்டது' : 'Resolved'}
+              {language === 'ta'
+                ? 'பதிலளிக்கப்பட்டது'
+                : language === 'si'
+                ? 'විසඳා ඇත'
+                : 'Resolved'}
             </div>
             <div className="text-xl font-black text-emerald-900">{resolvedCount}</div>
           </div>
           <div className="px-4 py-2.5 bg-purple-50 border border-purple-200 rounded-xl text-center">
             <div className="text-[11px] text-purple-700 font-semibold">
-              {language === 'ta' ? 'சராசரி மதிப்பீடு' : 'Avg Rating'}
+              {language === 'ta'
+                ? 'சராசரி மதிப்பீடு'
+                : language === 'si'
+                ? 'සාමාන්‍ය අගය'
+                : 'Avg Rating'}
             </div>
             <div className="text-xl font-black text-purple-900 flex items-center justify-center gap-1">
               <span>{avgRating}</span>
@@ -199,6 +221,8 @@ export const AdminFeedbackView: React.FC = () => {
               placeholder={
                 language === 'ta'
                   ? 'மாணவர், பள்ளி, மாவட்டம், தலைப்பு...'
+                  : language === 'si'
+                  ? 'සිසුවා, පාසල, දිස්ත්‍රික්කය, මාතෘකාව...'
                   : 'Search by student, school, subject...'
               }
               className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-blue-500"
@@ -213,22 +237,46 @@ export const AdminFeedbackView: React.FC = () => {
               className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-blue-500 bg-white"
             >
               <option value="all">
-                {language === 'ta' ? 'அனைத்துப் பிரிவுகள் (All Categories)' : 'All Categories'}
+                {language === 'ta'
+                  ? 'அனைத்துப் பிரிவுகள்'
+                  : language === 'si'
+                  ? 'සියලුම කාණ්ඩ'
+                  : 'All Categories'}
               </option>
               <option value="competition">
-                {language === 'ta' ? '🏆 போட்டி அனுபவம்' : '🏆 Competition Experience'}
+                {language === 'ta'
+                  ? '🏆 போட்டி அனுபவம்'
+                  : language === 'si'
+                  ? '🏆 තරඟ අත්දැකීම්'
+                  : '🏆 Competition Experience'}
               </option>
               <option value="island_quest">
-                {language === 'ta' ? '🎯 Edu-Arena தீவுப் பயணம்' : '🎯 Edu-Arena Island Quest'}
+                {language === 'ta'
+                  ? '🎯 Edu-Arena தீவுப் பயணம்'
+                  : language === 'si'
+                  ? '🎯 Edu-Arena දූපත් ගවේෂණය'
+                  : '🎯 Edu-Arena Island Quest'}
               </option>
               <option value="questions">
-                {language === 'ta' ? '❓ வினாக்கள் தரம் & விளக்கம்' : '❓ Questions Quality'}
+                {language === 'ta'
+                  ? '❓ வினாக்கள் தரம் & விளக்கம்'
+                  : language === 'si'
+                  ? '❓ ප්‍රශ්නවල ගුණාත්මකභාවය'
+                  : '❓ Questions Quality'}
               </option>
               <option value="platform">
-                {language === 'ta' ? '💻 தளத்தின் தொழினுட்பம்' : '💻 Platform Usability'}
+                {language === 'ta'
+                  ? '💻 தளத்தின் தொழினுட்பம்'
+                  : language === 'si'
+                  ? '💻 වේදිකාවේ පහසුකම්'
+                  : '💻 Platform Usability'}
               </option>
               <option value="suggestion">
-                {language === 'ta' ? '💡 புதிய ஆலோசனைகள்' : '💡 Suggestions'}
+                {language === 'ta'
+                  ? '💡 புதிய ஆலோசனைகள்'
+                  : language === 'si'
+                  ? '💡 නව යෝජනා'
+                  : '💡 Suggestions'}
               </option>
             </select>
           </div>
@@ -241,16 +289,32 @@ export const AdminFeedbackView: React.FC = () => {
               className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-blue-500 bg-white"
             >
               <option value="all">
-                {language === 'ta' ? 'அனைத்து நிலைகள் (All Status)' : 'All Statuses'}
+                {language === 'ta'
+                  ? 'அனைத்து நிலைகள்'
+                  : language === 'si'
+                  ? 'සියලුම තත්ත්වයන්'
+                  : 'All Statuses'}
               </option>
               <option value="pending">
-                {language === 'ta' ? '🟡 ஆய்வில் உள்ளது (Pending)' : '🟡 Pending Review'}
+                {language === 'ta'
+                  ? '🟡 ஆய்வில் உள்ளது'
+                  : language === 'si'
+                  ? '🟡 සමාලෝචනය බලාපොරොත්තුවෙන්'
+                  : '🟡 Pending Review'}
               </option>
               <option value="reviewed">
-                {language === 'ta' ? '🔵 பார்வையிடப்பட்டது (Reviewed)' : '🔵 Reviewed'}
+                {language === 'ta'
+                  ? '🔵 பார்வையிடப்பட்டது'
+                  : language === 'si'
+                  ? '🔵 සමාලෝචිතයි'
+                  : '🔵 Reviewed'}
               </option>
               <option value="resolved">
-                {language === 'ta' ? '🟢 பதிலளிக்கப்பட்டது (Resolved)' : '🟢 Resolved & Replied'}
+                {language === 'ta'
+                  ? '🟢 பதிலளிக்கப்பட்டது'
+                  : language === 'si'
+                  ? '🟢 විසඳා පිළිතුරු දෙන ලදී'
+                  : '🟢 Resolved & Replied'}
               </option>
             </select>
           </div>
@@ -263,13 +327,27 @@ export const AdminFeedbackView: React.FC = () => {
               className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-blue-500 bg-white"
             >
               <option value="all">
-                {language === 'ta' ? 'அனைத்து மதிப்பீடுகள் (All Ratings)' : 'All Ratings'}
+                {language === 'ta'
+                  ? 'அனைத்து மதிப்பீடுகள்'
+                  : language === 'si'
+                  ? 'සියලුම ශ්‍රේණිගත කිරීම්'
+                  : 'All Ratings'}
               </option>
-              <option value="5">⭐⭐⭐⭐⭐ (5 Stars)</option>
-              <option value="4">⭐⭐⭐⭐ (4 Stars)</option>
-              <option value="3">⭐⭐⭐ (3 Stars)</option>
-              <option value="2">⭐⭐ (2 Stars)</option>
-              <option value="1">⭐ (1 Star)</option>
+              <option value="5">
+                ⭐⭐⭐⭐⭐ {language === 'ta' ? '5 நட்சத்திரங்கள்' : language === 'si' ? 'තරු 5' : '5 Stars'}
+              </option>
+              <option value="4">
+                ⭐⭐⭐⭐ {language === 'ta' ? '4 நட்சத்திரங்கள்' : language === 'si' ? 'තරු 4' : '4 Stars'}
+              </option>
+              <option value="3">
+                ⭐⭐⭐ {language === 'ta' ? '3 நட்சத்திரங்கள்' : language === 'si' ? 'තරු 3' : '3 Stars'}
+              </option>
+              <option value="2">
+                ⭐⭐ {language === 'ta' ? '2 நட்சத்திரங்கள்' : language === 'si' ? 'තරු 2' : '2 Stars'}
+              </option>
+              <option value="1">
+                ⭐ {language === 'ta' ? '1 நட்சத்திரம்' : language === 'si' ? 'තරු 1' : '1 Star'}
+              </option>
             </select>
           </div>
         </div>
@@ -285,17 +363,51 @@ export const AdminFeedbackView: React.FC = () => {
             <h3 className="font-bold text-slate-800 text-base">
               {language === 'ta'
                 ? 'கருத்துகள் எதுவும் கண்டறியப்படவில்லை'
+                : language === 'si'
+                ? 'ප්‍රතිචාර කිසිවක් හමු නොවීය'
                 : 'No Feedback Found'}
             </h3>
             <p className="text-slate-500 text-xs">
               {language === 'ta'
                 ? 'தேடல் அல்லது வடிகட்டி அமைப்புகளை மாற்றி முயற்சிக்கவும்.'
+                : language === 'si'
+                ? 'සෙවුම් හෝ පෙරහන් සැකසුම් වෙනස් කර නැවත උත්සාහ කරන්න.'
                 : 'Try adjusting your search filters.'}
             </p>
           </div>
         ) : (
           filteredFeedbacks.map((fb) => {
             const isReplying = replyingId === fb.id;
+            const categoryLabel =
+              fb.category === 'competition'
+                ? language === 'ta'
+                  ? 'போட்டி அனுபவம்'
+                  : language === 'si'
+                  ? 'තරඟ අත්දැකීම'
+                  : 'Competition'
+                : fb.category === 'island_quest'
+                ? language === 'ta'
+                  ? 'தீவுப் பயணம்'
+                  : language === 'si'
+                  ? 'දූපත් ගවේෂණය'
+                  : 'Island Quest'
+                : fb.category === 'questions'
+                ? language === 'ta'
+                  ? 'வினாக்கள்'
+                  : language === 'si'
+                  ? 'ප්‍රශ්න'
+                  : 'Questions'
+                : fb.category === 'platform'
+                ? language === 'ta'
+                  ? 'தளம்'
+                  : language === 'si'
+                  ? 'වේදිකාව'
+                  : 'Platform'
+                : language === 'ta'
+                ? 'ஆலோசனை'
+                : language === 'si'
+                ? 'යෝජනාව'
+                : 'Suggestion';
             return (
               <div
                 key={fb.id}
@@ -307,7 +419,7 @@ export const AdminFeedbackView: React.FC = () => {
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-100 text-slate-700">
                         {getCategoryIcon(fb.category)}
-                        <span>{fb.category.replace('_', ' ')}</span>
+                        <span>{categoryLabel}</span>
                       </span>
 
                       <span
@@ -320,9 +432,21 @@ export const AdminFeedbackView: React.FC = () => {
                         }`}
                       >
                         {fb.status === 'resolved'
-                          ? 'Resolved'
+                          ? language === 'ta'
+                            ? 'பதிலளிக்கப்பட்டது'
+                            : language === 'si'
+                            ? 'විසඳා ඇත'
+                            : 'Resolved'
                           : fb.status === 'reviewed'
-                          ? 'Reviewed'
+                          ? language === 'ta'
+                            ? 'பார்வையிடப்பட்டது'
+                            : language === 'si'
+                            ? 'සමාලෝචිතයි'
+                            : 'Reviewed'
+                          : language === 'ta'
+                          ? 'ஆய்வில்'
+                          : language === 'si'
+                          ? 'පොරොත්තු'
                           : 'Pending'}
                       </span>
 
@@ -352,14 +476,26 @@ export const AdminFeedbackView: React.FC = () => {
                       className="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold flex items-center gap-1.5 transition-colors"
                     >
                       <Reply className="w-3.5 h-3.5" />
-                      <span>{fb.adminResponse ? 'Edit Reply' : 'Reply'}</span>
+                      <span>
+                        {fb.adminResponse
+                          ? language === 'ta'
+                            ? 'பதிலைத் திருத்து'
+                            : language === 'si'
+                            ? 'පිළිතුර සංස්කරණය කරන්න'
+                            : 'Edit Reply'
+                          : language === 'ta'
+                          ? 'பதிலளி'
+                          : language === 'si'
+                          ? 'පිළිතුරු දෙන්න'
+                          : 'Reply'}
+                      </span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setDeleteId(fb.id)}
                       className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
-                      title="Delete"
+                      title={language === 'ta' ? 'நீக்கு' : language === 'si' ? 'මකන්න' : 'Delete'}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -402,7 +538,19 @@ export const AdminFeedbackView: React.FC = () => {
                     <div className="flex items-center justify-between text-[11px] font-bold text-blue-900">
                       <span className="flex items-center gap-1">
                         <CornerDownRight className="w-3.5 h-3.5 text-blue-600" />
-                        Official Response ({fb.adminRepliedBy || 'Exam Directorate'})
+                        {language === 'ta'
+                          ? 'அதிகாரப்பூர்வ பதில்'
+                          : language === 'si'
+                          ? 'නිල ප්‍රතිචාරය'
+                          : 'Official Response'}{' '}
+                        (
+                        {fb.adminRepliedBy ||
+                          (language === 'ta'
+                            ? 'தேர்வு இயக்குநரகம்'
+                            : language === 'si'
+                            ? 'විභාග අධ්‍යක්ෂ මණ්ඩලය'
+                            : 'Exam Directorate')}
+                        )
                       </span>
                       {fb.repliedAt && (
                         <span className="text-slate-400 font-normal">
@@ -411,7 +559,7 @@ export const AdminFeedbackView: React.FC = () => {
                       )}
                     </div>
                     <p className="text-xs text-blue-950 font-medium italic pl-4">
-                      "{fb.adminResponse}"
+                      &quot;{fb.adminResponse}&quot;
                     </p>
                   </div>
                 )}
@@ -422,7 +570,13 @@ export const AdminFeedbackView: React.FC = () => {
                     <div className="flex items-center justify-between">
                       <h4 className="text-xs font-bold text-blue-900 flex items-center gap-1.5">
                         <Reply className="w-3.5 h-3.5 text-blue-600" />
-                        <span>Send Official Academic Reply to Student</span>
+                        <span>
+                          {language === 'ta'
+                            ? 'மாணவருக்கு அதிகாரப்பூர்வ கல்விப் பதிலை அனுப்புக'
+                            : language === 'si'
+                            ? 'සිසුවාට නිල අධ්‍යයන ප්‍රතිචාරය යවන්න'
+                            : 'Send Official Academic Reply to Student'}
+                        </span>
                       </h4>
                       <button
                         type="button"
@@ -437,20 +591,44 @@ export const AdminFeedbackView: React.FC = () => {
                       value={replyText}
                       onChange={(e) => setReplyText(e.target.value)}
                       rows={3}
-                      placeholder="Write administrative response, guidance, or resolution note here..."
+                      placeholder={
+                        language === 'ta'
+                          ? 'நிர்வாகப் பதில், வழிகாட்டுதல் அல்லது தீர்வுக் குறிப்பை இங்கே எழுதவும்...'
+                          : language === 'si'
+                          ? 'පරිපාලන ප්‍රතිචාරය, මඟපෙන්වීම හෝ විසඳුම් සටහන මෙහි ලියන්න...'
+                          : 'Write administrative response, guidance, or resolution note here...'
+                      }
                       className="w-full p-3 rounded-lg border border-blue-300 bg-white text-xs sm:text-sm outline-none focus:ring-2 focus:ring-blue-500"
                     />
 
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-2 text-xs">
-                        <span className="text-slate-600 font-semibold">Mark Status as:</span>
+                        <span className="text-slate-600 font-semibold">
+                          {language === 'ta'
+                            ? 'நிலையைக் குறிக்கவும்:'
+                            : language === 'si'
+                            ? 'තත්ත්වය සලකුණු කරන්න:'
+                            : 'Mark Status as:'}
+                        </span>
                         <select
                           value={replyStatus}
                           onChange={(e) => setReplyStatus(e.target.value as any)}
                           className="px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs font-bold outline-none"
                         >
-                          <option value="resolved">🟢 Resolved (பதிலளிக்கப்பட்டது)</option>
-                          <option value="reviewed">🔵 Reviewed (பார்வையிடப்பட்டது)</option>
+                          <option value="resolved">
+                            {language === 'ta'
+                              ? '🟢 பதிலளிக்கப்பட்டது'
+                              : language === 'si'
+                              ? '🟢 විසඳා ඇත'
+                              : '🟢 Resolved'}
+                          </option>
+                          <option value="reviewed">
+                            {language === 'ta'
+                              ? '🔵 பார்வையிடப்பட்டது'
+                              : language === 'si'
+                              ? '🔵 සමාලෝචිතයි'
+                              : '🔵 Reviewed'}
+                          </option>
                         </select>
                       </div>
 
@@ -460,7 +638,7 @@ export const AdminFeedbackView: React.FC = () => {
                           onClick={() => setReplyingId(null)}
                           className="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 rounded-lg font-semibold"
                         >
-                          Cancel
+                          {language === 'ta' ? 'ரத்து' : language === 'si' ? 'අවලංගු කරන්න' : 'Cancel'}
                         </button>
                         <button
                           type="button"
@@ -469,7 +647,19 @@ export const AdminFeedbackView: React.FC = () => {
                           className="flex items-center gap-1.5 px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow-xs disabled:opacity-50"
                         >
                           <Send className="w-3.5 h-3.5" />
-                          <span>{isSubmittingReply ? 'Sending...' : 'Send Reply'}</span>
+                          <span>
+                            {isSubmittingReply
+                              ? language === 'ta'
+                                ? 'அனுப்பப்படுகிறது...'
+                                : language === 'si'
+                                ? 'යවමින් පවතී...'
+                                : 'Sending...'
+                              : language === 'ta'
+                              ? 'பதிலை அனுப்பு'
+                              : language === 'si'
+                              ? 'පිළිතුර යවන්න'
+                              : 'Send Reply'}
+                          </span>
                         </button>
                       </div>
                     </div>
@@ -490,11 +680,17 @@ export const AdminFeedbackView: React.FC = () => {
             </div>
             <div className="text-center space-y-1">
               <h3 className="font-bold text-slate-900 text-base">
-                {language === 'ta' ? 'கருத்தை நீக்கவா?' : 'Delete Feedback?'}
+                {language === 'ta'
+                  ? 'கருத்தை நீக்கவா?'
+                  : language === 'si'
+                  ? 'ප්‍රතිචාරය මකන්නද?'
+                  : 'Delete Feedback?'}
               </h3>
               <p className="text-xs text-slate-500">
                 {language === 'ta'
                   ? 'இந்த மாணவர் கருத்தை நிரந்தரமாக நீக்க விரும்புகிறீர்களா?'
+                  : language === 'si'
+                  ? 'මෙම සිසු ප්‍රතිචාරය ස්ථිරවම මකා දැමීමට ඔබට විශ්වාසද?'
                   : 'Are you sure you want to permanently delete this feedback entry?'}
               </p>
             </div>
@@ -504,14 +700,18 @@ export const AdminFeedbackView: React.FC = () => {
                 onClick={() => setDeleteId(null)}
                 className="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50"
               >
-                Cancel
+                {language === 'ta' ? 'ரத்து' : language === 'si' ? 'අවලංගු කරන්න' : 'Cancel'}
               </button>
               <button
                 type="button"
                 onClick={() => handleDelete(deleteId)}
                 className="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 shadow-sm"
               >
-                Yes, Delete
+                {language === 'ta'
+                  ? 'ஆம், நீக்கு'
+                  : language === 'si'
+                  ? 'ඔව්, මකන්න'
+                  : 'Yes, Delete'}
               </button>
             </div>
           </div>

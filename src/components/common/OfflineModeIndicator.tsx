@@ -28,7 +28,7 @@ interface OfflineModeIndicatorProps {
 }
 
 export const OfflineModeIndicator: React.FC<OfflineModeIndicatorProps> = ({
-  language = 'ta',
+  language = 'en',
   isStudent = false,
   onNavigateStudyHub,
   className = '',
@@ -141,6 +141,8 @@ export const OfflineModeIndicator: React.FC<OfflineModeIndicatorProps> = ({
             title={
               language === 'ta'
                 ? `ஆஃப்லைன் பயன்முறை: சேவைப் பணியாளர் கேச் மூலம் ${cachedCount} பாடக் குறிப்புகள் கிடைக்கின்றன.`
+                : language === 'si'
+                ? `නොබැඳි මාදිලිය: සුරැකි අධ්‍යයන ද්‍රව්‍ය ${cachedCount} ක් ඇත.`
                 : `Offline Mode: Accessing ${cachedCount} cached study materials via Service Worker.`
             }
           >
@@ -172,6 +174,8 @@ export const OfflineModeIndicator: React.FC<OfflineModeIndicatorProps> = ({
             title={
               language === 'ta'
                 ? `சேவைப் பணியாளர் கேச்: ${cachedCount} ஆஃப்லைன் பாடக் குறிப்புகள் தயார்`
+                : language === 'si'
+                ? `නොබැඳි ගබඩාව: ද්‍රව්‍ය ${cachedCount} ක් සූදානම්`
                 : `Service Worker Cache: ${cachedCount} materials cached for offline study`
             }
           >
@@ -187,9 +191,13 @@ export const OfflineModeIndicator: React.FC<OfflineModeIndicatorProps> = ({
               {cachedCount > 0
                 ? language === 'ta'
                   ? `ஆஃப்லைன் கேச் (${cachedCount})`
+                  : language === 'si'
+                  ? `නොබැඳි සූදානම් (${cachedCount})`
                   : `Offline Ready (${cachedCount})`
                 : language === 'ta'
                 ? 'கேச் தயார்'
+                : language === 'si'
+                ? 'කෑෂ් සූදානම්'
                 : 'SW Cache'}
             </span>
           </button>
@@ -225,9 +233,13 @@ export const OfflineModeIndicator: React.FC<OfflineModeIndicatorProps> = ({
                       {isCurrentlyOffline
                         ? language === 'ta'
                           ? 'ஆஃப்லைன் பயன்முறை இயங்குகிறது'
+                          : language === 'si'
+                          ? 'නොබැඳි මාදිලිය සක්‍රීයයි'
                           : 'Offline Mode Active'
                         : language === 'ta'
                         ? 'சேவைப் பணியாளர் கேச் நிலை'
+                        : language === 'si'
+                        ? 'නොබැඳි ගබඩා තත්ත්වය'
                         : 'Service Worker Cache Status'}
                     </h3>
                     <span
@@ -237,16 +249,22 @@ export const OfflineModeIndicator: React.FC<OfflineModeIndicatorProps> = ({
                           : 'bg-emerald-500 text-white'
                       }`}
                     >
-                      {isCurrentlyOffline ? 'Offline' : 'Online'}
+                      {isCurrentlyOffline
+                        ? language === 'ta' ? 'ஆஃப்லைன்' : language === 'si' ? 'නොබැඳි' : 'Offline'
+                        : language === 'ta' ? 'ஆன்லைன்' : language === 'si' ? 'සබැඳි' : 'Online'}
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-300 mt-0.5">
                     {isCurrentlyOffline
                       ? language === 'ta'
                         ? 'நீங்கள் தற்போது கேச் செய்யப்பட்ட பாடக் குறிப்புகளைப் பயன்படுத்துகிறீர்கள்.'
+                        : language === 'si'
+                        ? 'දැනට ඔබ සුරැකි අධ්‍යයන ද්‍රව්‍ය භාවිතා කරයි.'
                         : 'Currently serving cached study materials from local Service Worker Cache.'
                       : language === 'ta'
                       ? 'இணைய இணைப்பு உள்ளது. பதிவிறக்கிய குறிப்புகள் ஆஃப்லைனிலும் கிடைக்கும்.'
+                      : language === 'si'
+                      ? 'අන්තර්ජාලය සම්බන්ධයි. බාගත කළ ද්‍රව්‍ය නොබැඳිවද ලබාගත හැක.'
                       : 'Connected online. Downloaded study packs remain ready for offline study.'}
                   </p>
                 </div>
@@ -266,27 +284,42 @@ export const OfflineModeIndicator: React.FC<OfflineModeIndicatorProps> = ({
               {/* Service Worker Architecture & Cache Spec */}
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500 font-medium">Service Worker Controller:</span>
+                  <span className="text-slate-500 font-medium">
+                    {language === 'ta' ? 'கேச் கட்டுப்படுத்தி:' : language === 'si' ? 'පාලක තත්ත්වය:' : 'Service Worker Controller:'}
+                  </span>
                   <span className="font-bold text-slate-800 flex items-center gap-1">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>{isSwActive ? 'Active & Controlling Page' : 'Registered / Ready'}</span>
+                    <span>
+                      {isSwActive
+                        ? language === 'ta' ? 'செயலில் உள்ளது' : language === 'si' ? 'සක්‍රීයයි' : 'Active & Controlling Page'
+                        : language === 'ta' ? 'தயார் நிலையில்' : language === 'si' ? 'සූදානම්' : 'Registered / Ready'}
+                    </span>
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500 font-medium">CacheStorage Bucket:</span>
+                  <span className="text-slate-500 font-medium">
+                    {language === 'ta' ? 'சேமிப்புப் பெட்டகம்:' : language === 'si' ? 'ගබඩා කලාපය:' : 'CacheStorage Bucket:'}
+                  </span>
                   <span className="font-mono text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
                     student-study-materials-cache
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500 font-medium">Cached Materials:</span>
+                  <span className="text-slate-500 font-medium">
+                    {language === 'ta' ? 'சேமிக்கப்பட்ட குறிப்புகள்:' : language === 'si' ? 'සුරැකි ද්‍රව්‍ය:' : 'Cached Materials:'}
+                  </span>
                   <span className="font-bold text-slate-900">
-                    {cachedCount} {language === 'ta' ? 'கோப்புகள் சேமிப்பில்' : 'Items Stored'}
+                    {cachedCount}{' '}
+                    {language === 'ta' ? 'கோப்புகள் சேமிப்பில்' : language === 'si' ? 'ද්‍රව්‍ය ගබඩා කර ඇත' : 'Items Stored'}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500 font-medium">Cache Validity:</span>
-                  <span className="text-slate-700 font-semibold">60 Days Retained</span>
+                  <span className="text-slate-500 font-medium">
+                    {language === 'ta' ? 'சேமிப்புக் கால அவகாசம்:' : language === 'si' ? 'වලංගු කාලය:' : 'Cache Validity:'}
+                  </span>
+                  <span className="text-slate-700 font-semibold">
+                    {language === 'ta' ? '60 நாட்கள்' : language === 'si' ? 'දින 60 ක්' : '60 Days Retained'}
+                  </span>
                 </div>
               </div>
 
@@ -298,11 +331,15 @@ export const OfflineModeIndicator: React.FC<OfflineModeIndicatorProps> = ({
                     <p className="font-bold">
                       {language === 'ta'
                         ? 'இணைய இணைப்பு துண்டிக்கப்பட்டுள்ளது'
+                        : language === 'si'
+                        ? 'අන්තර්ජාල සම්බන්ධතාවය නොමැත'
                         : 'No Internet Connection Detected'}
                     </p>
                     <p className="text-[11px] text-amber-800 leading-relaxed">
                       {language === 'ta'
                         ? 'கவலைப்பட வேண்டாம்! நீங்கள் ஏற்கனவே பதிவிறக்கம் செய்த கணிதம் மற்றும் விஞ்ஞானப் பாடக் குறிப்புகள், அட்டவணைகள் சேவைப் பணியாளர் கேச் மூலம் எவ்விதத் தடையுமின்றி திறக்கப்படும்.'
+                        : language === 'si'
+                        ? 'කලබල නොවන්න! ඔබ කලින් බාගත කළ සියලුම අධ්‍යයන සටහන් නොබැඳිව වුවද විවෘත කළ හැකිය.'
                         : 'No worries! All study materials and formula sheets previously saved to your device are being loaded seamlessly from your browser cache.'}
                     </p>
                   </div>
@@ -314,11 +351,15 @@ export const OfflineModeIndicator: React.FC<OfflineModeIndicatorProps> = ({
                     <p className="font-bold">
                       {language === 'ta'
                         ? 'சேவைப் பணியாளர் ஆஃப்லைன் தயார் நிலையில் உள்ளது'
+                        : language === 'si'
+                        ? 'නොබැඳි ගබඩා පද්ධතිය සූදානම්'
                         : 'Offline Caching Engine Ready'}
                     </p>
                     <p className="text-[11px] text-emerald-800 leading-relaxed">
                       {language === 'ta'
                         ? 'நீங்கள் பதிவிறக்கும் அனைத்துப் பாடக் குறிப்புகளும் உங்கள் உலாவியில் பாதுகாப்பாக சேமிக்கப்பட்டு ஆஃப்லைனில் படிப்பதற்கு எப்போதும் தயாராக இருக்கும்.'
+                        : language === 'si'
+                        ? 'බාගත කළ අධ්‍යයන ද්‍රව්‍ය ඕනෑම වේලාවක නොබැඳිව පරිශීලනය කිරීම සඳහා ආරක්ෂිතව ගබඩා වේ.'
                         : 'Downloaded study materials are stored in CacheStorage so you can revise anytime without an active internet connection.'}
                     </p>
                   </div>
@@ -333,10 +374,14 @@ export const OfflineModeIndicator: React.FC<OfflineModeIndicatorProps> = ({
                     <span>
                       {language === 'ta'
                         ? `சேமிக்கப்பட்ட பாடங்கள் (${cachedItems.length})`
+                        : language === 'si'
+                        ? `සුරැකි ද්‍රව්‍ය (${cachedItems.length})`
                         : `Locally Cached Materials (${cachedItems.length})`}
                     </span>
                   </h4>
-                  <span className="text-[10px] text-slate-400">Offline Capable</span>
+                  <span className="text-[10px] text-slate-400">
+                    {language === 'ta' ? 'ஆஃப்லைன் வசதி' : language === 'si' ? 'නොබැඳි පහසුකම' : 'Offline Capable'}
+                  </span>
                 </div>
 
                 {cachedItems.length === 0 ? (
@@ -345,11 +390,15 @@ export const OfflineModeIndicator: React.FC<OfflineModeIndicatorProps> = ({
                     <p className="text-xs font-bold text-slate-700">
                       {language === 'ta'
                         ? 'இன்னும் பாடக் குறிப்புகள் சேமிக்கப்படவில்லை'
+                        : language === 'si'
+                        ? 'තවමත් අධ්‍යයන ද්‍රව්‍ය සුරැකී නොමැත'
                         : 'No Study Materials Cached Yet'}
                     </p>
                     <p className="text-[11px] text-slate-500">
                       {language === 'ta'
-                        ? 'Offline Study Materials Hub சென்று குறிப்புகளைப் பதிவிறக்கவும்.'
+                        ? 'ஆஃப்லைன் கற்றல் மையத்திற்குச் சென்று குறிப்புகளைப் பதிவிறக்கவும்.'
+                        : language === 'si'
+                        ? 'නොබැඳිව භාවිතය සඳහා අධ්‍යයන ද්‍රව්‍ය බාගත කිරීමට නොබැඳි අධ්‍යයන මධ්‍යස්ථානයට පිවිසෙන්න.'
                         : 'Visit the Offline Study Materials Hub to download notes and formula sheets for offline use.'}
                     </p>
                   </div>
@@ -379,7 +428,7 @@ export const OfflineModeIndicator: React.FC<OfflineModeIndicatorProps> = ({
                         </div>
 
                         <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 shrink-0">
-                          Cached
+                          {language === 'ta' ? 'சேமிக்கப்பட்டது' : language === 'si' ? 'සුරැකිණි' : 'Cached'}
                         </span>
                       </div>
                     ))}
@@ -395,7 +444,7 @@ export const OfflineModeIndicator: React.FC<OfflineModeIndicatorProps> = ({
                 onClick={() => setShowModal(false)}
                 className="px-3 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-200 transition"
               >
-                {language === 'ta' ? 'மூடுக' : 'Close'}
+                {language === 'ta' ? 'மூடுக' : language === 'si' ? 'වසන්න' : 'Close'}
               </button>
 
               <button
@@ -407,6 +456,8 @@ export const OfflineModeIndicator: React.FC<OfflineModeIndicatorProps> = ({
                 <span>
                   {language === 'ta'
                     ? 'ஆஃப்லைன் மையத்தைத் திறக்க'
+                    : language === 'si'
+                    ? 'නොබැඳි අධ්‍යයන මධ්‍යස්ථානය විවෘත කරන්න'
                     : 'Open Offline Study Hub'}
                 </span>
                 <ChevronRight className="w-3.5 h-3.5" />

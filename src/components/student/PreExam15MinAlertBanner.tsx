@@ -121,10 +121,25 @@ export const PreExam15MinAlertBanner: React.FC<PreExam15MinAlertBannerProps> = (
           <div className="space-y-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 shadow-xs">
-                {language === 'ta' ? 'அவசர நினைவூட்டல் (Starting Soon)' : 'Exam Starting Soon!'}
+                {language === 'ta'
+                  ? 'அவசர நினைவூட்டல்'
+                  : language === 'si'
+                  ? 'විභාගය ඉක්මනින් ඇරඹේ!'
+                  : 'Exam Starting Soon!'}
               </span>
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500 text-white border border-rose-400">
-                ⏱️ {firstAlert.minutesLeft === 0 ? 'Starts NOW!' : `In ${firstAlert.minutesLeft} Mins`}
+                ⏱️{' '}
+                {firstAlert.minutesLeft === 0
+                  ? language === 'ta'
+                    ? 'இப்போது தொடங்குகிறது!'
+                    : language === 'si'
+                    ? 'දැන් ඇරඹේ!'
+                    : 'Starts NOW!'
+                  : language === 'ta'
+                  ? `இன்னும் ${firstAlert.minutesLeft} நிமிடங்களில்`
+                  : language === 'si'
+                  ? `මිනිත්තු ${firstAlert.minutesLeft} කින්`
+                  : `In ${firstAlert.minutesLeft} Mins`}
               </span>
             </div>
 
@@ -134,7 +149,9 @@ export const PreExam15MinAlertBanner: React.FC<PreExam15MinAlertBannerProps> = (
 
             <p className="text-xs text-amber-200/90 leading-tight">
               {language === 'ta'
-                ? `உங்கள் பரீட்சை தொடங்க இன்னும் 15 நிமிடங்கள் மட்டுமே உள்ளது. உடனே பரீட்சை அறைக்குச் செல்லவும் அல்லது வாட்ஸ்அப் செய்தியைப் பெறவும்!`
+                ? `உங்கள் பரீட்சை தொடங்க இன்னும் ${firstAlert.minutesLeft} நிமிடங்கள் மட்டுமே உள்ளது. உடனே பரீட்சை அறைக்குச் செல்லவும் அல்லது வாட்ஸ்அப் செய்தியைப் பெறவும்!`
+                : language === 'si'
+                ? `ඔබගේ ලියාපදිංචි විභාගය මිනිත්තු ${firstAlert.minutesLeft} කින් නිල වශයෙන් ආරම්භ වේ. WhatsApp සිහිකැඳවීම ලබා ගන්න හෝ සජීවී විභාග කාමරයට පිවිසෙන්න!`
                 : `Your registered exam starts officially in ${firstAlert.minutesLeft} minutes. Launch WhatsApp reminder or join live exam room now!`}
             </p>
           </div>
@@ -150,7 +167,13 @@ export const PreExam15MinAlertBanner: React.FC<PreExam15MinAlertBannerProps> = (
             className="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs transition flex items-center justify-center gap-1.5 shadow-md active:scale-95"
           >
             <MessageSquare className="w-4 h-4 fill-emerald-200" />
-            <span>{language === 'ta' ? 'வாட்ஸ்அப் செய்தி' : 'Send WhatsApp Alert'}</span>
+            <span>
+              {language === 'ta'
+                ? 'வாட்ஸ்அப் செய்தி'
+                : language === 'si'
+                ? 'WhatsApp පණිවිඩය'
+                : 'Send WhatsApp Alert'}
+            </span>
           </a>
 
           {/* Join Exam Room */}
@@ -160,7 +183,13 @@ export const PreExam15MinAlertBanner: React.FC<PreExam15MinAlertBannerProps> = (
             className="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-slate-950 font-black text-xs transition flex items-center justify-center gap-1.5 shadow-md active:scale-95"
           >
             <Play className="w-4 h-4 fill-slate-950" />
-            <span>{language === 'ta' ? 'பரீட்சை அறைக்குச் செல்க' : 'Join Exam Room Now'}</span>
+            <span>
+              {language === 'ta'
+                ? 'பரீட்சை அறைக்குச் செல்க'
+                : language === 'si'
+                ? 'විභාග කාමරයට පිවිසෙන්න'
+                : 'Join Exam Room Now'}
+            </span>
           </button>
 
           {/* Settings button */}
@@ -168,7 +197,13 @@ export const PreExam15MinAlertBanner: React.FC<PreExam15MinAlertBannerProps> = (
             type="button"
             onClick={onOpenWhatsappSettings}
             className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 transition"
-            title="Configure WhatsApp settings"
+            title={
+              language === 'ta'
+                ? 'வாட்ஸ்அப் அமைப்புகளை மாற்றுக'
+                : language === 'si'
+                ? 'WhatsApp සැකසුම් වින්‍යාස කරන්න'
+                : 'Configure WhatsApp settings'
+            }
           >
             <Settings className="w-4 h-4" />
           </button>
@@ -178,7 +213,7 @@ export const PreExam15MinAlertBanner: React.FC<PreExam15MinAlertBannerProps> = (
             type="button"
             onClick={handleDismiss}
             className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition"
-            title="Dismiss"
+            title={language === 'ta' ? 'மறை' : language === 'si' ? 'ඉවත් කරන්න' : 'Dismiss'}
           >
             <X className="w-4 h-4" />
           </button>

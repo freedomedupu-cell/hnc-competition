@@ -48,7 +48,7 @@ import {
 } from './StudentIllustrations';
 import { CompetitionDetailsModal } from './CompetitionDetailsModal';
 import { CompetitionInstructionsModal } from './CompetitionInstructionsModal';
-import { isGradeEligible } from '../../lib/gradeUtils';
+import { isGradeEligible, formatGradeLabel } from '../../lib/gradeUtils';
 import { SubmissionConfirmationView } from './SubmissionConfirmationView';
 import { CompetitionPaymentModal } from './CompetitionPaymentModal';
 import { StudentAchievements } from './StudentAchievements';
@@ -63,7 +63,7 @@ import { PreExam15MinAlertBanner } from './PreExam15MinAlertBanner';
 import { StudentUpcomingCompetitionAlertBanner } from './StudentUpcomingCompetitionAlertBanner';
 import { WhatsappSmsAlertModal } from './WhatsappSmsAlertModal';
 import { EnrolledSubjectsModal } from './EnrolledSubjectsModal';
-import { identifyWeakSubjectsFromResults } from '../../services/studyTimetableService';
+import { identifyWeakSubjectsFromResults, localizeTimetableSubject } from '../../services/studyTimetableService';
 import { NextEnrolledCompetitionCountdown } from './NextEnrolledCompetitionCountdown';
 import { OfflineStudyMaterialsHub } from './OfflineStudyMaterialsHub';
 import { GoOfflineDashboardToggle } from './GoOfflineDashboardToggle';
@@ -104,6 +104,13 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
   const [selectedFormat, setSelectedFormat] = useState<
     'all' | 'Quiz ( MCQ )' | 'True / False' | 'Short Answer' | 'Picture Questions'
   >('all');
+
+  const getLocalizedFormatLabel = (fmt: 'Quiz ( MCQ )' | 'True / False' | 'Short Answer' | 'Picture Questions') => {
+    if (fmt === 'Quiz ( MCQ )') return language === 'ta' ? 'வினாடி வினா (MCQ)' : language === 'si' ? 'ප්‍රශ්නාවලිය (MCQ)' : 'Quiz ( MCQ )';
+    if (fmt === 'True / False') return language === 'ta' ? 'சரி / பிழை' : language === 'si' ? 'හරි / වැරදි' : 'True / False';
+    if (fmt === 'Short Answer') return language === 'ta' ? 'குறுகிய விடை' : language === 'si' ? 'කෙටි පිළිතුරු' : 'Short Answer';
+    return language === 'ta' ? 'பட வினாக்கள்' : language === 'si' ? 'පින්තූර ප්‍රශ්න' : 'Picture Questions';
+  };
 
   // Modals state
   const [detailsComp, setDetailsComp] = useState<Competition | null>(null);
@@ -244,7 +251,7 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
 
     const isRegistered = isStudentRegistered(c.id);
     const hasSubmitted = hasStudentSubmitted(c.id);
-    const sched = getCompetitionScheduleStatus(c);
+    const sched = getCompetitionScheduleStatus(c, language);
 
     let deadlineBadge: {
       text: string;
@@ -294,8 +301,8 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
     }
 
     let countdownText = sched.isOpenSchedule
-      ? (language === 'ta' ? '🌐 எந்நேரமும் (Open)' : language === 'si' ? '🌐 ඕනෑම වේලාවක' : '🌐 Open Anytime')
-      : 'Active Contest';
+      ? (language === 'ta' ? '🌐 எந்நேரமும் திறந்திருக்கும்' : language === 'si' ? '🌐 ඕනෑම වේලාවක විවෘතයි' : '🌐 Open Anytime')
+      : (language === 'ta' ? 'செயலில் உள்ள போட்டி' : language === 'si' ? 'සක්‍රීය තරඟය' : 'Active Contest');
     const targetEnd = sched.endDateTime;
     if (!sched.isOpenSchedule && targetEnd) {
       const remainingSec = Math.max(0, Math.floor((targetEnd.getTime() - Date.now()) / 1000));
@@ -304,9 +311,20 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
         const hours = Math.floor((remainingSec % 86400) / 3600);
         const minutes = Math.floor((remainingSec % 3600) / 60);
         const pad = (n: number) => String(n).padStart(2, '0');
-        countdownText = days > 0 ? `Ends in ${days}d ${pad(hours)}:${pad(minutes)}` : `Ends in ${pad(hours)}:${pad(minutes)}`;
+        countdownText =
+          language === 'ta'
+            ? days > 0
+              ? `${days}நாள் ${pad(hours)}:${pad(minutes)} இல் முடியும்`
+              : `${pad(hours)}:${pad(minutes)} இல் முடியும்`
+            : language === 'si'
+            ? days > 0
+              ? `දින ${days} ${pad(hours)}:${pad(minutes)} කින් අවසන්`
+              : `${pad(hours)}:${pad(minutes)} කින් අවසන්`
+            : days > 0
+            ? `Ends in ${days}d ${pad(hours)}:${pad(minutes)}`
+            : `Ends in ${pad(hours)}:${pad(minutes)}`;
       } else {
-        countdownText = language === 'ta' ? 'முடிவடைந்தது' : 'Closed';
+        countdownText = language === 'ta' ? 'முடிவடைந்தது' : language === 'si' ? 'වසා ඇත' : 'Closed';
       }
     }
 
@@ -315,15 +333,23 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
     return {
       id: c.id,
       title: c.title,
-      categoryBadge: c.category || 'General',
+      categoryBadge: c.category
+        ? localizeTimetableSubject(c.category, language)
+        : language === 'ta'
+        ? 'பொது'
+        : language === 'si'
+        ? 'පොදු'
+        : 'General',
       categoryBadgeClass: badgeClass,
       formatType,
       questionsCount: c.questionsCount || 10,
       durationMinutes: isUntimedComp ? 0 : (c.duration || 30),
       dateDisplay: sched.isOpenSchedule
-        ? (language === 'ta' ? 'திறந்த அட்டவணை (Anytime)' : 'Open Anytime')
-        : (c.startDate || c.competitionStart || 'Open Now'),
-      gradeRange: c.grade || 'All Grades',
+        ? (language === 'ta' ? 'திறந்த அட்டவணை' : language === 'si' ? 'විවෘත කාලසටහන' : 'Open Anytime')
+        : (c.startDate || c.competitionStart || (language === 'ta' ? 'இப்போது திறந்துள்ளது' : language === 'si' ? 'දැන් විවෘතයි' : 'Open Now')),
+      gradeRange: c.grade
+        ? formatGradeLabel(c.grade, language)
+        : (language === 'ta' ? 'அனைத்து தரங்களும்' : language === 'si' ? 'සියලු ශ්‍රේණි' : 'All Grades'),
       countdownText,
       countdownPillClass: sched.isOpenSchedule
         ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
@@ -352,7 +378,7 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
     }
 
     // Check if competition start date/time is in the future
-    const sched = getCompetitionScheduleStatus(comp);
+    const sched = getCompetitionScheduleStatus(comp, language);
     if (sched.isUpcoming) {
       setRefToast(
         language === 'ta'
@@ -413,7 +439,11 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
           onClick={() => setViewingReceipt(null)}
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 px-3 py-1.5 rounded-lg shadow-2xs transition"
         >
-          ← Back to Student Arena
+          {language === 'ta'
+            ? '← முகப்புக்குத் திரும்பு'
+            : language === 'si'
+            ? '← ප්‍රධාන පිටුවට ආපසු'
+            : '← Back to Student Arena'}
         </button>
         <SubmissionConfirmationView
           attempt={viewingReceipt.attempt}
@@ -481,19 +511,21 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs font-black text-slate-900 tracking-tight">
                   {language === 'ta'
-                    ? 'நேரலை டோஸ்ட் அறிவிப்புகள் (Instant Toast Alerts Active)'
+                    ? 'நேரலை உடனடி அறிவிப்புகள் செயலில்'
                     : language === 'si'
                     ? 'ක්ෂණික ටෝස්ට් දැනුම්දීම් සක්‍රීයයි'
                     : 'Instant Toast Notifications Active'}
                 </span>
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  Live Sync
+                  {language === 'ta' ? 'நேரலை ஒத்திசைவு' : language === 'si' ? 'සජීවී සමමුහුර්තකරණය' : 'Live Sync'}
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 truncate">
                 {language === 'ta'
-                  ? 'புதிய போட்டிகள் வெளியாகும்போதும், தேர்வு முடிவுகள் மதிப்பிடப்படும்போதும் உடனடி டோஸ்ட் அறிவிப்புகள் தோன்றும்.'
+                  ? 'புதிய போட்டிகள் வெளியாகும்போதும், தேர்வு முடிவுகள் மதிப்பிடப்படும்போதும் உடனடி அறிவிப்புகள் தோன்றும்.'
+                  : language === 'si'
+                  ? 'නව තරඟ ප්‍රකාශයට පත් වූ විට හෝ ඔබගේ ප්‍රතිඵල නිකුත් වූ විට ක්ෂණික දැනුම්දීම් දිස්වේ.'
                   : 'Real-time toast notifications pop up instantly when new competitions are published or when your results are graded.'}
               </p>
             </div>
@@ -504,19 +536,19 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
             <button
               onClick={() => triggerTestToast('competition')}
               className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition shadow-2xs flex items-center gap-1 cursor-pointer active:scale-95"
-              title="Test New Competition Toast"
+              title={language === 'ta' ? 'புதிய போட்டி அறிவிப்பைச் சோதிக்க' : language === 'si' ? 'නව තරඟ දැනුම්දීම පරීක්ෂා කරන්න' : 'Test New Competition Toast'}
             >
               <span>🏆</span>
-              <span>{language === 'ta' ? 'போட்டி சோதனை' : 'Test Comp Alert'}</span>
+              <span>{language === 'ta' ? 'போட்டி சோதனை' : language === 'si' ? 'තරඟ පරීක්ෂාව' : 'Test Comp Alert'}</span>
             </button>
 
             <button
               onClick={() => triggerTestToast('result')}
               className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition shadow-2xs flex items-center gap-1 cursor-pointer active:scale-95"
-              title="Test Graded Result Toast"
+              title={language === 'ta' ? 'தேர்வு முடிவு அறிவிப்பைச் சோதிக்க' : language === 'si' ? 'ප්‍රතිඵල දැනුම්දීම පරීක්ෂා කරන්න' : 'Test Graded Result Toast'}
             >
               <span>🎉</span>
-              <span>{language === 'ta' ? 'முடிவு சோதனை' : 'Test Result Alert'}</span>
+              <span>{language === 'ta' ? 'முடிவு சோதனை' : language === 'si' ? 'ප්‍රතිඵල පරීක්ෂාව' : 'Test Result Alert'}</span>
             </button>
 
             {/* Sound Toggle */}
@@ -527,7 +559,19 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
                   ? 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100'
                   : 'bg-slate-100 text-slate-400 border-slate-200 hover:bg-slate-200'
               }`}
-              title={toastSoundEnabled ? 'Chime sound is ON' : 'Chime sound is MUTED'}
+              title={
+                toastSoundEnabled
+                  ? language === 'ta'
+                    ? 'ஒலி இயங்குகிறது'
+                    : language === 'si'
+                    ? 'ශබ්දය සක්‍රීයයි'
+                    : 'Chime sound is ON'
+                  : language === 'ta'
+                  ? 'ஒலி முடக்கப்பட்டுள்ளது'
+                  : language === 'si'
+                  ? 'ශබ්දය නිහඬ කර ඇත'
+                  : 'Chime sound is MUTED'
+              }
             >
               {toastSoundEnabled ? <Volume2 className="w-3.5 h-3.5 text-blue-600" /> : <VolumeX className="w-3.5 h-3.5" />}
             </button>
@@ -630,16 +674,20 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
           <div className="space-y-0.5">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full border border-amber-200">
-                {language === 'ta' ? 'மொத்த புள்ளிகள் (Reward Points)' : language === 'si' ? 'මුළු ලකුණු (Reward Points)' : 'Student Reward Points'}
+                {language === 'ta' ? 'மொத்த வெகுமதிப் புள்ளிகள்' : language === 'si' ? 'ශිෂ්‍ය ත්‍යාග ලකුණු' : 'Student Reward Points'}
               </span>
               <span className="text-base sm:text-lg font-black text-slate-900 font-mono tracking-tight flex items-center gap-1">
                 <span>{livePoints}</span>
-                <span className="text-xs text-amber-700 font-bold">PTS</span>
+                <span className="text-xs text-amber-700 font-bold">
+                  {language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'PTS'}
+                </span>
               </span>
             </div>
             <p className="text-xs text-slate-600 leading-snug">
               {language === 'ta'
                 ? 'அதிர்ஷ்ட ஸ்பின், வேகக் கணிதம், மற்றும் பரிந்துரை மூலம் பெற்ற புள்ளிகள்.'
+                : language === 'si'
+                ? 'වාසනාවන්ත චක්‍රය, වේග ගණිතය සහ මිතුරු ආරාධනා මඟින් ලබාගත් ලකුණු.'
                 : 'Points accumulated from Lucky Spin Wheel, Speed Math & Referral Rewards.'}
             </p>
           </div>
@@ -659,14 +707,14 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
               <span className="text-sm">🎡</span>
               <span>
                 {isSpinClaimedToday
-                  ? (language === 'ta' ? 'இன்றைய ஸ்பின் முடிந்தது ✓' : 'Today’s Spin Claimed ✓')
-                  : (language === 'ta' ? 'அதிர்ஷ்ட ஸ்பின் சுழற்றுக! 🎡' : 'Spin Lucky Wheel Now! 🎡')}
+                  ? (language === 'ta' ? 'இன்றைய ஸ்பின் முடிந்தது ✓' : language === 'si' ? 'අද චක්‍රය ලබාගෙන ඇත ✓' : 'Today’s Spin Claimed ✓')
+                  : (language === 'ta' ? 'அதிர்ஷ்ட ஸ்பின் சுழற்றுக! 🎡' : language === 'si' ? 'වාසනාවන්ත චක්‍රය කරකවන්න! 🎡' : 'Spin Lucky Wheel Now! 🎡')}
               </span>
             </button>
           ) : (
             <div className="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 text-xs font-semibold flex items-center gap-1.5">
               <span>🎡</span>
-              <span>{language === 'ta' ? 'ஸ்பின் முடக்கப்பட்டுள்ளது' : 'Spin Paused'}</span>
+              <span>{language === 'ta' ? 'ஸ்பின் முடக்கப்பட்டுள்ளது' : language === 'si' ? 'චක්‍රය නවතා ඇත' : 'Spin Paused'}</span>
             </div>
           )}
 
@@ -676,7 +724,7 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
             className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs active:scale-95 cursor-pointer"
           >
             <Gift className="w-3.5 h-3.5" />
-            <span>{language === 'ta' ? 'புள்ளிகளைப் பயன்படுத்து (Redeem)' : 'Redeem Points'}</span>
+            <span>{language === 'ta' ? 'புள்ளிகளைப் பயன்படுத்துக' : language === 'si' ? 'ලකුණු මුදා හරින්න' : 'Redeem Points'}</span>
           </button>
         </div>
       </div>
@@ -699,12 +747,14 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
                     : '🎮 Daily Study Games & Focus Lounge'}
                 </span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 shadow-xs">
-                  4-in-1 Interactive
+                  {language === 'ta' ? '4-இல்-1 விளையாட்டுகள்' : language === 'si' ? 'අන්තර්ක්‍රියාකාරී ක්‍රීඩා 4' : '4-in-1 Interactive'}
                 </span>
               </h3>
               <p className="text-[10px] sm:text-[11px] text-slate-300">
                 {language === 'ta'
-                  ? 'தினமும் லாகின் செய்து பாயிண்ட்ஸ், அதிர்ஷ்ட ஸ்பின், வேகக் கணிதம் மற்றும் இசையுடன் படியுங்கள்!'
+                  ? 'தினமும் உள்நுழைந்து புள்ளிகள், அதிர்ஷ்ட ஸ்பின், வேகக் கணிதம் மற்றும் இசையுடன் படியுங்கள்!'
+                  : language === 'si'
+                  ? 'දෛනික වාසනාවන්ත චක්‍රය, තත්පර 60 මොළයේ අභියෝගය, වේග ගණිතය සහ පාඩම් කාමරය!'
                   : 'Daily lucky spin, 60s brain challenge, speed math rush & Lo-Fi Pomodoro study cam!'}
               </p>
             </div>
@@ -714,7 +764,7 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
             onClick={() => setStudentNav('Study Games Hub')}
             className="self-start sm:self-auto px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition flex items-center gap-1 shadow-xs active:scale-95"
           >
-            <span>{language === 'ta' ? 'கேம்கள் பகுதிக்குச் செல்க' : 'Launch Games Arena'}</span>
+            <span>{language === 'ta' ? 'கேம்கள் பகுதிக்குச் செல்க' : language === 'si' ? 'ක්‍රීඩා කලාපය විවෘත කරන්න' : 'Launch Games Arena'}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -736,20 +786,22 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
                   : 'bg-amber-400/95 text-slate-950 animate-pulse'
               }`}>
                 {!isSpinWheelEnabled
-                  ? (language === 'ta' ? 'முடக்கப்பட்டது' : 'Paused')
-                  : isSpinClaimedToday ? 'Done ✓' : 'Free Spin'}
+                  ? (language === 'ta' ? 'முடக்கப்பட்டது' : language === 'si' ? 'නවතා ඇත' : 'Paused')
+                  : isSpinClaimedToday
+                  ? (language === 'ta' ? 'முடிந்தது ✓' : language === 'si' ? 'අවසන් ✓' : 'Done ✓')
+                  : (language === 'ta' ? 'இலவச ஸ்பின்' : language === 'si' ? 'නොමිලේ' : 'Free Spin')}
               </span>
             </div>
             <div className="mt-2">
               <div className="text-xs font-extrabold text-white group-hover:text-amber-300 transition">
-                Lucky Spin Wheel
+                {language === 'ta' ? 'அதிர்ஷ்ட சக்கரம்' : language === 'si' ? 'වාසනාවන්ත චක්‍රය' : 'Lucky Spin Wheel'}
               </div>
               <div className="text-[10px] text-slate-300">
                 {!isSpinWheelEnabled
-                  ? (language === 'ta' ? 'நிர்வாகியால் இடைநிறுத்தப்பட்டது' : 'Paused by Super Admin')
+                  ? (language === 'ta' ? 'நிர்வாகியால் இடைநிறுத்தப்பட்டது' : language === 'si' ? 'පරිපාලක විසින් නවතා ඇත' : 'Paused by Super Admin')
                   : isSpinClaimedToday
-                  ? (language === 'ta' ? 'இன்றைய ஸ்பின் முடிந்தது ✓' : 'Claimed for Today ✓')
-                  : (language === 'ta' ? 'இன்றைய இலவச சுழல் தயார்!' : 'Daily Free Spin Ready!')}
+                  ? (language === 'ta' ? 'இன்றைய ஸ்பின் முடிந்தது ✓' : language === 'si' ? 'අද සඳහා ලබාගෙන ඇත ✓' : 'Claimed for Today ✓')
+                  : (language === 'ta' ? 'இன்றைய இலவச சுழல் தயார்!' : language === 'si' ? 'අද නොමිලේ අවස්ථාව සූදානම්!' : 'Daily Free Spin Ready!')}
               </div>
             </div>
           </div>
@@ -762,15 +814,15 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
             <div className="flex items-center justify-between">
               <span className="text-xl">🔥</span>
               <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-orange-500 text-white animate-pulse">
-                Daily Streak
+                {language === 'ta' ? 'தினசரி தொடர்ச்சி' : language === 'si' ? 'දෛනික රැල්ල' : 'Daily Streak'}
               </span>
             </div>
             <div className="mt-2">
               <div className="text-xs font-extrabold text-white group-hover:text-orange-300 transition">
-                1-Min Brain Workout
+                {language === 'ta' ? '1-நிமிட மூளைப் பயிற்சி' : language === 'si' ? 'මිනිත්තු 1 මොළයේ අභ්‍යාසය' : '1-Min Brain Workout'}
               </div>
               <div className="text-[10px] text-slate-300">
-                {language === 'ta' ? '3 விரைவு வினாக்கள்' : 'Daily 3 Questions'}
+                {language === 'ta' ? '3 விரைவு வினாக்கள்' : language === 'si' ? 'දෛනික ප්‍රශ්න 3ක්' : 'Daily 3 Questions'}
               </div>
             </div>
           </div>
@@ -783,15 +835,15 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
             <div className="flex items-center justify-between">
               <span className="text-xl">⚡</span>
               <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500 text-white">
-                60s Race
+                {language === 'ta' ? '60வி போட்டி' : language === 'si' ? 'තත්පර 60' : '60s Race'}
               </span>
             </div>
             <div className="mt-2">
               <div className="text-xs font-extrabold text-white group-hover:text-blue-300 transition">
-                Speed Math Rush
+                {language === 'ta' ? 'வேகக் கணித ஓட்டம்' : language === 'si' ? 'වේග ගණිත තරඟය' : 'Speed Math Rush'}
               </div>
               <div className="text-[10px] text-slate-300">
-                {language === 'ta' ? 'வேகக் கணித மின்னல்' : 'Combo Multiplier'}
+                {language === 'ta' ? 'வேகக் கணித மின்னல்' : language === 'si' ? 'බහු ගුණක ලකුණු' : 'Combo Multiplier'}
               </div>
             </div>
           </div>
@@ -804,15 +856,15 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
             <div className="flex items-center justify-between">
               <span className="text-xl">🎧</span>
               <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-400 text-slate-950 font-bold">
-                Lo-Fi Cam
+                {language === 'ta' ? 'கவன இசை' : language === 'si' ? 'සංගීත කාමරය' : 'Lo-Fi Cam'}
               </span>
             </div>
             <div className="mt-2">
               <div className="text-xs font-extrabold text-white group-hover:text-emerald-300 transition">
-                Focus Study Room
+                {language === 'ta' ? 'கவனப் படிப்பு அறை' : language === 'si' ? 'අවධාන අධ්‍යයන කාමරය' : 'Focus Study Room'}
               </div>
               <div className="text-[10px] text-slate-300">
-                {language === 'ta' ? 'பொமோடோரோ & இசை' : 'Pomodoro 25m Timer'}
+                {language === 'ta' ? 'பொமோடோரோ & இசை' : language === 'si' ? 'මිනිත්තු 25 ටයිමරය' : 'Pomodoro 25m Timer'}
               </div>
             </div>
           </div>
@@ -833,14 +885,15 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 flex items-center gap-1 shadow-xs">
                   <Sparkles className="w-3 h-3 text-slate-950" />
-                  <span>Gemini 3.8 Flash AI Coach</span>
+                  <span>{language === 'ta' ? 'ஜெமினி AI பயிற்சியாளர்' : language === 'si' ? 'ජෙමිනි AI පුහුණුකරු' : 'Gemini 3.8 Flash AI Coach'}</span>
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-blue-200 border border-white/15">
-                  {language === 'ta' ? 'தனிப்பயனாக்கப்பட்ட படிப்பு அட்டவணை' : 'Personalized AI Timetable'}
+                  {language === 'ta' ? 'தனிப்பயனாக்கப்பட்ட படிப்பு அட்டவணை' : language === 'si' ? 'පුද්ගලික AI අධ්‍යයන කාලසටහන' : 'Personalized AI Timetable'}
                 </span>
                 {weakSubjects.length > 0 && (
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/30 text-rose-300 border border-rose-400/30">
-                    {weakSubjects.length} {language === 'ta' ? 'பலவீனமான பாடங்கள் இலக்கு' : 'Weak Subjects Targeted'}
+                    {weakSubjects.length}{' '}
+                    {language === 'ta' ? 'பலவீனமான பாடங்கள் இலக்கு' : language === 'si' ? 'දුර්වල විෂයයන් ඉලක්ක කර ඇත' : 'Weak Subjects Targeted'}
                   </span>
                 )}
               </div>
@@ -848,13 +901,23 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
               <h3 className="text-base sm:text-lg font-black text-white tracking-tight">
                 {language === 'ta'
                   ? 'உங்கள் பலவீனமான பாடங்கள் & போட்டித் தேதிகளுக்கான AI படிப்பு அட்டவணை'
+                  : language === 'si'
+                  ? 'දුර්වල විෂයයන් සහ ඉදිරි තරඟ සඳහා AI අධ්‍යයන කාලසටහන'
                   : 'AI Study Timetable: Targeted for Weak Subjects & Upcoming Contests'}
               </h3>
 
               <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
-                {language === 'ta'
-                  ? `கடந்த பரீட்சைகளின் அடிப்படையில் கண்டறியப்பட்ட ${weakSubjects.slice(0, 2).join(', ')} போன்ற பலவீனமான பாடங்களை பலப்படுத்தவும், ${visibleCompetitions.length} எதிர்வரும் போட்டிகளில் அதிக புள்ளிகளை பெறவும் 7-நாள் தனிப்பயனாக்கப்பட்ட அட்டவணை.`
-                  : `Targeted revision for weak areas (${weakSubjects.slice(0, 2).join(', ')}) combined with strategic prep for your ${visibleCompetitions.length} eligible upcoming contests.`}
+                {(() => {
+                  const localizedWeakList = weakSubjects
+                    .slice(0, 2)
+                    .map((s) => localizeTimetableSubject(s, language))
+                    .join(', ');
+                  return language === 'ta'
+                    ? `கடந்த பரீட்சைகளின் அடிப்படையில் கண்டறியப்பட்ட ${localizedWeakList} போன்ற பலவீனமான பாடங்களை பலப்படுத்தவும், ${visibleCompetitions.length} எதிர்வரும் போட்டிகளில் அதிக புள்ளிகளை பெறவும் 7-நாள் தனிப்பயனாக்கப்பட்ட அட்டவணை.`
+                    : language === 'si'
+                    ? `පසුගිය විභාග මත හඳුනාගත් දුර්වල විෂයයන් (${localizedWeakList}) ශක්තිමත් කිරීමට සහ ඉදිරි තරඟ ${visibleCompetitions.length} සඳහා සූදානම් වීමට දින 7ක කාලසටහන.`
+                    : `Targeted revision for weak areas (${localizedWeakList}) combined with strategic prep for your ${visibleCompetitions.length} eligible upcoming contests.`;
+                })()}
               </p>
             </div>
 
@@ -865,7 +928,13 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
                 className="px-4.5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 hover:brightness-105 active:scale-95 text-slate-950 font-black text-xs transition flex items-center gap-2 shadow-md shadow-amber-400/20 cursor-pointer"
               >
                 <Calendar className="w-4 h-4 text-slate-950" />
-                <span>{language === 'ta' ? 'படிப்பு அட்டவணையைத் திறக்க →' : 'Open AI Timetable →'}</span>
+                <span>
+                  {language === 'ta'
+                    ? 'படிப்பு அட்டவணையைத் திறக்க →'
+                    : language === 'si'
+                    ? 'AI කාලසටහන විවෘත කරන්න →'
+                    : 'Open AI Timetable →'}
+                </span>
               </button>
             </div>
           </div>
@@ -899,7 +968,7 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
             {language === 'ta' ? 'வினாடி வினா' : language === 'si' ? 'ප්‍රශ්නාවලිය' : 'Quiz'}
           </span>
           <span className="text-[10px] font-bold text-purple-700 mt-0.5">
-            ( MCQ )
+            {language === 'ta' ? 'பல்தேர்வு வினா' : language === 'si' ? 'බහුවරණ' : '( MCQ )'}
           </span>
         </div>
 
@@ -988,10 +1057,10 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
               <div>
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full border border-amber-200">
-                    {language === 'ta' ? 'புள்ளிகள் & வெகுமதிகள்' : 'Earn Points'}
+                    {language === 'ta' ? 'புள்ளிகள் & வெகுமதிகள்' : language === 'si' ? 'ලකුණු සහ ත්‍යාග' : 'Earn Points'}
                   </span>
                   <span className="text-xs font-bold text-slate-800 font-mono">
-                    {livePoints} PTS
+                    {livePoints} {language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'PTS'}
                   </span>
                 </div>
                 <h3 className="text-sm sm:text-base font-extrabold text-slate-900 mt-1">
@@ -1020,11 +1089,18 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
                     register: true,
                     referralCode: code,
                   });
-                  const text = `🏆 Join me in HNC National Student Competition! Register with my referral code ${code} to get 25 welcome bonus points: ${shareUrl}`;
+                  const text =
+                    language === 'ta'
+                      ? `🏆 HNC தேசிய மாணவர் போட்டியில் என்னுடன் இணையுங்கள்! எனது பரிந்துரைக் குறியீடு ${code} மூலம் பதிவு செய்து 25 வரவேற்புப் புள்ளிகளைப் பெறுங்கள்: ${shareUrl}`
+                      : language === 'si'
+                      ? `🏆 HNC ජාතික ශිෂ්‍ය තරඟයට මා සමඟ එක්වන්න! මගේ යොමු කේතය ${code} සමඟ ලියාපදිංචි වී ප්‍රසාද ලකුණු 25ක් ලබාගන්න: ${shareUrl}`
+                      : `🏆 Join me in HNC National Student Competition! Register with my referral code ${code} to get 25 welcome bonus points: ${shareUrl}`;
                   window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
                   setRefToast(
                     language === 'ta'
                       ? '📲 WhatsApp-ல் திறக்கப்பட்டது! உங்கள் நண்பர் பதிவு செய்தவுடன் உங்களுக்கு +25 புள்ளிகள் சேரும்.'
+                      : language === 'si'
+                      ? '📲 WhatsApp හි විවෘත කරන ලදී! ඔබේ මිතුරා ලියාපදිංචි වූ පසු +25 ලකුණු ලැබෙනු ඇත.'
                       : '📲 Shared to WhatsApp! You will receive +25 points when your friend completes registration.'
                   );
                   setTimeout(() => setRefToast(null), 4000);
@@ -1032,7 +1108,7 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
                 className="flex-1 sm:flex-none px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition active:scale-95"
               >
                 <MessageCircle className="w-4 h-4" />
-                <span>{language === 'ta' ? 'WhatsApp-ல் பகிர்க' : 'Share on WhatsApp'}</span>
+                <span>{language === 'ta' ? 'WhatsApp-ல் பகிர்க' : language === 'si' ? 'WhatsApp හි බෙදාගන්න' : 'Share on WhatsApp'}</span>
               </button>
 
               <button
@@ -1040,7 +1116,7 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
                 className="flex-1 sm:flex-none px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition"
               >
                 <Coins className="w-4 h-4 text-amber-400" />
-                <span>{language === 'ta' ? 'வெகுமதிகள்' : 'Rewards Hub'}</span>
+                <span>{language === 'ta' ? 'வெகுமதி மையம்' : language === 'si' ? 'ත්‍යාග මධ්‍යස්ථානය' : 'Rewards Hub'}</span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -1058,14 +1134,22 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
             <div className="space-y-2 max-w-xl">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>{language === 'ta' ? 'புதிய கேமிஃபிகேஷன் அரங்கம்' : 'Interactive Gamified Quest'}</span>
+                <span>{language === 'ta' ? 'புதிய கேமிஃபிகேஷன் அரங்கம்' : language === 'si' ? 'නව ක්‍රීඩාමය අධ්‍යයන කලාපය' : 'Interactive Gamified Quest'}</span>
               </div>
               <h3 className="text-xl sm:text-2xl font-black text-white flex items-center gap-2">
-                <span>🎯 HNC Edu-Arena: தீவுப் பயணம்</span>
+                <span>
+                  {language === 'ta'
+                    ? '🎯 HNC Edu-Arena: தீவுப் பயணம்'
+                    : language === 'si'
+                    ? '🎯 HNC Edu-Arena: දූපත් තරඟය'
+                    : '🎯 HNC Edu-Arena: Island Quest'}
+                </span>
               </h3>
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
                 {language === 'ta'
                   ? 'இலங்கையின் 25 மாவட்டங்களைக் கடந்து உங்கள் கல்விச் சிகரத்தை அடையுங்கள்! 50-50, நேர முடக்கம் மற்றும் HNC Arena போர்க்களத்தில் பங்கேற்று XP புள்ளிகளை வெல்லுங்கள்!'
+                  : language === 'si'
+                  ? 'ශ්‍රී ලංකාවේ දිස්ත්‍රික්ක 25 පුරා අධ්‍යයන අභියෝග ජය ගන්න! 50-50 බලයන් සහිත වේගවත් HNC Arena සටන්වලින් XP ලකුණු උපයන්න!'
                   : 'Conquer the academic challenges across 25 Sri Lankan districts! Compete in rapid HNC Arena battles with 50-50 power-ups and earn XP!'}
               </p>
             </div>
@@ -1076,7 +1160,7 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
                 className="w-full sm:w-auto px-6 py-3.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-black rounded-2xl text-sm flex items-center justify-center gap-2 shadow-lg shadow-amber-500/25 transition active:scale-95 cursor-pointer"
               >
                 <Gamepad2 className="w-5 h-5 text-slate-950" />
-                <span>{language === 'ta' ? 'விளையாடத் தொடங்கு ⚔️' : 'Play Quest Now ⚔️'}</span>
+                <span>{language === 'ta' ? 'விளையாடத் தொடங்கு ⚔️' : language === 'si' ? 'දැන් ක්‍රීඩා කරන්න ⚔️' : 'Play Quest Now ⚔️'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -1095,20 +1179,24 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-[10px] font-black uppercase tracking-wider text-amber-900 bg-amber-200/80 px-2.5 py-0.5 rounded-full border border-amber-300">
-                    {language === 'ta' ? 'அனைத்து தரவரிசைகள்' : 'Official Leaderboards Hub'}
+                    {language === 'ta' ? 'அனைத்து தரவரிசைகள்' : language === 'si' ? 'නිල ප්‍රමුඛතා මධ්‍යස්ථානය' : 'Official Leaderboards Hub'}
                   </span>
                   <span className="text-[11px] font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200">
-                    4 Active Rankings 🇱🇰
+                    {language === 'ta' ? '4 செயலில் உள்ள தரவரிசைகள் 🇱🇰' : language === 'si' ? 'සක්‍රීය ශ්‍රේණිගත කිරීම් 4 🇱🇰' : '4 Active Rankings 🇱🇰'}
                   </span>
                 </div>
                 <h3 className="text-sm sm:text-base font-black text-slate-900 mt-1">
                   {language === 'ta'
                     ? 'தேர்வு, வினாடி-வினா, பரிந்துரை, 25 மாவட்ட தீவுப் பயணம் & Edu-Arena தரவரிசை மையம்'
+                    : language === 'si'
+                    ? 'විභාග, ප්‍රශ්නාවලි, නිර්දේශ ලකුණු, දූපත් තරඟය සහ Edu-Arena ප්‍රමුඛතා පුවරු'
                     : 'Exams, Quizzes, Referral Points, Island Quest & Edu-Arena Leaderboards Hub'}
                 </h3>
                 <p className="text-xs text-slate-600 mt-0.5">
                   {language === 'ta'
                     ? 'உங்கள் தேசிய நிலை, விருதுகள், மற்றும் சக மாணவர்களின் மதிப்பெண்களை நேரடியாகப் பாருங்கள்.'
+                    : language === 'si'
+                    ? 'ඔබගේ සමස්ත ලංකා ස්ථානය, සම්මාන සහ දිස්ත්‍රික් ශ්‍රේණිගත කිරීම් සජීවීව බලන්න.'
                     : 'Explore real-time All-Island podium rankings, ambassador scores, and district honors.'}
                 </p>
               </div>
@@ -1119,7 +1207,7 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
               className="w-full md:w-auto px-5 py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-black rounded-xl text-xs flex items-center justify-center gap-2 shadow-md shadow-amber-500/20 transition active:scale-95 shrink-0"
             >
               <Trophy className="w-4 h-4 text-slate-950" />
-              <span>{language === 'ta' ? 'தரவரிசையைப் பார்க்க 🏆' : 'View Leaderboards 🏆'}</span>
+              <span>{language === 'ta' ? 'தரவரிசையைப் பார்க்க 🏆' : language === 'si' ? 'ප්‍රමුඛතා පුවරු බලන්න 🏆' : 'View Leaderboards 🏆'}</span>
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
@@ -1141,14 +1229,14 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
             <span className="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-blue-700 text-white shadow-2xs">
               <GraduationCap className="w-3 h-3" />
               {language === 'ta'
-                ? `தரம்: ${studentGrade} & பொதுவானவை (Open)`
+                ? `தரம்: ${formatGradeLabel(studentGrade, language)} & பொதுவானவை`
                 : language === 'si'
-                ? `ශ්‍රේණිය: ${studentGrade} සහ විවෘත (Open)`
-                : `Grade: ${studentGrade} & Open`}
+                ? `ශ්‍රේණිය: ${formatGradeLabel(studentGrade, language)} සහ විවෘත`
+                : `Grade: ${formatGradeLabel(studentGrade, language)} & Open`}
             </span>
             {selectedFormat !== 'all' && (
               <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
-                {selectedFormat}
+                {getLocalizedFormatLabel(selectedFormat)}
               </span>
             )}
           </div>
@@ -1201,7 +1289,7 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
               </div>
               <h3 className="text-sm font-bold text-slate-800">
                 {selectedFormat !== 'all'
-                  ? `${selectedFormat} - ${language === 'ta' ? 'போட்டிகள் எதுவும் இல்லை' : language === 'si' ? 'තරඟ කිසිවක් නැත' : 'No competitions available'}`
+                  ? `${getLocalizedFormatLabel(selectedFormat)} - ${language === 'ta' ? 'போட்டிகள் எதுவும் இல்லை' : language === 'si' ? 'තරඟ කිසිවක් නැත' : 'No competitions available'}`
                   : (language === 'ta' ? 'பொருந்தக்கூடிய போட்டிகள் எதுவும் இல்லை' : language === 'si' ? 'ගැලපෙන තරඟ කිසිවක් හමු නොවීය' : 'No matching competitions found')}
               </h3>
               <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1 leading-relaxed">
@@ -1214,7 +1302,11 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
                   onClick={() => setSelectedFormat('all')}
                   className="mt-3 text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors"
                 >
-                  Show All Competitions
+                  {language === 'ta'
+                    ? 'அனைத்து போட்டிகளையும் காட்டு'
+                    : language === 'si'
+                    ? 'සියලු තරඟ පෙන්වන්න'
+                    : 'Show All Competitions'}
                 </button>
               )}
             </div>
@@ -1222,7 +1314,7 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
             displayedCompetitions.map((item) => {
             const hasSubmitted = hasStudentSubmitted(item.fullCompetition.id);
             const isRegistered = isStudentRegistered(item.fullCompetition.id);
-            const sched = getCompetitionScheduleStatus(item.fullCompetition);
+            const sched = getCompetitionScheduleStatus(item.fullCompetition, language);
 
             return (
               <div
@@ -1265,15 +1357,18 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
                     <div className="flex items-center gap-2 sm:gap-2.5 text-[11px] sm:text-xs text-slate-500 font-medium mt-1.5 flex-wrap">
                       <span className="flex items-center gap-1">
                         <FileText className="w-3.5 h-3.5 text-slate-400" />
-                        <span>{item.questionsCount} Questions</span>
+                        <span>
+                          {item.questionsCount}{' '}
+                          {language === 'ta' ? 'வினாக்கள்' : language === 'si' ? 'ප්‍රශ්න' : 'Questions'}
+                        </span>
                       </span>
                       <span className="text-slate-300">|</span>
                       <span className="flex items-center gap-1">
                         <Clock className="w-3.5 h-3.5 text-slate-400" />
                         <span>
                           {item.durationMinutes === 0
-                            ? (language === 'ta' ? '∞ நேர வரம்பில்லை' : '∞ No Time Limit')
-                            : `${item.durationMinutes} Minutes`}
+                            ? (language === 'ta' ? '∞ நேர வரம்பில்லை' : language === 'si' ? '∞ කාල සීමාවක් නැත' : '∞ No Time Limit')
+                            : `${item.durationMinutes} ${language === 'ta' ? 'நிமிடங்கள்' : language === 'si' ? 'මිනිත්තු' : 'Minutes'}`}
                         </span>
                       </span>
                       <span className="text-slate-300">|</span>
@@ -1395,18 +1490,24 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
           <div>
             <div className="flex items-center gap-2">
               <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-rose-200 text-rose-800">
-                {language === 'ta' ? 'கருத்து & ஆலோசனை' : 'Student Voice'}
+                {language === 'ta' ? 'கருத்து & ஆலோசனை' : language === 'si' ? 'ශිෂ්‍ය හඬ' : 'Student Voice'}
               </span>
-              <span className="text-xs text-rose-600 font-bold">★ Community Feedback</span>
+              <span className="text-xs text-rose-600 font-bold">
+                {language === 'ta' ? '★ மாணவர் கருத்துக்கள்' : language === 'si' ? '★ ප්‍රජා ප්‍රතිපෝෂණ' : '★ Community Feedback'}
+              </span>
             </div>
             <h3 className="text-base font-extrabold text-slate-900 mt-1">
               {language === 'ta'
-                ? 'உங்கள் அனுபவம் & கருத்துக்களைப் பகிருங்கள் (Feedback Form)'
+                ? 'உங்கள் அனுபவம் & கருத்துக்களைப் பகிருங்கள்'
+                : language === 'si'
+                ? 'තරඟ පිළිබඳ ඔබේ අත්දැකීම් හා අදහස් බෙදාගන්න'
                 : 'Have Feedback or Questions on Competitions?'}
             </h3>
             <p className="text-xs text-slate-600 mt-0.5 max-w-xl">
               {language === 'ta'
                 ? 'போட்டிகள், வினாக்களின் தரம், Edu-Arena தீவுப் பயணம் பற்றிய உங்கள் கருத்துக்கள் மற்றும் ஆலோசனைகளை நேரடியாகச் சமர்ப்பியுங்கள்.'
+                : language === 'si'
+                ? 'තරඟ, ප්‍රශ්නවල ගුණාත්මකභාවය හෝ Edu-Arena පිළිබඳ ඔබේ අදහස් සහ යෝජනා සෘජුවම ඉදිරිපත් කරන්න.'
                 : 'Share your thoughts, report question doubts, or suggest new features directly to our academic jury.'}
             </p>
           </div>
@@ -1417,7 +1518,13 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
           onClick={() => setStudentNav('Feedback')}
           className="self-start md:self-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center gap-2 shrink-0 cursor-pointer"
         >
-          <span>{language === 'ta' ? 'கருத்துப் படிவம் திறக்க' : 'Open Feedback Form'}</span>
+          <span>
+            {language === 'ta'
+              ? 'கருத்துப் படிவம் திறக்க'
+              : language === 'si'
+              ? 'ප්‍රතිපෝෂණ පෝරමය විවෘත කරන්න'
+              : 'Open Feedback Form'}
+          </span>
           <ArrowRight className="w-4 h-4" />
         </button>
       </div>
@@ -1440,7 +1547,7 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
           </div>
           <span className="self-start sm:self-auto inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-300 bg-emerald-950/80 border border-emerald-500/40 px-3 py-1 rounded-full">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            24/7 Helpline Active
+            {language === 'ta' ? '24/7 உதவி மையம் செயலில்' : language === 'si' ? '24/7 උපකාරක සේවාව සක්‍රීයයි' : '24/7 Helpline Active'}
           </span>
         </div>
 
@@ -1457,7 +1564,7 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
               </div>
               <div className="text-left">
                 <span className="font-bold text-white text-xs block group-hover:text-amber-300 transition-colors">
-                  {language === 'ta' ? 'இணையதளம் (Website)' : language === 'si' ? 'වෙබ් අඩවිය' : 'Official Website'}
+                  {language === 'ta' ? 'அதிகாரப்பூர்வ இணையதளம்' : language === 'si' ? 'නිල වෙබ් අඩවිය' : 'Official Website'}
                 </span>
                 <span className="text-[10px] text-blue-200/70">hnc-competition</span>
               </div>
@@ -1475,8 +1582,12 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
                 <MessageCircle className="w-4 h-4" />
               </div>
               <div className="text-left">
-                <span className="font-bold text-white text-xs block group-hover:text-amber-300 transition-colors">WhatsApp Channel</span>
-                <span className="text-[10px] text-blue-200/70">Official News & Links</span>
+                <span className="font-bold text-white text-xs block group-hover:text-amber-300 transition-colors">
+                  {language === 'ta' ? 'WhatsApp சேனல்' : language === 'si' ? 'WhatsApp නාලිකාව' : 'WhatsApp Channel'}
+                </span>
+                <span className="text-[10px] text-blue-200/70">
+                  {language === 'ta' ? 'அதிகாரப்பூர்வ செய்திகள்' : language === 'si' ? 'නිල පුවත් සහ සබැඳි' : 'Official News & Links'}
+                </span>
               </div>
             </div>
             <ExternalLink className="w-3.5 h-3.5 text-blue-300 group-hover:text-white" />
@@ -1493,8 +1604,12 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
                 <Share2 className="w-4 h-4" />
               </div>
               <div className="text-left">
-                <span className="font-bold text-white text-xs block group-hover:text-amber-300 transition-colors">Facebook Page</span>
-                <span className="text-[10px] text-blue-200/70">College Posts & Photos</span>
+                <span className="font-bold text-white text-xs block group-hover:text-amber-300 transition-colors">
+                  {language === 'ta' ? 'Facebook பக்கம்' : language === 'si' ? 'Facebook පිටුව' : 'Facebook Page'}
+                </span>
+                <span className="text-[10px] text-blue-200/70">
+                  {language === 'ta' ? 'கல்லூரி பதிவுகள் & படங்கள்' : language === 'si' ? 'පාසල් පුවත් සහ ඡායාරූප' : 'College Posts & Photos'}
+                </span>
               </div>
             </div>
             <ExternalLink className="w-3.5 h-3.5 text-blue-300 group-hover:text-white" />
@@ -1511,7 +1626,9 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
                 <Phone className="w-4 h-4" />
               </div>
               <div className="text-left">
-                <span className="font-bold text-white text-xs block group-hover:text-amber-300 transition-colors">WhatsApp / Call</span>
+                <span className="font-bold text-white text-xs block group-hover:text-amber-300 transition-colors">
+                  {language === 'ta' ? 'WhatsApp / அழைப்பு' : language === 'si' ? 'WhatsApp / ඇමතුම්' : 'WhatsApp / Call'}
+                </span>
                 <span className="text-[11px] font-mono font-bold text-emerald-300">+94 74 176 0710</span>
               </div>
             </div>
@@ -1527,7 +1644,9 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
                 <Mail className="w-4 h-4" />
               </div>
               <div className="text-left min-w-0">
-                <span className="font-bold text-white text-xs block group-hover:text-amber-300 transition-colors">Official Email</span>
+                <span className="font-bold text-white text-xs block group-hover:text-amber-300 transition-colors">
+                  {language === 'ta' ? 'அதிகாரப்பூர்வ மின்னஞ்சல்' : language === 'si' ? 'නිල විද්‍යුත් තැපෑල' : 'Official Email'}
+                </span>
                 <span className="text-[10px] font-mono text-blue-200 truncate block">highernovascollege01@gmail.com</span>
               </div>
             </div>
@@ -1595,18 +1714,37 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
             </div>
             <div>
               <h3 className="text-base font-bold text-slate-900">
-                Active Membership Required
+                {language === 'ta'
+                  ? 'செயற்பாட்டில் உள்ள அங்கத்துவம் தேவை'
+                  : language === 'si'
+                  ? 'සක්‍රීය සාමාජිකත්වය අවශ්‍යයි'
+                  : 'Active Membership Required'}
               </h3>
               <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                Active monthly membership is required to participate in{' '}
-                <span className="font-semibold text-slate-900">{membershipPromptComp.title}</span>.
-                Please activate or renew your subscription to access all protected Olympiads.
+                {language === 'ta' ? (
+                  <>
+                    <span className="font-semibold text-slate-900">{membershipPromptComp.title}</span> போட்டியில் பங்கேற்க செயற்பாட்டில் உள்ள மாதாந்த அங்கத்துவம் தேவை. பாதுகாக்கப்பட்ட ஒலிம்பியாட் தேர்வுகளை அணுக உங்கள் சந்தாவைச் செயல்படுத்தவும்.
+                  </>
+                ) : language === 'si' ? (
+                  <>
+                    <span className="font-semibold text-slate-900">{membershipPromptComp.title}</span> තරඟයට සහභාගී වීමට සක්‍රීය මාසික සාමාජිකත්වයක් අවශ්‍ය වේ. කරුණාකර ඔබගේ සාමාජිකත්වය සක්‍රීය කරන්න හෝ අලුත් කරන්න.
+                  </>
+                ) : (
+                  <>
+                    Active monthly membership is required to participate in{' '}
+                    <span className="font-semibold text-slate-900">{membershipPromptComp.title}</span>.
+                    Please activate or renew your subscription to access all protected Olympiads.
+                  </>
+                )}
               </p>
             </div>
             <div className="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 text-xs flex items-center justify-between">
-              <span className="font-semibold text-indigo-900">Monthly Pass</span>
+              <span className="font-semibold text-indigo-900">
+                {language === 'ta' ? 'மாதாந்த அனுமதி' : language === 'si' ? 'මාසික අවසරපත' : 'Monthly Pass'}
+              </span>
               <span className="font-black text-indigo-900">
-                {(membershipSettings.monthlyFeeLkr || 1500).toLocaleString()} LKR / Month
+                {(membershipSettings.monthlyFeeLkr || 1500).toLocaleString()}{' '}
+                {language === 'ta' ? 'LKR / மாதம்' : language === 'si' ? 'LKR / මසකට' : 'LKR / Month'}
               </span>
             </div>
             <div className="flex items-center justify-end gap-2 pt-1">
@@ -1615,7 +1753,7 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
                 onClick={() => setMembershipPromptComp(null)}
                 className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl"
               >
-                Dismiss
+                {language === 'ta' ? 'மூடுக' : language === 'si' ? 'වසන්න' : 'Dismiss'}
               </button>
               <button
                 type="button"
@@ -1626,7 +1764,11 @@ export const StudentDashboardView: React.FC<StudentDashboardViewProps> = ({ onNa
                 }}
                 className="px-4 py-2 bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-xs rounded-xl shadow-xs"
               >
-                Activate / Renew Membership
+                {language === 'ta'
+                  ? 'அங்கத்துவத்தைச் செயல்படுத்துக'
+                  : language === 'si'
+                  ? 'සාමාජිකත්වය සක්‍රීය කරන්න'
+                  : 'Activate / Renew Membership'}
               </button>
             </div>
           </div>

@@ -21,6 +21,7 @@ import { useApp } from '../../context/AppContext';
 import { getCompetitionQuestions } from '../../data/questionPool';
 import { getCompetitionScheduleStatus } from '../../utils/competitionTimeUtils';
 import { APP_LOGO } from '../../assets/logo';
+import { formatGradeLabel } from '../../lib/gradeUtils';
 
 interface CompetitionDetailsModalProps {
   competition: Competition;
@@ -46,7 +47,7 @@ export const CompetitionDetailsModal: React.FC<CompetitionDetailsModalProps> = (
   const questionCount = questions.length || competition.questionsCount || 10;
   const totalMarks = competition.totalMarks || questions.reduce((sum, q) => sum + (q.marks || 0), 0) || 100;
 
-  const schedule = getCompetitionScheduleStatus(competition);
+  const schedule = getCompetitionScheduleStatus(competition, language);
 
   const handleAction = () => {
     if (isSubmitted) return;
@@ -94,13 +95,40 @@ export const CompetitionDetailsModal: React.FC<CompetitionDetailsModalProps> = (
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-500/20 px-3 py-1 text-xs font-semibold text-blue-200 ring-1 ring-blue-400/30">
                   <Sparkles className="h-3.5 w-3.5" />
-                  {competition.category} • {competition.competitionType}
+                  {(() => {
+                    const catMap: Record<string, { ta: string; si: string }> = {
+                      Mathematics: { ta: 'கணிதம்', si: 'ගණිතය' },
+                      Science: { ta: 'விஞ்ஞானம்', si: 'විද්‍යාව' },
+                      English: { ta: 'ஆங்கிலம்', si: 'ඉංග්‍රීසි' },
+                      Tamil: { ta: 'தமிழ்', si: 'දෙමළ' },
+                      Sinhala: { ta: 'சிங்களம்', si: 'සිංහල' },
+                      'General Knowledge': { ta: 'பொது அறிவு', si: 'සාමාන්‍ය දැනීම' },
+                      ICT: { ta: 'தகவல் தொடர்பாடல்', si: 'තොරතුරු තාක්ෂණය' },
+                      'Coding & AI': { ta: 'குறியீட்டியல் & AI', si: 'කේතනය සහ AI' },
+                      'IQ & Logic': { ta: 'நுண்ணறிவு & தர்க்கம்', si: 'බුද්ධි පරීක්ෂණය' },
+                    };
+                    const typeMap: Record<string, { ta: string; si: string }> = {
+                      Exam: { ta: 'தேர்வு', si: 'විභාගය' },
+                      Quiz: { ta: 'வினாடி வினா', si: 'ප්‍රශ්නාවලිය' },
+                      Challenge: { ta: 'சவால்', si: 'අභියෝගය' },
+                    };
+                    const catLabel =
+                      language === 'en'
+                        ? competition.category
+                        : catMap[competition.category]?.[language] || competition.category;
+                    const typeLabel =
+                      language === 'en'
+                        ? competition.competitionType
+                        : typeMap[competition.competitionType]?.[language] || competition.competitionType;
+                    return `${catLabel} • ${typeLabel}`;
+                  })()}
                 </span>
                 <h2 className="mt-2 text-2xl font-bold text-white tracking-tight">
                   {competition.title}
                 </h2>
                 <p className="mt-1 text-xs text-blue-200/80 font-mono">
-                  Code: {competition.code || `HNC-${competition.id.toUpperCase()}`}
+                  {language === 'ta' ? 'குறியீடு:' : language === 'si' ? 'කේතය:' : 'Code:'}{' '}
+                  {competition.code || `HNC-${competition.id.toUpperCase()}`}
                 </p>
               </div>
             </div>
@@ -108,7 +136,7 @@ export const CompetitionDetailsModal: React.FC<CompetitionDetailsModalProps> = (
               id="close-details-modal-btn"
               onClick={onClose}
               className="rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white transition"
-              aria-label="Close modal"
+              aria-label={language === 'ta' ? 'மூடு' : language === 'si' ? 'වසන්න' : 'Close modal'}
             >
               <X className="h-5 w-5" />
             </button>
@@ -172,7 +200,7 @@ export const CompetitionDetailsModal: React.FC<CompetitionDetailsModalProps> = (
             <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3">
               <span className="text-xs font-medium text-slate-500 flex items-center gap-1.5">
                 <HelpCircle className="h-3.5 w-3.5 text-indigo-600" />
-                {language === 'ta' ? 'Quiz வினாக்கள்' : language === 'si' ? 'Quiz ප්‍රශ්න' : 'Quiz Questions'}
+                {language === 'ta' ? 'வினாடி வினா வினாக்கள்' : language === 'si' ? 'ප්‍රශ්නාවලි ප්‍රශ්න' : 'Quiz Questions'}
               </span>
               <p className="mt-1 text-base font-bold text-blue-900">
                 {questionCount} {language === 'ta' ? 'வினாக்கள்' : language === 'si' ? 'ප්‍රශ්න' : 'Questions'}
@@ -201,7 +229,13 @@ export const CompetitionDetailsModal: React.FC<CompetitionDetailsModalProps> = (
                 {language === 'ta' ? 'வகுப்பு / தரம்' : language === 'si' ? 'ශ්‍රේණිය' : 'Grade / Level'}
               </span>
               <p className="mt-1 text-sm font-semibold text-slate-900">
-                {competition.grade || 'Open Level'}
+                {competition.grade
+                  ? formatGradeLabel(competition.grade, language)
+                  : language === 'ta'
+                  ? 'திறந்த நிலை'
+                  : language === 'si'
+                  ? 'විවෘත මට්ටම'
+                  : 'Open Level'}
               </p>
             </div>
 
@@ -210,7 +244,22 @@ export const CompetitionDetailsModal: React.FC<CompetitionDetailsModalProps> = (
                 {language === 'ta' ? 'மொழி' : language === 'si' ? 'භාෂාව' : 'Language Medium'}
               </span>
               <p className="mt-1 text-sm font-semibold text-slate-900">
-                {competition.language || 'English'}
+                {(() => {
+                  const med = competition.language || 'English';
+                  if (language === 'ta') {
+                    if (med === 'Tamil') return 'தமிழ்';
+                    if (med === 'Sinhala') return 'சிங்களம்';
+                    if (med === 'Trilingual') return 'மும்மொழி (EN / TA / SI)';
+                    return 'ஆங்கிலம்';
+                  }
+                  if (language === 'si') {
+                    if (med === 'Tamil') return 'දෙමළ';
+                    if (med === 'Sinhala') return 'සිංහල';
+                    if (med === 'Trilingual') return 'ත්‍රෛභාෂා (EN / TA / SI)';
+                    return 'ඉංග්‍රීසි';
+                  }
+                  return med;
+                })()}
               </p>
             </div>
 
@@ -234,7 +283,7 @@ export const CompetitionDetailsModal: React.FC<CompetitionDetailsModalProps> = (
                 {(typeof competition.requireCameraVerification === 'boolean'
                   ? competition.requireCameraVerification
                   : competition.competitionType === 'Exam')
-                  ? (language === 'ta' ? '📸 தேவை (சரிபார்ப்பு)' : language === 'si' ? '📸 අවශ්‍යයි (සත්‍යාපනය)' : '📸 Required (Photo ID)')
+                  ? (language === 'ta' ? '📸 தேவை' : language === 'si' ? '📸 අවශ්‍යයි' : '📸 Required (Photo ID)')
                   : (language === 'ta' ? '⚡ தேவையில்லை' : language === 'si' ? '⚡ අවශ්‍ය නැත' : '⚡ Not Required')}
               </p>
               <span className="text-[11px] text-slate-500">
@@ -270,7 +319,15 @@ export const CompetitionDetailsModal: React.FC<CompetitionDetailsModalProps> = (
                   competition.grade.toLowerCase().includes('primary') ||
                   competition.grade.toLowerCase().includes('scholarship') ||
                   competition.grade.includes('புலமைப்பரிசில்'))
-                  ? '3 Options (A, B, C)'
+                  ? language === 'ta'
+                    ? '3 தெரிவுகள் (A, B, C)'
+                    : language === 'si'
+                    ? 'විකල්ප 3 (A, B, C)'
+                    : '3 Options (A, B, C)'
+                  : language === 'ta'
+                  ? '4 தெரிவுகள் (A, B, C, D)'
+                  : language === 'si'
+                  ? 'විකල්ප 4 (A, B, C, D)'
                   : '4 Options (A, B, C, D)'}
               </span>
             </div>
@@ -278,29 +335,62 @@ export const CompetitionDetailsModal: React.FC<CompetitionDetailsModalProps> = (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               <div className="bg-white/80 p-2.5 rounded-lg border border-blue-100 shadow-2xs">
                 <span className="text-slate-500 font-semibold block text-[11px]">
-                  {language === 'ta' ? 'பாடத்திட்ட பதிப்பு (Curriculum Version):' : 'Curriculum Framework:'}
+                  {language === 'ta'
+                    ? 'பாடத்திட்ட பதிப்பு:'
+                    : language === 'si'
+                    ? 'විෂය නිර්දේශ රාමුව:'
+                    : 'Curriculum Framework:'}
                 </span>
                 <span className="font-bold text-slate-800">
-                  {competition.curriculumVersion || 'National Curriculum Framework (NIE / e-Thaksalawa Standard)'}
+                  {competition.curriculumVersion ||
+                    (language === 'ta'
+                      ? 'தேசிய பாடத்திட்டம் (NIE / e-Thaksalawa தரம்)'
+                      : language === 'si'
+                      ? 'ජාතික විෂය නිර්දේශය (NIE / e-Thaksalawa)'
+                      : 'National Curriculum Framework (NIE / e-Thaksalawa Standard)')}
                 </span>
               </div>
 
               <div className="bg-white/80 p-2.5 rounded-lg border border-blue-100 shadow-2xs">
                 <span className="text-slate-500 font-semibold block text-[11px]">
-                  {language === 'ta' ? 'பரீட்சைப் பிரிவு (Category & Term):' : 'Category & Term:'}
+                  {language === 'ta'
+                    ? 'பரீட்சைப் பிரிவு & தவணை:'
+                    : language === 'si'
+                    ? 'වර්ගය සහ වාරය:'
+                    : 'Category & Term:'}
                 </span>
                 <span className="font-bold text-slate-800">
                   {competition.examCategory === 'public_service'
                     ? language === 'ta'
-                      ? 'அரச சேவை போட்டிப் பரீட்சை (Gazette)'
+                      ? 'அரச சேவை போட்டிப் பரீட்சை'
+                      : language === 'si'
+                      ? 'රාජ්‍ය සේවා තරඟ විභාගය'
                       : 'Public Service Competitive Exam'
                     : competition.examCategory === 'competitive_exam'
                     ? language === 'ta'
                       ? 'தேசிய கல்விப் போட்டி / ஒலிம்பியாட்'
+                      : language === 'si'
+                      ? 'ජාතික ඔලිම්පියාඩ් / ශූරතාවලිය'
                       : 'National Olympiad / Championship'
-                    : language === 'ta'
-                    ? `பாடசாலை பாடத்திட்டம் • ${competition.term || 'முழு பாடத்திட்டம்'}`
-                    : `School Syllabus • ${competition.term || 'All Terms'}`}
+                    : (() => {
+                        const termMap: Record<string, { ta: string; si: string }> = {
+                          'Term 1': { ta: '1ஆம் தவணை', si: '1 වන වාරය' },
+                          'Term 2': { ta: '2ஆம் தவணை', si: '2 වන වාරය' },
+                          'Term 3': { ta: '3ஆம் தவணை', si: '3 වන වාරය' },
+                          'All Terms': { ta: 'அனைத்து தவணைகள்', si: 'සියලු වාර' },
+                        };
+                        const termLabel =
+                          language === 'en'
+                            ? competition.term || 'All Terms'
+                            : (competition.term && termMap[competition.term]?.[language]) ||
+                              competition.term ||
+                              (language === 'ta' ? 'முழு பாடத்திட்டம்' : 'සියලු වාර');
+                        return language === 'ta'
+                          ? `பாடசாலை பாடத்திட்டம் • ${termLabel}`
+                          : language === 'si'
+                          ? `පාසල් විෂය නිර්දේශය • ${termLabel}`
+                          : `School Syllabus • ${termLabel}`;
+                      })()}
                 </span>
               </div>
 
@@ -310,16 +400,20 @@ export const CompetitionDetailsModal: React.FC<CompetitionDetailsModalProps> = (
                     <Building2 className="w-4 h-4 text-amber-700 shrink-0" />
                     <div>
                       <span className="text-amber-900 font-bold block">
-                        {language === 'ta' ? 'வர்த்தமானி அறிவித்தல் (Official Gazette):' : 'Government Gazette:'}
+                        {language === 'ta'
+                          ? 'அரச வர்த்தமானி அறிவித்தல்:'
+                          : language === 'si'
+                          ? 'රජයේ ගැසට් නිවේදනය:'
+                          : 'Government Gazette:'}
                       </span>
                       <span className="text-amber-800 font-mono text-[11px]">
-                        Gazette No: {competition.gazetteNumber}{' '}
-                        {competition.gazetteDate ? `• Date: ${competition.gazetteDate}` : ''}
+                        {language === 'ta' ? 'வர்த்தமானி இல:' : language === 'si' ? 'ගැසට් අංකය:' : 'Gazette No:'} {competition.gazetteNumber}{' '}
+                        {competition.gazetteDate ? `• ${competition.gazetteDate}` : ''}
                       </span>
                     </div>
                   </div>
                   <span className="text-[10px] font-black bg-amber-200 text-amber-950 px-2 py-0.5 rounded-full">
-                    Verified Gazette
+                    {language === 'ta' ? 'உறுதிப்படுத்தப்பட்டது' : language === 'si' ? 'සත්‍යාපිතයි' : 'Verified Gazette'}
                   </span>
                 </div>
               )}
@@ -331,11 +425,17 @@ export const CompetitionDetailsModal: React.FC<CompetitionDetailsModalProps> = (
                 <span>
                   {language === 'ta'
                     ? 'தேசிய கல்வி நிறுவகம் (NIE) & e-Thaksalawa தரநிர்ணயம்'
+                    : language === 'si'
+                    ? 'NIE සහ e-Thaksalawa ප්‍රමිතීන්ට අනුකූලයි'
                     : 'Aligned with NIE & e-Thaksalawa Standards'}
                 </span>
               </span>
               <span className="text-slate-500 font-mono">
-                LKR Currency • SL Dep of Examinations Standard
+                {language === 'ta'
+                  ? 'இலங்கை பரீட்சைத் திணைக்களத் தரம்'
+                  : language === 'si'
+                  ? 'LKR • විභාග දෙපාර්තමේන්තු ප්‍රමිතිය'
+                  : 'LKR Currency • SL Dep of Examinations Standard'}
               </span>
             </div>
           </div>
@@ -350,12 +450,16 @@ export const CompetitionDetailsModal: React.FC<CompetitionDetailsModalProps> = (
                 <div>
                   <span className="text-xs font-bold text-purple-950 block">
                     {language === 'ta'
-                      ? 'மாதாந்த அங்கத்துவ அனுமதி தேவை (Monthly Membership Pass Required)'
+                      ? 'மாதாந்த அங்கத்துவ அனுமதி தேவை'
+                      : language === 'si'
+                      ? 'මාසික සාමාජිකත්වය අවශ්‍යයි'
                       : 'Monthly Membership Pass Required'}
                   </span>
                   <span className="text-[11px] text-purple-700">
                     {language === 'ta'
                       ? 'இந்தப் போட்டியில் பங்கேற்க செயற்பாட்டில் உள்ள மாதாந்த அங்கத்துவம் தேவை.'
+                      : language === 'si'
+                      ? 'මෙම තරඟයට ඇතුළත් වීමට සක්‍රීය මාසික සාමාජිකත්වයක් අවශ්‍ය වේ.'
                       : 'An active monthly membership subscription is required to enter and submit this competition.'}
                   </span>
                 </div>
@@ -382,7 +486,7 @@ export const CompetitionDetailsModal: React.FC<CompetitionDetailsModalProps> = (
               <div className="grid sm:grid-cols-2 gap-3 text-xs text-slate-600 pt-1">
                 <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200/60">
                   <span className="text-slate-500 font-medium block mb-1">
-                    {language === 'ta' ? '📅 பதிவு காலம் (Registration Period):' : language === 'si' ? '📅 ලියාපදිංචි කාලය:' : '📅 Registration Window:'}
+                    {language === 'ta' ? '📅 பதிவு காலம்:' : language === 'si' ? '📅 ලියාපදිංචි කාලය:' : '📅 Registration Window:'}
                   </span>
                   <p className="font-semibold text-slate-800">
                     {competition.registrationStart || '—'} {language === 'ta' ? 'முதல்' : language === 'si' ? 'සිට' : 'to'} {competition.registrationEnd || competition.registrationDeadline || '—'}
@@ -391,7 +495,7 @@ export const CompetitionDetailsModal: React.FC<CompetitionDetailsModalProps> = (
 
                 <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200/60">
                   <span className="text-slate-500 font-medium block mb-1">
-                    {language === 'ta' ? '⏰ தேர்வு காலம் & நேரம் (Competition Date & Time):' : language === 'si' ? '⏰ තරඟ දිනය සහ වේලාව:' : '⏰ Competition Date & Time:'}
+                    {language === 'ta' ? '⏰ தேர்வு காலம் & நேரம்:' : language === 'si' ? '⏰ තරඟ දිනය සහ වේලාව:' : '⏰ Competition Date & Time:'}
                   </span>
                   <p className="font-semibold text-purple-900">
                     {competition.competitionStart || competition.startDate || '—'} {competition.competitionStartTime ? `(${competition.competitionStartTime})` : ''} 

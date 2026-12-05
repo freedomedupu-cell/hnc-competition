@@ -56,7 +56,7 @@ import {
 } from '../../utils/whatsappSmsNotificationService';
 import { SavePulseIndicator, SaveStatus } from '../common/SavePulseIndicator';
 import { SRI_LANKA_25_DISTRICTS } from '../../data/sriLankaDistricts';
-import { detectStudentCurriculumPath, AVAILABLE_GRADES } from '../../lib/gradeUtils';
+import { detectStudentCurriculumPath, AVAILABLE_GRADES, formatGradeLabel } from '../../lib/gradeUtils';
 import {
   getStoredSubjectPushSettings,
   saveSubjectPushSettings,
@@ -151,14 +151,14 @@ export const StudentProfileView: React.FC = () => {
     setWaToast(
       enabled
         ? (language === 'ta'
-            ? '✅ WhatsApp அறிவிப்புகளுக்கு அனுமதி வழங்கப்பட்டது (Opted In)'
+            ? '✅ WhatsApp அறிவிப்புகளுக்கு அனுமதி வழங்கப்பட்டது'
             : language === 'si'
-            ? '✅ WhatsApp දැනුම්දීම් සක්‍රීය කරන ලදී (Opted In)'
+            ? '✅ WhatsApp දැනුම්දීම් සක්‍රීය කරන ලදී'
             : '✅ Opted-in for WhatsApp automated updates!')
         : (language === 'ta'
-            ? '⏸️ WhatsApp அறிவிப்புகள் இடைநிறுத்தப்பட்டன (Opted Out)'
+            ? '⏸️ WhatsApp அறிவிப்புகள் இடைநிறுத்தப்பட்டன'
             : language === 'si'
-            ? '⏸️ WhatsApp දැනුම්දීම් අක්‍රීය කරන ලදී (Opted Out)'
+            ? '⏸️ WhatsApp දැනුම්දීම් අක්‍රීය කරන ලදී'
             : '⏸️ Opted-out from WhatsApp updates')
     );
     setTimeout(() => setWaToast(null), 3500);
@@ -228,7 +228,13 @@ export const StudentProfileView: React.FC = () => {
           : '📲 Test notification ready! Click the button below to open WhatsApp Web.'
       );
     } catch {
-      setWaToast('Failed to dispatch test notification');
+      setWaToast(
+        language === 'ta'
+          ? 'சோதனை அறிவிப்பை அனுப்ப முடியவில்லை'
+          : language === 'si'
+          ? 'පරීක්ෂණ දැනුම්දීම යැවීමට නොහැකි විය'
+          : 'Failed to dispatch test notification'
+      );
     } finally {
       setIsSendingWaTest(false);
       setTimeout(() => {
@@ -299,6 +305,8 @@ export const StudentProfileView: React.FC = () => {
       setGradeSaveToast(
         language === 'ta'
           ? `வகுப்பு ${selectedNewGrade} ஆக வெற்றிகரமாக புதுப்பிக்கப்பட்டது! "${newPath.titleTa}" பாடத்திட்டப் பாதை செயல்படுத்தப்பட்டுள்ளது.`
+          : language === 'si'
+          ? `ශ්‍රේණිය ${selectedNewGrade} ලෙස සාර්ථකව යාවත්කාලීන විය! "${newPath.titleSi}" විෂයමාලා මාර්ගය සක්‍රීය කර ඇත.`
           : `Grade updated to ${selectedNewGrade}! "${newPath.titleEn}" path activated.`
       );
       setTimeout(() => setGradeSaveToast(null), 5000);
@@ -378,7 +386,13 @@ export const StudentProfileView: React.FC = () => {
       const compressedDataUrl = await compressImageToAvatar(file);
 
       if (!compressedDataUrl) {
-        alert(language === 'ta' ? 'படத்தை வாசிப்பதில் பிழை ஏற்பட்டது.' : 'Failed to read image file.');
+        alert(
+          language === 'ta'
+            ? 'படத்தை வாசிப்பதில் பிழை ஏற்பட்டது.'
+            : language === 'si'
+            ? 'ඡායාරූප ගොනුව කියවීමට අසමත් විය.'
+            : 'Failed to read image file.'
+        );
         return;
       }
 
@@ -422,7 +436,13 @@ export const StudentProfileView: React.FC = () => {
       }
     } catch (err) {
       console.error('Error uploading profile picture:', err);
-      alert(language === 'ta' ? 'படம் மாற்றுவதில் பிழை ஏற்பட்டது. தயவுசெய்து மீண்டும் முயற்சிக்கவும்.' : 'Failed to update image. Please try again.');
+      alert(
+        language === 'ta'
+          ? 'படம் மாற்றுவதில் பிழை ஏற்பட்டது. தயவுசெய்து மீண்டும் முயற்சிக்கவும்.'
+          : language === 'si'
+          ? 'ඡායාරූපය යාවත්කාලීන කිරීමට අසමත් විය. කරුණාකර නැවත උත්සාහ කරන්න.'
+          : 'Failed to update image. Please try again.'
+      );
     } finally {
       setIsUploading(false);
       if (e.target) e.target.value = '';
@@ -572,13 +592,13 @@ export const StudentProfileView: React.FC = () => {
               onClick={() => setShowAvatarModal(true)}
               className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full text-xs font-semibold flex items-center gap-1 transition"
             >
-              <span>{language === 'ta' ? 'சின்னங்கள்' : 'Avatars'}</span>
+              <span>{language === 'ta' ? 'சின்னங்கள்' : language === 'si' ? 'නිරූපක' : 'Avatars'}</span>
             </button>
           </div>
           <div>
             <h2 className="text-base font-bold text-slate-900">{currentStudent.name}</h2>
             <p className="text-xs text-blue-700 font-semibold mt-0.5">{currentStudent.institution}</p>
-            <p className="text-xs text-slate-500 mt-0.5">{currentStudent.gradeLevel}</p>
+            <p className="text-xs text-slate-500 mt-0.5">{formatGradeLabel(currentStudent.gradeLevel, language)}</p>
           </div>
 
           <div className="w-full pt-4 border-t border-slate-100 text-left space-y-2.5 text-xs">
@@ -615,16 +635,24 @@ export const StudentProfileView: React.FC = () => {
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                 <Gift className="w-4 h-4 text-amber-500" />
-                <span>{language === 'ta' ? 'பரிந்துரை & புள்ளிகள்' : 'Referral & Points'}</span>
+                <span>
+                  {language === 'ta'
+                    ? 'பரிந்துரை & புள்ளிகள்'
+                    : language === 'si'
+                    ? 'යොමු කිරීම් සහ ලකුණු'
+                    : 'Referral & Points'}
+                </span>
               </span>
               <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">
-                {currentStudent.referralPoints ?? 0} PTS
+                {currentStudent.referralPoints ?? 0} {language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'PTS'}
               </span>
             </div>
 
             <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 flex items-center justify-between">
               <div className="text-left">
-                <div className="text-[10px] text-slate-400 font-semibold uppercase">Code</div>
+                <div className="text-[10px] text-slate-400 font-semibold uppercase">
+                  {language === 'ta' ? 'குறியீடு' : language === 'si' ? 'කේතය' : 'Code'}
+                </div>
                 <div className="text-xs font-mono font-bold text-slate-800">{referralCode}</div>
               </div>
               <button
@@ -637,7 +665,11 @@ export const StudentProfileView: React.FC = () => {
                 className="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded text-[11px] font-semibold text-slate-700 flex items-center gap-1 transition"
               >
                 {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copiedCode ? 'Copied' : 'Copy'}</span>
+                <span>
+                  {copiedCode
+                    ? (language === 'ta' ? 'நகலெடுக்கப்பட்டது' : language === 'si' ? 'පිටපත් විය' : 'Copied')
+                    : (language === 'ta' ? 'நகலெடு' : language === 'si' ? 'පිටපත් කරන්න' : 'Copy')}
+                </span>
               </button>
             </div>
 
@@ -647,7 +679,13 @@ export const StudentProfileView: React.FC = () => {
               className="w-full py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition"
             >
               <Coins className="w-3.5 h-3.5 text-amber-300" />
-              <span>{language === 'ta' ? 'வெகுமதிகள் தளம்' : 'Open Rewards Hub'}</span>
+              <span>
+                {language === 'ta'
+                  ? 'வெகுமதிகள் தளம்'
+                  : language === 'si'
+                  ? 'ත්‍යාග මධ්‍යස්ථානය'
+                  : 'Open Rewards Hub'}
+              </span>
             </button>
           </div>
 
@@ -656,64 +694,93 @@ export const StudentProfileView: React.FC = () => {
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                 <Shield className="w-4 h-4 text-indigo-600" />
-                <span>{language === 'ta' ? 'மாதாந்த அங்கத்துவம்' : 'Monthly Membership'}</span>
+                <span>
+                  {language === 'ta'
+                    ? 'மாதாந்த அங்கத்துவம்'
+                    : language === 'si'
+                    ? 'මාසික සාමාජිකත්වය'
+                    : 'Monthly Membership'}
+                </span>
               </span>
               {(!currentMembership || currentMembership.status === 'inactive') && (
                 <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">
-                  Inactive
+                  {language === 'ta' ? 'செயலற்றது' : language === 'si' ? 'අක්‍රීයයි' : 'Inactive'}
                 </span>
               )}
               {currentMembership?.status === 'active' && (
                 <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-                  Membership Active
+                  {language === 'ta' ? 'அங்கத்துவம் செயலில்' : language === 'si' ? 'සාමාජිකත්වය සක්‍රීයයි' : 'Membership Active'}
                 </span>
               )}
               {currentMembership?.status === 'expiring_soon' && (
                 <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
-                  Expiring Soon
+                  {language === 'ta' ? 'விரைவில் காலாவதியாகும்' : language === 'si' ? 'ඉක්මනින් කල් ඉකුත් වේ' : 'Expiring Soon'}
                 </span>
               )}
               {currentMembership?.status === 'expired' && (
                 <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold">
-                  Membership Expired
+                  {language === 'ta' ? 'காலாவதியானது' : language === 'si' ? 'කල් ඉකුත් විය' : 'Membership Expired'}
                 </span>
               )}
               {currentMembership?.status === 'pending' && (
                 <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
-                  Payment Pending
+                  {language === 'ta' ? 'சரிபார்ப்பில்' : language === 'si' ? 'ගෙවීම පොරොත්තුවෙන්' : 'Payment Pending'}
                 </span>
               )}
             </div>
 
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-2 text-left">
               <div className="flex justify-between">
-                <span className="text-slate-400">Monthly Fee:</span>
+                <span className="text-slate-400">
+                  {language === 'ta' ? 'மாதாந்த கட்டணம்:' : language === 'si' ? 'මාසික ගාස්තුව:' : 'Monthly Fee:'}
+                </span>
                 <span className="font-bold text-slate-900">
                   {(membershipSettings.monthlyFeeLkr || 1500).toLocaleString()} LKR
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Started On:</span>
+                <span className="text-slate-400">
+                  {language === 'ta' ? 'தொடங்கிய திகதி:' : language === 'si' ? 'ආරම්භ කළ දිනය:' : 'Started On:'}
+                </span>
                 <span className="font-semibold text-slate-700">
                   {currentMembership?.startDate ? new Date(currentMembership.startDate).toLocaleDateString() : '—'}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Active Until:</span>
+                <span className="text-slate-400">
+                  {language === 'ta' ? 'செல்லுபடியாகும் வரை:' : language === 'si' ? 'සක්‍රීය කාලය:' : 'Active Until:'}
+                </span>
                 <span className="font-bold text-indigo-900">
                   {currentMembership?.expiryDate ? new Date(currentMembership.expiryDate).toLocaleDateString() : '—'}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Payment Status:</span>
+                <span className="text-slate-400">
+                  {language === 'ta' ? 'கட்டண நிலை:' : language === 'si' ? 'ගෙවීම් තත්ත්වය:' : 'Payment Status:'}
+                </span>
                 <span className="font-semibold text-slate-700 capitalize">
-                  {currentMembership?.paymentStatus || 'unpaid'}
+                  {(() => {
+                    const st = (currentMembership?.paymentStatus || 'unpaid') as string;
+                    if (language === 'ta') {
+                      return st === 'paid' || st === 'verified' || st === 'active' ? 'செலுத்தப்பட்டது' : st === 'pending' ? 'பரிசீலனையில்' : 'செலுத்தப்படவில்லை';
+                    }
+                    if (language === 'si') {
+                      return st === 'paid' || st === 'verified' || st === 'active' ? 'ගෙවන ලදී' : st === 'pending' ? 'පොරොත්තුවෙන්' : 'නොගෙවූ';
+                    }
+                    return st;
+                  })()}
                 </span>
               </div>
               {currentMembership?.expiryDate && currentMembership.status === 'active' && (
                 <div className="pt-1 text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Valid Until: {new Date(currentMembership.expiryDate).toLocaleDateString()}</span>
+                  <span>
+                    {language === 'ta'
+                      ? `செல்லுபடியாகும் காலம்: ${new Date(currentMembership.expiryDate).toLocaleDateString()}`
+                      : language === 'si'
+                      ? `වලංගු කාලය: ${new Date(currentMembership.expiryDate).toLocaleDateString()}`
+                      : `Valid Until: ${new Date(currentMembership.expiryDate).toLocaleDateString()}`}
+                  </span>
                 </div>
               )}
             </div>
@@ -727,7 +794,13 @@ export const StudentProfileView: React.FC = () => {
                 className="w-full py-2 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition"
               >
                 <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                <span>{language === 'ta' ? 'அங்கத்துவத்தை இயக்கவும்' : 'Activate Membership'}</span>
+                <span>
+                  {language === 'ta'
+                    ? 'அங்கத்துவத்தை இயக்கவும்'
+                    : language === 'si'
+                    ? 'සාමාජිකත්වය සක්‍රීය කරන්න'
+                    : 'Activate Membership'}
+                </span>
               </button>
             )}
 
@@ -739,7 +812,13 @@ export const StudentProfileView: React.FC = () => {
                 className="w-full py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition"
               >
                 <Clock className="w-3.5 h-3.5" />
-                <span>{language === 'ta' ? 'அங்கத்துவத்தைப் புதுப்பிக்கவும்' : 'Renew Membership'}</span>
+                <span>
+                  {language === 'ta'
+                    ? 'அங்கத்துவத்தைப் புதுப்பிக்கவும்'
+                    : language === 'si'
+                    ? 'සාමාජිකත්වය අලුත් කරන්න'
+                    : 'Renew Membership'}
+                </span>
               </button>
             )}
 
@@ -750,13 +829,23 @@ export const StudentProfileView: React.FC = () => {
                 className="w-full py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition"
               >
                 <Clock className="w-3.5 h-3.5" />
-                <span>{language === 'ta' ? 'முன்கூட்டியே புதுப்பிக்கவும்' : 'Renew Membership'}</span>
+                <span>
+                  {language === 'ta'
+                    ? 'முன்கூட்டியே புதுப்பிக்கவும்'
+                    : language === 'si'
+                    ? 'සාමාජිකත්වය අලුත් කරන්න'
+                    : 'Renew Membership'}
+                </span>
               </button>
             )}
 
             {currentMembership?.status === 'pending' && (
               <div className="p-2 bg-amber-50 border border-amber-200 rounded-lg text-[11px] text-amber-800 font-semibold text-center">
-                Payment Submitted — Super Admin Review in Progress
+                {language === 'ta'
+                  ? 'கட்டணம் சமர்ப்பிக்கப்பட்டது — Super Admin பரிசீலனையில் உள்ளது'
+                  : language === 'si'
+                  ? 'ගෙවීම ඉදිරිපත් කරන ලදී — Super Admin සමාලෝචනය සිදුවෙමින් පවතී'
+                  : 'Payment Submitted — Super Admin Review in Progress'}
               </div>
             )}
           </div>
@@ -817,14 +906,20 @@ export const StudentProfileView: React.FC = () => {
                 <Pencil className="w-3 h-3 text-blue-600" />
                 <span>
                   {isEditingPersonal
-                    ? (language === 'ta' ? 'படிவத்தை மூடு' : 'Close Form')
-                    : (language === 'ta' ? 'தொடர்பு விபரம் திருத்து' : 'Edit Contact & Bio')}
+                    ? (language === 'ta' ? 'படிவத்தை மூடு' : language === 'si' ? 'පෝරමය වසන්න' : 'Close Form')
+                    : (language === 'ta' ? 'தொடர்பு விபரம் திருத்து' : language === 'si' ? 'තොරතුරු සංස්කරණය කරන්න' : 'Edit Contact & Bio')}
                 </span>
               </button>
 
               <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-semibold">
                 <Lock className="w-3.5 h-3.5 text-slate-500" />
-                <span>{language === 'ta' ? 'அடிப்படை பதிவு பூட்டப்பட்டது' : 'Core Record Locked'}</span>
+                <span>
+                  {language === 'ta'
+                    ? 'அடிப்படை பதிவு பூட்டப்பட்டது'
+                    : language === 'si'
+                    ? 'මූලික වාර්තාව අගුළු දමා ඇත'
+                    : 'Core Record Locked'}
+                </span>
               </div>
             </div>
           </div>
@@ -839,7 +934,11 @@ export const StudentProfileView: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <Pencil className="w-4 h-4 text-blue-700" />
                   <h3 className="text-xs sm:text-sm font-bold text-slate-900">
-                    {language === 'ta' ? 'தனிப்பட்ட தொடர்பு விபரங்களைத் திருத்தவும்' : 'Edit Personal Contact & Bio'}
+                    {language === 'ta'
+                      ? 'தனிப்பட்ட தொடர்பு விபரங்களைத் திருத்தவும்'
+                      : language === 'si'
+                      ? 'පුද්ගලික සම්බන්ධතා සහ විස්තර සංස්කරණය කරන්න'
+                      : 'Edit Personal Contact & Bio'}
                   </h3>
                 </div>
                 <SavePulseIndicator
@@ -854,7 +953,7 @@ export const StudentProfileView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
                 <div className="space-y-1">
                   <label className="text-[11px] font-bold text-slate-700 block">
-                    {language === 'ta' ? 'தொடர்பு தொலைபேசி எண்' : 'Contact Phone'}
+                    {language === 'ta' ? 'தொடர்பு தொலைபேசி எண்' : language === 'si' ? 'දුරකථන අංකය' : 'Contact Phone'}
                   </label>
                   <input
                     type="tel"
@@ -867,17 +966,23 @@ export const StudentProfileView: React.FC = () => {
 
                 <div className="space-y-1">
                   <label className="text-[11px] font-bold text-slate-700 block">
-                    {language === 'ta' ? 'மாவட்டம்' : 'District'}
+                    {language === 'ta' ? 'மாவட்டம்' : language === 'si' ? 'දිස්ත්‍රික්කය' : 'District'}
                   </label>
                   <select
                     value={personalForm.district}
                     onChange={(e) => setPersonalForm({ ...personalForm, district: e.target.value })}
                     className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-900 font-medium focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
                   >
-                    <option value="">{language === 'ta' ? '— மாவட்டம் தேர்வு செய்க —' : '— Select District —'}</option>
+                    <option value="">
+                      {language === 'ta'
+                        ? '— மாவட்டம் தேர்வு செய்க —'
+                        : language === 'si'
+                        ? '— දිස්ත්‍රික්කය තෝරන්න —'
+                        : '— Select District —'}
+                    </option>
                     {SRI_LANKA_25_DISTRICTS.map((d) => (
                       <option key={d.id} value={d.nameEn}>
-                        {d.nameEn} {d.nameTa ? `(${d.nameTa})` : ''}
+                        {language === 'ta' ? d.nameTa : language === 'si' ? (d.nameSi || d.nameEn) : d.nameEn}
                       </option>
                     ))}
                   </select>
@@ -885,26 +990,42 @@ export const StudentProfileView: React.FC = () => {
 
                 <div className="sm:col-span-2 space-y-1">
                   <label className="text-[11px] font-bold text-slate-700 block">
-                    {language === 'ta' ? 'வசிப்பிட முகவரி' : 'Residential Address'}
+                    {language === 'ta' ? 'வசிப்பிட முகவரி' : language === 'si' ? 'පදිංචි ලිපිනය' : 'Residential Address'}
                   </label>
                   <input
                     type="text"
                     value={personalForm.address}
                     onChange={(e) => setPersonalForm({ ...personalForm, address: e.target.value })}
-                    placeholder="No. 12, Main Street, Town"
+                    placeholder={
+                      language === 'ta'
+                        ? 'இல. 12, பிரதான வீதி, நகரம்'
+                        : language === 'si'
+                        ? 'අංක 12, ප්‍රධාන වීදිය, නගරය'
+                        : 'No. 12, Main Street, Town'
+                    }
                     className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-900 font-medium focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
                   />
                 </div>
 
                 <div className="sm:col-span-2 space-y-1">
                   <label className="text-[11px] font-bold text-slate-700 block">
-                    {language === 'ta' ? 'சுயகுறிப்பு & கல்விசார் ஆர்வங்கள்' : 'Academic Bio & Interests'}
+                    {language === 'ta'
+                      ? 'சுயகுறிப்பு & கல்விசார் ஆர்வங்கள்'
+                      : language === 'si'
+                      ? 'අධ්‍යයන විස්තරය සහ උනන්දුව'
+                      : 'Academic Bio & Interests'}
                   </label>
                   <textarea
                     rows={2}
                     value={personalForm.bio}
                     onChange={(e) => setPersonalForm({ ...personalForm, bio: e.target.value })}
-                    placeholder="Tell us about your Olympiad goals or favorite science/math topics..."
+                    placeholder={
+                      language === 'ta'
+                        ? 'உங்கள் ஒலிம்பியாட் இலக்குகள் அல்லது விருப்பமான விஞ்ஞானம்/கணித தலைப்புகளைப் பகிருங்கள்...'
+                        : language === 'si'
+                        ? 'ඔබගේ ඔලිම්පියාඩ් ඉලක්ක හෝ ප්‍රියතම විද්‍යා/ගණිත මාතෘකා සඳහන් කරන්න...'
+                        : 'Tell us about your Olympiad goals or favorite science/math topics...'
+                    }
                     className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-900 font-medium focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
                   />
                 </div>
@@ -924,14 +1045,20 @@ export const StudentProfileView: React.FC = () => {
                     onClick={() => setIsEditingPersonal(false)}
                     className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-semibold transition"
                   >
-                    {language === 'ta' ? 'ரத்துசெய்' : 'Cancel'}
+                    {language === 'ta' ? 'ரத்துசெய்' : language === 'si' ? 'අවලංගු කරන්න' : 'Cancel'}
                   </button>
                   <button
                     type="submit"
                     className="px-4 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition"
                   >
                     <Save className="w-3.5 h-3.5" />
-                    <span>{language === 'ta' ? 'சேமித்து ஒத்திசைக்கவும்' : 'Save Details'}</span>
+                    <span>
+                      {language === 'ta'
+                        ? 'சேமித்து ஒத்திசைக்கவும்'
+                        : language === 'si'
+                        ? 'විස්තර සුරකින්න'
+                        : 'Save Details'}
+                    </span>
                   </button>
                 </div>
               </div>
@@ -999,12 +1126,16 @@ export const StudentProfileView: React.FC = () => {
                   className="text-[10px] font-extrabold text-blue-600 hover:text-blue-800 underline flex items-center gap-0.5 cursor-pointer"
                 >
                   <Pencil className="w-2.5 h-2.5" />
-                  <span>{isEditingGrade ? (language === 'ta' ? 'மூடு' : 'Close') : (language === 'ta' ? 'மாற்று' : 'Change')}</span>
+                  <span>
+                    {isEditingGrade
+                      ? (language === 'ta' ? 'மூடு' : language === 'si' ? 'වසන්න' : 'Close')
+                      : (language === 'ta' ? 'மாற்று' : language === 'si' ? 'වෙනස් කරන්න' : 'Change')}
+                  </span>
                 </button>
               </div>
               <p className="font-bold text-indigo-900 flex items-center gap-1.5">
                 <GraduationCap className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-                <span>{currentStudent.gradeLevel}</span>
+                <span>{formatGradeLabel(currentStudent.gradeLevel, language)}</span>
               </p>
             </div>
 
@@ -1032,7 +1163,10 @@ export const StudentProfileView: React.FC = () => {
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
                 {language === 'ta' ? 'பெற்றோர் / பாதுகாவலர்' : language === 'si' ? 'භාරකරුගේ නම' : 'Guardian / Parent Name'}
               </span>
-              <p className="font-semibold text-slate-800">{currentStudent.guardianName || 'Parent / Guardian'}</p>
+              <p className="font-semibold text-slate-800">
+                {currentStudent.guardianName ||
+                  (language === 'ta' ? 'பெற்றோர் / பாதுகாவலர்' : language === 'si' ? 'දෙමාපිය / භාරකරු' : 'Parent / Guardian')}
+              </p>
             </div>
 
             <div className="p-3 rounded-lg border border-slate-200 bg-slate-50/60 space-y-1">
@@ -1049,7 +1183,21 @@ export const StudentProfileView: React.FC = () => {
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
                 {language === 'ta' ? 'மாவட்டம்' : language === 'si' ? 'දිස්ත්‍රික්කය' : 'District'}
               </span>
-              <p className="font-semibold text-slate-800">{currentStudent.district || '—'}</p>
+              <p className="font-semibold text-slate-800">
+                {(() => {
+                  const raw = currentStudent.district;
+                  if (!raw) return '—';
+                  const match = SRI_LANKA_25_DISTRICTS.find(
+                    (d) =>
+                      d.nameEn.toLowerCase() === raw.toLowerCase() ||
+                      d.nameTa === raw ||
+                      d.nameSi === raw ||
+                      d.id === raw.toLowerCase()
+                  );
+                  if (!match) return raw;
+                  return language === 'ta' ? match.nameTa : language === 'si' ? (match.nameSi || match.nameEn) : match.nameEn;
+                })()}
+              </p>
             </div>
 
             <div className="p-3 rounded-lg border border-slate-200 bg-slate-50/60 space-y-1 sm:col-span-2">
@@ -1087,7 +1235,11 @@ export const StudentProfileView: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <GraduationCap className="w-4 h-4 text-indigo-700" />
                   <h3 className="text-xs sm:text-sm font-bold text-slate-900">
-                    {language === 'ta' ? 'கல்வி வகுப்பு / தரம் புதுப்பித்தல் (Change Grade)' : 'Update Academic Grade Level'}
+                    {language === 'ta'
+                      ? 'கல்வி வகுப்பு / தரம் புதுப்பித்தல்'
+                      : language === 'si'
+                      ? 'අධ්‍යයන ශ්‍රේණිය යාවත්කාලීන කරන්න'
+                      : 'Update Academic Grade Level'}
                   </h3>
                 </div>
                 <button
@@ -1101,7 +1253,11 @@ export const StudentProfileView: React.FC = () => {
 
               <div className="space-y-1.5 text-xs">
                 <label className="font-bold text-slate-700 block text-[11px]">
-                  {language === 'ta' ? 'புதிய வகுப்பைத் தேர்ந்தெடுக்கவும் (Select New Grade):' : 'Select New Grade:'}
+                  {language === 'ta'
+                    ? 'புதிய வகுப்பைத் தேர்ந்தெடுக்கவும்:'
+                    : language === 'si'
+                    ? 'නව ශ්‍රේණිය තෝරන්න:'
+                    : 'Select New Grade:'}
                 </label>
                 <select
                   value={selectedNewGrade}
@@ -1115,7 +1271,7 @@ export const StudentProfileView: React.FC = () => {
                       !g.toLowerCase().includes('அனைத்து')
                   ).map((g) => (
                     <option key={g} value={g}>
-                      {g}
+                      {formatGradeLabel(g, language)}
                     </option>
                   ))}
                 </select>
@@ -1129,21 +1285,45 @@ export const StudentProfileView: React.FC = () => {
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <span className="font-bold text-indigo-900 flex items-center gap-1.5">
                         <span>{previewPath.icon}</span>
-                        <span>{language === 'ta' ? previewPath.titleTa : previewPath.titleEn}</span>
+                        <span>
+                          {language === 'ta'
+                            ? previewPath.titleTa
+                            : language === 'si'
+                            ? previewPath.titleSi
+                            : previewPath.titleEn}
+                        </span>
                       </span>
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-600 text-white shadow-2xs">
-                        {previewPath.stageBadgeTa}
+                        {language === 'ta'
+                          ? previewPath.stageBadgeTa
+                          : language === 'si'
+                          ? previewPath.stageBadgeSi
+                          : previewPath.stageBadgeEn}
                       </span>
                     </div>
                     <p className="text-slate-600 leading-snug">
-                      {language === 'ta' ? previewPath.descriptionTa : previewPath.descriptionEn}
+                      {language === 'ta'
+                        ? previewPath.descriptionTa
+                        : language === 'si'
+                        ? previewPath.descriptionSi
+                        : previewPath.descriptionEn}
                     </p>
                     <div className="pt-1 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-500 flex-wrap gap-1">
                       <span className="font-semibold text-indigo-700">
-                        🎯 {previewPath.mcqOptionCount} MCQ தெரிவுகள் ({previewPath.mcqOptionCount}-Option Standard)
+                        🎯{' '}
+                        {language === 'ta'
+                          ? `${previewPath.mcqOptionCount} MCQ தெரிவுகள்`
+                          : language === 'si'
+                          ? `විකල්ප ${previewPath.mcqOptionCount} ක MCQ ප්‍රමිතිය`
+                          : `${previewPath.mcqOptionCount}-Option MCQ Standard`}
                       </span>
                       <span className="text-emerald-700 font-bold">
-                        🔒 பொருத்தமற்ற பிற தரங்கள் தானாக மறைக்கப்படும்
+                        🔒{' '}
+                        {language === 'ta'
+                          ? 'பொருத்தமற்ற பிற தரங்கள் தானாக மறைக்கப்படும்'
+                          : language === 'si'
+                          ? 'අදාළ නොවන ශ්‍රේණි ස්වයංක්‍රීයව සැඟවේ'
+                          : 'Irrelevant grade tiers automatically hidden'}
                       </span>
                     </div>
                   </div>
@@ -1156,7 +1336,7 @@ export const StudentProfileView: React.FC = () => {
                   onClick={() => setIsEditingGrade(false)}
                   className="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition"
                 >
-                  {language === 'ta' ? 'ரத்து செய்' : 'Cancel'}
+                  {language === 'ta' ? 'ரத்து செய்' : language === 'si' ? 'අවලංගු කරන්න' : 'Cancel'}
                 </button>
                 <button
                   type="button"
@@ -1165,11 +1345,17 @@ export const StudentProfileView: React.FC = () => {
                   className="px-4 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
                 >
                   {isSavingGrade ? (
-                    <span>{language === 'ta' ? 'சேமிக்கப்படுகிறது...' : 'Saving...'}</span>
+                    <span>{language === 'ta' ? 'சேமிக்கப்படுகிறது...' : language === 'si' ? 'සුරැකෙමින්...' : 'Saving...'}</span>
                   ) : (
                     <>
                       <Save className="w-3.5 h-3.5" />
-                      <span>{language === 'ta' ? 'வகுப்பை உறுதிசெய் & சேமி' : 'Confirm & Save Grade'}</span>
+                      <span>
+                        {language === 'ta'
+                          ? 'வகுப்பை உறுதிசெய் & சேமி'
+                          : language === 'si'
+                          ? 'තහවුරු කර සුරකින්න'
+                          : 'Confirm & Save Grade'}
+                      </span>
                     </>
                   )}
                 </button>
@@ -1190,14 +1376,26 @@ export const StudentProfileView: React.FC = () => {
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full shadow-2xs">
-                          {language === 'ta' ? 'ஒற்றைப் பாடத்திட்டப் பாதை' : 'Single Curriculum Path Active'}
+                          {language === 'ta'
+                            ? 'ஒற்றைப் பாடத்திட்டப் பாதை'
+                            : language === 'si'
+                            ? 'තනි විෂයමාලා මාර්ගය සක්‍රීයයි'
+                            : 'Single Curriculum Path Active'}
                         </span>
                         <span className="text-[11px] font-bold text-indigo-200">
-                          {currentPath.stageBadgeTa}
+                          {language === 'ta'
+                            ? currentPath.stageBadgeTa
+                            : language === 'si'
+                            ? currentPath.stageBadgeSi
+                            : currentPath.stageBadgeEn}
                         </span>
                       </div>
                       <h3 className="text-sm sm:text-base font-extrabold text-white mt-0.5">
-                        {language === 'ta' ? currentPath.titleTa : currentPath.titleEn}
+                        {language === 'ta'
+                          ? currentPath.titleTa
+                          : language === 'si'
+                          ? currentPath.titleSi
+                          : currentPath.titleEn}
                       </h3>
                     </div>
                   </div>
@@ -1208,21 +1406,40 @@ export const StudentProfileView: React.FC = () => {
                     className="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/20 transition flex items-center gap-1.5 cursor-pointer active:scale-95"
                   >
                     <Pencil className="w-3.5 h-3.5 text-amber-300" />
-                    <span>{language === 'ta' ? 'வகுப்பு மாற்றம்' : 'Change Grade'}</span>
+                    <span>
+                      {language === 'ta'
+                        ? 'வகுப்பு மாற்றம்'
+                        : language === 'si'
+                        ? 'ශ්‍රේණිය වෙනස් කරන්න'
+                        : 'Change Grade'}
+                    </span>
                   </button>
                 </div>
 
                 <p className="text-xs text-slate-300 leading-relaxed">
-                  {language === 'ta' ? currentPath.descriptionTa : currentPath.descriptionEn}
+                  {language === 'ta'
+                    ? currentPath.descriptionTa
+                    : language === 'si'
+                    ? currentPath.descriptionSi
+                    : currentPath.descriptionEn}
                 </p>
 
                 {/* Core subjects for this specific single curriculum path */}
                 <div className="space-y-1.5 pt-1">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                    {language === 'ta' ? 'முக்கிய பாடப் பிரிவுகள் (Core Syllabus Subjects):' : 'Core Syllabus Subjects:'}
+                    {language === 'ta'
+                      ? 'முக்கிய பாடப் பிரிவுகள்:'
+                      : language === 'si'
+                      ? 'ප්‍රධාන විෂය ක්ෂේත්‍ර:'
+                      : 'Core Syllabus Subjects:'}
                   </span>
                   <div className="flex flex-wrap gap-1.5">
-                    {(language === 'ta' ? currentPath.coreSubjectsTa : currentPath.coreSubjectsEn).map((subj) => (
+                    {(language === 'ta'
+                      ? currentPath.coreSubjectsTa
+                      : language === 'si'
+                      ? currentPath.coreSubjectsSi
+                      : currentPath.coreSubjectsEn
+                    ).map((subj) => (
                       <span
                         key={subj}
                         className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/10 text-slate-200 text-[11px] font-semibold"
@@ -1238,7 +1455,11 @@ export const StudentProfileView: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <span className="text-sm">🎯</span>
                     <span className="text-indigo-200 font-bold">
-                      {currentPath.mcqOptionCount} MCQ தெரிவுகள் ({currentPath.mcqOptionCount}-Option Standard)
+                      {language === 'ta'
+                        ? `${currentPath.mcqOptionCount} MCQ தெரிவுகள்`
+                        : language === 'si'
+                        ? `විකල්ප ${currentPath.mcqOptionCount} ක MCQ ප්‍රමිතිය`
+                        : `${currentPath.mcqOptionCount}-Option MCQ Standard`}
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5 text-emerald-400 font-bold text-[11px]">
@@ -1246,6 +1467,8 @@ export const StudentProfileView: React.FC = () => {
                     <span>
                       {language === 'ta'
                         ? 'பொருத்தமற்ற பிற தரங்கள் மற்றும் தேர்வுகள் அனைத்தும் தானாக மறைக்கப்பட்டுள்ளன'
+                        : language === 'si'
+                        ? 'අදාළ නොවන සියලු ශ්‍රේණි සහ තරඟ ස්වයංක්‍රීයව සඟවා ඇත'
                         : 'All irrelevant grade tiers & non-applicable contests automatically hidden'}
                     </span>
                   </div>
@@ -1266,15 +1489,20 @@ export const StudentProfileView: React.FC = () => {
                     <h3 className="text-sm font-extrabold text-slate-900">
                       {language === 'ta'
                         ? 'பதிவு செய்யப்பட்ட பாடங்கள் & புஷ் அறிவிப்புகள்'
+                        : language === 'si'
+                        ? 'ලියාපදිංචි විෂයයන් සහ දැනුම්දීම්'
                         : 'Enrolled Subjects & Push Notification Alerts'}
                     </h3>
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700">
-                      {studentEnrolledSubjects.length} {language === 'ta' ? 'பாடங்கள்' : 'Subjects'}
+                      {studentEnrolledSubjects.length}{' '}
+                      {language === 'ta' ? 'பாடங்கள்' : language === 'si' ? 'විෂයයන්' : 'Subjects'}
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-500 mt-0.5">
                     {language === 'ta'
                       ? 'உங்கள் பாடங்களில் புதிய போட்டி அல்லது வினாடி வினா வெளியிடப்படும் போது உடனடி உலாவி மற்றும் ஒலி அறிவிப்புகளைப் பெறுங்கள்.'
+                      : language === 'si'
+                      ? 'ඔබ ලියාපදිංචි වූ විෂයයන් සඳහා නව තරඟයක් හෝ ප්‍රශ්නාවලියක් ප්‍රකාශයට පත් කළ විගස ක්ෂණික දැනුම්දීම් ලබාගන්න.'
                       : 'Receive instant browser & in-app push notifications whenever a new competition or quiz is published in your enrolled subjects.'}
                   </p>
                 </div>
@@ -1286,7 +1514,13 @@ export const StudentProfileView: React.FC = () => {
                 className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition flex items-center gap-1.5 self-start sm:self-auto shrink-0"
               >
                 <Settings className="w-3.5 h-3.5" />
-                <span>{language === 'ta' ? 'பாடங்களை மாற்றுக' : 'Manage Subjects'}</span>
+                <span>
+                  {language === 'ta'
+                    ? 'பாடங்களை மாற்றுக'
+                    : language === 'si'
+                    ? 'විෂයයන් කළමනාකරණය කරන්න'
+                    : 'Manage Subjects'}
+                </span>
               </button>
             </div>
 
@@ -1294,20 +1528,33 @@ export const StudentProfileView: React.FC = () => {
             <div className="space-y-2">
               <div className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
                 <BookOpen className="w-3.5 h-3.5 text-indigo-600" />
-                <span>{language === 'ta' ? 'தற்போது கண்காணிக்கப்படும் பாடங்கள்' : 'Actively Tracked Subjects'}:</span>
+                <span>
+                  {language === 'ta'
+                    ? 'தற்போது கண்காணிக்கப்படும் பாடங்கள்'
+                    : language === 'si'
+                    ? 'සක්‍රීයව අනුගමනය කරන විෂයයන්'
+                    : 'Actively Tracked Subjects'}
+                  :
+                </span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {studentEnrolledSubjects.map((subjectName) => {
                   const meta = SRI_LANKAN_ACADEMIC_SUBJECTS.find(
-                    (s) => s.nameEn.toLowerCase() === subjectName.toLowerCase() || s.nameTa === subjectName
+                    (s) => s.nameEn.toLowerCase() === subjectName.toLowerCase() || s.nameTa === subjectName || s.nameSi === subjectName
                   );
+                  const displaySubject =
+                    language === 'ta'
+                      ? (meta?.nameTa || subjectName)
+                      : language === 'si'
+                      ? (meta?.nameSi || subjectName)
+                      : (meta?.nameEn || subjectName);
                   return (
                     <div
                       key={subjectName}
                       className="px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-indigo-200 text-slate-800 shadow-2xs flex items-center gap-2"
                     >
                       <span>{meta?.icon || '📚'}</span>
-                      <span>{subjectName}</span>
+                      <span>{displaySubject}</span>
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                     </div>
                   );
@@ -1319,12 +1566,23 @@ export const StudentProfileView: React.FC = () => {
             <div className="pt-2 border-t border-indigo-100/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-semibold text-slate-600">
-                  {language === 'ta' ? 'அறிவிப்பு நிலை' : 'Browser Alert Status'}:
+                  {language === 'ta'
+                    ? 'அறிவிப்பு நிலை'
+                    : language === 'si'
+                    ? 'බ්‍රවුසර් දැනුම්දීම් තත්ත්වය'
+                    : 'Browser Alert Status'}
+                  :
                 </span>
                 {pushSettings.permission === 'granted' ? (
                   <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center gap-1">
                     <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                    <span>{language === 'ta' ? 'உலாவி புஷ் தயார்' : 'Desktop Push Active'}</span>
+                    <span>
+                      {language === 'ta'
+                        ? 'உலாவி புஷ் தயார்'
+                        : language === 'si'
+                        ? 'ඩෙස්ක්ටොප් දැනුම්දීම් සක්‍රීයයි'
+                        : 'Desktop Push Active'}
+                    </span>
                   </span>
                 ) : (
                   <button
@@ -1333,14 +1591,26 @@ export const StudentProfileView: React.FC = () => {
                       const res = await requestSubjectPushPermission();
                       setPushSettings(getStoredSubjectPushSettings());
                       if (res.granted) {
-                        setAvatarToast(language === 'ta' ? '🔔 உலாவி அறிவிப்பு இயக்கப்பட்டது!' : '🔔 Push notifications enabled!');
+                        setAvatarToast(
+                          language === 'ta'
+                            ? '🔔 உலாவி அறிவிப்பு இயக்கப்பட்டது!'
+                            : language === 'si'
+                            ? '🔔 බ්‍රවුසර් දැනුම්දීම් සක්‍රීය කරන ලදී!'
+                            : '🔔 Push notifications enabled!'
+                        );
                         setTimeout(() => setAvatarToast(null), 3000);
                       }
                     }}
                     className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 transition flex items-center gap-1"
                   >
                     <Bell className="w-3 h-3" />
-                    <span>{language === 'ta' ? 'உலாவி புஷ் அனுமதிக்க' : 'Allow Desktop Push'}</span>
+                    <span>
+                      {language === 'ta'
+                        ? 'உலாவி புஷ் அனுமதிக்க'
+                        : language === 'si'
+                        ? 'බ්‍රවුසර් දැනුම්දීම් අනුමත කරන්න'
+                        : 'Allow Desktop Push'}
+                    </span>
                   </button>
                 )}
 
@@ -1357,7 +1627,11 @@ export const StudentProfileView: React.FC = () => {
                       ? 'bg-blue-50 border-blue-200 text-blue-700'
                       : 'bg-slate-100 border-slate-200 text-slate-400'
                   }`}
-                  title={pushSettings.soundEnabled ? 'Mute Chime' : 'Enable Chime'}
+                  title={
+                    pushSettings.soundEnabled
+                      ? (language === 'ta' ? 'ஒலியை முடக்கு' : language === 'si' ? 'ශබ්දය නිහඬ කරන්න' : 'Mute Chime')
+                      : (language === 'ta' ? 'ஒலியை இயக்கு' : language === 'si' ? 'ශබ්දය සක්‍රීය කරන්න' : 'Enable Chime')
+                  }
                 >
                   {pushSettings.soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
                 </button>
@@ -1380,15 +1654,29 @@ export const StudentProfileView: React.FC = () => {
                   );
                   setAvatarToast(
                     sent
-                      ? (language === 'ta' ? '🔔 சோதனை அறிவிப்பு உங்கள் திரைக்கு அனுப்பப்பட்டது!' : '🔔 Test notification & chime sent to your screen!')
-                      : (language === 'ta' ? '🔔 ஒலி ஒலித்தது! உலாவி அறிவிப்புக்கு Allow அழுத்தவும்.' : '🔔 Audio chime played! Click Allow for desktop push.')
+                      ? (language === 'ta'
+                          ? '🔔 சோதனை அறிவிப்பு உங்கள் திரைக்கு அனுப்பப்பட்டது!'
+                          : language === 'si'
+                          ? '🔔 පරීක්ෂණ දැනුම්දීම සහ ශබ්දය ඔබගේ තිරයට යවන ලදී!'
+                          : '🔔 Test notification & chime sent to your screen!')
+                      : (language === 'ta'
+                          ? '🔔 ஒலி ஒலித்தது! உலாவி அறிவிப்புக்கு அனுமதி அழுத்தவும்.'
+                          : language === 'si'
+                          ? '🔔 ශබ්දය වාදනය විය! දැනුම්දීම් සඳහා අවසර දෙන්න.'
+                          : '🔔 Audio chime played! Click Allow for desktop push.')
                   );
                   setTimeout(() => setAvatarToast(null), 3500);
                 }}
                 className="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 transition flex items-center gap-1.5 self-start sm:self-auto shrink-0"
               >
                 <span>🔔</span>
-                <span>{language === 'ta' ? 'சோதனை அறிவிப்பு அனுப்புக' : 'Test Push Notification'}</span>
+                <span>
+                  {language === 'ta'
+                    ? 'சோதனை அறிவிப்பு அனுப்புக'
+                    : language === 'si'
+                    ? 'පරීක්ෂණ දැනුම්දීම යවන්න'
+                    : 'Test Push Notification'}
+                </span>
               </button>
             </div>
           </div>
@@ -1405,7 +1693,7 @@ export const StudentProfileView: React.FC = () => {
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="text-base font-black text-emerald-950 tracking-tight">
                       {language === 'ta'
-                        ? 'வாட்ஸ்அப் உடனடி அறிவிப்புகள் (WhatsApp Updates)'
+                        ? 'வாட்ஸ்அப் உடனடி அறிவிப்புகள்'
                         : language === 'si'
                         ? 'WhatsApp ස්වයංක්‍රීය දැනුම්දීම්'
                         : 'WhatsApp Updates & Notification Service'}
@@ -1413,12 +1701,12 @@ export const StudentProfileView: React.FC = () => {
                     {whatsappSettings.enableWhatsappAlerts ? (
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-2xs">
                         <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                        {language === 'ta' ? 'அனுமதிக்கப்பட்டது (Active)' : language === 'si' ? 'සක්‍රීයයි' : 'Opted In (Active)'}
+                        {language === 'ta' ? 'அனுமதிக்கப்பட்டது' : language === 'si' ? 'සක්‍රීයයි' : 'Opted In (Active)'}
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-slate-200 text-slate-700 border border-slate-300 shadow-2xs">
                         <span className="w-2 h-2 rounded-full bg-slate-400" />
-                        {language === 'ta' ? 'முடக்கப்பட்டுள்ளது (Paused)' : language === 'si' ? 'අක්‍රීයයි' : 'Opted Out (Paused)'}
+                        {language === 'ta' ? 'முடக்கப்பட்டுள்ளது' : language === 'si' ? 'අක්‍රීයයි' : 'Opted Out (Paused)'}
                       </span>
                     )}
                   </div>
@@ -1444,8 +1732,8 @@ export const StudentProfileView: React.FC = () => {
                   </span>
                   <span className={`text-[10px] font-extrabold ${whatsappSettings.enableWhatsappAlerts ? 'text-emerald-700' : 'text-slate-500'}`}>
                     {whatsappSettings.enableWhatsappAlerts
-                      ? (language === 'ta' ? 'இயக்கத்தில் உள்ளது' : 'Enabled')
-                      : (language === 'ta' ? 'இடைநிறுத்தப்பட்டுள்ளது' : 'Disabled')}
+                      ? (language === 'ta' ? 'இயக்கத்தில் உள்ளது' : language === 'si' ? 'සක්‍රීයයි' : 'Enabled')
+                      : (language === 'ta' ? 'இடைநிறுத்தப்பட்டுள்ளது' : language === 'si' ? 'අක්‍රීයයි' : 'Disabled')}
                   </span>
                 </div>
                 <button
@@ -1517,9 +1805,9 @@ export const StudentProfileView: React.FC = () => {
                     <div className="flex items-center gap-2 flex-wrap">
                       <label htmlFor="whatsapp-frequency-select" className="text-xs font-black text-slate-900 cursor-pointer">
                         {language === 'ta'
-                          ? 'அறிவிப்பு இடைவெளி (Preferred Notification Frequency)'
+                          ? 'அறிவிப்பு இடைவெளி'
                           : language === 'si'
-                          ? 'දැනුම්දීම් සංඛ්‍යාතය (Preferred Notification Frequency)'
+                          ? 'දැනුම්දීම් සංඛ්‍යාතය'
                           : 'Preferred Notification Frequency'}
                       </label>
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300">
@@ -1527,7 +1815,7 @@ export const StudentProfileView: React.FC = () => {
                           ? (language === 'ta' ? '📅 தினசரி மாலை 6:00' : language === 'si' ? '📅 දිනපතා සවස 6:00' : '📅 Daily at 6:00 PM')
                           : whatsappSettings.notificationFrequency === 'weekly_digest'
                           ? (language === 'ta' ? '📰 ஞாயிறு காலை 9:00' : language === 'si' ? '📰 ඉරිදා උදෑසන 9:00' : '📰 Sundays at 9:00 AM')
-                          : (language === 'ta' ? '⚡ உடனடி (Real-Time)' : language === 'si' ? '⚡ ක්ෂණික' : '⚡ Instant (Real-time)')}
+                          : (language === 'ta' ? '⚡ உடனடி' : language === 'si' ? '⚡ ක්ෂණික' : '⚡ Instant (Real-time)')}
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
@@ -1551,13 +1839,13 @@ export const StudentProfileView: React.FC = () => {
                       className="w-full appearance-none px-3.5 py-2.5 pr-8 rounded-xl border border-slate-300 bg-white font-extrabold text-slate-900 text-xs shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 disabled:cursor-not-allowed disabled:bg-slate-100 transition cursor-pointer"
                     >
                       <option value="instant">
-                        ⚡ {language === 'ta' ? 'Instant (உடனடி - நிகழ்வுகள் நடக்கும்போதே)' : language === 'si' ? 'Instant (ක්ෂණික - සිදුවීම් වූ වහාම)' : 'Instant (Real-time as events occur)'}
+                        ⚡ {language === 'ta' ? 'உடனடி — நிகழ்வுகள் நடக்கும்போதே' : language === 'si' ? 'ක්ෂණික — සිදුවීම් වූ වහාම' : 'Instant (Real-time as events occur)'}
                       </option>
                       <option value="daily_summary">
-                        📅 {language === 'ta' ? 'Daily Summary (தினசரி சுருக்கம் - மாலை 6:00)' : language === 'si' ? 'Daily Summary (දෛනික සාරාංශය - සවස 6:00)' : 'Daily Summary (Batched daily at 6:00 PM)'}
+                        📅 {language === 'ta' ? 'தினசரி சுருக்கம் — மாலை 6:00' : language === 'si' ? 'දෛනික සාරාංශය — සවස 6:00' : 'Daily Summary (Batched daily at 6:00 PM)'}
                       </option>
                       <option value="weekly_digest">
-                        📰 {language === 'ta' ? 'Weekly Digest (வாராந்திர தொகுப்பு - ஞாயிறு காலை)' : language === 'si' ? 'Weekly Digest (සතිපතා සාරාංශය - ඉරිදා උදෑසන)' : 'Weekly Digest (Roundup every Sunday)'}
+                        📰 {language === 'ta' ? 'வாராந்திர தொகுப்பு — ஞாயிறு காலை' : language === 'si' ? 'සතිපතා සාරාංශය — ඉරිදා උදෑසන' : 'Weekly Digest (Roundup every Sunday)'}
                       </option>
                     </select>
                     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-500 text-xs">
@@ -1575,18 +1863,28 @@ export const StudentProfileView: React.FC = () => {
                     {whatsappSettings.notificationFrequency === 'daily_summary'
                       ? (language === 'ta'
                           ? 'அனைத்து முடிவுகளும் அறிவிப்புகளும் மாலை 6:00 மணிக்கு ஒரே செய்தியாக தொகுத்து அனுப்பப்படும்.'
+                          : language === 'si'
+                          ? 'සියලුම නිවේදන සහ ප්‍රතිඵල සවස 6:00 ට තනි සාරාංශයක් ලෙස යවනු ලැබේ.'
                           : 'All announcement circulars and result publications will be bundled into a single evening digest.')
                       : whatsappSettings.notificationFrequency === 'weekly_digest'
                       ? (language === 'ta'
                           ? 'வாராந்திர சுருக்கம் மற்றும் எதிர்வரும் பரீட்சை அட்டவணை ஒவ்வொரு ஞாயிற்றுக்கிழமை காலை 9:00 மணிக்கு அனுப்பப்படும்.'
+                          : language === 'si'
+                          ? 'සතිපතා සාරාංශය සහ ඉදිරි විභාග කාලසටහන සෑම ඉරිදාම උදෑසන 9:00 ට යවනු ලැබේ.'
                           : 'Weekly digest recaps rankings and upcoming competitions every Sunday at 9:00 AM.')
                       : (language === 'ta'
                           ? 'அறிவிப்புகள் மற்றும் தேர்வு முடிவுகள் வெளியான உடனேயே WhatsApp செய்தி அனுப்பப்படும்.'
+                          : language === 'si'
+                          ? 'නිවේදන සහ විභාග ප්‍රතිඵල ප්‍රකාශයට පත් කළ වහාම WhatsApp පණිවිඩ යවනු ලැබේ.'
                           : 'Notifications are dispatched immediately in real-time as soon as published.')}
                   </span>
                 </span>
                 <span className="text-[10px] font-semibold text-slate-400 italic">
-                  {language === 'ta' ? '15 நிமிட நேரலை பரீட்சை அலர்ட் எப்போதும் உடனடி' : 'Pre-exam 15m countdowns are always dispatched immediately'}
+                  {language === 'ta'
+                    ? '15 நிமிட நேரலை பரீட்சை அலர்ட் எப்போதும் உடனடி'
+                    : language === 'si'
+                    ? 'විනාඩි 15 කට පෙර විභාග ඇඟවීම් සැමවිටම ක්ෂණික වේ'
+                    : 'Pre-exam 15m countdowns are always dispatched immediately'}
                 </span>
               </div>
             </div>
@@ -1596,14 +1894,18 @@ export const StudentProfileView: React.FC = () => {
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-black uppercase tracking-wider text-emerald-900">
                   {language === 'ta'
-                    ? 'தானியங்கி அறிவிப்பு விருப்பத்தேர்வுகள் (Notification Preferences)'
+                    ? 'தானியங்கி அறிவிப்பு விருப்பத்தேர்வுகள்'
                     : language === 'si'
                     ? 'ස්වයංක්‍රීය දැනුම්දීම් නාලිකා'
                     : 'Automated Notification Triggers'}
                 </span>
                 {!whatsappSettings.enableWhatsappAlerts && (
                   <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
-                    {language === 'ta' ? 'அனைத்தும் இடைநிறுத்தப்பட்டுள்ளன' : 'All channels paused via master switch'}
+                    {language === 'ta'
+                      ? 'அனைத்தும் இடைநிறுத்தப்பட்டுள்ளன'
+                      : language === 'si'
+                      ? 'සියලුම නාලිකා තාවකාලිකව නතර කර ඇත'
+                      : 'All channels paused via master switch'}
                   </span>
                 )}
               </div>
@@ -1785,19 +2087,29 @@ export const StudentProfileView: React.FC = () => {
                 <span className="text-xl">🇱🇰</span>
                 <div>
                   <span className="text-[10px] font-bold text-slate-400 block uppercase tracking-wider">
-                    {language === 'ta' ? 'பதிவு செய்யப்பட்ட வாட்ஸ்அப் தொலைபேசி இலக்கம்:' : 'Registered WhatsApp Mobile Number:'}
+                    {language === 'ta'
+                      ? 'பதிவு செய்யப்பட்ட வாட்ஸ்அப் தொலைபேசி இலக்கம்:'
+                      : language === 'si'
+                      ? 'ලියාපදිංචි කළ WhatsApp ජංගම අංකය:'
+                      : 'Registered WhatsApp Mobile Number:'}
                   </span>
                   <div className="flex items-center gap-2">
                     <span className="font-black text-slate-900 text-sm">
                       {formatDisplayPhoneNumber(currentStudent.phone || whatsappSettings.whatsappNumber) || (
                         <span className="text-amber-600 italic font-medium">
-                          {language === 'ta' ? 'இலக்கம் பதிவு செய்யப்படவில்லை' : 'No phone number registered'}
+                          {language === 'ta'
+                            ? 'இலக்கம் பதிவு செய்யப்படவில்லை'
+                            : language === 'si'
+                            ? 'දුරකථන අංකයක් ලියාපදිංචි කර නැත'
+                            : 'No phone number registered'}
                         </span>
                       )}
                     </span>
                     {Boolean(currentStudent.phone || whatsappSettings.whatsappNumber) && (
                       <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                        {whatsappSettings.enableWhatsappAlerts ? 'Active Gateway' : 'Opted Out'}
+                        {whatsappSettings.enableWhatsappAlerts
+                          ? (language === 'ta' ? 'செயலில் உள்ள இணைப்பு' : language === 'si' ? 'සක්‍රීය සේවාව' : 'Active Gateway')
+                          : (language === 'ta' ? 'இடைநிறுத்தப்பட்டது' : language === 'si' ? 'අක්‍රීය කර ඇත' : 'Opted Out')}
                       </span>
                     )}
                   </div>
@@ -1812,7 +2124,11 @@ export const StudentProfileView: React.FC = () => {
                   className="px-3 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-950 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   <span>⚡</span>
-                  <span>{isSendingWaTest ? 'Sending...' : 'Test WhatsApp Alert'}</span>
+                  <span>
+                    {isSendingWaTest
+                      ? (language === 'ta' ? 'அனுப்பப்படுகிறது...' : language === 'si' ? 'යවමින්...' : 'Sending...')
+                      : (language === 'ta' ? 'சோதனை WhatsApp அலர்ட்' : language === 'si' ? 'පරීක්ෂණ WhatsApp ඇඟවීම' : 'Test WhatsApp Alert')}
+                  </span>
                 </button>
 
                 <button
@@ -1821,7 +2137,13 @@ export const StudentProfileView: React.FC = () => {
                   className="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition flex items-center gap-1.5 cursor-pointer"
                 >
                   <Settings className="w-3.5 h-3.5 text-emerald-200" />
-                  <span>{language === 'ta' ? 'அமைப்புகள் / இலக்கம் மாற்றுக' : 'Configure & Audit Logs'}</span>
+                  <span>
+                    {language === 'ta'
+                      ? 'அமைப்புகள் / இலக்கம் மாற்றுக'
+                      : language === 'si'
+                      ? 'සැකසුම් සහ ලොග් බලන්න'
+                      : 'Configure & Audit Logs'}
+                  </span>
                 </button>
               </div>
             </div>
@@ -1845,7 +2167,7 @@ export const StudentProfileView: React.FC = () => {
               </div>
               <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-100/80 px-2.5 py-0.5 rounded-full border border-emerald-200">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                {language === 'ta' ? 'நேரலை உதவி' : 'Active Support'}
+                {language === 'ta' ? 'நேரலை உதவி' : language === 'si' ? 'සක්‍රීය සහාය' : 'Active Support'}
               </span>
             </div>
 
@@ -1867,7 +2189,7 @@ export const StudentProfileView: React.FC = () => {
                         {language === 'ta' ? 'கல்லூரி அதிகாரப்பூர்வ இணையதளம்' : language === 'si' ? 'විද්‍යාලයේ නිල වෙබ් අඩවිය' : 'Higher Novas College Official Website'}
                       </span>
                       <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 border border-blue-200">
-                        portal
+                        {language === 'ta' ? 'தளம்' : language === 'si' ? 'ද්වාරය' : 'portal'}
                       </span>
                     </div>
                     <span className="text-[11px] font-mono text-blue-700 font-semibold block">
@@ -1876,7 +2198,7 @@ export const StudentProfileView: React.FC = () => {
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow-xs transition-colors shrink-0">
-                  <span>{language === 'ta' ? 'இணையதளம் திறக்க (Open)' : language === 'si' ? 'වෙබ් අඩවිය විවෘත කරන්න' : 'Open Website'}</span>
+                  <span>{language === 'ta' ? 'இணையதளம் திறக்க' : language === 'si' ? 'වෙබ් අඩවිය විවෘත කරන්න' : 'Open Website'}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </div>
               </a>
@@ -1891,8 +2213,12 @@ export const StudentProfileView: React.FC = () => {
                     <MessageCircle className="w-4 h-4" />
                   </div>
                   <div className="text-left">
-                    <span className="font-extrabold text-slate-800 text-xs block group-hover:text-emerald-700">WhatsApp Channel</span>
-                    <span className="text-[10px] text-slate-500 font-medium">Official Community Updates</span>
+                    <span className="font-extrabold text-slate-800 text-xs block group-hover:text-emerald-700">
+                      {language === 'ta' ? 'WhatsApp சேனல்' : language === 'si' ? 'WhatsApp නාලිකාව' : 'WhatsApp Channel'}
+                    </span>
+                    <span className="text-[10px] text-slate-500 font-medium">
+                      {language === 'ta' ? 'உத்தியோகபூர்வ சமூக அறிவிப்புகள்' : language === 'si' ? 'නිල ප්‍රජා යාවත්කාලීන කිරීම්' : 'Official Community Updates'}
+                    </span>
                   </div>
                 </div>
                 <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-600" />
@@ -1909,8 +2235,12 @@ export const StudentProfileView: React.FC = () => {
                     <Share2 className="w-4 h-4" />
                   </div>
                   <div className="text-left">
-                    <span className="font-extrabold text-slate-800 text-xs block group-hover:text-blue-700">Facebook Page</span>
-                    <span className="text-[10px] text-slate-500 font-medium">Official Announcements & News</span>
+                    <span className="font-extrabold text-slate-800 text-xs block group-hover:text-blue-700">
+                      {language === 'ta' ? 'Facebook பக்கம்' : language === 'si' ? 'Facebook පිටුව' : 'Facebook Page'}
+                    </span>
+                    <span className="text-[10px] text-slate-500 font-medium">
+                      {language === 'ta' ? 'உத்தியோகபூர்வ செய்திகள் & அறிவிப்புகள்' : language === 'si' ? 'නිල නිවේදන සහ පුවත්' : 'Official Announcements & News'}
+                    </span>
                   </div>
                 </div>
                 <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600" />
@@ -1927,7 +2257,9 @@ export const StudentProfileView: React.FC = () => {
                     <Phone className="w-4 h-4" />
                   </div>
                   <div className="text-left">
-                    <span className="font-extrabold text-slate-800 text-xs block group-hover:text-emerald-700">Phone & WhatsApp Support</span>
+                    <span className="font-extrabold text-slate-800 text-xs block group-hover:text-emerald-700">
+                      {language === 'ta' ? 'தொலைபேசி & WhatsApp உதவி' : language === 'si' ? 'දුරකථන සහ WhatsApp සහාය' : 'Phone & WhatsApp Support'}
+                    </span>
                     <span className="text-[11px] font-mono font-bold text-emerald-800">+94 74 176 0710</span>
                   </div>
                 </div>
@@ -1943,7 +2275,9 @@ export const StudentProfileView: React.FC = () => {
                     <Mail className="w-4 h-4" />
                   </div>
                   <div className="text-left min-w-0">
-                    <span className="font-extrabold text-slate-800 text-xs block group-hover:text-blue-700">Official Help Email</span>
+                    <span className="font-extrabold text-slate-800 text-xs block group-hover:text-blue-700">
+                      {language === 'ta' ? 'உத்தியோகபூர்வ உதவி மின்னஞ்சல்' : language === 'si' ? 'නිල උපකාරක විද්‍යුත් තැපෑල' : 'Official Help Email'}
+                    </span>
                     <span className="text-[10.5px] font-mono font-bold text-blue-800 truncate block">highernovascollege01@gmail.com</span>
                   </div>
                 </div>

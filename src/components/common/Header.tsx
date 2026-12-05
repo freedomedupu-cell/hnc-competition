@@ -21,6 +21,7 @@ import { ShareModal } from './ShareModal';
 import { getStudentDeadlineAlerts } from '../../utils/deadlineNotificationUtils';
 import { isCompetitionInEnrolledSubjects } from '../../utils/subjectNotificationUtils';
 import { isGradeEligible } from '../../lib/gradeUtils';
+import { localizeTimetableSubject } from '../../services/studyTimetableService';
 import { NetworkStatusIndicator } from './NetworkStatusIndicator';
 import { PWAInstallButton } from './PWAInstallButton';
 import { OfflineModeIndicator } from './OfflineModeIndicator';

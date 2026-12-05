@@ -274,8 +274,14 @@ const STUDENT_PROGRESS_STORAGE_KEY = 'hnc_edu_arena_student_progress_v2';
 export const GameQuest: React.FC = () => {
   const { currentAuthUser, currentStudent, language: appLanguage, setLanguage: setAppLanguage, setStudentNav } = useApp();
 
-  // Trilingual language state: Tamil (ta), English (en), Sinhala (si)
-  const [questLang, setQuestLang] = useState<'ta' | 'en' | 'si'>('ta');
+  // Trilingual language state: Tamil (ta), English (en), Sinhala (si) synced with global appLanguage
+  const [questLang, setQuestLang] = useState<'ta' | 'en' | 'si'>(appLanguage || 'en');
+
+  useEffect(() => {
+    if (appLanguage && appLanguage !== questLang) {
+      setQuestLang(appLanguage);
+    }
+  }, [appLanguage]);
 
   // Load 25 district levels dynamically merged with admin updates and student progress
   const [levels, setLevels] = useState<DistrictLevel[]>(() => {
@@ -561,14 +567,12 @@ export const GameQuest: React.FC = () => {
     setIsWheelSpinning(true);
     triggerSound('spin');
 
-    const categories = [
-      'வரலாறு (History)',
-      'புவியியல் (Geography)',
-      'விஞ்ஞானம் (Science)',
-      'இலக்கியம் (Literature)',
-      'கணிதம் (Math)',
-      'பொது அறிவு (GK)',
-    ];
+    const categories =
+      questLang === 'ta'
+        ? ['வரலாறு', 'புவியியல்', 'விஞ்ஞானம்', 'இலக்கியம்', 'கணிதம்', 'பொது அறிவு']
+        : questLang === 'si'
+        ? ['ඉතිහාසය', 'භූගෝල විද්‍යාව', 'විද්‍යාව', 'සාහිත්‍යය', 'ගණිතය', 'සාමාන්‍ය දැනීම']
+        : ['History', 'Geography', 'Science', 'Literature', 'Mathematics', 'General Knowledge'];
 
     setTimeout(() => {
       const chosen = categories[Math.floor(Math.random() * categories.length)];
@@ -829,10 +833,20 @@ export const GameQuest: React.FC = () => {
             <div className="flex items-center gap-2 flex-wrap">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-black uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>HNC Edu-Arena • Study Gaming Mode</span>
+                <span>
+                  {questLang === 'ta'
+                    ? 'HNC Edu-Arena • கல்வி விளையாட்டு முறை'
+                    : questLang === 'si'
+                    ? 'HNC Edu-Arena • අධ්‍යයන ක්‍රීඩා මාදිලිය'
+                    : 'HNC Edu-Arena • Study Gaming Mode'}
+                </span>
               </span>
               <span className="text-xs text-indigo-300 font-bold px-2.5 py-0.5 rounded-full bg-indigo-900/60 border border-indigo-700/50">
-                25 Sri Lankan Districts
+                {questLang === 'ta'
+                  ? 'இலங்கையின் 25 மாவட்டங்கள்'
+                  : questLang === 'si'
+                  ? 'ශ්‍රී ලංකාවේ දිස්ත්‍රික්ක 25'
+                  : '25 Sri Lankan Districts'}
               </span>
             </div>
 
@@ -938,7 +952,9 @@ export const GameQuest: React.FC = () => {
               <div className="bg-white/10 backdrop-blur-md rounded-2xl p-3 px-4 border border-white/15 text-center min-w-[100px]">
                 <div className="flex items-center justify-center gap-1.5 text-amber-400 mb-0.5">
                   <Trophy className="w-3.5 h-3.5" />
-                  <span className="text-[10px] uppercase font-bold tracking-wider">XP Points</span>
+                  <span className="text-[10px] uppercase font-bold tracking-wider">
+                    {questLang === 'ta' ? 'XP புள்ளிகள்' : questLang === 'si' ? 'XP ලකුණු' : 'XP Points'}
+                  </span>
                 </div>
                 <div className="text-xl font-black text-white">{totalXp}</div>
               </div>
@@ -946,7 +962,9 @@ export const GameQuest: React.FC = () => {
               <div className="bg-white/10 backdrop-blur-md rounded-2xl p-3 px-4 border border-white/15 text-center min-w-[100px]">
                 <div className="flex items-center justify-center gap-1.5 text-emerald-400 mb-0.5">
                   <Shield className="w-3.5 h-3.5" />
-                  <span className="text-[10px] uppercase font-bold tracking-wider">Districts</span>
+                  <span className="text-[10px] uppercase font-bold tracking-wider">
+                    {questLang === 'ta' ? 'மாவட்டங்கள்' : questLang === 'si' ? 'දිස්ත්‍රික්ක' : 'Districts'}
+                  </span>
                 </div>
                 <div className="text-xl font-black text-white">
                   {completedCount} <span className="text-xs font-normal text-slate-400">/ 25</span>
@@ -958,7 +976,11 @@ export const GameQuest: React.FC = () => {
                   type="button"
                   onClick={() => setSoundEnabled(!soundEnabled)}
                   className="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white transition text-xs font-medium cursor-pointer"
-                  title={soundEnabled ? 'Mute Sound' : 'Unmute Sound'}
+                  title={
+                    soundEnabled
+                      ? (questLang === 'ta' ? 'ஒலியை முடக்கு' : questLang === 'si' ? 'ශබ්දය නිහඬ කරන්න' : 'Mute Sound')
+                      : (questLang === 'ta' ? 'ஒலியை இயக்கு' : questLang === 'si' ? 'ශබ්දය සක්‍රීය කරන්න' : 'Unmute Sound')
+                  }
                 >
                   {soundEnabled ? <Volume2 className="w-4 h-4 text-emerald-300" /> : <VolumeX className="w-4 h-4 text-slate-400" />}
                 </button>
@@ -966,7 +988,7 @@ export const GameQuest: React.FC = () => {
                   type="button"
                   onClick={handleResetProgress}
                   className="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-slate-300 hover:text-white transition text-xs cursor-pointer"
-                  title="Reset Progress"
+                  title={questLang === 'ta' ? 'முன்னேற்றத்தை மீட்டமைக்க' : questLang === 'si' ? 'ප්‍රගතිය යළි පිහිටුවන්න' : 'Reset Progress'}
                 >
                   <RotateCcw className="w-4 h-4" />
                 </button>
@@ -1009,7 +1031,11 @@ export const GameQuest: React.FC = () => {
           </span>
         </div>
         <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 self-start sm:self-auto">
-          {questLang === 'ta' ? 'தானியங்கி பாடத்திட்ட நிலை (Adaptive Grade Active)' : 'Adaptive Grade Active'}
+          {questLang === 'ta'
+            ? 'தானியங்கி பாடத்திட்ட நிலை'
+            : questLang === 'si'
+            ? 'ස්වයංක්‍රීය ශ්‍රේණි මාදිලිය සක්‍රීයයි'
+            : 'Adaptive Grade Active'}
         </span>
       </div>
 
@@ -1018,10 +1044,20 @@ export const GameQuest: React.FC = () => {
         <div className="flex items-center justify-between">
           <span className="font-extrabold text-slate-800 flex items-center gap-1.5">
             <Sparkles className="w-4 h-4 text-amber-500" />
-            <span>Study Gaming Modes (கேமிங் முறைமைகள்):</span>
+            <span>
+              {questLang === 'ta'
+                ? 'கற்றல் விளையாட்டு முறைமைகள்:'
+                : questLang === 'si'
+                ? 'අධ්‍යයන ක්‍රීඩා මාදිලි:'
+                : 'Study Gaming Modes:'}
+            </span>
           </span>
           <span className="text-[11px] text-slate-400">
-            {questLang === 'ta' ? 'முறை வாரியாக விளையாடவும்' : 'Filter by Gaming Method'}
+            {questLang === 'ta'
+              ? 'முறை வாரியாக விளையாடவும்'
+              : questLang === 'si'
+              ? 'ක්‍රීඩා ක්‍රමය අනුව පෙරන්න'
+              : 'Filter by Gaming Method'}
           </span>
         </div>
 
@@ -1035,7 +1071,11 @@ export const GameQuest: React.FC = () => {
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
             }`}
           >
-            அனைத்து முறைகளும் (All Modes)
+            {questLang === 'ta'
+              ? 'அனைத்து முறைகளும்'
+              : questLang === 'si'
+              ? 'සියලුම ක්‍රම'
+              : 'All Modes'}
           </button>
 
           {STUDY_GAMING_METHODS.map((m) => {
@@ -1071,7 +1111,11 @@ export const GameQuest: React.FC = () => {
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          அனைத்து 25 மாவட்டங்களும்
+          {questLang === 'ta'
+            ? 'அனைத்து 25 மாவட்டங்களும்'
+            : questLang === 'si'
+            ? 'දිස්ත්‍රික්ක 25ම'
+            : 'All 25 Districts'}
         </button>
 
         {PROVINCES_OF_SRI_LANKA.map((prov) => (
@@ -1104,7 +1148,8 @@ export const GameQuest: React.FC = () => {
             </span>
           </h2>
           <span className="text-xs font-semibold text-slate-500">
-            {displayedLevels.length} {questLang === 'ta' ? 'மாவட்டங்கள்' : 'Districts'}
+            {displayedLevels.length}{' '}
+            {questLang === 'ta' ? 'மாவட்டங்கள்' : questLang === 'si' ? 'දිස්ත්‍රික්ක' : 'Districts'}
           </span>
         </div>
 
@@ -1150,13 +1195,15 @@ export const GameQuest: React.FC = () => {
                                 : 'bg-blue-100 text-blue-800'
                             }`}
                           >
-                            Level {level.id}
+                            {questLang === 'ta' ? `நிலை ${level.id}` : questLang === 'si' ? `මට්ටම ${level.id}` : `Level ${level.id}`}
                           </span>
                           <span className="text-xs text-slate-400 font-medium">{provName}</span>
                         </div>
                         <h3 className="text-base font-bold text-slate-900 mt-1 group-hover:text-blue-600 transition-colors">
-                          {distName}{' '}
-                          <span className="text-xs font-normal text-slate-400">({level.districtEn})</span>
+                          {distName}
+                          {questLang !== 'en' && (
+                            <span className="text-xs font-normal text-slate-400"> ({level.districtEn})</span>
+                          )}
                         </h3>
                       </div>
                     </div>
@@ -1164,21 +1211,21 @@ export const GameQuest: React.FC = () => {
                     <div>
                       {!level.isPublished ? (
                         <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800">
-                          <span>Draft</span>
+                          <span>{questLang === 'ta' ? 'வரைவு' : questLang === 'si' ? 'කෙටුම්පත' : 'Draft'}</span>
                         </span>
                       ) : level.locked ? (
                         <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-600">
                           <Lock className="w-3.5 h-3.5" />
-                          <span>Locked</span>
+                          <span>{questLang === 'ta' ? 'பூட்டப்பட்டது' : questLang === 'si' ? 'අගුළු දමා ඇත' : 'Locked'}</span>
                         </span>
                       ) : isCompleted ? (
                         <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700">
                           <CheckCircle2 className="w-3.5 h-3.5" />
-                          <span>Won</span>
+                          <span>{questLang === 'ta' ? 'வென்றது' : questLang === 'si' ? 'ජයග්‍රහණය කළා' : 'Won'}</span>
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm group-hover:shadow">
-                          <span>⚔️ Play</span>
+                          <span>⚔️ {questLang === 'ta' ? 'விளையாடு' : questLang === 'si' ? 'ක්‍රීඩා කරන්න' : 'Play'}</span>
                         </span>
                       )}
                     </div>
@@ -1193,10 +1240,10 @@ export const GameQuest: React.FC = () => {
 
                     {/* Grade Level Category Badge */}
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-50 text-purple-900 text-[10px] font-bold border border-purple-200">
-                      {level.gradeCategory === 'primary' && '🌱 Gr 1-5'}
-                      {level.gradeCategory === 'junior' && '📘 Gr 6-9'}
-                      {level.gradeCategory === 'senior' && '🎓 Gr 10-11 O/L'}
-                      {level.gradeCategory === 'advanced' && '🔥 Gr 12-13 A/L'}
+                      {level.gradeCategory === 'primary' && (questLang === 'ta' ? '🌱 தரம் 1-5' : questLang === 'si' ? '🌱 ශ්‍රේණිය 1-5' : '🌱 Gr 1-5')}
+                      {level.gradeCategory === 'junior' && (questLang === 'ta' ? '📘 தரம் 6-9' : questLang === 'si' ? '📘 ශ්‍රේණිය 6-9' : '📘 Gr 6-9')}
+                      {level.gradeCategory === 'senior' && (questLang === 'ta' ? '🎓 தரம் 10-11 O/L' : questLang === 'si' ? '🎓 ශ්‍රේණිය 10-11 O/L' : '🎓 Gr 10-11 O/L')}
+                      {level.gradeCategory === 'advanced' && (questLang === 'ta' ? '🔥 தரம் 12-13 A/L' : questLang === 'si' ? '🔥 ශ්‍රේණිය 12-13 A/L' : '🔥 Gr 12-13 A/L')}
                     </span>
 
                     {/* Difficulty Tier Badge */}
@@ -1211,15 +1258,19 @@ export const GameQuest: React.FC = () => {
                           : 'bg-emerald-100 text-emerald-950 border-emerald-200'
                       }`}
                     >
-                      {level.difficultyTier === 'master' && '🔴 Boss Master (10s)'}
-                      {level.difficultyTier === 'hard' && '🟠 Tough (15s)'}
-                      {level.difficultyTier === 'medium' && '🟡 Medium (20s)'}
-                      {level.difficultyTier === 'easy' && '🟢 Easy (30s)'}
+                      {level.difficultyTier === 'master' && (questLang === 'ta' ? '🔴 மாஸ்டர் (10வி)' : questLang === 'si' ? '🔴 ප්‍රධාන මට්ටම (තත්.10)' : '🔴 Boss Master (10s)')}
+                      {level.difficultyTier === 'hard' && (questLang === 'ta' ? '🟠 கடினம் (15வி)' : questLang === 'si' ? '🟠 අසීරු (තත්.15)' : '🟠 Tough (15s)')}
+                      {level.difficultyTier === 'medium' && (questLang === 'ta' ? '🟡 நடுத்தரம் (20வி)' : questLang === 'si' ? '🟡 මධ්‍යම (තත්.20)' : '🟡 Medium (20s)')}
+                      {level.difficultyTier === 'easy' && (questLang === 'ta' ? '🟢 எளிது (30வி)' : questLang === 'si' ? '🟢 පහසු (තත්.30)' : '🟢 Easy (30s)')}
                     </span>
                   </div>
 
                   <p className="text-xs text-slate-500 mt-2 line-clamp-2 leading-relaxed">
-                    {questLang === 'en' ? level.descriptionEn : level.description}
+                    {questLang === 'ta'
+                      ? level.description
+                      : questLang === 'si'
+                      ? (level.descriptionSi || level.descriptionEn)
+                      : level.descriptionEn}
                   </p>
                 </div>
 
@@ -1236,7 +1287,9 @@ export const GameQuest: React.FC = () => {
                     </span>
                   ) : (
                     <span className="text-[11px] text-slate-400 italic">
-                      {!level.isPublished ? 'Unpublished' : 'Complete previous'}
+                      {!level.isPublished
+                        ? (questLang === 'ta' ? 'வெளியிடப்படவில்லை' : questLang === 'si' ? 'ප්‍රකාශයට පත් කර නැත' : 'Unpublished')
+                        : (questLang === 'ta' ? 'முந்தையதை முடிக்கவும்' : questLang === 'si' ? 'පෙර මට්ටම සම්පූර්ණ කරන්න' : 'Complete previous')}
                     </span>
                   )}
                 </div>
@@ -1257,7 +1310,7 @@ export const GameQuest: React.FC = () => {
                 setSelectedLevel(null);
               }}
               className="absolute top-4 right-4 p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-              title="Close"
+              title={questLang === 'ta' ? 'மூடு' : questLang === 'si' ? 'වසන්න' : 'Close'}
             >
               <X className="w-6 h-6" />
             </button>
@@ -1265,10 +1318,21 @@ export const GameQuest: React.FC = () => {
             {/* Game Header */}
             <div className="pr-8 mb-4">
               <div className="flex items-center gap-2 text-xs font-bold text-blue-600 uppercase tracking-wider mb-1 flex-wrap">
-                <span>{selectedLevel.district}</span>
+                <span>
+                  {questLang === 'ta'
+                    ? selectedLevel.district
+                    : questLang === 'si'
+                    ? (selectedLevel.districtSi || selectedLevel.districtEn)
+                    : selectedLevel.districtEn}
+                </span>
                 <span>•</span>
                 <span className="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">
-                  {getGamingMethodById(selectedLevel.gamingMode).icon} {selectedLevel.gamingMode.toUpperCase()} MODE
+                  {getGamingMethodById(selectedLevel.gamingMode).icon}{' '}
+                  {questLang === 'ta'
+                    ? getGamingMethodById(selectedLevel.gamingMode).nameTa
+                    : questLang === 'si'
+                    ? getGamingMethodById(selectedLevel.gamingMode).nameSi
+                    : getGamingMethodById(selectedLevel.gamingMode).nameEn}
                 </span>
                 <span>•</span>
                 <span>
@@ -1277,7 +1341,11 @@ export const GameQuest: React.FC = () => {
                 </span>
               </div>
               <h2 className="text-xl sm:text-2xl font-black text-slate-900">
-                {questLang === 'ta' ? selectedLevel.district : selectedLevel.districtEn} போர்க்களம் ⚔️
+                {questLang === 'ta'
+                  ? `${selectedLevel.district} போர்க்களம் ⚔️`
+                  : questLang === 'si'
+                  ? `${selectedLevel.districtSi || selectedLevel.districtEn} සටන් පිටිය ⚔️`
+                  : `${selectedLevel.districtEn} Arena ⚔️`}
               </h2>
             </div>
 
@@ -1305,13 +1373,25 @@ export const GameQuest: React.FC = () => {
                   {streakCount >= 1 && (
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 text-white font-black text-xs shadow-xs animate-pulse">
                       <Sparkles className="w-3.5 h-3.5 text-yellow-200" />
-                      <span>1.5x Level Multiplier</span>
+                      <span>
+                        {questLang === 'ta'
+                          ? '1.5x நிலை பெருக்கி'
+                          : questLang === 'si'
+                          ? '1.5x මට්ටම් ගුණකය'
+                          : '1.5x Level Multiplier'}
+                      </span>
                     </span>
                   )}
                   {streakCount > 1 && (
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-orange-100 text-orange-800 font-black text-xs border border-orange-200">
                       <Flame className="w-3.5 h-3.5 text-orange-600" />
-                      <span>{streakCount}x Streak</span>
+                      <span>
+                        {questLang === 'ta'
+                          ? `${streakCount}x தொடர்`
+                          : questLang === 'si'
+                          ? `${streakCount}x අඛණ්ඩ ජය`
+                          : `${streakCount}x Streak`}
+                      </span>
                     </span>
                   )}
                   <span className="inline-flex items-center gap-1 font-bold text-slate-800 bg-white px-3 py-1 rounded-lg border border-slate-200 text-xs shadow-2xs">
@@ -1333,7 +1413,9 @@ export const GameQuest: React.FC = () => {
 
               {/* MODE 2: Quizizz Power-ups tray */}
               <div className="pt-1 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="text-slate-500 font-medium">Power-ups:</span>
+                <span className="text-slate-500 font-medium">
+                  {questLang === 'ta' ? 'உதவி சக்திகள்:' : questLang === 'si' ? 'බල උපකාරක:' : 'Power-ups:'}
+                </span>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
@@ -1360,7 +1442,13 @@ export const GameQuest: React.FC = () => {
                     }`}
                   >
                     <Clock className="w-3 h-3 text-blue-600" />
-                    <span>⏱️ +15s Freeze</span>
+                    <span>
+                      {questLang === 'ta'
+                        ? '⏱️ +15வி கூடுதல் நேரம்'
+                        : questLang === 'si'
+                        ? '⏱️ +තත්.15 කාලය'
+                        : '⏱️ +15s Freeze'}
+                    </span>
                   </button>
 
                   {selectedLevel.gamingMode === 'quizizz' && (
@@ -1375,7 +1463,9 @@ export const GameQuest: React.FC = () => {
                       }`}
                     >
                       <Shield className="w-3 h-3 text-emerald-600" />
-                      <span>🛡️ Shield</span>
+                      <span>
+                        {questLang === 'ta' ? '🛡️ கவசம்' : questLang === 'si' ? '🛡️ ආරක්ෂක පලිහ' : '🛡️ Shield'}
+                      </span>
                     </button>
                   )}
 
@@ -1390,7 +1480,7 @@ export const GameQuest: React.FC = () => {
                     }`}
                   >
                     <HelpCircle className="w-3 h-3 text-purple-600" />
-                    <span>💡 Hint</span>
+                    <span>{questLang === 'ta' ? '💡 குறிப்பு' : questLang === 'si' ? '💡 ඉඟිය' : '💡 Hint'}</span>
                   </button>
                 </div>
               </div>
@@ -1400,7 +1490,9 @@ export const GameQuest: React.FC = () => {
                 <div className="p-3 bg-purple-50 rounded-xl border border-purple-200 text-xs text-purple-900 flex items-start gap-2 animate-in fade-in">
                   <Sparkles className="w-4 h-4 text-purple-600 shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-bold">குறிப்பு (Hint): </span>
+                    <span className="font-bold">
+                      {questLang === 'ta' ? 'குறிப்பு: ' : questLang === 'si' ? 'ඉඟිය: ' : 'Hint: '}
+                    </span>
                     <span>{getHintText(currentLevelQ)}</span>
                   </div>
                 </div>
@@ -1416,10 +1508,19 @@ export const GameQuest: React.FC = () => {
                   </div>
                   <div>
                     <span className="text-[10px] font-black uppercase tracking-wider text-teal-300 block">
-                      HNC Wheel Duel Category
+                      {questLang === 'ta'
+                        ? 'HNC சக்கரப் போட்டிப் பிரிவு'
+                        : questLang === 'si'
+                        ? 'HNC රෝද සටන් කාණ්ඩය'
+                        : 'HNC Wheel Duel Category'}
                     </span>
                     <span className="text-sm font-bold">
-                      {selectedCategoryWheel || 'சக்கரத்தைச் சுழற்றுங்கள் (Spin to Play Category)'}
+                      {selectedCategoryWheel ||
+                        (questLang === 'ta'
+                          ? 'விளையாட சக்கரத்தைச் சுழற்றுங்கள்'
+                          : questLang === 'si'
+                          ? 'කාණ්ඩය තේරීමට රෝදය කරකවන්න'
+                          : 'Spin Wheel to Select Category')}
                     </span>
                   </div>
                 </div>
@@ -1431,7 +1532,11 @@ export const GameQuest: React.FC = () => {
                   className="px-4 py-2 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-slate-950 font-black rounded-xl text-xs transition shadow-md flex items-center gap-1.5 cursor-pointer"
                 >
                   <RotateCw className={`w-3.5 h-3.5 ${isWheelSpinning ? 'animate-spin' : ''}`} />
-                  <span>{isWheelSpinning ? 'சுழல்கிறது...' : 'SPIN WHEEL'}</span>
+                  <span>
+                    {isWheelSpinning
+                      ? (questLang === 'ta' ? 'சுழல்கிறது...' : questLang === 'si' ? 'කරකැවෙමින්...' : 'Spinning...')
+                      : (questLang === 'ta' ? 'சக்கரத்தைச் சுழற்று' : questLang === 'si' ? 'රෝදය කරකවන්න' : 'SPIN WHEEL')}
+                  </span>
                 </button>
               </div>
             )}
@@ -1443,9 +1548,15 @@ export const GameQuest: React.FC = () => {
                   <Brain className="w-6 h-6 text-pink-400" />
                   <div>
                     <span className="text-[10px] font-black uppercase tracking-wider text-pink-300 block">
-                      HNC Brain Logic IQ Rating
+                      {questLang === 'ta'
+                        ? 'HNC மூளைத் தர்க்க IQ மதிப்பீடு'
+                        : questLang === 'si'
+                        ? 'HNC මොළයේ තර්කන IQ ශ්‍රේණිගත කිරීම'
+                        : 'HNC Brain Logic IQ Rating'}
                     </span>
-                    <span className="text-sm font-black text-white">IQ: {brainIQRating} pts</span>
+                    <span className="text-sm font-black text-white">
+                      IQ: {brainIQRating} {questLang === 'ta' ? 'புள்ளிகள்' : questLang === 'si' ? 'ලකුණු' : 'pts'}
+                    </span>
                   </div>
                 </div>
 
@@ -1458,7 +1569,11 @@ export const GameQuest: React.FC = () => {
                   className="px-3.5 py-1.5 bg-pink-600 hover:bg-pink-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-sm"
                 >
                   <Lightbulb className="w-3.5 h-3.5" />
-                  <span>{clueRevealed ? 'தடயம் தெரிந்தது' : 'தடயத்தை ஸ்கேன் செய்'}</span>
+                  <span>
+                    {clueRevealed
+                      ? (questLang === 'ta' ? 'தடயம் தெரிந்தது' : questLang === 'si' ? 'ඉඟිය පෙන්වන ලදී' : 'Clue Revealed')
+                      : (questLang === 'ta' ? 'தடயத்தை ஸ்கேன் செய்' : questLang === 'si' ? 'ඉඟිය පරීක්ෂා කරන්න' : 'Scan for Clue')}
+                  </span>
                 </button>
               </div>
             )}
@@ -1467,7 +1582,10 @@ export const GameQuest: React.FC = () => {
               <div className="mb-4 p-3 bg-pink-50 rounded-xl border border-pink-200 text-xs text-pink-900 flex items-center gap-2 animate-in fade-in">
                 <Search className="w-4 h-4 text-pink-600 shrink-0" />
                 <span>
-                  <strong>தடயம் (Riddle Clue):</strong> {getHintText(currentLevelQ)}
+                  <strong>
+                    {questLang === 'ta' ? 'தடயம்:' : questLang === 'si' ? 'ඉඟිය:' : 'Riddle Clue:'}
+                  </strong>{' '}
+                  {getHintText(currentLevelQ)}
                 </span>
               </div>
             )}
@@ -1495,7 +1613,11 @@ export const GameQuest: React.FC = () => {
                       key={idx}
                       className="p-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50 opacity-40 text-center text-xs text-slate-400 font-semibold flex items-center justify-center min-h-[64px]"
                     >
-                      🚫 50-50 நீக்கப்பட்டது
+                      {questLang === 'ta'
+                        ? '🚫 50-50 நீக்கப்பட்டது'
+                        : questLang === 'si'
+                        ? '🚫 50-50 ඉවත් කරන ලදී'
+                        : '🚫 50-50 Eliminated'}
                     </div>
                   );
                 }
@@ -1569,7 +1691,11 @@ export const GameQuest: React.FC = () => {
                       {selectedOptionIndex === currentLevelQ.correctIndex && isLevelMultiplierActive && (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[11px] font-black shadow-xs animate-bounce">
                           <Sparkles className="w-3 h-3 text-yellow-200" />
-                          1.5x Level Multiplier Active!
+                          {questLang === 'ta'
+                            ? '1.5x நிலை பெருக்கி செயலில்!'
+                            : questLang === 'si'
+                            ? '1.5x මට්ටම් ගුණකය සක්‍රීයයි!'
+                            : '1.5x Level Multiplier Active!'}
                         </span>
                       )}
                     </div>
@@ -1614,29 +1740,71 @@ export const GameQuest: React.FC = () => {
             )}
 
             <span className={`text-xs uppercase font-extrabold tracking-wider block mb-1 ${completedLevelData.isPerfect100 ? 'text-amber-600' : 'text-rose-600'}`}>
-              {completedLevelData.isPerfect100 ? '🎉 100% Perfect Mastered Score!' : '🎯 100% Accuracy Required!'}
+              {completedLevelData.isPerfect100
+                ? (questLang === 'ta'
+                    ? '🎉 100% முழுமையான தேர்ச்சி மதிப்பெண்!'
+                    : questLang === 'si'
+                    ? '🎉 100% පරිපූර්ණ ලකුණු!'
+                    : '🎉 100% Perfect Mastered Score!')
+                : (questLang === 'ta'
+                    ? '🎯 100% துல்லியம் தேவை!'
+                    : questLang === 'si'
+                    ? '🎯 100% නිරවද්‍යතාවය අවශ්‍යයි!'
+                    : '🎯 100% Accuracy Required!')}
             </span>
 
-            <h2 className="text-2xl font-black text-slate-900 mb-1">
-              {completedLevelData.isPerfect100
-                ? `${completedLevelData.level.district} வெற்றி பெறப்பட்டது!`
-                : `${completedLevelData.level.district} - மீண்டும் முயற்சிக்கவும்`}
-            </h2>
+            {(() => {
+              const compDistName =
+                questLang === 'ta'
+                  ? completedLevelData.level.district
+                  : questLang === 'si'
+                  ? (completedLevelData.level.districtSi || completedLevelData.level.districtEn)
+                  : completedLevelData.level.districtEn;
+              return (
+                <>
+                  <h2 className="text-2xl font-black text-slate-900 mb-1">
+                    {completedLevelData.isPerfect100
+                      ? (questLang === 'ta'
+                          ? `${compDistName} வெற்றி பெறப்பட்டது!`
+                          : questLang === 'si'
+                          ? `${compDistName} ජයග්‍රහණය කළා!`
+                          : `${compDistName} Conquered!`)
+                      : (questLang === 'ta'
+                          ? `${compDistName} - மீண்டும் முயற்சிக்கவும்`
+                          : questLang === 'si'
+                          ? `${compDistName} - නැවත උත්සාහ කරන්න`
+                          : `${compDistName} - Try Again`)}
+                  </h2>
 
-            <p className="text-xs text-slate-500 mb-5 leading-relaxed">
-              {completedLevelData.isPerfect100
-                ? 'அனைத்து வினாக்களுக்கும் 100% சரியாக விடையளித்து அடுத்த மாவட்டப் போர்க்களத்தைத் திறந்துவிட்டீர்கள்!'
-                : `நீங்கள் ${completedLevelData.correctCount} / ${completedLevelData.totalQuestions} வினாக்களுக்கு மட்டுமே சரியாக விடையளித்துள்ளீர்கள்.`}
-            </p>
+                  <p className="text-xs text-slate-500 mb-5 leading-relaxed">
+                    {completedLevelData.isPerfect100
+                      ? (questLang === 'ta'
+                          ? 'அனைத்து வினாக்களுக்கும் 100% சரியாக விடையளித்து அடுத்த மாவட்டப் போர்க்களத்தைத் திறந்துவிட்டீர்கள்!'
+                          : questLang === 'si'
+                          ? 'ඔබ සියලු ප්‍රශ්නවලට 100% නිවැරදිව පිළිතුරු දී ඊළඟ දිස්ත්‍රික්කය විවෘත කර ඇත!'
+                          : 'You answered 100% of all questions correctly and unlocked the next district arena!')
+                      : (questLang === 'ta'
+                          ? `நீங்கள் ${completedLevelData.correctCount} / ${completedLevelData.totalQuestions} வினாக்களுக்கு மட்டுமே சரியாக விடையளித்துள்ளீர்கள்.`
+                          : questLang === 'si'
+                          ? `ඔබ නිවැරදිව පිළිතුරු දී ඇත්තේ ප්‍රශ්න ${completedLevelData.correctCount} / ${completedLevelData.totalQuestions} කට පමණි.`
+                          : `You answered ${completedLevelData.correctCount} / ${completedLevelData.totalQuestions} questions correctly.`)}
+                  </p>
+                </>
+              );
+            })()}
 
             {/* Stats Breakdown */}
             <div className="grid grid-cols-2 gap-3 mb-5 text-left">
               <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
-                <span className="text-[11px] text-slate-400 font-semibold block mb-0.5">ஈட்டிய XP</span>
+                <span className="text-[11px] text-slate-400 font-semibold block mb-0.5">
+                  {questLang === 'ta' ? 'ஈட்டிய XP' : questLang === 'si' ? 'උපයාගත් XP' : 'Earned XP'}
+                </span>
                 <span className="text-xl font-black text-amber-600">+{completedLevelData.earnedXp} XP</span>
               </div>
               <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
-                <span className="text-[11px] text-slate-400 font-semibold block mb-0.5">துல்லியம் (Accuracy)</span>
+                <span className="text-[11px] text-slate-400 font-semibold block mb-0.5">
+                  {questLang === 'ta' ? 'துல்லியம்' : questLang === 'si' ? 'නිරවද්‍යතාවය' : 'Accuracy'}
+                </span>
                 <span className={`text-xl font-black ${completedLevelData.isPerfect100 ? 'text-emerald-600' : 'text-rose-600'}`}>
                   {completedLevelData.accuracy}%
                 </span>
@@ -1646,12 +1814,24 @@ export const GameQuest: React.FC = () => {
             {completedLevelData.isPerfect100 && completedLevelData.unlockedNext ? (
               <div className="p-3.5 mb-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-bold flex items-center justify-center gap-2">
                 <Unlock className="w-4 h-4 text-emerald-600" />
-                <span>அடுத்த மாவட்ட நிலை திறக்கப்பட்டது! (Next District Unlocked)</span>
+                <span>
+                  {questLang === 'ta'
+                    ? 'அடுத்த மாவட்ட நிலை திறக்கப்பட்டது!'
+                    : questLang === 'si'
+                    ? 'ඊළඟ දිස්ත්‍රික් මට්ටම විවෘත විය!'
+                    : 'Next District Level Unlocked!'}
+                </span>
               </div>
             ) : !completedLevelData.isPerfect100 ? (
               <div className="p-3.5 mb-5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-900 font-bold flex items-center justify-center gap-2 text-left">
                 <Lock className="w-4 h-4 text-rose-600 shrink-0" />
-                <span>அடுத்த நிலையைத் திறக்க 100% மதிப்பெண் தேவை! மீண்டும் விளையாடி வெற்றி பெறுங்கள்.</span>
+                <span>
+                  {questLang === 'ta'
+                    ? 'அடுத்த நிலையைத் திறக்க 100% மதிப்பெண் தேவை! மீண்டும் விளையாடி வெற்றி பெறுங்கள்.'
+                    : questLang === 'si'
+                    ? 'ඊළඟ මට්ටම විවෘත කිරීමට 100% ලකුණු අවශ්‍ය වේ! නැවත ක්‍රීඩා කර ජයග්‍රහණය කරන්න.'
+                    : '100% score is required to unlock the next level! Play again and conquer it.'}
+                </span>
               </div>
             ) : null}
 
@@ -1671,7 +1851,7 @@ export const GameQuest: React.FC = () => {
                   <Sparkles className="w-4 h-4 text-yellow-300" />
                   <span>
                     {questLang === 'ta'
-                      ? '🚀 அடுத்த நிலைக்குச் செல்க (Play Next District)'
+                      ? '🚀 அடுத்த நிலைக்குச் செல்க'
                       : questLang === 'si'
                       ? '🚀 මීළඟ දිස්ත්‍රික්කයට යන්න'
                       : '🚀 Play Next District Level'}
@@ -1688,7 +1868,13 @@ export const GameQuest: React.FC = () => {
                   className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-black text-sm shadow-lg shadow-amber-500/20 transition cursor-pointer flex items-center justify-center gap-2 active:scale-95"
                 >
                   <RotateCcw className="w-4 h-4 text-slate-950" />
-                  <span>🔄 மீண்டும் விளையாடி 100% பெறுக (Retry District)</span>
+                  <span>
+                    {questLang === 'ta'
+                      ? '🔄 மீண்டும் விளையாடி 100% பெறுக'
+                      : questLang === 'si'
+                      ? '🔄 නැවත ක්‍රීඩා කර 100% ලබාගන්න'
+                      : '🔄 Retry District for 100%'}
+                  </span>
                 </button>
               )}
 
@@ -1701,7 +1887,13 @@ export const GameQuest: React.FC = () => {
                 className="w-full py-3 px-6 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold text-xs transition cursor-pointer flex items-center justify-center gap-2 border border-amber-300"
               >
                 <Trophy className="w-4 h-4 text-amber-800" />
-                <span>{questLang === 'ta' ? '25 மாவட்டங்களின் தரவரிசையைப் பார்க்க' : 'View District Leaderboard & Rankings'}</span>
+                <span>
+                  {questLang === 'ta'
+                    ? '25 மாவட்டங்களின் தரவரிசையைப் பார்க்க'
+                    : questLang === 'si'
+                    ? 'දිස්ත්‍රික් 25 ශ්‍රේණිගත කිරීම් බලන්න'
+                    : 'View District Leaderboard & Rankings'}
+                </span>
               </button>
 
               <button
@@ -1709,7 +1901,11 @@ export const GameQuest: React.FC = () => {
                 onClick={() => setShowLevelSummary(false)}
                 className="w-full py-2.5 px-6 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs transition cursor-pointer"
               >
-                {questLang === 'ta' ? 'நிலைகள் வரைபடத்திற்குத் திரும்புக' : 'Back to District Map'}
+                {questLang === 'ta'
+                  ? 'நிலைகள் வரைபடத்திற்குத் திரும்புக'
+                  : questLang === 'si'
+                  ? 'දිස්ත්‍රික් සිතියමට ආපසු යන්න'
+                  : 'Back to District Map'}
               </button>
             </div>
           </div>

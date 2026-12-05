@@ -64,6 +64,7 @@ export const StudentFeedbackView: React.FC = () => {
     icon: React.ReactNode;
     color: string;
     descTa: string;
+    descSi: string;
     descEn: string;
   }[] = [
     {
@@ -74,16 +75,18 @@ export const StudentFeedbackView: React.FC = () => {
       icon: <Trophy className="w-4 h-4" />,
       color: 'from-amber-500 to-orange-500 text-amber-600 border-amber-200 bg-amber-50',
       descTa: 'நேர அளவு, வினாக்கள் அமைப்பு மற்றும் தேர்வு அனுபவம் பற்றிய கருத்து',
+      descSi: 'කාලසීමාව, විභාග නීති සහ සමස්ත තරඟ ව්‍යුහය',
       descEn: 'Timing, exam rules, and overall contest structure',
     },
     {
       id: 'island_quest',
       titleEn: 'Edu-Arena Island Quest',
-      titleTa: 'தீவுப் பயணம் / Edu-Arena',
+      titleTa: 'தீவுப் பயணம்',
       titleSi: 'Edu-Arena දූපත් තරඟය',
       icon: <Gamepad2 className="w-4 h-4" />,
       color: 'from-emerald-500 to-teal-500 text-emerald-600 border-emerald-200 bg-emerald-50',
       descTa: '25 மாவட்ட கேமிங், நிலைகள் மற்றும் புள்ளிகள் அனுபவம்',
+      descSi: 'දිස්ත්‍රික් 25 අභියෝග, ත්‍යාග සහ ක්‍රීඩා අත්දැකීම්',
       descEn: '25 district challenges, rewards, and gameplay',
     },
     {
@@ -94,6 +97,7 @@ export const StudentFeedbackView: React.FC = () => {
       icon: <HelpCircle className="w-4 h-4" />,
       color: 'from-blue-500 to-cyan-500 text-blue-600 border-blue-200 bg-blue-50',
       descTa: 'பாடத்திட்டம், வினாக்களின் கடினத்தன்மை மற்றும் சந்தேகங்கள்',
+      descSi: 'විෂය නිර්දේශ ගැළපුම, ප්‍රශ්න පැහැදිලි බව හෝ ගැටළු',
       descEn: 'Curriculum alignment, question clarity, or dispute note',
     },
     {
@@ -104,6 +108,7 @@ export const StudentFeedbackView: React.FC = () => {
       icon: <Laptop className="w-4 h-4" />,
       color: 'from-purple-500 to-indigo-500 text-purple-600 border-purple-200 bg-purple-50',
       descTa: 'வலைத்தள வேகம், மொபைல் பயன்பாடு மற்றும் நேரலை கண்காணிப்பு',
+      descSi: 'පිටු වේගය, ජංගම දුරකථන භාවිතය සහ නිරීක්ෂණ අතුරුමුහුණත',
       descEn: 'Page speed, mobile responsiveness, proctoring interface',
     },
     {
@@ -114,16 +119,17 @@ export const StudentFeedbackView: React.FC = () => {
       icon: <Lightbulb className="w-4 h-4" />,
       color: 'from-rose-500 to-pink-500 text-rose-600 border-rose-200 bg-rose-50',
       descTa: 'புதிய போட்டிகள், அம்சங்கள் மற்றும் எதிர்கால யோசனைகள்',
+      descSi: 'අනාගත තරඟ, ඉගෙනුම් විශේෂාංග හෝ ප්‍රජා අදහස්',
       descEn: 'Future contests, learning features, or community perks',
     },
   ];
 
-  const ratingLabels: { [key: number]: { en: string; ta: string; emoji: string } } = {
-    1: { en: 'Needs Improvement', ta: 'மேம்படுத்தப்பட வேண்டும்', emoji: '😕' },
-    2: { en: 'Fair / Satisfactory', ta: 'சுமாரானது', emoji: '🙂' },
-    3: { en: 'Good', ta: 'நன்று', emoji: '😊' },
-    4: { en: 'Very Good', ta: 'மிக நன்று', emoji: '😃' },
-    5: { en: 'Excellent!', ta: 'அற்புதம்! மிகச் சிறந்தது', emoji: '🌟' },
+  const ratingLabels: { [key: number]: { en: string; ta: string; si: string; emoji: string } } = {
+    1: { en: 'Needs Improvement', ta: 'மேம்படுத்தப்பட வேண்டும்', si: 'වැඩිදියුණු කළ යුතුයි', emoji: '😕' },
+    2: { en: 'Fair / Satisfactory', ta: 'சுமாரானது', si: 'සාමාන්‍යයි', emoji: '🙂' },
+    3: { en: 'Good', ta: 'நன்று', si: 'හොඳයි', emoji: '😊' },
+    4: { en: 'Very Good', ta: 'மிக நன்று', si: 'ඉතා හොඳයි', emoji: '😃' },
+    5: { en: 'Excellent!', ta: 'அற்புதம்! மிகச் சிறந்தது', si: 'විශිෂ්ටයි!', emoji: '🌟' },
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -131,7 +137,13 @@ export const StudentFeedbackView: React.FC = () => {
     setErrorMsg(null);
 
     if (!subject.trim()) {
-      setErrorMsg(language === 'ta' ? 'தயவுசெய்து தலைப்பை உள்ளிடவும்.' : 'Please enter a subject.');
+      setErrorMsg(
+        language === 'ta'
+          ? 'தயவுசெய்து தலைப்பை உள்ளிடவும்.'
+          : language === 'si'
+          ? 'කරුණාකර මාතෘකාවක් ඇතුළත් කරන්න.'
+          : 'Please enter a subject.'
+      );
       return;
     }
 
@@ -139,10 +151,19 @@ export const StudentFeedbackView: React.FC = () => {
       setErrorMsg(
         language === 'ta'
           ? 'தயவுசெய்து உங்கள் கருத்தை குறைந்தது 10 எழுத்துக்களில் விரிவாக எழுதவும்.'
+          : language === 'si'
+          ? 'කරුණාකර අවම වශයෙන් අක්ෂර 10කින් සවිස්තරාත්මක ප්‍රතිපෝෂණයක් ඇතුළත් කරන්න.'
           : 'Please enter detailed feedback (at least 10 characters).'
       );
       return;
     }
+
+    const anonPrefix =
+      language === 'ta'
+        ? '[அநாமதேய கருத்து]'
+        : language === 'si'
+        ? '[නිර්නාමික ඉදිරිපත් කිරීම]'
+        : '[Anonymous Submission]';
 
     setSubmitting(true);
     try {
@@ -150,7 +171,7 @@ export const StudentFeedbackView: React.FC = () => {
         category,
         rating,
         subject: subject.trim(),
-        message: isAnonymous ? `[அநாமதேய கருத்து / Anonymous Submission]\n${message.trim()}` : message.trim(),
+        message: isAnonymous ? `${anonPrefix}\n${message.trim()}` : message.trim(),
       });
 
       setSubmitSuccess(true);
@@ -165,7 +186,14 @@ export const StudentFeedbackView: React.FC = () => {
       }, 1800);
     } catch (err: any) {
       console.error('Error submitting student feedback:', err);
-      setErrorMsg(err.message || 'Failed to submit feedback. Please try again.');
+      setErrorMsg(
+        err.message ||
+          (language === 'ta'
+            ? 'கருத்துச் சமர்ப்பிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.'
+            : language === 'si'
+            ? 'ප්‍රතිපෝෂණය යොමු කිරීමට අපොහොසත් විය. නැවත උත්සාහ කරන්න.'
+            : 'Failed to submit feedback. Please try again.')
+      );
     } finally {
       setSubmitting(false);
     }
@@ -197,14 +225,14 @@ export const StudentFeedbackView: React.FC = () => {
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
               {language === 'ta'
-                ? 'மாணவர் கருத்துப் படிவம் (Feedback Form)'
+                ? 'மாணவர் கருத்துப் படிவம்'
                 : language === 'si'
                 ? 'ශිෂ්‍ය ප්‍රතිපෝෂණ පෝරමය'
                 : 'Student Feedback & Query Portal'}
             </h1>
             <p className="text-blue-100 text-sm max-w-2xl leading-relaxed">
               {language === 'ta'
-                ? 'போட்டிகள், வினாக்களின் தரம், Edu-Arena தீவுப் பயணம் மற்றும் உங்கள் ஆலோசனைகளை நேரடியாகப் பகிர்ந்துகொள்ளுங்கள். நிர்வாகக் குழு உங்கள் கருத்துக்களைக் கவனித்து மேம்படுத்தும்.'
+                ? 'போட்டிகள், வினாக்களின் தரம், தீவுப் பயணம் மற்றும் உங்கள் ஆலோசனைகளை நேரடியாகப் பகிர்ந்துகொள்ளுங்கள். நிர்வாகக் குழு உங்கள் கருத்துக்களைக் கவனித்து மேம்படுத்தும்.'
                 : language === 'si'
                 ? 'තරඟ, ප්‍රශ්නවල ගුණාත්මකභාවය සහ නව යෝජනා පිළිබඳ ඔබේ ප්‍රතිපෝෂණය ලබා දෙන්න.'
                 : 'Share your thoughts, report competition queries, evaluate question quality, and propose new features. Our academic jury directly reviews every submission.'}
@@ -218,7 +246,7 @@ export const StudentFeedbackView: React.FC = () => {
             </div>
             <div>
               <div className="text-xs text-blue-200">
-                {language === 'ta' ? 'சமர்ப்பித்த கருத்துகள்' : 'My Submissions'}
+                {language === 'ta' ? 'சமர்ப்பித்த கருத்துகள்' : language === 'si' ? 'මගේ ඉදිරිපත් කිරීම්' : 'My Submissions'}
               </div>
               <div className="text-2xl font-black text-white">{myFeedbacks.length}</div>
             </div>
@@ -237,7 +265,7 @@ export const StudentFeedbackView: React.FC = () => {
             }`}
           >
             <Send className="w-4 h-4" />
-            <span>{language === 'ta' ? 'கருத்து சமர்ப்பிக்க' : 'Submit Feedback'}</span>
+            <span>{language === 'ta' ? 'கருத்து சமர்ப்பிக்க' : language === 'si' ? 'ප්‍රතිපෝෂණය යොමු කරන්න' : 'Submit Feedback'}</span>
           </button>
           <button
             type="button"
@@ -250,7 +278,7 @@ export const StudentFeedbackView: React.FC = () => {
           >
             <MessageSquare className="w-4 h-4" />
             <span>
-              {language === 'ta' ? 'எனது முந்தைய கருத்துகள்' : 'My Submissions & Replies'}
+              {language === 'ta' ? 'எனது முந்தைய கருத்துகள்' : language === 'si' ? 'මගේ ඉදිරිපත් කිරීම් සහ පිළිතුරු' : 'My Submissions & Replies'}
             </span>
             {myFeedbacks.length > 0 && (
               <span className="px-2 py-0.5 rounded-full text-[10px] bg-amber-400 text-slate-900 font-extrabold">
@@ -271,11 +299,15 @@ export const StudentFeedbackView: React.FC = () => {
                 <h4 className="font-bold text-sm">
                   {language === 'ta'
                     ? 'நன்றி! உங்கள் கருத்து வெற்றிகரமாகச் சமர்ப்பிக்கப்பட்டது!'
+                    : language === 'si'
+                    ? 'ස්තූතියි! ඔබගේ ප්‍රතිපෝෂණය සාර්ථකව යොමු කරන ලදී!'
                     : 'Thank you! Your feedback has been submitted successfully.'}
                 </h4>
                 <p className="text-xs text-emerald-700 mt-0.5">
                   {language === 'ta'
                     ? 'எங்கள் நடுவர் குழு உங்கள் கருத்தை ஆய்வு செய்து விரைவில் பதிலளிக்கும்.'
+                    : language === 'si'
+                    ? 'අපගේ අධ්‍යයන මණ්ඩලය ඔබගේ ප්‍රතිපෝෂණය සමාලෝචනය කර ඉක්මනින් ප්‍රතිචාර දක්වනු ඇත.'
                     : 'Our academic panel will review your feedback and update you soon.'}
                 </p>
               </div>
@@ -295,7 +327,7 @@ export const StudentFeedbackView: React.FC = () => {
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
                 1.{' '}
                 {language === 'ta'
-                  ? 'கருத்துப் பிரிவு (Category):'
+                  ? 'கருத்துப் பிரிவு:'
                   : language === 'si'
                   ? 'ප්‍රවර්ගය තෝරන්න:'
                   : 'Select Category:'}
@@ -337,7 +369,7 @@ export const StudentFeedbackView: React.FC = () => {
                             : cat.titleEn}
                         </div>
                         <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">
-                          {language === 'ta' ? cat.descTa : cat.descEn}
+                          {language === 'ta' ? cat.descTa : language === 'si' ? cat.descSi : cat.descEn}
                         </p>
                       </div>
                     </button>
@@ -351,7 +383,9 @@ export const StudentFeedbackView: React.FC = () => {
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
                 2.{' '}
                 {language === 'ta'
-                  ? 'ஒட்டுமொத்த மதிப்பீடு (Rating):'
+                  ? 'ஒட்டுமொத்த மதிப்பீடு:'
+                  : language === 'si'
+                  ? 'සමස්ත අත්දැකීම් ශ්‍රේණිගත කිරීම:'
                   : 'Overall Experience Rating:'}
               </label>
               <div className="flex flex-wrap items-center gap-3">
@@ -388,6 +422,8 @@ export const StudentFeedbackView: React.FC = () => {
                   <span className="text-xs font-bold text-slate-700">
                     {language === 'ta'
                       ? ratingLabels[hoverRating || rating]?.ta
+                      : language === 'si'
+                      ? ratingLabels[hoverRating || rating]?.si
                       : ratingLabels[hoverRating || rating]?.en}
                   </span>
                 </div>
@@ -399,7 +435,9 @@ export const StudentFeedbackView: React.FC = () => {
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                 3.{' '}
                 {language === 'ta'
-                  ? 'கருத்தின் தலைப்பு (Subject):'
+                  ? 'கருத்தின் தலைப்பு:'
+                  : language === 'si'
+                  ? 'මාතෘකාව / විෂයය:'
                   : 'Subject / Topic:'}
               </label>
               <input
@@ -409,6 +447,8 @@ export const StudentFeedbackView: React.FC = () => {
                 placeholder={
                   language === 'ta'
                     ? 'எ.கா: கணித ஒலிம்பியாட் வினாக்கள் விளக்கம் / நேர அளவு பரிந்துரை'
+                    : language === 'si'
+                    ? 'උදා: ගණිත ඔලිම්පියාඩ් ප්‍රශ්න පැහැදිලි කිරීම හෝ යෙදුම් ප්‍රතිපෝෂණ'
                     : 'e.g., Mathematics Olympiad Question 4 clarification or app feedback'
                 }
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all placeholder:text-slate-400"
@@ -422,10 +462,14 @@ export const StudentFeedbackView: React.FC = () => {
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
                   4.{' '}
                   {language === 'ta'
-                    ? 'விரிவான கருத்து அல்லது ஆலோசனை (Detailed Message):'
+                    ? 'விரிவான கருத்து அல்லது ஆலோசனை:'
+                    : language === 'si'
+                    ? 'සවිස්තරාත්මක ප්‍රතිපෝෂණය / යෝජනාව:'
                     : 'Detailed Feedback / Query / Suggestion:'}
                 </label>
-                <span className="text-[11px] text-slate-400">{message.length} chars</span>
+                <span className="text-[11px] text-slate-400">
+                  {message.length} {language === 'ta' ? 'எழுத்துகள்' : language === 'si' ? 'අක්ෂර' : 'chars'}
+                </span>
               </div>
               <textarea
                 value={message}
@@ -434,6 +478,8 @@ export const StudentFeedbackView: React.FC = () => {
                 placeholder={
                   language === 'ta'
                     ? 'உங்கள் கருத்து, அனுபவம், சந்தேகம் அல்லது யோசனையை இங்கே விரிவாக எழுதவும்...'
+                    : language === 'si'
+                    ? 'ඔබේ ප්‍රතිපෝෂණය, අදහස් හෝ යෝජනා විස්තරාත්මකව මෙහි සඳහන් කරන්න...'
                     : 'Describe your feedback, thoughts, or suggestions in detail...'
                 }
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all placeholder:text-slate-400"
@@ -449,7 +495,15 @@ export const StudentFeedbackView: React.FC = () => {
                 </div>
                 <div className="text-xs">
                   <div className="font-bold text-slate-800 flex items-center gap-2">
-                    <span>{isAnonymous ? 'அநாமதேயம் (Anonymous)' : studentName}</span>
+                    <span>
+                      {isAnonymous
+                        ? language === 'ta'
+                          ? 'அநாமதேய மாணவர்'
+                          : language === 'si'
+                          ? 'නිර්නාමික ශිෂ්‍යයා'
+                          : 'Anonymous'
+                        : studentName}
+                    </span>
                     <span className="text-[10px] px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded font-bold">
                       {studentGrade}
                     </span>
@@ -474,7 +528,9 @@ export const StudentFeedbackView: React.FC = () => {
                 />
                 <span>
                   {language === 'ta'
-                    ? 'பெயரை மறைத்து அனுப்பவும் (Submit Anonymously)'
+                    ? 'பெயரை மறைத்து அனுப்பவும்'
+                    : language === 'si'
+                    ? 'නිර්නාමිකව යොමු කරන්න'
                     : 'Submit Anonymously'}
                 </span>
               </label>
@@ -490,7 +546,11 @@ export const StudentFeedbackView: React.FC = () => {
                     variant="pill"
                     size="sm"
                     customSavingLabel={
-                      language === 'ta' ? 'கருத்து சேமிக்கப்படுகிறது...' : 'Submitting feedback...'
+                      language === 'ta'
+                        ? 'கருத்து சேமிக்கப்படுகிறது...'
+                        : language === 'si'
+                        ? 'ප්‍රතිපෝෂණය යොමු කෙරේ...'
+                        : 'Submitting feedback...'
                     }
                   />
                 )}
@@ -501,7 +561,11 @@ export const StudentFeedbackView: React.FC = () => {
                     variant="pill"
                     size="sm"
                     customLabel={
-                      language === 'ta' ? 'கருத்து வெற்றிகரமாக சேமிக்கப்பட்டது!' : 'Feedback submitted successfully!'
+                      language === 'ta'
+                        ? 'கருத்து வெற்றிகரமாக சேமிக்கப்பட்டது!'
+                        : language === 'si'
+                        ? 'ප්‍රතිපෝෂණය සාර්ථකව යොමු කෙරිණි!'
+                        : 'Feedback submitted successfully!'
                     }
                   />
                 )}
@@ -517,7 +581,7 @@ export const StudentFeedbackView: React.FC = () => {
                   }}
                   className="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-xs sm:text-sm hover:bg-slate-50 transition-all"
                 >
-                  {language === 'ta' ? 'அழிக்க (Reset)' : 'Reset'}
+                  {language === 'ta' ? 'அழிக்கவும்' : language === 'si' ? 'යළි සකසන්න' : 'Reset'}
                 </button>
                 <button
                   type="submit"
@@ -527,14 +591,16 @@ export const StudentFeedbackView: React.FC = () => {
                   {submitting ? (
                     <>
                       <RefreshCw className="w-4 h-4 animate-spin" />
-                      <span>{language === 'ta' ? 'சமர்ப்பிக்கப்படுகிறது...' : 'Submitting...'}</span>
+                      <span>{language === 'ta' ? 'சமர்ப்பிக்கப்படுகிறது...' : language === 'si' ? 'යොමු වෙමින්...' : 'Submitting...'}</span>
                     </>
                   ) : (
                     <>
                       <Send className="w-4 h-4" />
                       <span>
                         {language === 'ta'
-                          ? 'கருத்தை சமர்ப்பிக்கவும் (Submit)'
+                          ? 'கருத்தை சமர்ப்பிக்கவும்'
+                          : language === 'si'
+                          ? 'ප්‍රතිපෝෂණය යොමු කරන්න'
                           : 'Submit Feedback'}
                       </span>
                     </>
@@ -553,12 +619,14 @@ export const StudentFeedbackView: React.FC = () => {
               <span>
                 {language === 'ta'
                   ? 'நான் சமர்ப்பித்த கருத்துக்கள் & பதில்கள்'
+                  : language === 'si'
+                  ? 'මම යොමු කළ ප්‍රතිපෝෂණ සහ නිල පිළිතුරු'
                   : 'My Submitted Feedback & Official Replies'}
               </span>
             </h3>
             <span className="text-xs text-slate-500 font-medium">
               {myFeedbacks.length}{' '}
-              {language === 'ta' ? 'பதிவுகள்' : 'records'}
+              {language === 'ta' ? 'பதிவுகள்' : language === 'si' ? 'වාර්තා' : 'records'}
             </span>
           </div>
 
@@ -570,11 +638,15 @@ export const StudentFeedbackView: React.FC = () => {
               <h4 className="font-bold text-slate-800 text-base">
                 {language === 'ta'
                   ? 'கருத்துகள் எதுவும் சமர்ப்பிக்கப்படவில்லை'
+                  : language === 'si'
+                  ? 'තවමත් ප්‍රතිපෝෂණ කිසිවක් යොමු කර නැත'
                   : 'No Feedback Submitted Yet'}
               </h4>
               <p className="text-slate-500 text-xs max-w-md mx-auto">
                 {language === 'ta'
                   ? 'போட்டிகள் அல்லது தளம் பற்றிய உங்கள் கருத்துக்களை சமர்ப்பிக்க மேலே உள்ள "கருத்து சமர்ப்பிக்க" பொத்தானைப் பயன்படுத்தவும்.'
+                  : language === 'si'
+                  ? 'තරඟ සමාලෝචන, ප්‍රශ්න හෝ අදහස් බෙදා ගැනීමට ඉහත "ප්‍රතිපෝෂණය යොමු කරන්න" ක්ලික් කරන්න.'
                   : 'Click "Submit Feedback" above to share your competition reviews, questions, or ideas.'}
               </p>
               <button
@@ -583,7 +655,7 @@ export const StudentFeedbackView: React.FC = () => {
                 className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-bold hover:bg-blue-700 shadow-sm"
               >
                 <Send className="w-3.5 h-3.5" />
-                <span>{language === 'ta' ? 'கருத்து எழுத' : 'Write Feedback'}</span>
+                <span>{language === 'ta' ? 'கருத்து எழுத' : language === 'si' ? 'ප්‍රතිපෝෂණයක් ලියන්න' : 'Write Feedback'}</span>
               </button>
             </div>
           ) : (
@@ -593,20 +665,24 @@ export const StudentFeedbackView: React.FC = () => {
                   fb.status === 'resolved'
                     ? {
                         bg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                        labelTa: 'பதிலளிக்கப்பட்டது (Resolved)',
+                        labelTa: 'பதிலளிக்கப்பட்டது',
+                        labelSi: 'පරිපාලක පිළිතුරු දුන්නා',
                         labelEn: 'Admin Replied',
                       }
                     : fb.status === 'reviewed'
                     ? {
                         bg: 'bg-blue-50 text-blue-700 border-blue-200',
-                        labelTa: 'பார்வையிடப்பட்டது (Reviewed)',
+                        labelTa: 'பார்வையிடப்பட்டது',
+                        labelSi: 'විනිශ්චය මණ්ඩලය සමාලෝචනය කළා',
                         labelEn: 'Reviewed by Jury',
                       }
                     : {
                         bg: 'bg-amber-50 text-amber-700 border-amber-200',
-                        labelTa: 'ஆய்வில் உள்ளது (Pending)',
+                        labelTa: 'ஆய்வில் உள்ளது',
+                        labelSi: 'සමාලෝචනය වෙමින්',
                         labelEn: 'Under Review',
                       };
+                const catMeta = categories.find((c) => c.id === fb.category);
 
                 return (
                   <div
@@ -617,12 +693,18 @@ export const StudentFeedbackView: React.FC = () => {
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-100 text-slate-700">
-                            {fb.category}
+                            {catMeta
+                              ? language === 'ta'
+                                ? catMeta.titleTa
+                                : language === 'si'
+                                ? catMeta.titleSi
+                                : catMeta.titleEn
+                              : fb.category}
                           </span>
                           <span
                             className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${statusBadge.bg}`}
                           >
-                            {language === 'ta' ? statusBadge.labelTa : statusBadge.labelEn}
+                            {language === 'ta' ? statusBadge.labelTa : language === 'si' ? statusBadge.labelSi : statusBadge.labelEn}
                           </span>
                         </div>
                         <h4 className="font-extrabold text-slate-900 text-base mt-1.5">
@@ -657,13 +739,15 @@ export const StudentFeedbackView: React.FC = () => {
                             <CornerDownRight className="w-4 h-4 text-blue-600" />
                             <span>
                               {language === 'ta'
-                                ? 'நடுவர் / நிர்வாகியின் பதில் (Official Reply):'
+                                ? 'நடுவர் / நிர்வாகியின் பதில்:'
+                                : language === 'si'
+                                ? 'අධ්‍යයන අධ්‍යක්ෂ / විනිශ්චය මණ්ඩල ප්‍රතිචාරය:'
                                 : 'Academic Director / Jury Response:'}
                             </span>
                           </div>
                           {fb.adminRepliedBy && (
                             <span className="text-[10px] font-semibold text-blue-700 bg-white px-2 py-0.5 rounded-md border border-blue-100">
-                              By: {fb.adminRepliedBy}
+                              {language === 'ta' ? 'பதிலளித்தவர்:' : language === 'si' ? 'පිළිතුරු දුන්නේ:' : 'By:'} {fb.adminRepliedBy}
                             </span>
                           )}
                         </div>

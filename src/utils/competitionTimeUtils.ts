@@ -154,7 +154,7 @@ export function formatDateTimeReadable(date: Date | null, language: string = 'ta
 /**
  * Calculates live real-time schedule status for any competition
  */
-export function getCompetitionScheduleStatus(comp: Competition): CompetitionScheduleStatus {
+export function getCompetitionScheduleStatus(comp: Competition, language?: string): CompetitionScheduleStatus {
   if (isOpenSchedule(comp)) {
     return {
       phase: 'live',

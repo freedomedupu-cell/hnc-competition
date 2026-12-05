@@ -209,6 +209,10 @@ const SingleToastCard: React.FC<ToastItemProps> = ({
                       : language === 'si'
                       ? 'නොබැඳි ගබඩාව'
                       : 'Offline Cache'
+                    : language === 'ta'
+                    ? 'அறிவிப்பு'
+                    : language === 'si'
+                    ? 'දැන්වීම'
                     : 'Notice'}
                 </span>
                 <span className="text-[10px] text-slate-400 flex items-center gap-1">
@@ -232,7 +236,7 @@ const SingleToastCard: React.FC<ToastItemProps> = ({
           <button
             onClick={() => onDismiss(toast.id)}
             className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer shrink-0"
-            title={language === 'ta' ? 'மூடு' : 'Dismiss'}
+            title={language === 'ta' ? 'மூடு' : language === 'si' ? 'වසන්න' : 'Dismiss'}
             aria-label="Dismiss toast"
           >
             <X className="w-4 h-4" />
@@ -285,14 +289,14 @@ const SingleToastCard: React.FC<ToastItemProps> = ({
           <div className="pl-11 flex items-center gap-1.5 flex-wrap text-[11px] font-semibold">
             {toast.meta.score !== undefined && (
               <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">
-                {language === 'ta' ? 'புள்ளிகள்: ' : 'Score: '}
+                {language === 'ta' ? 'புள்ளிகள்: ' : language === 'si' ? 'ලකුණු: ' : 'Score: '}
                 {toast.meta.score}/{toast.meta.totalMarks || 100}
                 {toast.meta.percentage !== undefined ? ` (${toast.meta.percentage}%)` : ''}
               </span>
             )}
             {toast.meta.rank !== undefined && (
               <span className="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">
-                {language === 'ta' ? 'தரம்: #' : 'Rank: #'}
+                {language === 'ta' ? 'தரம்: #' : language === 'si' ? 'ස්ථානය: #' : 'Rank: #'}
                 {toast.meta.rank}
               </span>
             )}
@@ -351,6 +355,8 @@ const SingleToastCard: React.FC<ToastItemProps> = ({
             {isPaused
               ? language === 'ta'
                 ? 'நிறுத்தப்பட்டது'
+                : language === 'si'
+                ? 'නවතා ඇත'
                 : 'Paused'
               : ''}
           </span>
@@ -429,9 +435,13 @@ export const StudentGlobalToastContainer: React.FC = () => {
               toastSoundEnabled
                 ? language === 'ta'
                   ? 'ஒலியை முடக்கு'
+                  : language === 'si'
+                  ? 'හඬ නිහඬ කරන්න'
                   : 'Mute Chime'
                 : language === 'ta'
                 ? 'ஒலியை இயக்கு'
+                : language === 'si'
+                ? 'හඬ සක්‍රීය කරන්න'
                 : 'Enable Chime'
             }
           >

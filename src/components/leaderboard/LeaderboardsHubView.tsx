@@ -166,12 +166,19 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
         (currentStudent && currentStudent.id === std.id)
       );
 
+      const distName =
+        language === 'ta'
+          ? dist.nameTa
+          : language === 'si'
+          ? dist.nameSi || dist.nameEn
+          : dist.nameEn;
+
       participantsMap.set(std.id, {
         id: std.id,
         rank: 0,
         name: std.name || (std as any).fullName || 'Student',
         school: std.institution || (std as any).school || 'Higher Novas College (HNC)',
-        district: `${dist.nameTa} (${dist.nameEn})`,
+        district: distName,
         districtKey: dist.id,
         grade,
         gradeCategory: getGradeCategory(grade),
@@ -206,6 +213,12 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
       const uid = currentAuthUser.uid || currentStudent?.id || '';
       if (uid && !participantsMap.has(uid)) {
         const dist = getDistrictInfo(currentAuthUser.district || currentStudent?.district);
+        const distName =
+          language === 'ta'
+            ? dist.nameTa
+            : language === 'si'
+            ? dist.nameSi || dist.nameEn
+            : dist.nameEn;
         const grade = currentAuthUser.grade || currentStudent?.gradeLevel || 'Grade 10';
         const refPts = currentAuthUser.referralPoints || currentStudent?.referralPoints || 0;
         let tier: 'Diamond' | 'Gold' | 'Silver' | 'Bronze' = 'Bronze';
@@ -216,9 +229,9 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
         participantsMap.set(uid, {
           id: uid,
           rank: 0,
-          name: `${currentAuthUser.fullName || currentStudent?.name || 'Student'} (நீங்கள்)`,
+          name: currentAuthUser.fullName || currentStudent?.name || 'Student',
           school: currentAuthUser.school || currentStudent?.institution || 'Higher Novas College (HNC)',
-          district: `${dist.nameTa} (${dist.nameEn})`,
+          district: distName,
           districtKey: dist.id,
           grade,
           gradeCategory: getGradeCategory(grade),
@@ -269,13 +282,19 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
 
       if (!participant) {
         const dist = getDistrictInfo((res as any).district);
+        const distName =
+          language === 'ta'
+            ? dist.nameTa
+            : language === 'si'
+            ? dist.nameSi || dist.nameEn
+            : dist.nameEn;
         const grade = (res as any).grade || 'Grade 10';
         participant = {
           id: res.studentId || `res-${res.id}`,
           rank: 0,
           name: res.studentName || 'Student',
           school: res.studentInstitution || (res as any).school || 'Higher Novas College (HNC)',
-          district: `${dist.nameTa} (${dist.nameEn})`,
+          district: distName,
           districtKey: dist.id,
           grade,
           gradeCategory: getGradeCategory(grade),
@@ -466,6 +485,7 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
     selectedDistrictFilter,
     examTypeFilter,
     arenaModeFilter,
+    language,
   ]);
 
   // Current user's live position in processed leaderboard (only for real student participants)
@@ -514,6 +534,10 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
                 <>
                   மாணவர் தரவரிசை & <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400">அரங்க சாம்பியன்ஸ்</span>
                 </>
+              ) : language === 'si' ? (
+                <>
+                  ශූරයින් සහ <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400">ජාතික ප්‍රමුඛතා පුවරු</span>
+                </>
               ) : (
                 <>
                   Champions & <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400">National Leaderboards</span>
@@ -524,6 +548,8 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
               {language === 'ta'
                 ? 'பரீட்சைகள், வினாடி வினாக்கள், தூதுவர் பரிந்துரைகள், 25 மாவட்ட தீவுப் பயணம் மற்றும் Edu-Arena கேமிங் ஸ்டுடியோ ஆகியவற்றின் நேரடி மதிப்பீடுகள்.'
+                : language === 'si'
+                ? 'විභාග, ප්‍රශ්න විචාරාත්මක තරඟ, යොමු කිරීම්, දිස්ත්‍රික්ක 25 දූපත් තරඟය සහ ක්‍රීඩා මැදිරිය හරහා සජීවී ශ්‍රේණිගත කිරීම්.'
                 : 'Real-time performance rankings across Academic Exams, Speed Quizzes, Ambassador Referrals, 25 Districts Island Quest, and Edu-Arena Gaming Studio.'}
             </p>
           </div>
@@ -539,7 +565,7 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
                   {processedLeaderboard.length}
                 </span>
                 <span className="block text-[11px] text-slate-300 font-medium">
-                  {language === 'ta' ? 'பங்கேற்ற மாணவர்கள்' : 'Ranked Scholars'}
+                  {language === 'ta' ? 'பங்கேற்ற மாணவர்கள்' : language === 'si' ? 'ශ්‍රේණිගත සිසුන්' : 'Ranked Scholars'}
                 </span>
               </div>
             </div>
@@ -553,7 +579,7 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
                   {processedLeaderboard.length > 0 ? new Set(processedLeaderboard.map((p) => p.districtKey)).size : 0} / 25
                 </span>
                 <span className="block text-[11px] text-slate-300 font-medium">
-                  {language === 'ta' ? 'மாவட்டங்கள்' : 'Districts'}
+                  {language === 'ta' ? 'மாவட்டங்கள்' : language === 'si' ? 'දිස්ත්‍රික්ක' : 'Districts'}
                 </span>
               </div>
             </div>
@@ -575,10 +601,10 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
             <BookOpen className={`w-4 h-4 ${activeTab === 'exams_quizzes' ? 'text-white' : 'text-blue-400'}`} />
             <div className="min-w-0">
               <span className="block truncate font-extrabold text-[12px]">
-                {language === 'ta' ? 'தேர்வு & வினாடி-வினா' : 'Exams, Quizzes & Contests'}
+                {language === 'ta' ? 'தேர்வு & வினாடி-வினா' : language === 'si' ? 'විභාග සහ තරඟ' : 'Exams, Quizzes & Contests'}
               </span>
               <span className="hidden sm:block text-[10px] opacity-80 truncate">
-                {language === 'ta' ? 'அனைத்து போட்டிகள்' : 'Academic Rankings'}
+                {language === 'ta' ? 'அனைத்து போட்டிகள்' : language === 'si' ? 'අධ්‍යයන ශ්‍රේණිගත කිරීම්' : 'Academic Rankings'}
               </span>
             </div>
           </button>
@@ -596,10 +622,10 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
             <Gift className={`w-4 h-4 ${activeTab === 'referrals' ? 'text-white' : 'text-amber-400'}`} />
             <div className="min-w-0">
               <span className="block truncate font-extrabold text-[12px]">
-                {language === 'ta' ? 'பரிந்துரை புள்ளிகள்' : 'Referral Points Hub'}
+                {language === 'ta' ? 'பரிந்துரை புள்ளிகள்' : language === 'si' ? 'යොමු ලකුණු මධ්‍යස්ථානය' : 'Referral Points Hub'}
               </span>
               <span className="hidden sm:block text-[10px] opacity-80 truncate">
-                {language === 'ta' ? 'மாணவர் தூதுவர்கள்' : 'Ambassador Leaderboard'}
+                {language === 'ta' ? 'மாணவர் தூதுவர்கள்' : language === 'si' ? 'තානාපති පුවරුව' : 'Ambassador Leaderboard'}
               </span>
             </div>
           </button>
@@ -617,10 +643,10 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
             <Compass className={`w-4 h-4 ${activeTab === 'island_quest' ? 'text-white' : 'text-emerald-400'}`} />
             <div className="min-w-0">
               <span className="block truncate font-extrabold text-[12px]">
-                {language === 'ta' ? 'தீவு ஆய்வு (25 மாவட்டங்கள்)' : 'Island Quest Leaderboard'}
+                {language === 'ta' ? 'தீவு ஆய்வு (25 மாவட்டங்கள்)' : language === 'si' ? 'දූපත් තරඟ පුවරුව' : 'Island Quest Leaderboard'}
               </span>
               <span className="hidden sm:block text-[10px] opacity-80 truncate">
-                {language === 'ta' ? 'மாவட்ட மகுடங்கள்' : '25 Districts Dominance'}
+                {language === 'ta' ? 'மாவட்ட மகுடங்கள்' : language === 'si' ? 'දිස්ත්‍රික්ක 25 ජයග්‍රහණ' : '25 Districts Dominance'}
               </span>
             </div>
           </button>
@@ -638,10 +664,10 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
             <Gamepad2 className={`w-4 h-4 ${activeTab === 'edu_arena_studio' ? 'text-white' : 'text-purple-400'}`} />
             <div className="min-w-0">
               <span className="block truncate font-extrabold text-[12px]">
-                {language === 'ta' ? 'Edu-Arena கேமிங் ஸ்டுடியோ' : 'Edu-Arena Gaming Studio'}
+                {language === 'ta' ? 'Edu-Arena கேமிங் ஸ்டுடியோ' : language === 'si' ? 'Edu-Arena ක්‍රීඩා මැදිරිය' : 'Edu-Arena Gaming Studio'}
               </span>
               <span className="hidden sm:block text-[10px] opacity-80 truncate">
-                {language === 'ta' ? 'மின்னல் வேகப் போர்' : 'Kahoot & Quizizz Arena'}
+                {language === 'ta' ? 'மின்னல் வேகப் போர்' : language === 'si' ? 'වේගවත් තරඟ මාදිලිය' : 'Kahoot & Quizizz Arena'}
               </span>
             </div>
           </button>
@@ -658,7 +684,7 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
                   #{currentUserStanding.rank}
                 </div>
                 <span className="absolute -bottom-1 -right-1 bg-amber-400 text-slate-900 text-[10px] font-black px-1.5 py-0.2 rounded-full border border-white shadow-xs">
-                  YOU
+                  {language === 'ta' ? 'நீங்கள்' : language === 'si' ? 'ඔබ' : 'YOU'}
                 </span>
               </div>
 
@@ -683,15 +709,15 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
                 <>
                   <div className="text-center md:text-right">
                     <span className="text-[11px] font-semibold text-slate-500 block">
-                      {language === 'ta' ? 'மொத்த மதிப்பெண்கள்' : 'Total Score'}
+                      {language === 'ta' ? 'மொத்த மதிப்பெண்கள்' : language === 'si' ? 'මුළු ලකුණු' : 'Total Score'}
                     </span>
                     <span className="text-base sm:text-lg font-black text-blue-700">
-                      {currentUserStanding.totalScore.toLocaleString()} pts
+                      {currentUserStanding.totalScore.toLocaleString()} {language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'pts'}
                     </span>
                   </div>
                   <div className="text-center md:text-right">
                     <span className="text-[11px] font-semibold text-slate-500 block">
-                      {language === 'ta' ? 'துல்லியம்' : 'Accuracy'}
+                      {language === 'ta' ? 'துல்லியம்' : language === 'si' ? 'නිරවද්‍යතාවය' : 'Accuracy'}
                     </span>
                     <span className="text-base sm:text-lg font-black text-emerald-600">
                       {currentUserStanding.accuracyRate}%
@@ -701,7 +727,7 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
                     onClick={() => setStudentNav('Competitions')}
                     className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-blue-600/20 transition-all shrink-0"
                   >
-                    <span>{language === 'ta' ? 'போட்டிக்கு செல்' : 'Take Exam'}</span>
+                    <span>{language === 'ta' ? 'போட்டிக்கு செல்' : language === 'si' ? 'විභාගයට යන්න' : 'Take Exam'}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </>
@@ -711,18 +737,18 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
                 <>
                   <div className="text-center md:text-right">
                     <span className="text-[11px] font-semibold text-slate-500 block">
-                      {language === 'ta' ? 'பரிந்துரை புள்ளிகள்' : 'Referral Points'}
+                      {language === 'ta' ? 'பரிந்துரை புள்ளிகள்' : language === 'si' ? 'යොමු ලකුණු' : 'Referral Points'}
                     </span>
                     <span className="text-base sm:text-lg font-black text-amber-600">
-                      {currentUserStanding.referralPoints} pts
+                      {currentUserStanding.referralPoints} {language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'pts'}
                     </span>
                   </div>
                   <div className="text-center md:text-right">
                     <span className="text-[11px] font-semibold text-slate-500 block">
-                      {language === 'ta' ? 'அழைத்த நண்பர்கள்' : 'Invited Friends'}
+                      {language === 'ta' ? 'அழைத்த நண்பர்கள்' : language === 'si' ? 'ආරාධිත මිතුරන්' : 'Invited Friends'}
                     </span>
                     <span className="text-base sm:text-lg font-black text-indigo-700">
-                      {currentUserStanding.referralsCount} Students
+                      {currentUserStanding.referralsCount} {language === 'ta' ? 'மாணவர்கள்' : language === 'si' ? 'සිසුන්' : 'Students'}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -731,14 +757,18 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
                       className="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-amber-500/20 transition-all shrink-0"
                     >
                       {copiedCodeToast ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>{copiedCodeToast ? 'Copied!' : 'Copy Code'}</span>
+                      <span>
+                        {copiedCodeToast
+                          ? (language === 'ta' ? 'நகலெடுக்கப்பட்டது!' : language === 'si' ? 'පිටපත් විය!' : 'Copied!')
+                          : (language === 'ta' ? 'குறியீட்டை நகலெடு' : language === 'si' ? 'කේතය පිටපත් කරන්න' : 'Copy Code')}
+                      </span>
                     </button>
                     <button
                       onClick={() => setShareModalOpen(true)}
                       className="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-indigo-600/20 transition-all shrink-0"
                     >
                       <Share2 className="w-3.5 h-3.5" />
-                      <span>{language === 'ta' ? 'பகிர்க' : 'Share'}</span>
+                      <span>{language === 'ta' ? 'பகிர்க' : language === 'si' ? 'බෙදාගන්න' : 'Share'}</span>
                     </button>
                   </div>
                 </>
@@ -748,7 +778,7 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
                 <>
                   <div className="text-center md:text-right">
                     <span className="text-[11px] font-semibold text-slate-500 block">
-                      {language === 'ta' ? 'வென்ற மாவட்டங்கள்' : 'Conquered'}
+                      {language === 'ta' ? 'வென்ற மாவட்டங்கள்' : language === 'si' ? 'ජයගත් දිස්ත්‍රික්ක' : 'Conquered'}
                     </span>
                     <span className="text-base sm:text-lg font-black text-emerald-700">
                       {currentUserStanding.conqueredDistricts} / 25
@@ -756,7 +786,7 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
                   </div>
                   <div className="text-center md:text-right">
                     <span className="text-[11px] font-semibold text-slate-500 block">
-                      {language === 'ta' ? 'தீவு XP' : 'Island Quest XP'}
+                      {language === 'ta' ? 'தீவு XP' : language === 'si' ? 'දූපත් XP' : 'Island Quest XP'}
                     </span>
                     <span className="text-base sm:text-lg font-black text-teal-600">
                       {(currentUserStanding.questXp ?? 0).toLocaleString()} XP
@@ -766,7 +796,7 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
                     onClick={() => setStudentNav('Edu-Arena Quest')}
                     className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-emerald-600/20 transition-all shrink-0"
                   >
-                    <span>{language === 'ta' ? 'தீவுப் பயணம் செல்' : 'Launch Island Quest'}</span>
+                    <span>{language === 'ta' ? 'தீவுப் பயணம் செல்' : language === 'si' ? 'දූපත් තරඟයට යන්න' : 'Launch Island Quest'}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </>
@@ -776,7 +806,7 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
                 <>
                   <div className="text-center md:text-right">
                     <span className="text-[11px] font-semibold text-slate-500 block">
-                      {language === 'ta' ? 'அரங்க XP' : 'Arena XP'}
+                      {language === 'ta' ? 'அரங்க XP' : language === 'si' ? 'ක්‍රීඩා XP' : 'Arena XP'}
                     </span>
                     <span className="text-base sm:text-lg font-black text-purple-700">
                       {(currentUserStanding.arenaXp ?? 0).toLocaleString()} XP
@@ -784,7 +814,7 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
                   </div>
                   <div className="text-center md:text-right">
                     <span className="text-[11px] font-semibold text-slate-500 block">
-                      {language === 'ta' ? 'ஸ்ட்ரீக்' : 'Streak'}
+                      {language === 'ta' ? 'ஸ்ட்ரீக்' : language === 'si' ? 'අඛණ්ඩ ජය' : 'Streak'}
                     </span>
                     <span className="text-base sm:text-lg font-black text-rose-600 flex items-center gap-0.5 justify-center md:justify-end">
                       <Flame className="w-4 h-4 text-orange-500 fill-orange-500" />
@@ -795,7 +825,7 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
                     onClick={() => setStudentNav('Edu-Arena Quest')}
                     className="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-purple-600/20 transition-all shrink-0"
                   >
-                    <span>{language === 'ta' ? 'அரங்கில் விளையாடு' : 'Play Gaming Mode'}</span>
+                    <span>{language === 'ta' ? 'அரங்கில் விளையாடு' : language === 'si' ? 'ක්‍රීඩා මාදිලිය අරඹන්න' : 'Play Gaming Mode'}</span>
                     <Gamepad2 className="w-3.5 h-3.5" />
                   </button>
                 </>
@@ -811,14 +841,14 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
           <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-400 bg-amber-400/10 px-3 py-1 rounded-full border border-amber-400/20">
             <Trophy className="w-3.5 h-3.5" />
             <span>
-              {activeTab === 'exams_quizzes' && (language === 'ta' ? 'அகில இலங்கை தேர்வு மேதைகள்' : 'All-Island Academic Laureates')}
-              {activeTab === 'referrals' && (language === 'ta' ? 'சிறந்த தேசிய மாணவர் தூதுவர்கள்' : 'Grand Ambassador Champions')}
-              {activeTab === 'island_quest' && (language === 'ta' ? '25 மாவட்ட மாமன்னர்கள்' : '25 Districts Grand Sovereigns')}
-              {activeTab === 'edu_arena_studio' && (language === 'ta' ? 'Edu-Arena கேமிங் கிராண்ட்மாஸ்டர்ஸ்' : 'Edu-Arena Gaming Grandmasters')}
+              {activeTab === 'exams_quizzes' && (language === 'ta' ? 'அகில இலங்கை தேர்வு மேதைகள்' : language === 'si' ? 'සමස්ත ලංකා විභාග ශූරයින්' : 'All-Island Academic Laureates')}
+              {activeTab === 'referrals' && (language === 'ta' ? 'சிறந்த தேசிய மாணவர் தூதுவர்கள்' : language === 'si' ? 'ජාතික තානාපති ශූරයින්' : 'Grand Ambassador Champions')}
+              {activeTab === 'island_quest' && (language === 'ta' ? '25 மாவட்ட மாமன்னர்கள்' : language === 'si' ? 'දිස්ත්‍රික්ක 25 මහා ශූරයින්' : '25 Districts Grand Sovereigns')}
+              {activeTab === 'edu_arena_studio' && (language === 'ta' ? 'Edu-Arena கேமிங் கிராண்ட்மாஸ்டர்ஸ்' : language === 'si' ? 'Edu-Arena ක්‍රීඩා ශූරයින්' : 'Edu-Arena Gaming Grandmasters')}
             </span>
           </div>
           <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-            {language === 'ta' ? 'தேசிய வெற்றிக் கம்பளம்' : 'National Honors Podium'}
+            {language === 'ta' ? 'தேசிய வெற்றிக் கம்பளம்' : language === 'si' ? 'ජාතික ගෞරව වේදිකාව' : 'National Honors Podium'}
           </h2>
         </div>
 
@@ -827,11 +857,13 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
           <div className="py-10 text-center max-w-md mx-auto space-y-2">
             <Trophy className="w-12 h-12 mx-auto text-amber-400/60" />
             <h3 className="text-base font-bold text-white">
-              {language === 'ta' ? 'இன்னும் தரவரிசை முடிவுகள் பதிவாகவில்லை' : 'No Leaderboard Records Yet'}
+              {language === 'ta' ? 'இன்னும் தரவரிசை முடிவுகள் பதிவாகவில்லை' : language === 'si' ? 'තවමත් ප්‍රමුඛතා වාර්තා නොමැත' : 'No Leaderboard Records Yet'}
             </h3>
             <p className="text-xs text-slate-300 leading-relaxed">
               {language === 'ta'
                 ? 'மாணவர்கள் தேர்வுகள், வினாடி-வினாக்கள் மற்றும் போட்டிகளில் பங்குபற்றும் போது தானாகவே இங்கு தேசிய தரவரிசைப் பட்டியல் நேரலையாகப் புதுப்பிக்கப்படும்.'
+                : language === 'si'
+                ? 'සිසුන් විභාග, ප්‍රශ්න විචාරාත්මක තරඟ හෝ තරඟ සම්පූර්ණ කරන විට ශ්‍රේණිගත කිරීම් මෙහි සජීවීව දිස්වනු ඇත.'
                 : 'Rankings will appear here live as students complete exams, quizzes, or competitions.'}
             </p>
           </div>
@@ -854,13 +886,17 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
 
                 <div className="mt-4 pt-3 border-t border-white/10 w-full flex items-center justify-between text-xs font-bold">
                   <span className="text-slate-400">
-                    {activeTab === 'exams_quizzes' ? 'Score' : activeTab === 'referrals' ? 'Points' : 'XP'}
+                    {activeTab === 'exams_quizzes'
+                      ? (language === 'ta' ? 'மதிப்பெண்' : language === 'si' ? 'ලකුණු' : 'Score')
+                      : activeTab === 'referrals'
+                      ? (language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'Points')
+                      : 'XP'}
                   </span>
                   <span className="text-slate-200 font-extrabold">
                     {activeTab === 'exams_quizzes'
-                      ? `${top2.totalScore.toLocaleString()} pts`
+                      ? `${top2.totalScore.toLocaleString()} ${language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'pts'}`
                       : activeTab === 'referrals'
-                      ? `${top2.referralPoints} pts`
+                      ? `${top2.referralPoints} ${language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'pts'}`
                       : activeTab === 'island_quest'
                       ? `${(top2.questXp ?? 0).toLocaleString()} XP`
                       : `${(top2.arenaXp ?? 0).toLocaleString()} XP`}
@@ -880,7 +916,7 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
                   👑
                 </div>
                 <span className="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[10px] font-black uppercase tracking-wider mb-1">
-                  National #1 Champion
+                  {language === 'ta' ? 'தேசிய #1 சாம்பியன்' : language === 'si' ? 'ජාතික #1 ශූරයා' : 'National #1 Champion'}
                 </span>
                 <h4 className="font-black text-base text-white">{top1.name}</h4>
                 <p className="text-xs text-amber-100/80 mt-0.5 line-clamp-1">{top1.school}</p>
@@ -888,13 +924,17 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
 
                 <div className="mt-4 pt-3 border-t border-amber-400/30 w-full flex items-center justify-between text-xs font-bold">
                   <span className="text-amber-200">
-                    {activeTab === 'exams_quizzes' ? 'Total Marks' : activeTab === 'referrals' ? 'Ambassador Points' : 'Champion XP'}
+                    {activeTab === 'exams_quizzes'
+                      ? (language === 'ta' ? 'மொத்த மதிப்பெண்' : language === 'si' ? 'මුළු ලකුණු' : 'Total Marks')
+                      : activeTab === 'referrals'
+                      ? (language === 'ta' ? 'தூதுவர் புள்ளிகள்' : language === 'si' ? 'තානාපති ලකුණු' : 'Ambassador Points')
+                      : (language === 'ta' ? 'சாம்பியன் XP' : language === 'si' ? 'ශූරතා XP' : 'Champion XP')}
                   </span>
                   <span className="text-amber-300 text-base font-black">
                     {activeTab === 'exams_quizzes'
-                      ? `${top1.totalScore.toLocaleString()} pts`
+                      ? `${top1.totalScore.toLocaleString()} ${language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'pts'}`
                       : activeTab === 'referrals'
-                      ? `${top1.referralPoints} pts`
+                      ? `${top1.referralPoints} ${language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'pts'}`
                       : activeTab === 'island_quest'
                       ? `${(top1.questXp ?? 0).toLocaleString()} XP`
                       : `${(top1.arenaXp ?? 0).toLocaleString()} XP`}
@@ -920,13 +960,17 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
 
                 <div className="mt-4 pt-3 border-t border-white/10 w-full flex items-center justify-between text-xs font-bold">
                   <span className="text-slate-400">
-                    {activeTab === 'exams_quizzes' ? 'Score' : activeTab === 'referrals' ? 'Points' : 'XP'}
+                    {activeTab === 'exams_quizzes'
+                      ? (language === 'ta' ? 'மதிப்பெண்' : language === 'si' ? 'ලකුණු' : 'Score')
+                      : activeTab === 'referrals'
+                      ? (language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'Points')
+                      : 'XP'}
                   </span>
                   <span className="text-amber-400 font-extrabold">
                     {activeTab === 'exams_quizzes'
-                      ? `${top3.totalScore.toLocaleString()} pts`
+                      ? `${top3.totalScore.toLocaleString()} ${language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'pts'}`
                       : activeTab === 'referrals'
-                      ? `${top3.referralPoints} pts`
+                      ? `${top3.referralPoints} ${language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'pts'}`
                       : activeTab === 'island_quest'
                       ? `${(top3.questXp ?? 0).toLocaleString()} XP`
                       : `${(top3.arenaXp ?? 0).toLocaleString()} XP`}
@@ -952,6 +996,8 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
               placeholder={
                 language === 'ta'
                   ? 'மாணவர் பெயர், பாடசாலை அல்லது மாவட்டம் தேடுக...'
+                  : language === 'si'
+                  ? 'ශිෂ්‍යයාගේ නම, පාසල හෝ දිස්ත්‍රික්කය සොයන්න...'
                   : 'Search by student name, school, district...'
               }
               className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
@@ -973,13 +1019,13 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
             {activeTab === 'exams_quizzes' && (
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-[11px] font-bold text-slate-400 mr-1">
-                  {language === 'ta' ? 'போட்டி வகை:' : 'Type:'}
+                  {language === 'ta' ? 'போட்டி வகை:' : language === 'si' ? 'වර්ගය:' : 'Type:'}
                 </span>
                 {[
-                  { id: 'all', label: language === 'ta' ? 'அனைத்தும்' : 'All Contests' },
-                  { id: 'Exam', label: language === 'ta' ? 'பரீட்சைகள் (Exams)' : 'Exams' },
-                  { id: 'Quiz', label: language === 'ta' ? 'வினாடி வினாக்கள் (Quizzes)' : 'Quizzes' },
-                  { id: 'Competition', label: language === 'ta' ? 'ஒலிம்பியாட்கள் (Competitions)' : 'Competitions' },
+                  { id: 'all', label: language === 'ta' ? 'அனைத்தும்' : language === 'si' ? 'සියලුම තරඟ' : 'All Contests' },
+                  { id: 'Exam', label: language === 'ta' ? 'பரீட்சைகள்' : language === 'si' ? 'විභාග' : 'Exams' },
+                  { id: 'Quiz', label: language === 'ta' ? 'வினாடி வினாக்கள்' : language === 'si' ? 'ප්‍රශ්න විචාරාත්මක' : 'Quizzes' },
+                  { id: 'Competition', label: language === 'ta' ? 'ஒலிம்பியாட்கள்' : language === 'si' ? 'තරඟ' : 'Competitions' },
                 ].map((opt) => (
                   <button
                     key={opt.id}
@@ -999,14 +1045,14 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
             {activeTab === 'edu_arena_studio' && (
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-[11px] font-bold text-slate-400 mr-1">
-                  {language === 'ta' ? 'கேமிங் வடிவம்:' : 'Gaming Mode:'}
+                  {language === 'ta' ? 'கேமிங் வடிவம்:' : language === 'si' ? 'ක්‍රීඩා මාදිලිය:' : 'Gaming Mode:'}
                 </span>
                 {[
-                  { id: 'all', label: language === 'ta' ? 'அனைத்து வடிவங்கள்' : 'All Modes' },
-                  { id: 'kahoot', label: '▲ Speed Rush (Kahoot)' },
-                  { id: 'quizizz', label: '⚡ Power Battle (Quizizz)' },
-                  { id: 'trivia_crack', label: '🎡 Wheel Duel (Trivia)' },
-                  { id: 'brain_out', label: '🧠 Brain Logic (IQ)' },
+                  { id: 'all', label: language === 'ta' ? 'அனைத்து வடிவங்கள்' : language === 'si' ? 'සියලුම මාදිලි' : 'All Modes' },
+                  { id: 'kahoot', label: language === 'ta' ? '▲ வேக ஓட்டம்' : language === 'si' ? '▲ වේග තරඟය' : '▲ Speed Rush (Kahoot)' },
+                  { id: 'quizizz', label: language === 'ta' ? '⚡ பவர் போர்' : language === 'si' ? '⚡ බල සටන' : '⚡ Power Battle (Quizizz)' },
+                  { id: 'trivia_crack', label: language === 'ta' ? '🎡 சக்கரப் போர்' : language === 'si' ? '🎡 රෝද ද්වන්ධ සටන' : '🎡 Wheel Duel (Trivia)' },
+                  { id: 'brain_out', label: language === 'ta' ? '🧠 மூளைத் திறன்' : language === 'si' ? '🧠 මොළේ තර්කනය' : '🧠 Brain Logic (IQ)' },
                 ].map((m) => (
                   <button
                     key={m.id}
@@ -1029,6 +1075,8 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
                 <span>
                   {language === 'ta'
                     ? '25 மாவட்டங்களையும் வென்று இலங்கை தேசிய மகுடத்தைச் சூடுங்கள்!'
+                    : language === 'si'
+                    ? 'රන් ලංකා අධ්‍යයන ඔටුන්න දිනා ගැනීමට දිස්ත්‍රික්ක 25ම ජය ගන්න!'
                     : 'Conquer all 25 districts to claim the Golden Ceylon Academic Sovereign Crown!'}
                 </span>
               </div>
@@ -1044,27 +1092,33 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50/80 text-slate-500 font-bold uppercase tracking-wider text-[10px]">
                 <th className="py-3.5 px-4 w-14 text-center">#</th>
-                <th className="py-3.5 px-4">{language === 'ta' ? 'மாணவர் விவரம்' : 'Student & Academy'}</th>
-                <th className="py-3.5 px-4">{language === 'ta' ? 'மாவட்டம் & தரம்' : 'District & Grade'}</th>
+                <th className="py-3.5 px-4">
+                  {language === 'ta' ? 'மாணவர் விவரம்' : language === 'si' ? 'ශිෂ්‍යයා සහ පාසල' : 'Student & Academy'}
+                </th>
+                <th className="py-3.5 px-4">
+                  {language === 'ta' ? 'மாவட்டம் & தரம்' : language === 'si' ? 'දිස්ත්‍රික්කය සහ ශ්‍රේණිය' : 'District & Grade'}
+                </th>
                 <th className="py-3.5 px-4 text-center">
-                  {activeTab === 'exams_quizzes' && (language === 'ta' ? 'போட்டிகள்' : 'Participated')}
-                  {activeTab === 'referrals' && (language === 'ta' ? 'நண்பர்கள்' : 'Referrals')}
-                  {activeTab === 'island_quest' && (language === 'ta' ? 'மாவட்டங்கள்' : 'Districts')}
-                  {activeTab === 'edu_arena_studio' && (language === 'ta' ? 'ஸ்ட்ரீக்' : 'Streak Fire')}
+                  {activeTab === 'exams_quizzes' && (language === 'ta' ? 'போட்டிகள்' : language === 'si' ? 'සහභාගී වූ' : 'Participated')}
+                  {activeTab === 'referrals' && (language === 'ta' ? 'நண்பர்கள்' : language === 'si' ? 'යොමු කිරීම්' : 'Referrals')}
+                  {activeTab === 'island_quest' && (language === 'ta' ? 'மாவட்டங்கள்' : language === 'si' ? 'දිස්ත්‍රික්ක' : 'Districts')}
+                  {activeTab === 'edu_arena_studio' && (language === 'ta' ? 'ஸ்ட்ரீக்' : language === 'si' ? 'අඛණ්ඩ ජය' : 'Streak Fire')}
                 </th>
                 <th className="py-3.5 px-4 text-right">
-                  {activeTab === 'exams_quizzes' && (language === 'ta' ? 'மொத்த மதிப்பெண்கள்' : 'Total Score')}
-                  {activeTab === 'referrals' && (language === 'ta' ? 'பரிந்துரை புள்ளிகள்' : 'Referral Points')}
-                  {activeTab === 'island_quest' && (language === 'ta' ? 'தீவு XP' : 'Quest XP')}
-                  {activeTab === 'edu_arena_studio' && (language === 'ta' ? 'அரங்க XP' : 'Arena Battle XP')}
+                  {activeTab === 'exams_quizzes' && (language === 'ta' ? 'மொத்த மதிப்பெண்கள்' : language === 'si' ? 'මුළු ලකුණු' : 'Total Score')}
+                  {activeTab === 'referrals' && (language === 'ta' ? 'பரிந்துரை புள்ளிகள்' : language === 'si' ? 'යොමු ලකුණු' : 'Referral Points')}
+                  {activeTab === 'island_quest' && (language === 'ta' ? 'தீவு XP' : language === 'si' ? 'දූපත් XP' : 'Quest XP')}
+                  {activeTab === 'edu_arena_studio' && (language === 'ta' ? 'அரங்க XP' : language === 'si' ? 'ක්‍රීඩා XP' : 'Arena Battle XP')}
                 </th>
                 <th className="py-3.5 px-4 text-right">
-                  {activeTab === 'exams_quizzes' && (language === 'ta' ? 'துல்லியம்' : 'Accuracy')}
-                  {activeTab === 'referrals' && (language === 'ta' ? 'தூதுவர் அடுக்கு' : 'Ambassador Tier')}
-                  {activeTab === 'island_quest' && (language === 'ta' ? 'மகுடங்கள்' : 'Crowns')}
-                  {activeTab === 'edu_arena_studio' && (language === 'ta' ? 'வேக சாதனை' : 'Best Speed')}
+                  {activeTab === 'exams_quizzes' && (language === 'ta' ? 'துல்லியம்' : language === 'si' ? 'නිරවද්‍යතාවය' : 'Accuracy')}
+                  {activeTab === 'referrals' && (language === 'ta' ? 'தூதுவர் அடுக்கு' : language === 'si' ? 'තානාපති මට්ටම' : 'Ambassador Tier')}
+                  {activeTab === 'island_quest' && (language === 'ta' ? 'மகுடங்கள்' : language === 'si' ? 'ඔටුනු' : 'Crowns')}
+                  {activeTab === 'edu_arena_studio' && (language === 'ta' ? 'வேக சாதனை' : language === 'si' ? 'හොඳම වේගය' : 'Best Speed')}
                 </th>
-                <th className="py-3.5 px-4 text-center">{language === 'ta' ? 'கௌரவ நிலை' : 'Honors / Title'}</th>
+                <th className="py-3.5 px-4 text-center">
+                  {language === 'ta' ? 'கௌரவ நிலை' : language === 'si' ? 'ගෞරව නාමය' : 'Honors / Title'}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -1073,7 +1127,11 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
                   <td colSpan={7} className="py-12 text-center text-slate-400">
                     <Trophy className="w-8 h-8 mx-auto text-slate-300 mb-2" />
                     <span className="block font-semibold">
-                      {language === 'ta' ? 'வடிகட்டலுக்கு ஏற்ப மாணவர்கள் எவருமில்லை' : 'No ranked students match your filter'}
+                      {language === 'ta'
+                        ? 'வடிகட்டலுக்கு ஏற்ப மாணவர்கள் எவருமில்லை'
+                        : language === 'si'
+                        ? 'පෙරහනට ගැලපෙන සිසුන් නොමැත'
+                        : 'No ranked students match your filter'}
                     </span>
                     <button
                       onClick={() => {
@@ -1085,7 +1143,11 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
                       }}
                       className="mt-2 text-xs font-bold text-blue-600 hover:underline"
                     >
-                      {language === 'ta' ? 'வடிகட்டல்களை மீட்டமைக்க' : 'Reset all filters'}
+                      {language === 'ta'
+                        ? 'வடிகட்டல்களை மீட்டமைக்க'
+                        : language === 'si'
+                        ? 'සියලුම පෙරහන් යළි පිහිටුවන්න'
+                        : 'Reset all filters'}
                     </button>
                   </td>
                 </tr>
@@ -1149,7 +1211,7 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
                               </span>
                               {isUser && (
                                 <span className="px-1.5 py-0.2 rounded-full text-[9px] bg-blue-200 text-blue-900 font-extrabold">
-                                  YOU
+                                  {language === 'ta' ? 'நீங்கள்' : language === 'si' ? 'ඔබ' : 'YOU'}
                                 </span>
                               )}
                               <CheckCircle2 className="w-3.5 h-3.5 text-blue-500 shrink-0" />
@@ -1175,12 +1237,12 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
                       <td className="py-3.5 px-4 text-center font-bold text-slate-700">
                         {activeTab === 'exams_quizzes' && (
                           <span className="bg-slate-100 px-2 py-0.5 rounded-md">
-                            {item.contestsTaken} Contests
+                            {item.contestsTaken} {language === 'ta' ? 'போட்டிகள்' : language === 'si' ? 'තරඟ' : 'Contests'}
                           </span>
                         )}
                         {activeTab === 'referrals' && (
                           <span className="bg-amber-50 text-amber-800 px-2 py-0.5 rounded-md border border-amber-200/60">
-                            {item.referralsCount ?? 0} Friends
+                            {item.referralsCount ?? 0} {language === 'ta' ? 'நண்பர்கள்' : language === 'si' ? 'මිතුරන්' : 'Friends'}
                           </span>
                         )}
                         {activeTab === 'island_quest' && (
@@ -1200,12 +1262,12 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
                       <td className="py-3.5 px-4 text-right">
                         {activeTab === 'exams_quizzes' && (
                           <span className="font-black text-blue-700 text-sm">
-                            {item.totalScore.toLocaleString()} pts
+                            {item.totalScore.toLocaleString()} {language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'pts'}
                           </span>
                         )}
                         {activeTab === 'referrals' && (
                           <span className="font-black text-amber-600 text-sm">
-                            {(item.referralPoints ?? 0).toLocaleString()} pts
+                            {(item.referralPoints ?? 0).toLocaleString()} {language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'pts'}
                           </span>
                         )}
                         {activeTab === 'island_quest' && (
@@ -1239,7 +1301,16 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
                                 : 'bg-orange-50 text-orange-800 border-orange-200'
                             }`}
                           >
-                            {item.ambassadorTier || 'Bronze'}
+                            {(() => {
+                              const tier = item.ambassadorTier || 'Bronze';
+                              if (language === 'ta') {
+                                return tier === 'Diamond' ? 'வைரம்' : tier === 'Gold' ? 'தங்கம்' : tier === 'Silver' ? 'வெள்ளி' : 'வெண்கலம்';
+                              }
+                              if (language === 'si') {
+                                return tier === 'Diamond' ? 'දියමන්ති' : tier === 'Gold' ? 'රන්' : tier === 'Silver' ? 'රිදී' : 'ලෝකඩ';
+                              }
+                              return tier;
+                            })()}
                           </span>
                         )}
                         {activeTab === 'island_quest' && (
@@ -1259,27 +1330,27 @@ export const LeaderboardsHubView: React.FC<LeaderboardsHubViewProps> = ({
                       <td className="py-3.5 px-4 text-center">
                         {isTop1 ? (
                           <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs">
-                            🏆 All-Island #1
+                            {language === 'ta' ? '🏆 அகில இலங்கை #1' : language === 'si' ? '🏆 සමස්ත ලංකා #1' : '🏆 All-Island #1'}
                           </span>
                         ) : isTop2 ? (
                           <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-slate-100 text-slate-800 border border-slate-300">
-                            🥈 Silver Laureate
+                            {language === 'ta' ? '🥈 வெள்ளிப் பதக்கம்' : language === 'si' ? '🥈 රිදී සම්මානය' : '🥈 Silver Laureate'}
                           </span>
                         ) : isTop3 ? (
                           <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-50 text-amber-900 border border-amber-200">
-                            🥉 Bronze Medalist
+                            {language === 'ta' ? '🥉 வெண்கலப் பதக்கம்' : language === 'si' ? '🥉 ලෝකඩ පදක්කම' : '🥉 Bronze Medalist'}
                           </span>
                         ) : item.rank <= 5 ? (
                           <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200">
-                            ⭐ Top 5 Honor
+                            {language === 'ta' ? '⭐ முதல் 5 கௌரவம்' : language === 'si' ? '⭐ ඉහළම 5 ගෞරවය' : '⭐ Top 5 Honor'}
                           </span>
                         ) : item.rank <= 10 ? (
                           <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700">
-                            ✨ Top 10 Star
+                            {language === 'ta' ? '✨ முதல் 10 நட்சத்திரம்' : language === 'si' ? '✨ ඉහළම 10 තරුව' : '✨ Top 10 Star'}
                           </span>
                         ) : (
                           <span className="text-[10px] text-slate-400 font-semibold">
-                            Scholar
+                            {language === 'ta' ? 'மாணவர்' : language === 'si' ? 'ශිෂ්‍යයා' : 'Scholar'}
                           </span>
                         )}
                       </td>

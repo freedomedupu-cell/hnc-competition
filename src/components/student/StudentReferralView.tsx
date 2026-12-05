@@ -97,6 +97,8 @@ export const StudentReferralView: React.FC = () => {
       setRedeemErrorToast(
         language === 'ta'
           ? `மன்னிக்கவும்! உங்களிடம் போதுமான புள்ளிகள் இல்லை. தேவை: ${cost} புள்ளிகள் (தற்போதைய இருப்பு: ${currentPoints}).`
+          : language === 'si'
+          ? `ප්‍රමාණවත් ලකුණු නොමැත. අවශ්‍යයි: ලකුණු ${cost} (ඔබ සතු: ලකුණු ${currentPoints}).`
           : `Insufficient points. Required: ${cost} pts (You have: ${currentPoints} pts).`
       );
       setTimeout(() => setRedeemErrorToast(null), 4000);
@@ -108,16 +110,31 @@ export const StudentReferralView: React.FC = () => {
       if (ok) {
         setRedeemSuccessToast(
           language === 'ta'
-            ? `வெற்றிகரமாக செயல்படுத்தப்பட்டது! "${perkTitle}" உங்களுக்காக செயல்படுத்தப்பட்டது.`
+            ? `வெற்றிகரமாகச் செயல்படுத்தப்பட்டது! "${perkTitle}" உங்களுக்காகச் செயல்படுத்தப்பட்டது.`
+            : language === 'si'
+            ? `සාර්ථකයි! "${perkTitle}" ඔබගේ ගිණුම සඳහා විවෘත කරන ලදී!`
             : `Success! "${perkTitle}" has been unlocked for your account!`
         );
         setTimeout(() => setRedeemSuccessToast(null), 4500);
       } else {
-        setRedeemErrorToast('Could not redeem perk at this time.');
+        setRedeemErrorToast(
+          language === 'ta'
+            ? 'தற்போது இந்தச் சலுகையைப் பெற முடியவில்லை.'
+            : language === 'si'
+            ? 'මේ අවස්ථාවේදී මෙම ප්‍රතිලාභය ලබා ගත නොහැකි විය.'
+            : 'Could not redeem perk at this time.'
+        );
         setTimeout(() => setRedeemErrorToast(null), 3000);
       }
     } catch (err: any) {
-      setRedeemErrorToast(err.message || 'Redemption error');
+      setRedeemErrorToast(
+        err.message ||
+          (language === 'ta'
+            ? 'சலுகை பெறுவதில் பிழை ஏற்பட்டது.'
+            : language === 'si'
+            ? 'ප්‍රතිලාභය ලබා ගැනීමේදී දෝෂයක් ඇති විය.'
+            : 'Redemption error')
+      );
       setTimeout(() => setRedeemErrorToast(null), 3000);
     }
   };
@@ -211,18 +228,41 @@ export const StudentReferralView: React.FC = () => {
               <Coins className="w-6 h-6 text-amber-400 animate-pulse" />
             </div>
             <span className="text-xs uppercase tracking-wider text-indigo-200 font-semibold">
-              {language === 'ta' ? 'உங்கள் புள்ளிகள் இருப்பு' : 'Your Reward Points'}
+              {language === 'ta'
+                ? 'உங்கள் புள்ளிகள் இருப்பு'
+                : language === 'si'
+                ? 'ඔබගේ ලකුණු ශේෂය'
+                : 'Your Reward Points'}
             </span>
             <div className="text-3xl font-extrabold text-amber-300 mt-1">
-              {currentPoints} <span className="text-sm font-medium text-white/80">PTS</span>
+              {currentPoints}{' '}
+              <span className="text-sm font-medium text-white/80">
+                {language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'PTS'}
+              </span>
             </div>
             <div className="text-[11px] text-emerald-300 font-medium mt-1">
               {currentPoints >= 1000
-                ? '⭐ Gold Star Ambassador Achieved!'
+                ? language === 'ta'
+                  ? '⭐ தங்க நட்சத்திர தூதர் நிலை வெற்றிகரமாக அடையப்பட்டது!'
+                  : language === 'si'
+                  ? '⭐ රන් තරු තානාපති පදවිය හිමිකර ගත්තා!'
+                  : '⭐ Gold Star Ambassador Achieved!'
                 : currentPoints >= 500
-                ? `Next: Gold Star Badge at 1000 pts (${1000 - currentPoints} to go)`
+                ? language === 'ta'
+                  ? `அடுத்த இலக்கு: 1000 புள்ளிகளில் தங்க நட்சத்திர பேட்ஜ் (இன்னும் ${1000 - currentPoints})`
+                  : language === 'si'
+                  ? `ඊළඟ ඉලක්කය: ලකුණු 1000 කින් රන් තරු ලාංඡනය (තව ${1000 - currentPoints})`
+                  : `Next: Gold Star Badge at 1000 pts (${1000 - currentPoints} to go)`
                 : currentPoints >= 200
-                ? `Next: Ambassador Cert at 500 pts (${500 - currentPoints} to go)`
+                ? language === 'ta'
+                  ? `அடுத்த இலக்கு: 500 புள்ளிகளில் தூதர் சான்றிதழ் (இன்னும் ${500 - currentPoints})`
+                  : language === 'si'
+                  ? `ඊළඟ ඉලක්කය: ලකුණු 500 කින් තානාපති සහතිකය (තව ${500 - currentPoints})`
+                  : `Next: Ambassador Cert at 500 pts (${500 - currentPoints} to go)`
+                : language === 'ta'
+                ? `அடுத்த இலக்கு: 200 புள்ளிகளில் இலவச தேர்வு (இன்னும் ${200 - currentPoints})`
+                : language === 'si'
+                ? `ඊළඟ ඉලක්කය: ලකුණු 200 කින් නොමිලේ විභාගය (තව ${200 - currentPoints})`
                 : `Next: Free Exam at 200 pts (${200 - currentPoints} to go)`}
             </div>
           </div>
@@ -232,21 +272,45 @@ export const StudentReferralView: React.FC = () => {
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-6 pt-6 border-t border-white/10 text-xs">
           <div className="bg-black/20 rounded-xl p-3">
             <div className="text-slate-300">
-              {language === 'ta' ? 'வெற்றிகரமான பதிவுகள்' : 'Registered Friends'}
+              {language === 'ta'
+                ? 'வெற்றிகரமான பதிவுகள்'
+                : language === 'si'
+                ? 'ලියාපදිංචි වූ මිතුරන්'
+                : 'Registered Friends'}
             </div>
-            <div className="text-xl font-bold text-white mt-1">{totalReferrals} Students</div>
+            <div className="text-xl font-bold text-white mt-1">
+              {totalReferrals}{' '}
+              {language === 'ta' ? 'மாணவர்கள்' : language === 'si' ? 'සිසුන්' : 'Students'}
+            </div>
           </div>
           <div className="bg-black/20 rounded-xl p-3">
             <div className="text-slate-300">
-              {language === 'ta' ? 'பரிந்துரை போனஸ்' : 'Referral Rate'}
+              {language === 'ta'
+                ? 'பரிந்துரை போனஸ்'
+                : language === 'si'
+                ? 'නිර්දේශ ප්‍රසාද දීමනාව'
+                : 'Referral Rate'}
             </div>
-            <div className="text-xl font-bold text-emerald-300 mt-1">+25 PTS / Registration</div>
+            <div className="text-xl font-bold text-emerald-300 mt-1">
+              {language === 'ta'
+                ? '+25 புள்ளிகள் / பதிவு'
+                : language === 'si'
+                ? '+25 ලකුණු / ලියාපදිංචිය'
+                : '+25 PTS / Registration'}
+            </div>
           </div>
           <div className="bg-black/20 rounded-xl p-3 col-span-2 sm:col-span-1">
             <div className="text-slate-300">
-              {language === 'ta' ? 'பெறப்பட்ட சலுகைகள்' : 'Perks Redeemed'}
+              {language === 'ta'
+                ? 'பெறப்பட்ட சலுகைகள்'
+                : language === 'si'
+                ? 'ලබාගත් ප්‍රතිලාභ'
+                : 'Perks Redeemed'}
             </div>
-            <div className="text-xl font-bold text-amber-300 mt-1">{redeemedPerks.length} Unlocked</div>
+            <div className="text-xl font-bold text-amber-300 mt-1">
+              {redeemedPerks.length}{' '}
+              {language === 'ta' ? 'திறக்கப்பட்டது' : language === 'si' ? 'විවෘත කළා' : 'Unlocked'}
+            </div>
           </div>
         </div>
       </div>
@@ -259,12 +323,18 @@ export const StudentReferralView: React.FC = () => {
             <div className="flex items-center gap-2 mb-2 text-slate-900 font-bold text-base">
               <Share2 className="w-5 h-5 text-blue-600" />
               <span>
-                {language === 'ta' ? 'உங்கள் தனித்துவமான பரிந்துரை குறியீடு' : 'Your Unique Referral Code'}
+                {language === 'ta'
+                  ? 'உங்கள் தனித்துவமான பரிந்துரை குறியீடு'
+                  : language === 'si'
+                  ? 'ඔබගේ අද්විතීය නිර්දේශ කේතය'
+                  : 'Your Unique Referral Code'}
               </span>
             </div>
             <p className="text-xs text-slate-500 mb-4">
               {language === 'ta'
                 ? 'உங்கள் நண்பர்கள் தங்கள் கணக்கை பதிவு செய்யும் போது இந்த குறியீட்டை உள்ளிட்டால் மட்டுமே புள்ளிகள் கிடைக்கும்.'
+                : language === 'si'
+                ? 'මෙම කේතය මිතුරන් සමඟ බෙදාගන්න. ඔවුන් ඔබගේ කේතය භාවිතයෙන් ලියාපදිංචි වූ විට දෙදෙනාටම ප්‍රසාද ලකුණු හිමිවේ!'
                 : 'Share this code with friends. When they complete registration using your code, both of you earn bonus points!'}
             </p>
 
@@ -272,7 +342,11 @@ export const StudentReferralView: React.FC = () => {
             <div className="bg-slate-50 border-2 border-dashed border-blue-300 rounded-xl p-4 flex items-center justify-between mb-4">
               <div>
                 <span className="text-[10px] uppercase font-bold text-blue-600 tracking-wider">
-                  {language === 'ta' ? 'பரிந்துரை குறியீடு' : 'Referral Code'}
+                  {language === 'ta'
+                    ? 'பரிந்துரை குறியீடு'
+                    : language === 'si'
+                    ? 'නිර්දේශ කේතය'
+                    : 'Referral Code'}
                 </span>
                 <div className="text-xl font-mono font-extrabold text-slate-900 tracking-wider">
                   {referralCode}
@@ -283,7 +357,19 @@ export const StudentReferralView: React.FC = () => {
                 className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm"
               >
                 {copiedCode ? <Check className="w-4 h-4 text-emerald-300" /> : <Copy className="w-4 h-4" />}
-                <span>{copiedCode ? 'Copied!' : 'Copy Code'}</span>
+                <span>
+                  {copiedCode
+                    ? language === 'ta'
+                      ? 'நகலெடுக்கப்பட்டது!'
+                      : language === 'si'
+                      ? 'පිටපත් විය!'
+                      : 'Copied!'
+                    : language === 'ta'
+                    ? 'குறியீட்டை நகலெடு'
+                    : language === 'si'
+                    ? 'කේතය පිටපත් කරන්න'
+                    : 'Copy Code'}
+                </span>
               </button>
             </div>
 
@@ -295,7 +381,19 @@ export const StudentReferralView: React.FC = () => {
                 className="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg text-xs font-semibold flex items-center gap-1 shrink-0 transition-colors"
               >
                 {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copiedLink ? 'Copied!' : 'Copy Link'}</span>
+                <span>
+                  {copiedLink
+                    ? language === 'ta'
+                      ? 'நகலெடுக்கப்பட்டது!'
+                      : language === 'si'
+                      ? 'පිටපත් විය!'
+                      : 'Copied!'
+                    : language === 'ta'
+                    ? 'இணைப்பை நகலெடு'
+                    : language === 'si'
+                    ? 'සබැඳිය පිටපත් කරන්න'
+                    : 'Copy Link'}
+                </span>
               </button>
             </div>
           </div>
@@ -303,7 +401,11 @@ export const StudentReferralView: React.FC = () => {
           {/* Social Share Buttons */}
           <div className="space-y-2 pt-2 border-t border-slate-100">
             <span className="text-xs font-semibold text-slate-700 block">
-              {language === 'ta' ? 'நண்பர்களுடன் பகிர்க:' : 'Share with Classmates:'}
+              {language === 'ta'
+                ? 'நண்பர்களுடன் பகிர்க:'
+                : language === 'si'
+                ? 'පන්තියේ මිතුරන් සමඟ බෙදාගන්න:'
+                : 'Share with Classmates:'}
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <button
@@ -311,14 +413,26 @@ export const StudentReferralView: React.FC = () => {
                 className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold text-xs flex items-center justify-center gap-2 shadow-sm transition-transform active:scale-95"
               >
                 <MessageCircle className="w-4 h-4" />
-                <span>Share on WhatsApp</span>
+                <span>
+                  {language === 'ta'
+                    ? 'வாட்ஸ்அப்பில் பகிர்'
+                    : language === 'si'
+                    ? 'WhatsApp හි බෙදාගන්න'
+                    : 'Share on WhatsApp'}
+                </span>
               </button>
               <button
                 onClick={handleCopyLink}
                 className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold text-xs flex items-center justify-center gap-2 shadow-sm transition-transform active:scale-95"
               >
                 <Share2 className="w-4 h-4" />
-                <span>Copy Share Link</span>
+                <span>
+                  {language === 'ta'
+                    ? 'பகிர்வு இணைப்பை நகலெடு'
+                    : language === 'si'
+                    ? 'බෙදාගැනීමේ සබැඳිය පිටපත් කරන්න'
+                    : 'Copy Share Link'}
+                </span>
               </button>
             </div>
           </div>
@@ -329,11 +443,19 @@ export const StudentReferralView: React.FC = () => {
           <div>
             <div className="flex items-center gap-2 mb-2 text-slate-900 font-bold text-base">
               <Gift className="w-5 h-5 text-amber-500" />
-              <span>{language === 'ta' ? 'எவ்வாறு செயல்படுகிறது?' : 'How Referral Rewards Work'}</span>
+              <span>
+                {language === 'ta'
+                  ? 'எவ்வாறு செயல்படுகிறது?'
+                  : language === 'si'
+                  ? 'නිර්දේශ ප්‍රතිලාභ ක්‍රියා කරන ආකාරය'
+                  : 'How Referral Rewards Work'}
+              </span>
             </div>
             <p className="text-xs text-slate-500 mb-4">
               {language === 'ta'
                 ? 'நண்பர் பதிவு செய்யும் போது மட்டுமே புள்ளிகள் வழங்கப்படும்:'
+                : language === 'si'
+                ? 'ලකුණු පිරිනමනු ලබන්නේ ලියාපදිංචිය සම්පූර්ණ වූ විට පමණි:'
                 : 'Points are awarded strictly when registration is completed:'}
             </p>
 
@@ -345,11 +467,17 @@ export const StudentReferralView: React.FC = () => {
                 </div>
                 <div>
                   <div className="text-xs font-bold text-blue-900">
-                    {language === 'ta' ? 'லிங்க் அல்லது குறியீட்டைப் பகிருங்கள்' : 'Share Link or Code'}
+                    {language === 'ta'
+                      ? 'இணைப்பு அல்லது குறியீட்டைப் பகிருங்கள்'
+                      : language === 'si'
+                      ? 'සබැඳිය හෝ කේතය බෙදාගන්න'
+                      : 'Share Link or Code'}
                   </div>
                   <div className="text-[11px] text-slate-600 mt-0.5">
                     {language === 'ta'
-                      ? 'WhatsApp, பள்ளி அல்லது வகுப்பு தோழர்களுடன் உங்கள் பரிந்துரை குறியீட்டைப் பகிருங்கள்.'
+                      ? 'வாட்ஸ்அப், பாடசாலை அல்லது வகுப்புத் தோழர்களுடன் உங்கள் பரிந்துரைக் குறியீட்டைப் பகிருங்கள்.'
+                      : language === 'si'
+                      ? 'පන්තියේ මිතුරන් සහ යහළුවන් සමඟ ඔබගේ නිර්දේශ කේතය හෝ සෘජු සබැඳිය බෙදාගන්න.'
                       : 'Share your referral code or direct link with classmates and friends.'}
                   </div>
                 </div>
@@ -362,12 +490,26 @@ export const StudentReferralView: React.FC = () => {
                 </div>
                 <div>
                   <div className="text-xs font-bold text-amber-900 flex items-center gap-1.5">
-                    <span>{language === 'ta' ? 'நண்பர் பதிவு செய்தவுடன் (+25 புள்ளிகள்)' : 'Registration Complete (+25 Points)'}</span>
-                    <span className="px-1.5 py-0.2 rounded bg-amber-200 text-amber-900 text-[10px]">On Signup</span>
+                    <span>
+                      {language === 'ta'
+                        ? 'நண்பர் பதிவு செய்தவுடன் (+25 புள்ளிகள்)'
+                        : language === 'si'
+                        ? 'ලියාපදිංචිය සම්පූර්ණයි (+25 ලකුණු)'
+                        : 'Registration Complete (+25 Points)'}
+                    </span>
+                    <span className="px-1.5 py-0.2 rounded bg-amber-200 text-amber-900 text-[10px]">
+                      {language === 'ta'
+                        ? 'பதிவின்போது'
+                        : language === 'si'
+                        ? 'ලියාපදිංචියේදී'
+                        : 'On Signup'}
+                    </span>
                   </div>
                   <div className="text-[11px] text-slate-600 mt-0.5">
                     {language === 'ta'
-                      ? 'நண்பர் தனது புதிய மாணவர் கணக்கை வெற்றிகரமாக பதிவு செய்ததும் உங்களுக்கு +25 புள்ளிகள் மற்றும் நண்பருக்கு +25 போனஸ் புள்ளிகள் கிடைக்கும்.'
+                      ? 'நண்பர் தனது புதிய மாணவர் கணக்கை வெற்றிகரமாகப் பதிவு செய்ததும் உங்களுக்கு +25 புள்ளிகள் மற்றும் நண்பருக்கு +25 போனஸ் புள்ளிகள் கிடைக்கும்.'
+                      : language === 'si'
+                      ? 'නව ශිෂ්‍යයෙකු ඔබගේ කේතයෙන් ලියාපදිංචි වූ විට ඔබට +25 ක් සහ මිතුරාට +25 ක් හිමිවේ.'
                       : 'Points are credited when a new student registers with your referral code (+25 to you, +25 to your friend).'}
                   </div>
                 </div>
@@ -380,11 +522,17 @@ export const StudentReferralView: React.FC = () => {
                 </div>
                 <div>
                   <div className="text-xs font-bold text-emerald-900">
-                    {language === 'ta' ? 'மைல்கல் பரிசுகளை மீட்டெடுங்கள்' : 'Redeem Milestones & Honors'}
+                    {language === 'ta'
+                      ? 'மைல்கல் பரிசுகளை மீட்டெடுங்கள்'
+                      : language === 'si'
+                      ? 'සන්ධිස්ථාන සහ ගෞරව සම්මාන ලබාගන්න'
+                      : 'Redeem Milestones & Honors'}
                   </div>
                   <div className="text-[11px] text-slate-600 mt-0.5">
                     {language === 'ta'
                       ? '200 புள்ளிகளில் இலவச தேர்வு, 500 புள்ளிகளில் உத்தியோகபூர்வ மாணவர் தூதர் சான்றிதழ், 1000 புள்ளிகளில் தங்க நட்சத்திர தூதர் பேட்ஜ்!'
+                      : language === 'si'
+                      ? 'ලකුණු 200 කින් නොමිලේ විභාග වවුචරය, ලකුණු 500 කින් ශිෂ්‍ය තානාපති සහතිකය සහ ලකුණු 1,000 කින් රන් තරු තානාපති ලාංඡනය විවෘත කරන්න!'
                       : 'Unlock 200 pts Free Exam Voucher, 500 pts Student Ambassador Certificate, and 1,000 pts Gold Star Ambassador Badge!'}
                   </div>
                 </div>
@@ -400,17 +548,30 @@ export const StudentReferralView: React.FC = () => {
           <div>
             <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
               <Trophy className="w-5 h-5 text-amber-500" />
-              <span>{language === 'ta' ? 'வெகுமதிகள் பட்டியல்' : 'Rewards & Perks Store'}</span>
+              <span>
+                {language === 'ta'
+                  ? 'வெகுமதிகள் பட்டியல்'
+                  : language === 'si'
+                  ? 'ත්‍යාග සහ ප්‍රතිලාභ වෙළඳසැල'
+                  : 'Rewards & Perks Store'}
+              </span>
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               {language === 'ta'
                 ? 'உங்கள் புள்ளிகளைப் பயன்படுத்தி கீழேயுள்ள அதிகாரப்பூர்வ சலுகைகளை இப்போதே பெற்றுக் கொள்ளுங்கள்.'
+                : language === 'si'
+                ? 'නොමිලේ විභාග, තානාපති සහතික සහ රන් තරු ලාංඡන සඳහා ඔබේ ලකුණු ශේෂය හුවමාරු කරන්න.'
                 : 'Redeem your points balance for free exams, ambassador certificates, and elite gold star badges.'}
             </p>
           </div>
           <div className="px-4 py-2 bg-amber-50 border border-amber-200 rounded-xl text-xs font-semibold text-amber-800 flex items-center gap-2">
             <Coins className="w-4 h-4 text-amber-600" />
-            <span>Balance: <strong>{currentPoints} PTS</strong></span>
+            <span>
+              {language === 'ta' ? 'இருப்பு:' : language === 'si' ? 'ශේෂය:' : 'Balance:'}{' '}
+              <strong>
+                {currentPoints} {language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'PTS'}
+              </strong>
+            </span>
           </div>
         </div>
 
@@ -423,22 +584,36 @@ export const StudentReferralView: React.FC = () => {
                   🎟️
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold">
-                  200 PTS
+                  200 {language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'PTS'}
                 </span>
               </div>
               <h3 className="font-bold text-sm text-slate-900">
-                {language === 'ta' ? '100% இலவச தேர்வு அனுமதி சீட்டு' : '100% Free Exam Entry Voucher'}
+                {language === 'ta'
+                  ? '100% இலவச தேர்வு அனுமதிச் சீட்டு'
+                  : language === 'si'
+                  ? '100% නොමිලේ විභාග ප්‍රවේශ වවුචරය'
+                  : '100% Free Exam Entry Voucher'}
               </h3>
               <p className="text-xs text-slate-500 mt-1 leading-relaxed">
                 {language === 'ta'
                   ? 'ரூபாய் 500-1000 பெறுமதியான எந்தவொரு தேசிய ஒலிம்பியாட் அல்லது போட்டித் தேர்விலும் கட்டணமின்றி 100% இலவசமாகப் பங்கேற்கலாம்.'
+                  : language === 'si'
+                  ? 'ඕනෑම ගෙවන ලද ජාතික ඔලිම්පියාඩ් විභාගයක් සඳහා සම්පූර්ණ විභාග ගාස්තු නිදහස් කිරීම (රු. 1,000 දක්වා වටිනාකම).'
                   : 'Full exam fee waiver for any paid national Olympiad examination (Value up to 1,000 LKR).'}
               </p>
             </div>
             <div className="mt-5 pt-3 border-t border-slate-100">
               <button
                 onClick={() =>
-                  handleRedeem('free_entry_ticket', 200, language === 'ta' ? '100% இலவச தேர்வு அனுமதி சீட்டு' : 'Free Exam Entry Voucher')
+                  handleRedeem(
+                    'free_entry_ticket',
+                    200,
+                    language === 'ta'
+                      ? '100% இலவச தேர்வு அனுமதிச் சீட்டு'
+                      : language === 'si'
+                      ? 'නොමිලේ විභාග ප්‍රවේශ වවුචරය'
+                      : 'Free Exam Entry Voucher'
+                  )
                 }
                 disabled={currentPoints < 200}
                 className={`w-full py-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
@@ -450,12 +625,24 @@ export const StudentReferralView: React.FC = () => {
                 {currentPoints >= 200 ? (
                   <>
                     <CheckCircle2 className="w-4 h-4" />
-                    <span>{language === 'ta' ? '200 புள்ளிகள் மூலம் பெறுக' : 'Redeem 200 PTS'}</span>
+                    <span>
+                      {language === 'ta'
+                        ? '200 புள்ளிகள் மூலம் பெறுக'
+                        : language === 'si'
+                        ? 'ලකුණු 200 කින් ලබාගන්න'
+                        : 'Redeem 200 PTS'}
+                    </span>
                   </>
                 ) : (
                   <>
                     <Lock className="w-3.5 h-3.5" />
-                    <span>Need {200 - currentPoints} more pts</span>
+                    <span>
+                      {language === 'ta'
+                        ? `இன்னும் ${200 - currentPoints} புள்ளிகள் தேவை`
+                        : language === 'si'
+                        ? `තව ලකුණු ${200 - currentPoints} ක් අවශ්‍යයි`
+                        : `Need ${200 - currentPoints} more pts`}
+                    </span>
                   </>
                 )}
               </button>
@@ -470,22 +657,36 @@ export const StudentReferralView: React.FC = () => {
                   📜
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
-                  500 PTS
+                  500 {language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'PTS'}
                 </span>
               </div>
               <h3 className="font-bold text-sm text-slate-900">
-                {language === 'ta' ? 'மாணவர் தூதர் சான்றிதழ்' : 'Student Ambassador Certificate'}
+                {language === 'ta'
+                  ? 'மாணவர் தூதர் சான்றிதழ்'
+                  : language === 'si'
+                  ? 'ශිෂ්‍ය තානාපති සහතිකය'
+                  : 'Student Ambassador Certificate'}
               </h3>
               <p className="text-xs text-slate-500 mt-1 leading-relaxed">
                 {language === 'ta'
                   ? 'பள்ளி மற்றும் சமூக மட்டத்தில் போட்டிகளை ஊக்குவித்தமைக்கான அதிகாரப்பூர்வ HNC மாணவர் தூதர் பாராட்டுச் சான்றிதழ்.'
+                  : language === 'si'
+                  ? 'නිල HNC අධ්‍යාපන කවුන්සිලයේ ශිෂ්‍ය තානාපති ප්‍රශංසා සහ නායකත්ව විශිෂ්ටතා සහතිකය.'
                   : 'Official HNC Educational Council Student Ambassador Certificate of Appreciation and Leadership Distinction.'}
               </p>
             </div>
             <div className="mt-5 pt-3 border-t border-slate-100">
               <button
                 onClick={() =>
-                  handleRedeem('ambassador_cert', 500, language === 'ta' ? 'மாணவர் தூதர் சான்றிதழ்' : 'Student Ambassador Certificate')
+                  handleRedeem(
+                    'ambassador_cert',
+                    500,
+                    language === 'ta'
+                      ? 'மாணவர் தூதர் சான்றிதழ்'
+                      : language === 'si'
+                      ? 'ශිෂ්‍ය තානාපති සහතිකය'
+                      : 'Student Ambassador Certificate'
+                  )
                 }
                 disabled={currentPoints < 500}
                 className={`w-full py-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
@@ -497,12 +698,24 @@ export const StudentReferralView: React.FC = () => {
                 {currentPoints >= 500 ? (
                   <>
                     <Award className="w-4 h-4" />
-                    <span>Redeem 500 PTS</span>
+                    <span>
+                      {language === 'ta'
+                        ? '500 புள்ளிகள் மூலம் பெறுக'
+                        : language === 'si'
+                        ? 'ලකුණු 500 කින් ලබාගන්න'
+                        : 'Redeem 500 PTS'}
+                    </span>
                   </>
                 ) : (
                   <>
                     <Lock className="w-3.5 h-3.5" />
-                    <span>Need {500 - currentPoints} more pts</span>
+                    <span>
+                      {language === 'ta'
+                        ? `இன்னும் ${500 - currentPoints} புள்ளிகள் தேவை`
+                        : language === 'si'
+                        ? `තව ලකුණු ${500 - currentPoints} ක් අවශ්‍යයි`
+                        : `Need ${500 - currentPoints} more pts`}
+                    </span>
                   </>
                 )}
               </button>
@@ -517,22 +730,36 @@ export const StudentReferralView: React.FC = () => {
                   ⭐
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold">
-                  1000 PTS
+                  1000 {language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'PTS'}
                 </span>
               </div>
               <h3 className="font-bold text-sm text-slate-900">
-                {language === 'ta' ? 'தங்க நட்சத்திர தூதர் விருது & பேட்ஜ்' : 'Gold Star Ambassador Badge'}
+                {language === 'ta'
+                  ? 'தங்க நட்சத்திர தூதர் விருது & பேட்ஜ்'
+                  : language === 'si'
+                  ? 'රන් තරු තානාපති ලාංඡනය'
+                  : 'Gold Star Ambassador Badge'}
               </h3>
               <p className="text-xs text-slate-500 mt-1 leading-relaxed">
                 {language === 'ta'
                   ? 'உங்கள் மாணவர் சுயவிவரம் மற்றும் முடிவுகள் தரவரிசையில் தோன்றும் நிரந்தர தங்க நட்சத்திர தூதர் கௌரவ பேட்ஜ்.'
+                  : language === 'si'
+                  ? 'ඔබගේ පැතිකඩ සහ ප්‍රමුඛ පුවරු මත ස්ථිර රන් තරු සත්‍යාපිත තත්ත්වය සහ ගෞරව පදක්කම.'
                   : 'Permanent Gold Star verified status on your profile and leaderboards, plus physical honors medal presentation.'}
               </p>
             </div>
             <div className="mt-5 pt-3 border-t border-slate-100">
               <button
                 onClick={() =>
-                  handleRedeem('star_badge', 1000, language === 'ta' ? 'தங்க நட்சத்திர தூதர் விருது' : 'Gold Star Ambassador Badge')
+                  handleRedeem(
+                    'star_badge',
+                    1000,
+                    language === 'ta'
+                      ? 'தங்க நட்சத்திர தூதர் விருது'
+                      : language === 'si'
+                      ? 'රන් තරු තානාපති ලාංඡනය'
+                      : 'Gold Star Ambassador Badge'
+                  )
                 }
                 disabled={currentPoints < 1000}
                 className={`w-full py-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
@@ -544,12 +771,24 @@ export const StudentReferralView: React.FC = () => {
                 {currentPoints >= 1000 ? (
                   <>
                     <Star className="w-4 h-4" />
-                    <span>Redeem 1000 PTS</span>
+                    <span>
+                      {language === 'ta'
+                        ? '1000 புள்ளிகள் மூலம் பெறுக'
+                        : language === 'si'
+                        ? 'ලකුණු 1000 කින් ලබාගන්න'
+                        : 'Redeem 1000 PTS'}
+                    </span>
                   </>
                 ) : (
                   <>
                     <Lock className="w-3.5 h-3.5" />
-                    <span>Need {1000 - currentPoints} more pts</span>
+                    <span>
+                      {language === 'ta'
+                        ? `இன்னும் ${1000 - currentPoints} புள்ளிகள் தேவை`
+                        : language === 'si'
+                        ? `තව ලකුණු ${1000 - currentPoints} ක් අවශ්‍යයි`
+                        : `Need ${1000 - currentPoints} more pts`}
+                    </span>
                   </>
                 )}
               </button>
@@ -564,23 +803,42 @@ export const StudentReferralView: React.FC = () => {
           <div>
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Users className="w-5 h-5 text-indigo-600" />
-              <span>{language === 'ta' ? 'தேசிய மாணவர் தூதுவர் தரவரிசை' : 'National Student Ambassador Leaderboard'}</span>
+              <span>
+                {language === 'ta'
+                  ? 'தேசிய மாணவர் தூதுவர் தரவரிசை'
+                  : language === 'si'
+                  ? 'ජාතික ශිෂ්‍ය තානාපති ප්‍රමුඛ පුවරුව'
+                  : 'National Student Ambassador Leaderboard'}
+              </span>
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               {language === 'ta'
                 ? 'இலங்கை முழுவதும் அதிக மாணவர்களை இணைத்த சிறந்த தூதுவர்கள்'
+                : language === 'si'
+                ? 'ශ්‍රී ලංකාව පුරා අධ්‍යයන තරඟ සහභාගීත්වය දිරිමත් කරන ඉහළම ශ්‍රේණිගත ශිෂ්‍ය තානාපතිවරු'
                 : 'Top ranking student advocates encouraging academic contest participation across Sri Lanka'}
             </p>
           </div>
           <div className="flex items-center gap-2">
             <span className="text-xs text-indigo-600 font-semibold bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100 hidden sm:inline-block">
-              Top Advocates 🇱🇰
+              {language === 'ta'
+                ? 'சிறந்த தூதுவர்கள் 🇱🇰'
+                : language === 'si'
+                ? 'ප්‍රමුඛ තානාපතිවරු 🇱🇰'
+                : 'Top Advocates 🇱🇰'}
             </span>
             <button
               onClick={() => setStudentNav('Leaderboards')}
               className="text-xs text-white font-bold bg-amber-600 hover:bg-amber-700 px-3 py-1 rounded-full shadow-xs transition flex items-center gap-1 active:scale-95"
             >
-              <span>🏆 {language === 'ta' ? 'அனைத்து தரவரிசைகள்' : 'All Leaderboards'}</span>
+              <span>
+                🏆{' '}
+                {language === 'ta'
+                  ? 'அனைத்து தரவரிசைகள்'
+                  : language === 'si'
+                  ? 'සියලු ප්‍රමුඛ පුවරු'
+                  : 'All Leaderboards'}
+              </span>
             </button>
           </div>
         </div>
@@ -590,11 +848,21 @@ export const StudentReferralView: React.FC = () => {
             <thead>
               <tr className="border-b border-slate-200 text-slate-400">
                 <th className="py-2.5 px-3">#</th>
-                <th className="py-2.5 px-3">{language === 'ta' ? 'மாணவர் பெயர்' : 'Student'}</th>
-                <th className="py-2.5 px-3">{language === 'ta' ? 'பாடசாலை' : 'School'}</th>
-                <th className="py-2.5 px-3">{language === 'ta' ? 'மாவட்டம்' : 'District'}</th>
-                <th className="py-2.5 px-3 text-right">{language === 'ta' ? 'நண்பர்கள்' : 'Referrals'}</th>
-                <th className="py-2.5 px-3 text-right">{language === 'ta' ? 'புள்ளிகள்' : 'Points'}</th>
+                <th className="py-2.5 px-3">
+                  {language === 'ta' ? 'மாணவர் பெயர்' : language === 'si' ? 'ශිෂ්‍යයා' : 'Student'}
+                </th>
+                <th className="py-2.5 px-3">
+                  {language === 'ta' ? 'பாடசாலை' : language === 'si' ? 'පාසල' : 'School'}
+                </th>
+                <th className="py-2.5 px-3">
+                  {language === 'ta' ? 'மாவட்டம்' : language === 'si' ? 'දිස්ත්‍රික්කය' : 'District'}
+                </th>
+                <th className="py-2.5 px-3 text-right">
+                  {language === 'ta' ? 'நண்பர்கள்' : language === 'si' ? 'නිර්දේශ' : 'Referrals'}
+                </th>
+                <th className="py-2.5 px-3 text-right">
+                  {language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'Points'}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -608,14 +876,20 @@ export const StudentReferralView: React.FC = () => {
                 <td className="py-3 px-3">
                   <div className="font-bold flex items-center gap-1.5">
                     <span>{currentStudent.name}</span>
-                    <span className="px-1.5 py-0.5 rounded text-[10px] bg-blue-200 text-blue-800">You</span>
+                    <span className="px-1.5 py-0.5 rounded text-[10px] bg-blue-200 text-blue-800">
+                      {language === 'ta' ? 'நீங்கள்' : language === 'si' ? 'ඔබ' : 'You'}
+                    </span>
                   </div>
                   <div className="text-[10px] text-slate-500 font-mono">{referralCode}</div>
                 </td>
                 <td className="py-3 px-3 text-slate-700">{currentStudent.institution}</td>
-                <td className="py-3 px-3 text-slate-600">{currentStudent.district || 'National'}</td>
+                <td className="py-3 px-3 text-slate-600">
+                  {currentStudent.district || (language === 'ta' ? 'தேசியம்' : language === 'si' ? 'ජාතික' : 'National')}
+                </td>
                 <td className="py-3 px-3 text-right font-bold text-slate-900">{totalReferrals}</td>
-                <td className="py-3 px-3 text-right font-bold text-amber-600">{currentPoints} PTS</td>
+                <td className="py-3 px-3 text-right font-bold text-amber-600">
+                  {currentPoints} {language === 'ta' ? 'பு' : language === 'si' ? 'ල' : 'PTS'}
+                </td>
               </tr>
 
               {ambassadorList.map((amb, idx) => (
@@ -627,7 +901,9 @@ export const StudentReferralView: React.FC = () => {
                   <td className="py-3 px-3 text-slate-600">{amb.school}</td>
                   <td className="py-3 px-3 text-slate-500">{amb.district}</td>
                   <td className="py-3 px-3 text-right font-semibold text-slate-700">{amb.referrals}</td>
-                  <td className="py-3 px-3 text-right font-bold text-slate-900">{amb.points} PTS</td>
+                  <td className="py-3 px-3 text-right font-bold text-slate-900">
+                    {amb.points} {language === 'ta' ? 'பு' : language === 'si' ? 'ල' : 'PTS'}
+                  </td>
                 </tr>
               ))}
             </tbody>

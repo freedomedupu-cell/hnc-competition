@@ -86,7 +86,13 @@ export const ExamCameraVerificationModal: React.FC<ExamCameraVerificationModalPr
 
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        throw new Error('Camera and video verification API is not supported on this device/browser.');
+        throw new Error(
+          language === 'ta'
+            ? 'இந்த சாதனம் அல்லது உலாவியில் கேமரா மற்றும் வீடியோ சரிபார்ப்பு வசதி ஆதரிக்கப்படவில்லை.'
+            : language === 'si'
+            ? 'මෙම උපාංගයේ හෝ බ්‍රවුසරයේ කැමරා සහ වීඩියෝ සත්‍යාපන පහසුකම සඳහා සහාය නොදක්වයි.'
+            : 'Camera and video verification API is not supported on this device/browser.'
+        );
       }
 
       const mediaStream = await navigator.mediaDevices.getUserMedia({
@@ -109,7 +115,11 @@ export const ExamCameraVerificationModal: React.FC<ExamCameraVerificationModalPr
       console.warn('Camera request error:', err);
       setCameraError(
         err?.message ||
-          'Camera / Microphone permission denied. Please grant permission in your browser.'
+          (language === 'ta'
+            ? 'கேமரா / மைக்ரோஃபோன் அனுமதி மறுக்கப்பட்டது. உங்கள் உலாவியில் அனுமதி வழங்கவும்.'
+            : language === 'si'
+            ? 'කැමරා / මයික්‍රෆෝන අවසරය ප්‍රතික්ෂේප විය. කරුණාකර ඔබගේ බ්‍රවුසරයේ අවසර ලබා දෙන්න.'
+            : 'Camera / Microphone permission denied. Please grant permission in your browser.')
       );
     }
   };
@@ -271,21 +281,38 @@ export const ExamCameraVerificationModal: React.FC<ExamCameraVerificationModalPr
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center gap-1 rounded-full bg-blue-500/20 px-2.5 py-0.5 text-xs font-semibold text-blue-200 ring-1 ring-blue-400/30">
                   <Camera className="h-3.5 w-3.5 text-blue-300" />
-                  {language === 'ta' ? 'கேமரா & வீடியோ சரிபார்ப்பு' : 'Camera & Video Verification Access'}
+                  {language === 'ta'
+                    ? 'கேமரா & வீடியோ சரிபார்ப்பு'
+                    : language === 'si'
+                    ? 'කැමරා සහ වීඩියෝ සත්‍යාපන ප්‍රවේශය'
+                    : 'Camera & Video Verification Access'}
                 </span>
                 {competition.requireVideoVerification && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-purple-500/20 px-2.5 py-0.5 text-xs font-bold text-purple-200 ring-1 ring-purple-400/30">
                     <Video className="h-3.5 w-3.5 text-purple-300" />
-                    Video Access Enabled
+                    {language === 'ta'
+                      ? 'வீடியோ அணுகல் இயக்கம்'
+                      : language === 'si'
+                      ? 'වීඩියෝ ප්‍රවේශය සක්‍රියයි'
+                      : 'Video Access Enabled'}
                   </span>
                 )}
               </div>
 
               <h2 className="mt-2.5 text-xl sm:text-2xl font-bold text-white tracking-tight">
-                {language === 'ta' ? 'தேர்வு முகவரி & வீடியோ சரிபார்ப்பு' : 'Candidate Camera & Video Verification'}
+                {language === 'ta'
+                  ? 'தேர்வு முக & வீடியோ சரிபார்ப்பு'
+                  : language === 'si'
+                  ? 'අපේක්ෂක කැමරා සහ වීඩියෝ සත්‍යාපනය'
+                  : 'Candidate Camera & Video Verification'}
               </h2>
               <p className="mt-0.5 text-xs text-blue-200/80">
-                {competition.title} • Official Identity Check
+                {competition.title} •{' '}
+                {language === 'ta'
+                  ? 'அதிகாரப்பூர்வ அடையாளச் சரிபார்ப்பு'
+                  : language === 'si'
+                  ? 'නිල අනන්‍යතා පරීක්ෂාව'
+                  : 'Official Identity Check'}
               </p>
             </div>
 
@@ -293,7 +320,7 @@ export const ExamCameraVerificationModal: React.FC<ExamCameraVerificationModalPr
               id="close-camera-modal-btn"
               onClick={handleCancel}
               className="rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white transition cursor-pointer"
-              aria-label="Close modal"
+              aria-label={language === 'ta' ? 'மூடு' : language === 'si' ? 'වසන්න' : 'Close modal'}
             >
               <X className="h-5 w-5" />
             </button>
@@ -311,11 +338,17 @@ export const ExamCameraVerificationModal: React.FC<ExamCameraVerificationModalPr
                 </div>
                 <div className="space-y-1 text-xs text-slate-700">
                   <h4 className="font-bold text-slate-900 text-sm">
-                    {language === 'ta' ? 'கேமரா & வீடியோ சரிபார்ப்பு விளக்கம்' : 'Identity & Video Access Verification'}
+                    {language === 'ta'
+                      ? 'கேமரா & வீடியோ சரிபார்ப்பு விளக்கம்'
+                      : language === 'si'
+                      ? 'අනන්‍යතා සහ වීඩියෝ ප්‍රවේශ සත්‍යාපනය'
+                      : 'Identity & Video Access Verification'}
                   </h4>
                   <p className="leading-relaxed">
                     {language === 'ta'
                       ? 'போட்டியின் நம்பகத்தன்மையை உறுதி செய்ய மாணவர்கள் தங்களின் முகப் புகைப்படம் அல்லது 3 வினாடி நேரலை வீடியோ பதிவைச் சமர்ப்பிக்க வேண்டும்.'
+                      : language === 'si'
+                      ? 'විභාගයේ විශ්වසනීයත්වය තහවුරු කිරීම සඳහා, අපේක්ෂකයින් ආරම්භ කිරීමට පෙර සජීවී වෙබ් කැමරා සෙල්ෆි ඡායාරූපයක් හෝ තත්පර 3 ක සජීවී වීඩියෝවක් මගින් අනන්‍යතාව තහවුරු කළ යුතුය.'
                       : 'To ensure exam integrity, candidates must verify identity via live webcam selfie photo or a 3-second live video clip before starting.'}
                   </p>
                 </div>
@@ -333,7 +366,13 @@ export const ExamCameraVerificationModal: React.FC<ExamCameraVerificationModalPr
                   }`}
                 >
                   <Camera className="w-4 h-4 text-blue-600" />
-                  <span>{language === 'ta' ? 'புகைப்படச் சரிபார்ப்பு (Photo)' : 'Photo Snapshot'}</span>
+                  <span>
+                    {language === 'ta'
+                      ? 'புகைப்படச் சரிபார்ப்பு'
+                      : language === 'si'
+                      ? 'ඡායාරූප සත්‍යාපනය'
+                      : 'Photo Snapshot'}
+                  </span>
                 </button>
 
                 <button
@@ -346,29 +385,70 @@ export const ExamCameraVerificationModal: React.FC<ExamCameraVerificationModalPr
                   }`}
                 >
                   <Video className="w-4 h-4 text-purple-600" />
-                  <span>{language === 'ta' ? 'வீடியோ சரிபார்ப்பு (Video Clip)' : 'Video Clip Verification'}</span>
+                  <span>
+                    {language === 'ta'
+                      ? 'வீடியோ பதிவுச் சரிபார்ப்பு'
+                      : language === 'si'
+                      ? 'වීඩියෝ ක්ලිප් සත්‍යාපනය'
+                      : 'Video Clip Verification'}
+                  </span>
                 </button>
               </div>
 
               {/* Checklist */}
               <div className="rounded-xl border border-slate-200 p-4 space-y-2.5 bg-slate-50/50 text-xs text-slate-700">
                 <h5 className="font-bold uppercase tracking-wider text-slate-500 text-[11px]">
-                  Institutional Security & Privacy Rules
+                  {language === 'ta'
+                    ? 'நிறுவனப் பாதுகாப்பு & தனியுரிமை விதிகள்'
+                    : language === 'si'
+                    ? 'ආයතනික ආරක්ෂාව සහ පෞද්ගලිකත්ව නීති'
+                    : 'Institutional Security & Privacy Rules'}
                 </h5>
                 <ul className="space-y-2">
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                     <span>
-                      <strong>{activeTab === 'photo' ? 'Single Snapshot:' : 'Short 3s Video Clip:'}</strong>{' '}
+                      <strong>
+                        {activeTab === 'photo'
+                          ? language === 'ta'
+                            ? 'ஒற்றைப் புகைப்படம்:'
+                            : language === 'si'
+                            ? 'තනි ඡායාරූපය:'
+                            : 'Single Snapshot:'
+                          : language === 'ta'
+                          ? 'குறுகிய 3 வினாடி வீடியோ:'
+                          : language === 'si'
+                          ? 'තත්පර 3 ක කෙටි වීඩියෝව:'
+                          : 'Short 3s Video Clip:'}
+                      </strong>{' '}
                       {activeTab === 'photo'
-                        ? 'Captures strictly 1 photo watermark snapshot upon click.'
+                        ? language === 'ta'
+                          ? 'கிளிக் செய்யும் போது நேர முத்திரையுடன் 1 புகைப்படம் மட்டுமே எடுக்கப்படும்.'
+                          : language === 'si'
+                          ? 'ක්ලික් කළ විට ජල සලකුණ සහිත එක් ඡායාරූපයක් පමණක් ගනු ලැබේ.'
+                          : 'Captures strictly 1 photo watermark snapshot upon click.'
+                        : language === 'ta'
+                        ? 'உங்கள் வருகையை உறுதிப்படுத்த 3 வினாடி சரிபார்ப்பு வீடியோ பதிவு செய்யப்படும்.'
+                        : language === 'si'
+                        ? 'ඔබේ පැමිණීම තහවුරු කිරීමට තත්පර 3 ක සත්‍යාපන වීඩියෝවක් පටිගත කරයි.'
                         : 'Records a quick 3-second verification clip to confirm presence.'}
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                     <span>
-                      <strong>Camera Turns Off:</strong> Device camera stops immediately after verification.
+                      <strong>
+                        {language === 'ta'
+                          ? 'கேமரா தானாக நிறுத்தப்படும்:'
+                          : language === 'si'
+                          ? 'කැමරාව අක්‍රිය වේ:'
+                          : 'Camera Turns Off:'}
+                      </strong>{' '}
+                      {language === 'ta'
+                        ? 'சரிபார்ப்பு முடிந்தவுடன் சாதனத்தின் கேமரா உடனடியாக அணைக்கப்படும்.'
+                        : language === 'si'
+                        ? 'සත්‍යාපනයෙන් පසු උපාංගයේ කැමරාව වහාම නතර වේ.'
+                        : 'Device camera stops immediately after verification.'}
                     </span>
                   </li>
                 </ul>
@@ -381,7 +461,7 @@ export const ExamCameraVerificationModal: React.FC<ExamCameraVerificationModalPr
                   onClick={handleCancel}
                   className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer"
                 >
-                  Cancel
+                  {language === 'ta' ? 'ரத்து' : language === 'si' ? 'අවලංගු කරන්න' : 'Cancel'}
                 </button>
 
                 <button
@@ -394,6 +474,8 @@ export const ExamCameraVerificationModal: React.FC<ExamCameraVerificationModalPr
                   <span>
                     {language === 'ta'
                       ? 'கேமரா அனுமதி அளித்து தொடங்குக'
+                      : language === 'si'
+                      ? 'කැමරාව සක්‍රිය කර ඉදිරියට යන්න'
                       : 'Enable Camera & Proceed'}
                   </span>
                 </button>
@@ -407,7 +489,13 @@ export const ExamCameraVerificationModal: React.FC<ExamCameraVerificationModalPr
                 <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-center space-y-3">
                   <AlertTriangle className="w-8 h-8 text-amber-600 mx-auto" />
                   <div className="space-y-1">
-                    <h4 className="text-sm font-bold text-amber-900">Camera Permission Required</h4>
+                    <h4 className="text-sm font-bold text-amber-900">
+                      {language === 'ta'
+                        ? 'கேமரா அனுமதி தேவை'
+                        : language === 'si'
+                        ? 'කැමරා අවසරය අවශ්‍යයි'
+                        : 'Camera Permission Required'}
+                    </h4>
                     <p className="text-xs text-amber-800 leading-relaxed max-w-sm mx-auto">
                       {cameraError}
                     </p>
@@ -417,7 +505,11 @@ export const ExamCameraVerificationModal: React.FC<ExamCameraVerificationModalPr
                     onClick={() => handleStartCamera(activeTab)}
                     className="px-4 py-2 bg-amber-700 text-white text-xs font-bold rounded-xl hover:bg-amber-800 transition cursor-pointer"
                   >
-                    Retry Permission
+                    {language === 'ta'
+                      ? 'மீண்டும் முயற்சி செய்க'
+                      : language === 'si'
+                      ? 'නැවත අවසර ඉල්ලන්න'
+                      : 'Retry Permission'}
                   </button>
                 </div>
               ) : (
@@ -437,7 +529,15 @@ export const ExamCameraVerificationModal: React.FC<ExamCameraVerificationModalPr
                       <div className="w-48 h-56 border-2 border-dashed border-white/60 rounded-full flex items-center justify-center">
                         <span className="text-[10px] font-bold text-white/90 bg-black/50 px-2.5 py-1 rounded-full backdrop-blur-xs">
                           {isRecordingVideo
-                            ? `Recording Video: ${recordingCountdown}s...`
+                            ? language === 'ta'
+                              ? `வீடியோ பதிவு: ${recordingCountdown}வி...`
+                              : language === 'si'
+                              ? `වීඩියෝ පටිගත වෙමින්: තත් ${recordingCountdown}...`
+                              : `Recording Video: ${recordingCountdown}s...`
+                            : language === 'ta'
+                            ? 'முகத்தை நடுவில் வைக்கவும்'
+                            : language === 'si'
+                            ? 'මුහුණ මැද තබන්න'
                             : 'Position Face in Center'}
                         </span>
                       </div>
@@ -447,7 +547,13 @@ export const ExamCameraVerificationModal: React.FC<ExamCameraVerificationModalPr
                     {isRecordingVideo && (
                       <div className="absolute top-3 left-3 bg-red-600 text-white px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 animate-pulse shadow-md">
                         <span className="w-2 h-2 rounded-full bg-white animate-ping" />
-                        <span>RECORDING ({recordingCountdown}s)</span>
+                        <span>
+                          {language === 'ta'
+                            ? `பதிவு செய்கிறது (${recordingCountdown}வி)`
+                            : language === 'si'
+                            ? `පටිගත වෙමින් (${recordingCountdown}s)`
+                            : `RECORDING (${recordingCountdown}s)`}
+                        </span>
                       </div>
                     )}
                   </div>
@@ -459,7 +565,7 @@ export const ExamCameraVerificationModal: React.FC<ExamCameraVerificationModalPr
                       onClick={handleCancel}
                       className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer"
                     >
-                      Cancel
+                      {language === 'ta' ? 'ரத்து' : language === 'si' ? 'අවලංගු කරන්න' : 'Cancel'}
                     </button>
 
                     {activeTab === 'photo' ? (
@@ -470,7 +576,13 @@ export const ExamCameraVerificationModal: React.FC<ExamCameraVerificationModalPr
                         className="px-6 py-2.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl font-bold text-xs shadow-md transition flex items-center gap-2 cursor-pointer"
                       >
                         <Camera className="w-4 h-4" />
-                        <span>{language === 'ta' ? 'புகைப்படம் எடு' : 'Capture Photo Snapshot'}</span>
+                        <span>
+                          {language === 'ta'
+                            ? 'புகைப்படம் எடு'
+                            : language === 'si'
+                            ? 'ඡායාරූපය ගන්න'
+                            : 'Capture Photo Snapshot'}
+                        </span>
                       </button>
                     ) : (
                       <button
@@ -482,9 +594,15 @@ export const ExamCameraVerificationModal: React.FC<ExamCameraVerificationModalPr
                         <Video className="w-4 h-4" />
                         <span>
                           {isRecordingVideo
-                            ? `Recording (${recordingCountdown}s)...`
+                            ? language === 'ta'
+                              ? `பதிவு செய்கிறது (${recordingCountdown}வி)...`
+                              : language === 'si'
+                              ? `පටිගත වෙමින් (${recordingCountdown}s)...`
+                              : `Recording (${recordingCountdown}s)...`
                             : language === 'ta'
                             ? '3 வினாடி வீடியோ பதிவு செய்'
+                            : language === 'si'
+                            ? 'තත්පර 3 ක වීඩියෝව පටිගත කරන්න'
                             : 'Record 3s Video Verification'}
                         </span>
                       </button>
@@ -499,11 +617,23 @@ export const ExamCameraVerificationModal: React.FC<ExamCameraVerificationModalPr
             <div className="space-y-4">
               <div className="text-center space-y-1">
                 <h4 className="text-sm font-bold text-slate-900">
-                  {language === 'ta' ? 'சரிபார்ப்பு முன்னோட்டம் (Verification Preview)' : 'Verification Preview'}
+                  {language === 'ta'
+                    ? 'சரிபார்ப்பு முன்னோட்டம்'
+                    : language === 'si'
+                    ? 'සත්‍යාපන පෙරදසුන'
+                    : 'Verification Preview'}
                 </h4>
                 <p className="text-xs text-slate-500">
                   {recordedVideoUrl
-                    ? '3-second video verification clip captured successfully.'
+                    ? language === 'ta'
+                      ? '3-வினாடி வீடியோ சரிபார்ப்பு பதிவு வெற்றிகரமாக எடுக்கப்பட்டது.'
+                      : language === 'si'
+                      ? 'තත්පර 3 ක වීඩියෝ සත්‍යාපනය සාර්ථකව පටිගත කරන ලදී.'
+                      : '3-second video verification clip captured successfully.'
+                    : language === 'ta'
+                    ? 'அடையாளப் புகைப்படம் வெற்றிகரமாக எடுக்கப்பட்டது.'
+                    : language === 'si'
+                    ? 'ජල සලකුණ සහිත අනන්‍යතා ඡායාරූපය සාර්ථකව ගනු ලැබීය.'
                     : 'Watermarked identity photo snapshot captured successfully.'}
                 </p>
               </div>
@@ -521,7 +651,13 @@ export const ExamCameraVerificationModal: React.FC<ExamCameraVerificationModalPr
                 ) : (
                   <img
                     src={capturedPhotoUrl || ''}
-                    alt="Captured Verification Snapshot"
+                    alt={
+                      language === 'ta'
+                        ? 'எடுக்கப்பட்ட சரிபார்ப்பு புகைப்படம்'
+                        : language === 'si'
+                        ? 'ලබාගත් සත්‍යාපන ඡායාරූපය'
+                        : 'Captured Verification Snapshot'
+                    }
                     className="w-full h-full object-cover"
                   />
                 )}
@@ -535,7 +671,13 @@ export const ExamCameraVerificationModal: React.FC<ExamCameraVerificationModalPr
                   className="px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 rounded-xl border border-slate-200 transition flex items-center gap-1.5 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>{language === 'ta' ? 'மீண்டும் எடுக்க' : 'Retake Verification'}</span>
+                  <span>
+                    {language === 'ta'
+                      ? 'மீண்டும் எடுக்க'
+                      : language === 'si'
+                      ? 'නැවත ගන්න'
+                      : 'Retake Verification'}
+                  </span>
                 </button>
 
                 <button
@@ -547,12 +689,24 @@ export const ExamCameraVerificationModal: React.FC<ExamCameraVerificationModalPr
                   {isSaving ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Saving Verification...</span>
+                      <span>
+                        {language === 'ta'
+                          ? 'சரிபார்ப்பு சேமிக்கப்படுகிறது...'
+                          : language === 'si'
+                          ? 'සත්‍යාපනය සුරකිමින්...'
+                          : 'Saving Verification...'}
+                      </span>
                     </>
                   ) : (
                     <>
                       <CheckCircle2 className="w-4 h-4" />
-                      <span>{language === 'ta' ? 'உறுதிசெய்து தேர்வைத் தொடங்குக' : 'Confirm & Start Exam'}</span>
+                      <span>
+                        {language === 'ta'
+                          ? 'உறுதிசெய்து தேர்வைத் தொடங்குக'
+                          : language === 'si'
+                          ? 'තහවුරු කර විභාගය අරඹන්න'
+                          : 'Confirm & Start Exam'}
+                      </span>
                     </>
                   )}
                 </button>
@@ -566,10 +720,18 @@ export const ExamCameraVerificationModal: React.FC<ExamCameraVerificationModalPr
                 <ShieldCheck className="w-8 h-8" />
               </div>
               <h3 className="text-lg font-bold text-slate-900">
-                {language === 'ta' ? 'சரிபார்ப்பு வெற்றியடைந்தது!' : 'Verification Verified Successfully!'}
+                {language === 'ta'
+                  ? 'சரிபார்ப்பு வெற்றியடைந்தது!'
+                  : language === 'si'
+                  ? 'සත්‍යාපනය සාර්ථකයි!'
+                  : 'Verification Verified Successfully!'}
               </h3>
               <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                Redirecting to exam interface. Good luck with your competition!
+                {language === 'ta'
+                  ? 'தேர்வு அறைக்குத் திருப்பி விடப்படுகிறது. உங்கள் போட்டிக்கு நல்வாழ்த்துக்கள்!'
+                  : language === 'si'
+                  ? 'විභාග අතුරුමුහුණත වෙත යොමු කෙරේ. ඔබගේ තරඟයට සුභ පැතුම්!'
+                  : 'Redirecting to exam interface. Good luck with your competition!'}
               </p>
             </div>
           )}

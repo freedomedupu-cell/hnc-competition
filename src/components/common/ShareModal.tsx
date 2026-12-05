@@ -72,27 +72,31 @@ export const ShareModal: React.FC<ShareModalProps> = ({
     const entryFeeText =
       competition.entryType === 'Paid' && competition.entryFee && competition.entryFee > 0
         ? `LKR ${competition.entryFee.toLocaleString()}`
-        : (language === 'ta' ? 'இலவசப் பதிவு (Free Entry)' : 'Free Entry');
+        : language === 'ta'
+        ? 'இலவசப் பதிவு'
+        : language === 'si'
+        ? 'නොමිලේ ඇතුළත් වීම'
+        : 'Free Entry';
 
     if (language === 'ta') {
       shareMessage = `🏆 *HNC தேசிய கல்விப் போட்டி / பரீட்சை அறிவிப்பு* 🇱🇰\n\n` +
         `📝 *${competition.title}*\n` +
-        `🏷️ வகை: ${competition.competitionType || 'Competition'}\n` +
+        `🏷️ வகை: ${competition.competitionType === 'Exam' ? 'பரீட்சை' : competition.competitionType === 'Quiz' ? 'வினாடி-வினா' : 'போட்டி'}\n` +
         `📚 தரம்: ${competition.grade || 'அனைத்து தரங்கள்'} | பாடம்: ${competition.category || 'பொது'}\n` +
         `⏱️ காலம்: ${durationLabelTa} | புள்ளிகள்: ${totalMarks}${scheduleBadgeTa}\n` +
         `💰 நுழைவு: ${entryFeeText}\n\n` +
-        (referralCode ? `🎁 எனது பரிந்துரைக் குறியீடு (Referral Code): *${referralCode}* (உடனடி போனஸ் புள்ளிகள் கிடைக்கும்!)\n\n` : '') +
+        (referralCode ? `🎁 எனது பரிந்துரைக் குறியீடு: *${referralCode}* (உடனடி போனஸ் புள்ளிகள் கிடைக்கும்!)\n\n` : '') +
         `👉 பதிவு செய்து பங்குபற்ற உடனே கிளிக் செய்யவும்:\n` +
         `${shareUrl}\n\n` +
         `தேசிய ரீதியிலான பதக்கங்கள், சான்றிதழ்கள் மற்றும் பரிசுகளை வெல்லுங்கள்! 🌟`;
     } else if (language === 'si') {
       shareMessage = `🏆 *HNC ජාතික ශිෂ්‍ය තරඟය / විභාග නිවේදනය* 🇱🇰\n\n` +
         `📝 *${competition.title}*\n` +
-        `🏷️ වර්ගය: ${competition.competitionType || 'Competition'}\n` +
+        `🏷️ වර්ගය: ${competition.competitionType === 'Exam' ? 'විභාගය' : competition.competitionType === 'Quiz' ? 'ප්‍රශ්න විචාරාත්මක' : 'තරඟය'}\n` +
         `📚 ශ්‍රේණිය: ${competition.grade || 'සියලුම ශ්‍රේණි'} | විෂයය: ${competition.category || 'සාමාන්‍ය'}\n` +
         `⏱️ කාලය: ${durationLabelSi} | මුළු ලකුණු: ${totalMarks}${scheduleBadgeSi}\n` +
         `💰 ඇතුල්වීම: ${entryFeeText}\n\n` +
-        (referralCode ? `🎁 මගේ යොමු කේතය (Referral Code): *${referralCode}*\n\n` : '') +
+        (referralCode ? `🎁 මගේ යොමු කේතය: *${referralCode}*\n\n` : '') +
         `👉 ලියාපදිංචි වී සහභාගී වීමට මෙතනින් පිවිසෙන්න:\n` +
         `${shareUrl}\n\n` +
         `ජාතික පදක්කම්, සහතික සහ ත්‍යාග දිනා ගන්න! 🌟`;
@@ -117,6 +121,13 @@ export const ShareModal: React.FC<ShareModalProps> = ({
         `👉 மாணவர் நேரடி பதிவு இணைப்பு:\n` +
         `${shareUrl}\n\n` +
         `அனைத்து மாணவர்களும் பங்குபற்றி சான்றிதழ்கள் மற்றும் பரிசுகளை வெல்லலாம்! 🚀`;
+    } else if (language === 'si') {
+      shareMessage = `🎓 *HNC ජාතික ශිෂ්‍ය තරඟ සහ විභාග වේදිකාව* 🇱🇰\n\n` +
+        `ශ්‍රී ලංකාවේ ජාතික මට්ටමේ ශිෂ්‍ය ප්‍රශ්න විචාරාත්මක තරඟ, විභාග සහ ඔලිම්පියාඩ් තරඟ සඳහා අදම ලියාපදිංචි වන්න!\n\n` +
+        (referralCode ? `🎁 මගේ යොමු කේතය: *${referralCode}* (ප්‍රසාද ලකුණු සඳහා ලියාපදිංචියේදී භාවිතා කරන්න)\n\n` : '') +
+        `👉 සිසුන් සඳහා සෘජු ලියාපදිංචි සබැඳිය:\n` +
+        `${shareUrl}\n\n` +
+        `තරඟ කර සහතික සහ ත්‍යාග දිනා ගන්න! 🚀`;
     } else {
       shareMessage = `🎓 *HNC National Student Competition Platform* 🇱🇰\n\n` +
         `Join Sri Lanka's leading national academic competitions, quizzes, and olympiads!\n\n` +
@@ -173,14 +184,22 @@ export const ShareModal: React.FC<ShareModalProps> = ({
       onClose={onClose}
       title={
         language === 'ta'
-          ? 'பகிர்வு மற்றும் பதிவு இணைப்பு (Share & Invite)'
+          ? 'பகிர்வு மற்றும் பதிவு இணைப்பு'
           : language === 'si'
           ? 'බෙදාගැනීම සහ ලියාපදිංචි සබැඳිය'
           : 'Share & Invite Link'
       }
       subtitle={
         competition?.title
-          ? `Invite students to: ${competition.title}`
+          ? language === 'ta'
+            ? `மாணவர்களை அழைக்கவும்: ${competition.title}`
+            : language === 'si'
+            ? `සිසුන්ට ආරාධනා කරන්න: ${competition.title}`
+            : `Invite students to: ${competition.title}`
+          : language === 'ta'
+          ? 'மாணவர்கள், பெற்றோர்கள் மற்றும் பாடசாலைகளுடன் உத்தியோகபூர்வ பதிவு இணைப்பைப் பகிரவும்'
+          : language === 'si'
+          ? 'සිසුන්, දෙමාපියන් සහ පාසල් සමඟ නිල ලියාපදිංචි සබැඳිය බෙදා ගන්න'
           : 'Share official student registration link with students, parents, and schools'
       }
       maxWidthClass="max-w-xl"
@@ -200,7 +219,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
                 <span className="px-2 py-0.5 rounded bg-blue-500/30 text-blue-200 text-[10px] font-bold uppercase tracking-wider border border-blue-400/30">
-                  {competition?.competitionType || 'Student Portal'}
+                  {competition?.competitionType || (language === 'ta' ? 'மாணவர் தளம்' : language === 'si' ? 'ශිෂ්‍ය ද්වාරය' : 'Student Portal')}
                 </span>
                 {competition?.grade && (
                   <span className="px-2 py-0.5 rounded bg-white/10 text-white text-[10px] font-semibold">
@@ -209,11 +228,18 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                 )}
               </div>
               <h3 className="font-bold text-sm sm:text-base text-white mt-1 truncate">
-                {competition?.title || 'HNC National Student Competition Portal'}
+                {competition?.title ||
+                  (language === 'ta'
+                    ? 'HNC தேசிய மாணவர் போட்டித் தளம்'
+                    : language === 'si'
+                    ? 'HNC ජාතික ශිෂ්‍ය තරඟ වේදිකාව'
+                    : 'HNC National Student Competition Portal')}
               </h3>
               <p className="text-[11px] text-blue-200/90 mt-0.5">
                 {language === 'ta'
                   ? 'மாணவர்கள் இந்த இணைப்பை கிளிக் செய்து நேரடியாக பதிவு செய்யலாம்'
+                  : language === 'si'
+                  ? 'සිසුන්ට මෙම සබැඳිය ක්ලික් කර සෘජුවම ලියාපදිංචි විය හැකිය'
                   : 'Students can click this link to register directly'}
               </p>
             </div>
@@ -226,14 +252,22 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             <span className="flex items-center gap-1.5">
               <LinkIcon className="w-3.5 h-3.5 text-blue-600" />
               <span>
-                {language === 'ta' ? 'நேரடிப் பதிவு இணைப்பு (Direct Link):' : 'Direct Registration URL:'}
+                {language === 'ta'
+                  ? 'நேரடிப் பதிவு இணைப்பு:'
+                  : language === 'si'
+                  ? 'සෘජු ලියාපදිංචි සබැඳිය:'
+                  : 'Direct Registration URL:'}
               </span>
             </span>
             {copiedLink && (
               <span className="text-emerald-600 font-bold text-[11px] flex items-center gap-1 animate-in fade-in">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>
-                  {language === 'ta' ? 'இணைப்பு நகலெடுக்கப்பட்டது!' : 'Copied to clipboard!'}
+                  {language === 'ta'
+                    ? 'இணைப்பு நகலெடுக்கப்பட்டது!'
+                    : language === 'si'
+                    ? 'පිටපත් කරන ලදී!'
+                    : 'Copied to clipboard!'}
                 </span>
               </span>
             )}
@@ -250,10 +284,14 @@ export const ShareModal: React.FC<ShareModalProps> = ({
               type="button"
               onClick={handleCopyLink}
               className="px-3.5 py-2 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-lg transition flex items-center gap-1.5 shadow-2xs shrink-0"
-              title="Copy Link"
+              title={language === 'ta' ? 'இணைப்பை நகலெடு' : language === 'si' ? 'සබැඳිය පිටපත් කරන්න' : 'Copy Link'}
             >
               <Copy className="w-3.5 h-3.5" />
-              <span>{copiedLink ? (language === 'ta' ? 'நகலானது' : 'Copied!') : (language === 'ta' ? 'நகலெடு' : 'Copy')}</span>
+              <span>
+                {copiedLink
+                  ? language === 'ta' ? 'நகலானது' : language === 'si' ? 'පිටපත් විය' : 'Copied!'
+                  : language === 'ta' ? 'நகலெடு' : language === 'si' ? 'පිටපත්' : 'Copy'}
+              </span>
             </button>
           </div>
         </div>
@@ -268,7 +306,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             <MessageCircle className="w-4 h-4 fill-white" />
             <span>
               {language === 'ta'
-                ? 'WhatsApp-ல் பகிர்க (WhatsApp Share)'
+                ? 'WhatsApp-ல் பகிர்க'
                 : language === 'si'
                 ? 'WhatsApp මඟින් බෙදාගන්න'
                 : 'Share on WhatsApp'}
@@ -283,8 +321,16 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             <Copy className="w-4 h-4 text-slate-600" />
             <span>
               {copiedText
-                ? (language === 'ta' ? 'முழு விபரம் நகலெடுக்கப்பட்டது!' : 'Invitation Text Copied!')
-                : (language === 'ta' ? 'முழு அழைப்பை நகலெடு (Copy Text)' : 'Copy Invitation Text')}
+                ? language === 'ta'
+                  ? 'முழு விபரம் நகலெடுக்கப்பட்டது!'
+                  : language === 'si'
+                  ? 'ආරාධනා පණිවිඩය පිටපත් විය!'
+                  : 'Invitation Text Copied!'
+                : language === 'ta'
+                ? 'முழு அழைப்பை நகலெடு'
+                : language === 'si'
+                ? 'ආරාධනා පණිවිඩය පිටපත් කරන්න'
+                : 'Copy Invitation Text'}
             </span>
           </button>
         </div>
@@ -292,7 +338,11 @@ export const ShareModal: React.FC<ShareModalProps> = ({
         {/* Official Channels Quick Links */}
         <div className="flex items-center justify-between p-2.5 bg-blue-50/80 border border-blue-200/80 rounded-xl text-xs">
           <span className="font-extrabold text-slate-800 text-[11px]">
-            {language === 'ta' ? 'அதிகாரப்பூர்வ சமூக ஊடகங்கள்:' : 'Official Community Channels:'}
+            {language === 'ta'
+              ? 'அதிகாரப்பூர்வ சமூக ஊடகங்கள்:'
+              : language === 'si'
+              ? 'නිල ප්‍රජා නාලිකා:'
+              : 'Official Community Channels:'}
           </span>
           <div className="flex items-center gap-2.5 text-[11px] font-extrabold">
             <a
@@ -319,7 +369,9 @@ export const ShareModal: React.FC<ShareModalProps> = ({
         <div className="space-y-1.5 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
           <span className="font-semibold text-slate-700 text-[11px] block">
             {language === 'ta'
-              ? 'பகிர்வு செய்தி மாதிரி (Invitation Message Preview):'
+              ? 'பகிர்வு செய்தி மாதிரி:'
+              : language === 'si'
+              ? 'බෙදාගැනීමේ පණිවිඩ පෙරදසුන:'
               : 'Invitation Message Preview:'}
           </span>
           <pre className="whitespace-pre-wrap font-sans text-[11px] text-slate-600 bg-white p-3 rounded-lg border border-slate-200 max-h-36 overflow-y-auto leading-relaxed select-all">
@@ -332,6 +384,8 @@ export const ShareModal: React.FC<ShareModalProps> = ({
           <p className="text-[11px] text-slate-500">
             {language === 'ta'
               ? 'மாணவர்கள் கணக்கு தொடங்கியதும் நேரடியாக போட்டியில் இணைக்கப்படுவர்.'
+              : language === 'si'
+              ? 'නව සිසුන්ට ලියාපදිංචි වීමෙන් පසු සෘජුවම තරඟයට සම්බන්ධ විය හැකිය.'
               : 'New students will be directed to register, existing students can sign in.'}
           </p>
           <button
@@ -339,7 +393,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             onClick={onClose}
             className="px-4 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100"
           >
-            {language === 'ta' ? 'மூடுக' : 'Close'}
+            {language === 'ta' ? 'மூடுக' : language === 'si' ? 'වසන්න' : 'Close'}
           </button>
         </div>
       </div>

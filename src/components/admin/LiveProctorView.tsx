@@ -49,16 +49,24 @@ export const LiveProctorView: React.FC = () => {
   // Preset warning messages
   const presetWarnings = [
     language === 'ta'
-      ? 'தயவுசெய்து திரையை கவனிக்கவும்!'
+      ? 'தயவுசெய்து தேர்வுத் திரையை மட்டும் கவனிக்கவும்!'
+      : language === 'si'
+      ? 'කරුණාකර විභාග තිරය දෙසම අවධානය යොමු කරන්න!'
       : 'Please keep your eyes focused on the exam screen!',
     language === 'ta'
-      ? 'வார்த்தை மாற்றங்கள் அல்லது Tab Switch கண்டறியப்பட்டுள்ளது!'
+      ? 'தாவல் மாற்றங்கள் (Tab Switch) கண்டறியப்பட்டு பதிவு செய்யப்பட்டுள்ளன!'
+      : language === 'si'
+      ? 'ටැබ් මාරු කිරීම් හෝ සම්පූර්ණ තිරයෙන් පිටවීම් සටහන් වී ඇත!'
       : 'Tab switching or leaving full-screen has been logged!',
     language === 'ta'
       ? 'கேமராவில் உங்கள் முகம் தெளிவாக தெரிய வேண்டும்.'
+      : language === 'si'
+      ? 'කරුණාකර කැමරා රාමුව තුළ ඔබේ මුහුණ පැහැදිලිව පෙනෙන බව සහතික කරන්න.'
       : 'Please ensure your face is clearly visible in the camera frame.',
     language === 'ta'
       ? 'இறுதி எச்சரிக்கை: மீண்டும் தவறு செய்தால் தேர்வு ரத்து செய்யப்படும்!'
+      : language === 'si'
+      ? 'අවසන් අනතුරු ඇඟවීම: තවදුරටත් ටැබ් මාරු කළහොත් විභාගය අවලංගු කෙරේ!'
       : 'Final Warning: Further tab switches will cause exam disqualification!',
   ];
 
@@ -121,6 +129,8 @@ export const LiveProctorView: React.FC = () => {
       window.confirm(
         language === 'ta'
           ? `மாணவர் ${session.studentName}-இன் தேர்வை முடிவுக்கு கொண்டுவர விரும்புகிறீர்களா?`
+          : language === 'si'
+          ? `සිසු ${session.studentName} ගේ සජීවී විභාග අධීක්ෂණ සැසිය අවසන් කිරීමට ඔබට විශ්වාසද?`
           : `Are you sure you want to terminate live proctor session for ${session.studentName}?`
       )
     ) {
@@ -141,17 +151,33 @@ export const LiveProctorView: React.FC = () => {
             <div className="flex items-center gap-2 mb-2">
               <span className="px-2.5 py-1 rounded-full text-xs font-black bg-red-600 text-white flex items-center gap-1.5 shadow-xs">
                 <span className="w-2 h-2 rounded-full bg-white animate-ping" />
-                {language === 'ta' ? 'நேரலை கண்காணிப்பு மேடை' : 'Live Proctor Command Center'}
+                {language === 'ta'
+                  ? 'நேரலை கண்காணிப்பு மேடை'
+                  : language === 'si'
+                  ? 'සජීවී අධීක්ෂණ මධ්‍යස්ථානය'
+                  : 'Live Proctor Command Center'}
               </span>
-              <span className="text-xs font-semibold text-indigo-200">AI Anti-Cheat Monitor</span>
+              <span className="text-xs font-semibold text-indigo-200">
+                {language === 'ta'
+                  ? 'AI மோசடி தடுப்பு கண்காணிப்பு'
+                  : language === 'si'
+                  ? 'AI වංචා වැළැක්වීමේ අධීක්ෂක'
+                  : 'AI Anti-Cheat Monitor'}
+              </span>
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              {language === 'ta' ? 'மாணவர் தேர்வு நேரலை கண்காணிப்பு' : 'Live Exam Candidate Proctoring'}
+              {language === 'ta'
+                ? 'மாணவர் தேர்வு நேரலை கண்காணிப்பு'
+                : language === 'si'
+                ? 'සජීවී විභාග අපේක්ෂක අධීක්ෂණය'
+                : 'Live Exam Candidate Proctoring'}
             </h1>
             <p className="text-sm text-indigo-200 mt-1 max-w-2xl">
               {language === 'ta'
-                ? 'நிகழ்நேர கேமரா படப்பிடிப்பு, Tab Switch எச்சரிக்கைகள் மற்றும் நேரடி உத்தரவு செய்திகளை அனுப்பும் மையம்.'
+                ? 'நிகழ்நேர கேமரா படப்பிடிப்பு, தாவல் மாற்ற எச்சரிக்கைகள் மற்றும் நேரடி உத்தரவு செய்திகளை அனுப்பும் மையம்.'
+                : language === 'si'
+                ? 'තත්‍ය කාලීන කැමරා දර්ශන, ටැබ් මාරු කිරීමේ අනතුරු ඇඟවීම් සහ සජීවී නියෝග පාලන මධ්‍යස්ථානය.'
                 : 'Real-time webcam snapshot feeds, tab-switching deterrence, live warnings, and anti-malpractice controls.'}
             </p>
           </div>
@@ -161,7 +187,13 @@ export const LiveProctorView: React.FC = () => {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-indigo-800/60 text-xs">
           <div className="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/10">
             <div className="flex items-center justify-between text-indigo-200 font-semibold mb-1">
-              <span>{language === 'ta' ? 'செயலில் உள்ளவை' : 'Active Live Feeds'}</span>
+              <span>
+                {language === 'ta'
+                  ? 'செயலில் உள்ளவை'
+                  : language === 'si'
+                  ? 'සක්‍රිය සජීවී දර්ශන'
+                  : 'Active Live Feeds'}
+              </span>
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             </div>
             <p className="text-2xl font-black text-white">{activeCount}</p>
@@ -169,7 +201,13 @@ export const LiveProctorView: React.FC = () => {
 
           <div className="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/10">
             <div className="flex items-center justify-between text-indigo-200 font-semibold mb-1">
-              <span>{language === 'ta' ? 'சந்தேகத்துக்குரியவை' : 'Flagged Sessions'}</span>
+              <span>
+                {language === 'ta'
+                  ? 'சந்தேகத்துக்குரியவை'
+                  : language === 'si'
+                  ? 'සැකසහිත සැසි'
+                  : 'Flagged Sessions'}
+              </span>
               <ShieldAlert className="w-4 h-4 text-amber-400" />
             </div>
             <p className="text-2xl font-black text-amber-300">{flaggedCount}</p>
@@ -177,7 +215,13 @@ export const LiveProctorView: React.FC = () => {
 
           <div className="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/10">
             <div className="flex items-center justify-between text-indigo-200 font-semibold mb-1">
-              <span>{language === 'ta' ? 'Tab Switch எச்சரிக்கைகள்' : 'Tab Switch Alerts'}</span>
+              <span>
+                {language === 'ta'
+                  ? 'தாவல் மாற்ற எச்சரிக்கைகள்'
+                  : language === 'si'
+                  ? 'ටැබ් මාරු ඇඟවීම්'
+                  : 'Tab Switch Alerts'}
+              </span>
               <AlertTriangle className="w-4 h-4 text-red-400" />
             </div>
             <p className="text-2xl font-black text-red-300">{totalTabSwitches}</p>
@@ -185,7 +229,13 @@ export const LiveProctorView: React.FC = () => {
 
           <div className="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/10">
             <div className="flex items-center justify-between text-indigo-200 font-semibold mb-1">
-              <span>{language === 'ta' ? 'மொத்த அமர்வுகள்' : 'Total Sessions Recorded'}</span>
+              <span>
+                {language === 'ta'
+                  ? 'மொத்த அமர்வுகள்'
+                  : language === 'si'
+                  ? 'මුළු සැසි ගණන'
+                  : 'Total Sessions Recorded'}
+              </span>
               <Video className="w-4 h-4 text-indigo-300" />
             </div>
             <p className="text-2xl font-black text-indigo-100">{liveProctorSessions.length}</p>
@@ -206,7 +256,13 @@ export const LiveProctorView: React.FC = () => {
             }`}
           >
             <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
-            <span>{language === 'ta' ? 'நேரலை (' : 'Live Active ('}</span>
+            <span>
+              {language === 'ta'
+                ? 'நேரலை ('
+                : language === 'si'
+                ? 'සජීවී ('
+                : 'Live Active ('}
+            </span>
             <span>{activeCount})</span>
           </button>
 
@@ -219,7 +275,13 @@ export const LiveProctorView: React.FC = () => {
             }`}
           >
             <Flag className="w-3.5 h-3.5" />
-            <span>{language === 'ta' ? 'கொடியிடப்பட்டது (' : 'Flagged ('}</span>
+            <span>
+              {language === 'ta'
+                ? 'கொடியிடப்பட்டது ('
+                : language === 'si'
+                ? 'සලකුණු කළ ('
+                : 'Flagged ('}
+            </span>
             <span>{flaggedCount})</span>
           </button>
 
@@ -232,7 +294,13 @@ export const LiveProctorView: React.FC = () => {
             }`}
           >
             <CheckCircle className="w-3.5 h-3.5" />
-            <span>{language === 'ta' ? 'முடிவடைந்தது' : 'Closed'}</span>
+            <span>
+              {language === 'ta'
+                ? 'முடிவடைந்தது'
+                : language === 'si'
+                ? 'අවසන්'
+                : 'Closed'}
+            </span>
           </button>
 
           <button
@@ -243,7 +311,11 @@ export const LiveProctorView: React.FC = () => {
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            {language === 'ta' ? 'அனைத்தும்' : 'All Sessions'}
+            {language === 'ta'
+              ? 'அனைத்தும்'
+              : language === 'si'
+              ? 'සියල්ල'
+              : 'All Sessions'}
           </button>
         </div>
 
@@ -255,7 +327,11 @@ export const LiveProctorView: React.FC = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={
-              language === 'ta' ? 'மாணவர் பெயர் அல்லது போட்டி தேட...' : 'Search student or exam...'
+              language === 'ta'
+                ? 'மாணவர் பெயர் அல்லது போட்டி தேட...'
+                : language === 'si'
+                ? 'සිසුවා හෝ විභාගය සොයන්න...'
+                : 'Search student or exam...'
             }
             className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50/60 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
           />
@@ -269,11 +345,17 @@ export const LiveProctorView: React.FC = () => {
             <Video className="w-6 h-6" />
           </div>
           <h3 className="text-sm font-bold text-slate-800">
-            {language === 'ta' ? 'கண்காணிப்பு அமர்வுகள் ஏதுமில்லை' : 'No Proctor Feeds Found'}
+            {language === 'ta'
+              ? 'கண்காணிப்பு அமர்வுகள் ஏதுமில்லை'
+              : language === 'si'
+              ? 'අධීක්ෂණ සැසි කිසිවක් හමු නොවීය'
+              : 'No Proctor Feeds Found'}
           </h3>
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
             {language === 'ta'
               ? 'தற்போது நேரலைத் தேர்வுகள் எதுவும் நடைபெறவில்லை. மாணவர்கள் தேர்வுகளைத் தொடங்கும்போது அவர்களின் நேரலை கேமரா மற்றும் தேர்வு கண்காணிப்புத் திரைகள் இங்கே தானாகக் காட்டப்படும்.'
+              : language === 'si'
+              ? 'දැනට සක්‍රිය සිසු විභාග සැසි කිසිවක් නොමැත. අපේක්ෂකයින් විභාග ආරම්භ කරන විට සජීවී කැමරා දර්ශන සහ අධීක්ෂණ පුවරු මෙහි ස්වයංක්‍රීයව දිස්වනු ඇත.'
               : 'No active student exam sessions in progress. Live webcam snapshot feeds and exam monitoring will automatically appear here when candidates start their exams.'}
           </p>
         </div>
@@ -310,9 +392,13 @@ export const LiveProctorView: React.FC = () => {
                         {isActive
                           ? language === 'ta'
                             ? 'கேமரா தரவு பெறப்படுகிறது...'
+                            : language === 'si'
+                            ? 'කැමරා රූප ලැබෙන තෙක් රැඳී සිටී...'
                             : 'Waiting for camera frame...'
                           : language === 'ta'
                           ? 'கேமரா துண்டிக்கப்பட்டது'
+                          : language === 'si'
+                          ? 'කැමරා සම්බන්ධතාවය වසා ඇත'
                           : 'Camera Feed Closed'}
                       </p>
                     </div>
@@ -323,18 +409,22 @@ export const LiveProctorView: React.FC = () => {
                     {isActive ? (
                       <span className="px-2 py-0.5 rounded-md bg-red-600/90 text-white text-[10px] font-black tracking-wider uppercase flex items-center gap-1 backdrop-blur-xs">
                         <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
-                        LIVE
+                        {language === 'ta' ? 'நேரலை' : language === 'si' ? 'සජීවී' : 'LIVE'}
                       </span>
                     ) : (
                       <span className="px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-300 text-[10px] font-bold backdrop-blur-xs">
-                        CLOSED
+                        {language === 'ta' ? 'மூடப்பட்டது' : language === 'si' ? 'වසා ඇත' : 'CLOSED'}
                       </span>
                     )}
 
                     {isFlagged && (
                       <span className="px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 text-[10px] font-black uppercase flex items-center gap-1 shadow-xs">
                         <Flag className="w-3 h-3 fill-slate-950" />
-                        FLAGGED
+                        {language === 'ta'
+                          ? 'கொடியிடப்பட்டது'
+                          : language === 'si'
+                          ? 'සලකුණු කළ'
+                          : 'FLAGGED'}
                       </span>
                     )}
                   </div>
@@ -344,7 +434,12 @@ export const LiveProctorView: React.FC = () => {
                     <div className="absolute top-2.5 right-2.5">
                       <span className="px-2 py-0.5 rounded-md bg-red-500 text-white text-[10px] font-black shadow-md flex items-center gap-1 border border-white/20 animate-bounce">
                         <AlertTriangle className="w-3 h-3" />
-                        {session.tabSwitchesCount} Tab Switch{session.tabSwitchesCount > 1 ? 'es' : ''}
+                        {session.tabSwitchesCount}{' '}
+                        {language === 'ta'
+                          ? 'தாவல் மாற்றம்'
+                          : language === 'si'
+                          ? 'ටැබ් මාරු'
+                          : `Tab Switch${session.tabSwitchesCount > 1 ? 'es' : ''}`}
                       </span>
                     </div>
                   )}
@@ -360,7 +455,8 @@ export const LiveProctorView: React.FC = () => {
 
                     <div className="text-right">
                       <span className="text-[10px] font-mono text-emerald-400 bg-black/40 px-1.5 py-0.5 rounded border border-white/10">
-                        {session.questionsAnswered || 0}/{session.totalQuestions || '?'} Ans
+                        {session.questionsAnswered || 0}/{session.totalQuestions || '?'}{' '}
+                        {language === 'ta' ? 'பதில்' : language === 'si' ? 'පිළිතුරු' : 'Ans'}
                       </span>
                     </div>
                   </div>
@@ -372,7 +468,19 @@ export const LiveProctorView: React.FC = () => {
                     <div className="flex items-center justify-between text-xs text-slate-600">
                       <span className="font-semibold text-slate-800 flex items-center gap-1">
                         <User className="w-3.5 h-3.5 text-blue-600" />
-                        {session.studentGrade || 'Candidate'} • {session.studentInstitution || 'General Student'}
+                        {session.studentGrade ||
+                          (language === 'ta'
+                            ? 'போட்டியாளர்'
+                            : language === 'si'
+                            ? 'අපේක්ෂක'
+                            : 'Candidate')}{' '}
+                        •{' '}
+                        {session.studentInstitution ||
+                          (language === 'ta'
+                            ? 'பொது மாணவர்'
+                            : language === 'si'
+                            ? 'පොදු සිසු'
+                            : 'General Student')}
                       </span>
                     </div>
 
@@ -380,7 +488,14 @@ export const LiveProctorView: React.FC = () => {
                     {session.flagReason && (
                       <div className="bg-amber-50 border border-amber-200 rounded-lg p-2 text-[11px] text-amber-900 font-medium flex items-start gap-1.5">
                         <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
-                        <span>Flag Note: {session.flagReason}</span>
+                        <span>
+                          {language === 'ta'
+                            ? 'கொடி குறிப்பு'
+                            : language === 'si'
+                            ? 'සලකුණු සටහන'
+                            : 'Flag Note'}
+                          : {session.flagReason}
+                        </span>
                       </div>
                     )}
 
@@ -389,8 +504,14 @@ export const LiveProctorView: React.FC = () => {
                       <div className="bg-red-50 border border-red-200 rounded-lg p-2 text-[11px] text-red-900 font-medium flex items-start gap-1.5">
                         <MessageSquare className="w-3.5 h-3.5 text-red-600 shrink-0 mt-0.5" />
                         <span>
-                          {session.warningsSent.length} warning(s) issued. Latest:{' '}
-                          <span className="italic">"{session.warningsSent[session.warningsSent.length - 1].message}"</span>
+                          {language === 'ta'
+                            ? `${session.warningsSent.length} எச்சரிக்கை(கள்) அனுப்பப்பட்டன. சமீபத்தியது: `
+                            : language === 'si'
+                            ? `අනතුරු ඇඟවීම් ${session.warningsSent.length}ක් නිකුත් කර ඇත. නවතම: `
+                            : `${session.warningsSent.length} warning(s) issued. Latest: `}
+                          <span className="italic">
+                            &quot;{session.warningsSent[session.warningsSent.length - 1].message}&quot;
+                          </span>
                         </span>
                       </div>
                     )}
@@ -407,10 +528,22 @@ export const LiveProctorView: React.FC = () => {
                           ? 'bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200'
                           : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                       }`}
-                      title="Send warning message to candidate screen"
+                      title={
+                        language === 'ta'
+                          ? 'மாணவர் திரைக்கு எச்சரிக்கை செய்தி அனுப்பு'
+                          : language === 'si'
+                          ? 'අපේක්ෂක තිරයට අනතුරු ඇඟවීමේ පණිවිඩයක් යවන්න'
+                          : 'Send warning message to candidate screen'
+                      }
                     >
                       <Send className="w-3 h-3" />
-                      <span>Warning</span>
+                      <span>
+                        {language === 'ta'
+                          ? 'எச்சரிக்கை'
+                          : language === 'si'
+                          ? 'අවවාදය'
+                          : 'Warning'}
+                      </span>
                     </button>
 
                     <button
@@ -424,10 +557,28 @@ export const LiveProctorView: React.FC = () => {
                           ? 'bg-amber-500 text-slate-950 hover:bg-amber-600'
                           : 'bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200'
                       }`}
-                      title="Flag or unflag candidate session"
+                      title={
+                        language === 'ta'
+                          ? 'மாணவர் அமர்வை கொடியிடு அல்லது நீக்கு'
+                          : language === 'si'
+                          ? 'අපේක්ෂක සැසිය සලකුණු කරන්න හෝ ඉවත් කරන්න'
+                          : 'Flag or unflag candidate session'
+                      }
                     >
                       <Flag className="w-3 h-3" />
-                      <span>{isFlagged ? 'Unflag' : 'Flag'}</span>
+                      <span>
+                        {isFlagged
+                          ? language === 'ta'
+                            ? 'நீக்கு'
+                            : language === 'si'
+                            ? 'ඉවත් කරන්න'
+                            : 'Unflag'
+                          : language === 'ta'
+                          ? 'கொடியிடு'
+                          : language === 'si'
+                          ? 'සලකුණු'
+                          : 'Flag'}
+                      </span>
                     </button>
 
                     <button
@@ -439,10 +590,22 @@ export const LiveProctorView: React.FC = () => {
                           ? 'bg-red-50 text-red-700 hover:bg-red-100 border border-red-200'
                           : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                       }`}
-                      title="End live proctor session"
+                      title={
+                        language === 'ta'
+                          ? 'நேரலை கண்காணிப்பை முடி'
+                          : language === 'si'
+                          ? 'සජීවී අධීක්ෂණ සැසිය අවසන් කරන්න'
+                          : 'End live proctor session'
+                      }
                     >
                       <XCircle className="w-3 h-3" />
-                      <span>End Feed</span>
+                      <span>
+                        {language === 'ta'
+                          ? 'முடி'
+                          : language === 'si'
+                          ? 'අවසන්'
+                          : 'End Feed'}
+                      </span>
                     </button>
                   </div>
                 </div>
@@ -460,10 +623,21 @@ export const LiveProctorView: React.FC = () => {
               <div>
                 <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                   <Send className="w-5 h-5 text-blue-600" />
-                  <span>{language === 'ta' ? 'நேரலை எச்சரிக்கை செய்தி அனுப்புக' : 'Send Live Proctor Directive'}</span>
+                  <span>
+                    {language === 'ta'
+                      ? 'நேரலை எச்சரிக்கை செய்தி அனுப்புக'
+                      : language === 'si'
+                      ? 'සජීවී අනතුරු ඇඟවීමේ පණිවිඩයක් යවන්න'
+                      : 'Send Live Proctor Directive'}
+                  </span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Candidate: <strong className="text-slate-800">{warningModalSession.studentName}</strong>
+                  {language === 'ta'
+                    ? 'போட்டியாளர்'
+                    : language === 'si'
+                    ? 'අපේක්ෂකයා'
+                    : 'Candidate'}
+                  : <strong className="text-slate-800">{warningModalSession.studentName}</strong>
                 </p>
               </div>
               <button
@@ -477,7 +651,11 @@ export const LiveProctorView: React.FC = () => {
             <form onSubmit={handleSendWarning} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  {language === 'ta' ? 'உடனடி எச்சரிக்கையை தேர்வு செய்' : 'Select Preset Warning Message'}
+                  {language === 'ta'
+                    ? 'உடனடி எச்சரிக்கையை தேர்வு செய்'
+                    : language === 'si'
+                    ? 'පෙර සැකසූ අනතුරු ඇඟවීමක් තෝරන්න'
+                    : 'Select Preset Warning Message'}
                 </label>
                 <div className="space-y-1.5 mb-3">
                   {presetWarnings.map((preset, idx) => (
@@ -487,13 +665,17 @@ export const LiveProctorView: React.FC = () => {
                       onClick={() => setWarningText(preset)}
                       className="w-full text-left p-2 text-xs rounded-lg border border-slate-200 hover:bg-blue-50 hover:border-blue-300 text-slate-700 font-medium transition cursor-pointer"
                     >
-                      "{preset}"
+                      &quot;{preset}&quot;
                     </button>
                   ))}
                 </div>
 
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  {language === 'ta' ? 'அல்லது தனிப்பயன் செய்தி எழுதவும்' : 'Or Custom Warning Message'}
+                  {language === 'ta'
+                    ? 'அல்லது தனிப்பயன் செய்தி எழுதவும்'
+                    : language === 'si'
+                    ? 'හෝ අභිරුචි අනතුරු ඇඟවීමේ පණිවිඩයක් ලියන්න'
+                    : 'Or Custom Warning Message'}
                 </label>
                 <textarea
                   value={warningText}
@@ -503,6 +685,8 @@ export const LiveProctorView: React.FC = () => {
                   placeholder={
                     language === 'ta'
                       ? 'மாணவர் திரையில் உடனே காட்டும் செய்தி...'
+                      : language === 'si'
+                      ? 'අපේක්ෂක තිරය මත ක්ෂණිකව පෙන්වන පණිවිඩය...'
                       : 'Type warning directive to blast on candidate screen...'
                   }
                   className="w-full p-3 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none"
@@ -515,7 +699,7 @@ export const LiveProctorView: React.FC = () => {
                   onClick={() => setWarningModalSession(null)}
                   className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer"
                 >
-                  Cancel
+                  {language === 'ta' ? 'ரத்து' : language === 'si' ? 'අවලංගු කරන්න' : 'Cancel'}
                 </button>
                 <button
                   type="submit"
@@ -523,7 +707,19 @@ export const LiveProctorView: React.FC = () => {
                   className="px-4 py-2 text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   <Send className="w-3.5 h-3.5" />
-                  <span>{sendingWarning ? 'Sending...' : 'Blast Warning'}</span>
+                  <span>
+                    {sendingWarning
+                      ? language === 'ta'
+                        ? 'அனுப்பப்படுகிறது...'
+                        : language === 'si'
+                        ? 'යවමින් පවතී...'
+                        : 'Sending...'
+                      : language === 'ta'
+                      ? 'எச்சரிக்கை அனுப்பு'
+                      : language === 'si'
+                      ? 'අනතුරු ඇඟවීම යවන්න'
+                      : 'Blast Warning'}
+                  </span>
                 </button>
               </div>
             </form>
@@ -542,15 +738,24 @@ export const LiveProctorView: React.FC = () => {
                   <span>
                     {flagModalSession.isFlagged
                       ? language === 'ta'
-                        ? 'கொடியை நீக்குக (Unflag)'
+                        ? 'கொடியை நீக்குக'
+                        : language === 'si'
+                        ? 'සලකුණු තත්ත්වය ඉවත් කරන්න'
                         : 'Remove Flag Status'
                       : language === 'ta'
-                      ? 'சந்தேகத்துக்குரியதாக கொடியிடுக (Flag)'
+                      ? 'சந்தேகத்துக்குரியதாக கொடியிடுக'
+                      : language === 'si'
+                      ? 'අපේක්ෂක සැසිය සැකසහිත ලෙස සලකුණු කරන්න'
                       : 'Flag Candidate Session'}
                   </span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Candidate: <strong className="text-slate-800">{flagModalSession.studentName}</strong>
+                  {language === 'ta'
+                    ? 'போட்டியாளர்'
+                    : language === 'si'
+                    ? 'අපේක්ෂකයා'
+                    : 'Candidate'}
+                  : <strong className="text-slate-800">{flagModalSession.studentName}</strong>
                 </p>
               </div>
               <button
@@ -564,7 +769,11 @@ export const LiveProctorView: React.FC = () => {
             <form onSubmit={handleToggleFlag} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  {language === 'ta' ? 'காரணம் / குறிப்பு' : 'Flag Reason / Audit Note'}
+                  {language === 'ta'
+                    ? 'காரணம் / குறிப்பு'
+                    : language === 'si'
+                    ? 'හේතුව / විගණන සටහන'
+                    : 'Flag Reason / Audit Note'}
                 </label>
                 <textarea
                   value={flagReasonText}
@@ -573,6 +782,8 @@ export const LiveProctorView: React.FC = () => {
                   placeholder={
                     language === 'ta'
                       ? 'சந்தேகத்தின் காரணம் (எ.கா: தொடர்ந்து திரையை விட்டு வெளியேறுதல்)...'
+                      : language === 'si'
+                      ? 'සැකයට හේතුව (උදා: නිතර ටැබ් මාරු කිරීම, වෙනත් පුද්ගලයින් සිටීම)...'
                       : 'E.g., Suspicious tab switches, multiple people visible, unusual movements...'
                   }
                   className="w-full p-3 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none"
@@ -585,14 +796,26 @@ export const LiveProctorView: React.FC = () => {
                   onClick={() => setFlagModalSession(null)}
                   className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer"
                 >
-                  Cancel
+                  {language === 'ta' ? 'ரத்து' : language === 'si' ? 'අවලංගු කරන්න' : 'Cancel'}
                 </button>
                 <button
                   type="submit"
                   className="px-4 py-2 text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer"
                 >
                   <Flag className="w-3.5 h-3.5" />
-                  <span>{flagModalSession.isFlagged ? 'Confirm Unflag' : 'Confirm Flag'}</span>
+                  <span>
+                    {flagModalSession.isFlagged
+                      ? language === 'ta'
+                        ? 'கொடியை நீக்க உறுதிப்படுத்து'
+                        : language === 'si'
+                        ? 'ඉවත් කිරීම තහවුරු කරන්න'
+                        : 'Confirm Unflag'
+                      : language === 'ta'
+                      ? 'கொடியிட உறுதிப்படுத்து'
+                      : language === 'si'
+                      ? 'සලකුණු කිරීම තහවුරු කරන්න'
+                      : 'Confirm Flag'}
+                  </span>
                 </button>
               </div>
             </form>

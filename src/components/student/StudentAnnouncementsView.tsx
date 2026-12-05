@@ -17,7 +17,7 @@ import {
   Bell,
 } from 'lucide-react';
 
-import { isGradeEligible } from '../../lib/gradeUtils';
+import { isGradeEligible, formatGradeLabel } from '../../lib/gradeUtils';
 
 export const StudentAnnouncementsView: React.FC = () => {
   const { announcements, setStudentNav, currentStudent, currentAuthUser, language } = useApp();
@@ -109,19 +109,31 @@ export const StudentAnnouncementsView: React.FC = () => {
             </div>
             <div>
               <span className="text-[11px] text-amber-200 uppercase font-extrabold tracking-wider block">
-                {language === 'ta' ? 'உங்கள் புள்ளிகள் இருப்பு' : 'Your Reward Points'}
+                {language === 'ta'
+                  ? 'உங்கள் புள்ளிகள் இருப்பு'
+                  : language === 'si'
+                  ? 'ඔබගේ ලකුණු ශේෂය'
+                  : 'Your Reward Points'}
               </span>
               <div className="flex items-baseline gap-1.5">
                 <span className="text-2xl font-black text-white">
                   {currentStudent.referralPoints !== undefined ? currentStudent.referralPoints : 25}
                 </span>
-                <span className="text-xs font-bold text-amber-300">pts</span>
+                <span className="text-xs font-bold text-amber-300">
+                  {language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'pts'}
+                </span>
               </div>
               <button
                 onClick={() => setStudentNav('Referral & Points')}
                 className="text-[10px] text-amber-300 hover:text-amber-200 font-bold underline flex items-center gap-1 mt-0.5"
               >
-                <span>{language === 'ta' ? 'பகிர்ந்து மேலும் வெல்க' : 'Share & Earn More'}</span>
+                <span>
+                  {language === 'ta'
+                    ? 'பகிர்ந்து மேலும் வெல்க'
+                    : language === 'si'
+                    ? 'බෙදාගෙන තවත් දිනාගන්න'
+                    : 'Share & Earn More'}
+                </span>
                 <ArrowRight className="w-2.5 h-2.5" />
               </button>
             </div>
@@ -136,7 +148,9 @@ export const StudentAnnouncementsView: React.FC = () => {
             <Flame className="w-5 h-5 text-amber-600 animate-pulse" />
             <span className="text-xs font-black uppercase tracking-wider text-amber-900">
               {language === 'ta'
-                ? 'முக்கிய புள்ளி & பரிந்துரை சலுகை அறிவிப்பு (Featured Reward Campaign)'
+                ? 'முக்கிய புள்ளி & பரிந்துரை சலுகை அறிவிப்பு'
+                : language === 'si'
+                ? 'විශේෂ ලකුණු සහ නිර්දේශ ප්‍රතිලාභ ප්‍රචාරණය'
                 : 'Featured Points & Referral Reward Broadcast'}
             </span>
           </div>
@@ -151,7 +165,16 @@ export const StudentAnnouncementsView: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-900 border border-amber-300">
                       <Gift className="w-3.5 h-3.5 text-amber-600" />
-                      <span>{ann.badgeText || `+${ann.pointsReward || 25} Points Bonus`}</span>
+                      <span>
+                        {language === 'ta' && ann.badgeTextTa
+                          ? ann.badgeTextTa
+                          : ann.badgeText ||
+                            (language === 'ta'
+                              ? `+${ann.pointsReward || 25} போனஸ் புள்ளிகள்`
+                              : language === 'si'
+                              ? `+${ann.pointsReward || 25} ප්‍රසාද ලකුණු`
+                              : `+${ann.pointsReward || 25} Points Bonus`)}
+                      </span>
                     </span>
                     <span className="text-[11px] text-slate-400 font-medium">
                       {ann.publishedAt?.split('T')[0]}
@@ -159,17 +182,26 @@ export const StudentAnnouncementsView: React.FC = () => {
                   </div>
 
                   <h3 className="text-sm font-extrabold text-slate-900 leading-snug">
-                    {language === 'ta' && ann.titleTa ? ann.titleTa : ann.title}
+                    {language === 'ta' && ann.titleTa
+                      ? ann.titleTa
+                      : language === 'si' && ann.titleSi
+                      ? ann.titleSi
+                      : ann.title}
                   </h3>
 
                   <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
-                    {language === 'ta' && ann.contentTa ? ann.contentTa : ann.content}
+                    {language === 'ta' && ann.contentTa
+                      ? ann.contentTa
+                      : language === 'si' && ann.contentSi
+                      ? ann.contentSi
+                      : ann.content}
                   </p>
                 </div>
 
                 <div className="pt-2 flex items-center justify-between border-t border-slate-100">
                   <span className="text-[11px] text-slate-400 italic">
-                    By {ann.authorName || 'HNC Board'}
+                    {language === 'ta' ? 'வெளியீடு:' : language === 'si' ? 'ප්‍රකාශනය:' : 'By'}{' '}
+                    {ann.authorName || 'HNC Board'}
                   </span>
                   <button
                     onClick={() => handleActionClick(ann.actionUrl)}
@@ -178,7 +210,12 @@ export const StudentAnnouncementsView: React.FC = () => {
                     <span>
                       {language === 'ta' && ann.actionLabelTa
                         ? ann.actionLabelTa
-                        : ann.actionLabel || 'Claim & Share Now'}
+                        : ann.actionLabel ||
+                          (language === 'ta'
+                            ? 'இப்போதே பெற்றுப் பகிர்க'
+                            : language === 'si'
+                            ? 'දැන්ම ලබාගෙන බෙදාගන්න'
+                            : 'Claim & Share Now')}
                     </span>
                     <ArrowRight className="w-3 h-3" />
                   </button>
@@ -246,7 +283,13 @@ export const StudentAnnouncementsView: React.FC = () => {
             }`}
           >
             <Gift className="w-3.5 h-3.5" />
-            <span>{language === 'ta' ? 'புள்ளிகள் சலுகைகள்' : 'Points & Rewards'}</span>
+            <span>
+              {language === 'ta'
+                ? 'புள்ளிகள் சலுகைகள்'
+                : language === 'si'
+                ? 'ලකුණු සහ ප්‍රතිලාභ'
+                : 'Points & Rewards'}
+            </span>
           </button>
         )}
       </div>
@@ -288,14 +331,29 @@ export const StudentAnnouncementsView: React.FC = () => {
                     {ann.isPinned && (
                       <span className="text-[10px] font-black text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full border border-amber-300 flex items-center gap-1">
                         <Pin className="w-3 h-3 fill-amber-700" />
-                        <span>Pinned Notice</span>
+                        <span>
+                          {language === 'ta'
+                            ? 'முக்கிய அறிவிப்பு'
+                            : language === 'si'
+                            ? 'ප්‍රමුඛ නිවේදනය'
+                            : 'Pinned Notice'}
+                        </span>
                       </span>
                     )}
 
                     {isPoints && (
                       <span className="text-[10px] font-black text-amber-800 bg-amber-50 border border-amber-300 px-2.5 py-0.5 rounded-full flex items-center gap-1">
                         <Coins className="w-3 h-3 text-amber-500 fill-amber-400" />
-                        <span>{ann.badgeText || `🎁 +${ann.pointsReward || 25} Points Bonus`}</span>
+                        <span>
+                          {language === 'ta' && ann.badgeTextTa
+                            ? ann.badgeTextTa
+                            : ann.badgeText ||
+                              (language === 'ta'
+                                ? `🎁 +${ann.pointsReward || 25} போனஸ் புள்ளிகள்`
+                                : language === 'si'
+                                ? `🎁 +${ann.pointsReward || 25} ප්‍රසාද ලකුණු`
+                                : `🎁 +${ann.pointsReward || 25} Points Bonus`)}
+                        </span>
                       </span>
                     )}
 
@@ -304,26 +362,48 @@ export const StudentAnnouncementsView: React.FC = () => {
                         ? 'bg-purple-100 text-purple-900 border border-purple-300'
                         : 'bg-emerald-100 text-emerald-900 border border-emerald-300'
                     }`}>
-                      {ann.targetGrade ? `🎯 ${ann.targetGrade}` : '🌐 All Grades'}
+                      {ann.targetGrade
+                        ? `🎯 ${formatGradeLabel(ann.targetGrade, language)}`
+                        : language === 'ta'
+                        ? '🌐 அனைத்து வகுப்புகள்'
+                        : language === 'si'
+                        ? '🌐 සියලු ශ්‍රේණි'
+                        : '🌐 All Grades'}
                     </span>
 
                     <span className="text-[11px] text-slate-400 flex items-center gap-1 ml-auto">
                       <Calendar className="w-3 h-3" />
-                      <span>{ann.publishedAt?.split('T')[0] || 'Recent'}</span>
+                      <span>
+                        {ann.publishedAt?.split('T')[0] ||
+                          (language === 'ta' ? 'சமீபத்தியது' : language === 'si' ? 'මෑතකදී' : 'Recent')}
+                      </span>
                     </span>
                   </div>
 
                   <h2 className="text-base sm:text-lg font-black text-slate-900 leading-snug">
-                    {language === 'ta' && ann.titleTa ? ann.titleTa : ann.title}
+                    {language === 'ta' && ann.titleTa
+                      ? ann.titleTa
+                      : language === 'si' && ann.titleSi
+                      ? ann.titleSi
+                      : ann.title}
                   </h2>
 
                   <p className="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">
-                    {language === 'ta' && ann.contentTa ? ann.contentTa : ann.content}
+                    {language === 'ta' && ann.contentTa
+                      ? ann.contentTa
+                      : language === 'si' && ann.contentSi
+                      ? ann.contentSi
+                      : ann.content}
                   </p>
 
                   <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-slate-100">
                     <span className="text-xs text-slate-400 font-medium">
-                      Official communication from <strong className="text-slate-600">{ann.authorName || 'HNC Examination Board'}</strong>
+                      {language === 'ta'
+                        ? 'அதிகாரப்பூர்வ வெளியீடு:'
+                        : language === 'si'
+                        ? 'නිල නිවේදනය:'
+                        : 'Official communication from'}{' '}
+                      <strong className="text-slate-600">{ann.authorName || 'HNC Examination Board'}</strong>
                     </span>
 
                     {ann.actionLabel && (

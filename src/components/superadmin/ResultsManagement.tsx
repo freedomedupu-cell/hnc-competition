@@ -80,18 +80,21 @@ export const ResultsManagement: React.FC = () => {
     return res.competitionId === selectedCompetition;
   });
 
+  const tr = (en: string, ta: string, si: string) =>
+    language === 'ta' ? ta : language === 'si' ? si : en;
+
   const getAwardBadge = (award: string) => {
     switch (award) {
       case 'Grand Champion':
-        return <Badge variant="amber" dot>Grand Champion</Badge>;
+        return <Badge variant="amber" dot>{tr('Grand Champion', 'பெரும் வெற்றியாளர்', 'මහා ශූරයා')}</Badge>;
       case 'Gold Medal':
-        return <Badge variant="amber">Gold Medal</Badge>;
+        return <Badge variant="amber">{tr('Gold Medal', 'தங்கப் பதக்கம்', 'රන් පදක්කම')}</Badge>;
       case 'Silver Medal':
-        return <Badge variant="slate">Silver Medal</Badge>;
+        return <Badge variant="slate">{tr('Silver Medal', 'வெள்ளிப் பதக்கம்', 'රිදී පදක්කම')}</Badge>;
       case 'Bronze Medal':
-        return <Badge variant="amber">Bronze Medal</Badge>;
+        return <Badge variant="amber">{tr('Bronze Medal', 'வெண்கலப் பதக்கம்', 'ලෝකඩ පදක්කම')}</Badge>;
       default:
-        return <Badge variant="blue">Honorary Mention</Badge>;
+        return <Badge variant="blue">{tr('Honorary Mention', 'கௌரவப் பாராட்டு', 'ගෞරවනීය සඳහන')}</Badge>;
     }
   };
 
@@ -110,10 +113,18 @@ export const ResultsManagement: React.FC = () => {
           </div>
           <div>
             <h1 className="text-xl font-bold text-slate-900">
-              Results & Certification Governance
+              {tr(
+                'Results & Certification Governance',
+                'முடிவுகள் & சான்றிதழ் ஆளுகை',
+                'ප්‍රතිඵල සහ සහතික පත්‍ර පාලනය'
+              )}
             </h1>
             <p className="text-xs text-slate-500 mt-0.5">
-              Authorize official leaderboards, ratify jury scores, and toggle public publication.
+              {tr(
+                'Authorize official leaderboards, ratify jury scores, and toggle public publication.',
+                'அதிகாரப்பூர்வ தரவரிசைப் பட்டியல்களை அங்கீகரிக்கவும், நடுவர் மதிப்பெண்களை உறுதிப்படுத்தவும் மற்றும் பொது வெளியீட்டை நிர்வகிக்கவும்.',
+                'නිල නායකත්ව පුවරු අනුමත කිරීම, විනිශ්චය මණ්ඩල ලකුණු තහවුරු කිරීම සහ ප්‍රසිද්ධ ප්‍රකාශනය පාලනය කිරීම.'
+              )}
             </p>
           </div>
         </div>
@@ -121,7 +132,7 @@ export const ResultsManagement: React.FC = () => {
         <div className="flex items-center gap-2">
           <span className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1.5">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Jury Audit Verified</span>
+            <span>{tr('Jury Audit Verified', 'நடுவர் தணிக்கை உறுதிசெய்யப்பட்டது', 'විනිශ්චය විගණනය තහවුරුයි')}</span>
           </span>
         </div>
       </div>
@@ -130,7 +141,7 @@ export const ResultsManagement: React.FC = () => {
       <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <span className="text-xs text-slate-500 font-medium whitespace-nowrap">
-            Filter by Contest:
+            {tr('Filter by Contest:', 'போட்டி மூலம் வடிகட்டுக:', 'තරඟය අනුව පෙරහන් කරන්න:')}
           </span>
           <select
             id="filter-results-contest"
@@ -138,7 +149,7 @@ export const ResultsManagement: React.FC = () => {
             onChange={(e) => setSelectedCompetition(e.target.value)}
             className="w-full sm:w-72 text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
           >
-            <option value="all">All Competition Leaderboards</option>
+            <option value="all">{tr('All Competition Leaderboards', 'அனைத்து போட்டித் தரவரிசைகளும்', 'සියලුම තරඟ නායකත්ව පුවරු')}</option>
             {competitions.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.title} ({c.code})
@@ -148,7 +159,19 @@ export const ResultsManagement: React.FC = () => {
         </div>
 
         <div className="text-xs text-slate-500">
-          Showing <span className="font-bold text-slate-800">{filteredResults.length}</span> certified entries
+          {language === 'ta' ? (
+            <>
+              <span className="font-bold text-slate-800">{filteredResults.length}</span> சான்றளிக்கப்பட்ட பதிவுகள் காட்டப்படுகின்றன
+            </>
+          ) : language === 'si' ? (
+            <>
+              සහතික කළ සටහන් <span className="font-bold text-slate-800">{filteredResults.length}</span> ක් පෙන්වයි
+            </>
+          ) : (
+            <>
+              Showing <span className="font-bold text-slate-800">{filteredResults.length}</span> certified entries
+            </>
+          )}
         </div>
       </div>
 
@@ -158,20 +181,24 @@ export const ResultsManagement: React.FC = () => {
           <table className="w-full text-left text-xs text-slate-600">
             <thead className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               <tr>
-                <th className="px-5 py-3.5">Candidate & Institution</th>
-                <th className="px-5 py-3.5">Competition</th>
-                <th className="px-5 py-3.5 text-center">Score</th>
-                <th className="px-5 py-3.5 text-center">National Rank</th>
-                <th className="px-5 py-3.5">Award / Honor</th>
-                <th className="px-5 py-3.5">Publish Status</th>
-                <th className="px-5 py-3.5 text-right">Publication Toggle</th>
+                <th className="px-5 py-3.5">{tr('Candidate & Institution', 'போட்டியாளர் & பாடசாலை', 'අපේක්ෂකයා සහ ආයතනය')}</th>
+                <th className="px-5 py-3.5">{tr('Competition', 'போட்டி', 'තරඟය')}</th>
+                <th className="px-5 py-3.5 text-center">{tr('Score', 'மதிப்பெண்', 'ලකුණු')}</th>
+                <th className="px-5 py-3.5 text-center">{tr('National Rank', 'தேசிய தரவரிசை', 'ජාතික ශ්‍රේණිය')}</th>
+                <th className="px-5 py-3.5">{tr('Award / Honor', 'விருது / கௌரவம்', 'සම්මානය / ගෞරවය')}</th>
+                <th className="px-5 py-3.5">{tr('Publish Status', 'வெளியீட்டு நிலை', 'ප්‍රකාශන තත්ත්වය')}</th>
+                <th className="px-5 py-3.5 text-right">{tr('Publication Toggle', 'வெளியீட்டுக் கட்டுப்பாடு', 'ප්‍රකාශන පාලනය')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filteredResults.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-5 py-8 text-center text-slate-400">
-                    No results recorded for this competition yet.
+                    {tr(
+                      'No results recorded for this competition yet.',
+                      'இந்தப் போட்டிக்கு இதுவரை முடிவுகள் எதுவும் பதிவு செய்யப்படவில்லை.',
+                      'මෙම තරඟය සඳහා තවමත් ප්‍රතිඵල කිසිවක් වාර්තා වී නොමැත.'
+                    )}
                   </td>
                 </tr>
               ) : (
@@ -189,7 +216,7 @@ export const ResultsManagement: React.FC = () => {
                         {item.competitionTitle}
                       </span>
                       <span className="text-[10px] font-mono text-slate-400">
-                        Cert: {item.certificateId}
+                        {tr('Cert:', 'சான்றிதழ்:', 'සහතිකය:')} {item.certificateId}
                       </span>
                     </td>
 
@@ -205,7 +232,7 @@ export const ResultsManagement: React.FC = () => {
                         #{item.rank}
                       </span>
                       <p className="text-[10px] text-slate-400 mt-0.5">
-                        Top {100 - item.percentile}%
+                        {tr(`Top ${100 - item.percentile}%`, `முதல் ${100 - item.percentile}%`, `ඉහළම ${100 - item.percentile}%`)}
                       </p>
                     </td>
 
@@ -216,7 +243,9 @@ export const ResultsManagement: React.FC = () => {
                         variant={item.publishStatus === 'published' ? 'emerald' : 'amber'}
                         dot
                       >
-                        {item.publishStatus === 'published' ? 'Published' : 'Under Review'}
+                        {item.publishStatus === 'published'
+                          ? tr('Published', 'வெளியிடப்பட்டது', 'ප්‍රකාශිතයි')
+                          : tr('Under Review', 'மறுஆய்வில்', 'සමාලෝචනයේ')}
                       </Badge>
                     </td>
 
@@ -231,7 +260,9 @@ export const ResultsManagement: React.FC = () => {
                               : 'bg-blue-700 text-white hover:bg-blue-800'
                           }`}
                         >
-                          {item.publishStatus === 'published' ? 'Unpublish' : 'Publish to Portal'}
+                          {item.publishStatus === 'published'
+                            ? tr('Unpublish', 'வெளியீட்டை நிறுத்து', 'ප්‍රකාශනය නවතන්න')
+                            : tr('Publish to Portal', 'தளத்தில் வெளியிடு', 'ද්වාරයේ පළ කරන්න')}
                         </button>
                         <button
                           id={`btn-delete-result-${item.id}`}

@@ -35,6 +35,7 @@ interface RankedStudentItem {
   district: string;
   districtNameTa?: string;
   districtNameEn?: string;
+  districtNameSi?: string;
   grade: string;
   avatarUrl?: string;
   score: number;
@@ -90,6 +91,7 @@ export const AnimatedHeroLeaderboard: React.FC<AnimatedHeroLeaderboardProps> = (
         district: distObj.nameEn,
         districtNameTa: distObj.nameTa,
         districtNameEn: distObj.nameEn,
+        districtNameSi: distObj.nameSi,
         grade: s.gradeLevel || s.grade || 'Grade 10',
         avatarUrl: s.avatarUrl,
         score: 0,
@@ -180,7 +182,7 @@ export const AnimatedHeroLeaderboard: React.FC<AnimatedHeroLeaderboardProps> = (
                 {language === 'ta' ? 'நேரலை லீடர்போர்டு' : language === 'si' ? 'සජීවී නායක පුවරුව' : 'LIVE LEADERBOARD'}
               </span>
               <span className="text-[10px] text-slate-400 hidden min-[480px]:inline">
-                • 25 Districts Active
+                • {language === 'ta' ? '25 மாவட்டங்கள் செயலில்' : language === 'si' ? 'දිස්ත්‍රික්ක 25 සක්‍රීයයි' : '25 Districts Active'}
               </span>
             </div>
             <h2 className="text-sm sm:text-base font-extrabold text-white tracking-tight flex items-center gap-1.5 mt-0.5">
@@ -209,7 +211,7 @@ export const AnimatedHeroLeaderboard: React.FC<AnimatedHeroLeaderboardProps> = (
               }`}
             >
               <Trophy className="w-3.5 h-3.5 text-amber-400" />
-              <span>{language === 'ta' ? 'போட்டிப் புள்ளிகள்' : 'Olympiad'}</span>
+              <span>{language === 'ta' ? 'போட்டிப் புள்ளிகள்' : language === 'si' ? 'තරඟ ලකුණු' : 'Olympiad'}</span>
             </button>
             <button
               type="button"
@@ -221,7 +223,7 @@ export const AnimatedHeroLeaderboard: React.FC<AnimatedHeroLeaderboardProps> = (
               }`}
             >
               <Coins className="w-3.5 h-3.5" />
-              <span>{language === 'ta' ? 'வெகுமதி புள்ளிகள்' : 'Points'}</span>
+              <span>{language === 'ta' ? 'வெகுமதி புள்ளிகள்' : language === 'si' ? 'ත්‍යාග ලකුණු' : 'Points'}</span>
             </button>
           </div>
 
@@ -230,7 +232,7 @@ export const AnimatedHeroLeaderboard: React.FC<AnimatedHeroLeaderboardProps> = (
             type="button"
             onClick={handleCelebrate}
             className="p-1.5 rounded-xl bg-white/5 hover:bg-white/15 text-amber-300 border border-white/10 transition-colors shadow-2xs"
-            title="Celebrate Champions!"
+            title={language === 'ta' ? 'வெற்றியாளர்களைக் கொண்டாடுக!' : language === 'si' ? 'ජයග්‍රාහකයින් සමරන්න!' : 'Celebrate Champions!'}
           >
             <PartyPopper className="w-4 h-4" />
           </button>
@@ -242,7 +244,7 @@ export const AnimatedHeroLeaderboard: React.FC<AnimatedHeroLeaderboardProps> = (
               onClick={() => onNavigate('Leaderboards')}
               className="px-2.5 py-1 text-xs font-bold text-blue-300 hover:text-white bg-blue-500/20 hover:bg-blue-500/30 border border-blue-400/30 rounded-xl transition-all flex items-center gap-1"
             >
-              <span>{language === 'ta' ? 'முழு விபரம்' : 'View Hub'}</span>
+              <span>{language === 'ta' ? 'முழு விபரம்' : language === 'si' ? 'සම්පූර්ණ පුවරුව' : 'View Hub'}</span>
               <ArrowRight className="w-3 h-3" />
             </button>
           )}
@@ -271,7 +273,9 @@ export const AnimatedHeroLeaderboard: React.FC<AnimatedHeroLeaderboardProps> = (
                   <div>
                     <span className="text-[10px] font-black uppercase tracking-wider text-amber-300 flex items-center gap-1">
                       <Sparkles className="w-3 h-3" />
-                      <span>#1 GOLD CHAMPION</span>
+                      <span>
+                        {language === 'ta' ? '#1 தங்க சாம்பியன்' : language === 'si' ? '#1 රන් ශූරයා' : '#1 GOLD CHAMPION'}
+                      </span>
                     </span>
                     <h3 className="text-xs sm:text-sm font-black text-white truncate max-w-[170px]">
                       {top3[0].name}
@@ -286,7 +290,9 @@ export const AnimatedHeroLeaderboard: React.FC<AnimatedHeroLeaderboardProps> = (
                       : `${top3[0].points.toLocaleString()} pts`}
                   </span>
                   <span className="text-[9px] font-bold text-amber-400/80 uppercase">
-                    {activeMetric === 'olympiad' ? 'Olympiad Score' : 'Reward Balance'}
+                    {activeMetric === 'olympiad'
+                      ? language === 'ta' ? 'போட்டி மதிப்பெண்' : language === 'si' ? 'තරඟ ලකුණු' : 'Olympiad Score'
+                      : language === 'ta' ? 'வெகுமதி இருப்பு' : language === 'si' ? 'ත්‍යාග ශේෂය' : 'Reward Balance'}
                   </span>
                 </div>
               </div>
@@ -299,7 +305,13 @@ export const AnimatedHeroLeaderboard: React.FC<AnimatedHeroLeaderboardProps> = (
                 </div>
                 <div className="flex items-center gap-1 text-amber-200 shrink-0 font-medium text-[10px]">
                   <MapPin className="w-3 h-3 text-amber-400" />
-                  <span>{language === 'ta' ? top3[0].districtNameTa || top3[0].district : top3[0].district}</span>
+                  <span>
+                    {language === 'ta'
+                      ? top3[0].districtNameTa || top3[0].district
+                      : language === 'si'
+                      ? top3[0].districtNameSi || top3[0].district
+                      : top3[0].district}
+                  </span>
                 </div>
               </div>
             </div>
@@ -316,7 +328,9 @@ export const AnimatedHeroLeaderboard: React.FC<AnimatedHeroLeaderboardProps> = (
                   <div>
                     <span className="text-[9px] font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1">
                       <Medal className="w-3 h-3 text-slate-300" />
-                      <span>#2 SILVER STAR</span>
+                      <span>
+                        {language === 'ta' ? '#2 வெள்ளி நட்சத்திரம்' : language === 'si' ? '#2 රිදී තරුව' : '#2 SILVER STAR'}
+                      </span>
                     </span>
                     <h3 className="text-xs sm:text-sm font-bold text-white truncate max-w-[150px]">
                       {top3[1].name}
@@ -331,14 +345,23 @@ export const AnimatedHeroLeaderboard: React.FC<AnimatedHeroLeaderboardProps> = (
                       : `${top3[1].points.toLocaleString()} pts`}
                   </span>
                   <span className="text-[9px] text-slate-400 uppercase">
-                    {activeMetric === 'olympiad' ? 'Score' : 'Points'}
+                    {activeMetric === 'olympiad'
+                      ? language === 'ta' ? 'மதிப்பெண்' : language === 'si' ? 'ලකුණු' : 'Score'
+                      : language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'Points'}
                   </span>
                 </div>
               </div>
 
               <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[10px] text-slate-400">
                 <span className="truncate max-w-[150px]">{top3[1].school}</span>
-                <span className="text-slate-300 shrink-0">📍 {top3[1].district}</span>
+                <span className="text-slate-300 shrink-0">
+                  📍{' '}
+                  {language === 'ta'
+                    ? top3[1].districtNameTa || top3[1].district
+                    : language === 'si'
+                    ? top3[1].districtNameSi || top3[1].district
+                    : top3[1].district}
+                </span>
               </div>
             </div>
           )}
@@ -354,7 +377,9 @@ export const AnimatedHeroLeaderboard: React.FC<AnimatedHeroLeaderboardProps> = (
                   <div>
                     <span className="text-[9px] font-extrabold uppercase tracking-wider text-amber-500 flex items-center gap-1">
                       <Award className="w-3 h-3 text-amber-500" />
-                      <span>#3 BRONZE STAR</span>
+                      <span>
+                        {language === 'ta' ? '#3 வெண்கல நட்சத்திரம்' : language === 'si' ? '#3 ලෝකඩ තරුව' : '#3 BRONZE STAR'}
+                      </span>
                     </span>
                     <h3 className="text-xs sm:text-sm font-bold text-white truncate max-w-[150px]">
                       {top3[2].name}
@@ -369,14 +394,23 @@ export const AnimatedHeroLeaderboard: React.FC<AnimatedHeroLeaderboardProps> = (
                       : `${top3[2].points.toLocaleString()} pts`}
                   </span>
                   <span className="text-[9px] text-slate-400 uppercase">
-                    {activeMetric === 'olympiad' ? 'Score' : 'Points'}
+                    {activeMetric === 'olympiad'
+                      ? language === 'ta' ? 'மதிப்பெண்' : language === 'si' ? 'ලකුණු' : 'Score'
+                      : language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'Points'}
                   </span>
                 </div>
               </div>
 
               <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[10px] text-slate-400">
                 <span className="truncate max-w-[150px]">{top3[2].school}</span>
-                <span className="text-slate-300 shrink-0">📍 {top3[2].district}</span>
+                <span className="text-slate-300 shrink-0">
+                  📍{' '}
+                  {language === 'ta'
+                    ? top3[2].districtNameTa || top3[2].district
+                    : language === 'si'
+                    ? top3[2].districtNameSi || top3[2].district
+                    : top3[2].district}
+                </span>
               </div>
             </div>
           )}
@@ -384,7 +418,13 @@ export const AnimatedHeroLeaderboard: React.FC<AnimatedHeroLeaderboardProps> = (
       ) : (
         <div className="my-3 py-6 text-center text-xs text-slate-400 bg-slate-900/40 rounded-xl border border-white/5">
           <Trophy className="w-6 h-6 text-amber-400/50 mx-auto mb-1.5" />
-          <span>Contest results and registered students will appear live on this podium.</span>
+          <span>
+            {language === 'ta'
+              ? 'போட்டி முடிவுகள் மற்றும் பதிவுசெய்யப்பட்ட மாணவர்கள் இங்கு நேரலையாகக் காண்பிக்கப்படுவார்கள்.'
+              : language === 'si'
+              ? 'තරඟ ප්‍රතිඵල සහ ලියාපදිංචි සිසුන් මෙහි සජීවීව දිස්වනු ඇත.'
+              : 'Contest results and registered students will appear live on this podium.'}
+          </span>
         </div>
       )}
 
@@ -396,12 +436,18 @@ export const AnimatedHeroLeaderboard: React.FC<AnimatedHeroLeaderboardProps> = (
               <TrendingUp className="w-3 h-3 text-emerald-400" />
               <span>
                 {language === 'ta'
-                  ? 'தேசிய முதல் 10 சாதனையாளர்கள் (Live Ticker)'
+                  ? 'தேசிய முதல் 10 சாதனையாளர்கள்'
+                  : language === 'si'
+                  ? 'ඉහළම ජාතික තරු 10'
                   : 'Top 10 National Star Stream'}
               </span>
             </span>
             <span className="text-[9px] text-slate-500 italic">
-              {language === 'ta' ? 'நிறுத்த மவுஸை மேலே வைக்கவும் (Hover to pause)' : 'Hover to pause'}
+              {language === 'ta'
+                ? 'நிறுத்த மவுஸை மேலே வைக்கவும்'
+                : language === 'si'
+                ? 'නැවැත්වීමට මූසිකය ඉහළින් තබන්න'
+                : 'Hover to pause'}
             </span>
           </div>
 
@@ -463,14 +509,14 @@ export const AnimatedHeroLeaderboard: React.FC<AnimatedHeroLeaderboardProps> = (
                       <span>{item.name}</span>
                       {item.isCurrentUser && (
                         <span className="text-[9px] font-black px-1 rounded bg-blue-500 text-white uppercase">
-                          YOU
+                          {language === 'ta' ? 'நீங்கள்' : language === 'si' ? 'ඔබ' : 'YOU'}
                         </span>
                       )}
                     </span>
 
                     {/* School / District */}
                     <span className="text-[10px] text-slate-400 font-normal">
-                      ({item.district})
+                      ({language === 'ta' ? item.districtNameTa || item.district : language === 'si' ? item.districtNameSi || item.district : item.district})
                     </span>
 
                     {/* Score / Points Pill */}
@@ -494,20 +540,26 @@ export const AnimatedHeroLeaderboard: React.FC<AnimatedHeroLeaderboardProps> = (
             <span className="text-blue-300 font-bold flex items-center gap-1">
               <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
               <span>
-                {language === 'ta' ? 'உங்கள் தற்போதைய நிலை:' : 'Your Live Standing:'}
+                {language === 'ta'
+                  ? 'உங்கள் தற்போதைய நிலை:'
+                  : language === 'si'
+                  ? 'ඔබේ සජීවී ස්ථානය:'
+                  : 'Your Live Standing:'}
               </span>
             </span>
             <span className="font-black text-white font-mono text-xs bg-blue-600/30 px-2 py-0.5 rounded border border-blue-400/40">
-              Rank #{currentUserStanding.rank}
+              {language === 'ta' ? 'தரம்' : language === 'si' ? 'ස්ථානය' : 'Rank'} #{currentUserStanding.rank}
             </span>
           </div>
 
           <div className="flex items-center gap-3 text-[11px]">
             <span className="text-slate-300 font-mono">
-              Score: <strong className="text-amber-300">{currentUserStanding.score} pts</strong>
+              {language === 'ta' ? 'மதிப்பெண்:' : language === 'si' ? 'ලකුණු:' : 'Score:'}{' '}
+              <strong className="text-amber-300">{currentUserStanding.score} pts</strong>
             </span>
             <span className="text-slate-300 font-mono">
-              Reward Points: <strong className="text-emerald-400">{currentUserStanding.points} pts</strong>
+              {language === 'ta' ? 'வெகுமதி புள்ளிகள்:' : language === 'si' ? 'ත්‍යාග ලකුණු:' : 'Reward Points:'}{' '}
+              <strong className="text-emerald-400">{currentUserStanding.points} pts</strong>
             </span>
           </div>
         </div>

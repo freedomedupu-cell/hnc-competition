@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import { useApp } from '../../context/AppContext';
+import { formatGradeLabel } from '../../lib/gradeUtils';
 import {
   Sparkles,
   Flame,
@@ -220,6 +221,8 @@ const audio = new WebAudioFx();
 // WHEEL SECTORS
 interface WheelSector {
   label: string;
+  labelTa: string;
+  labelSi: string;
   sublabel: string;
   points: number;
   color: string;
@@ -229,14 +232,14 @@ interface WheelSector {
 }
 
 const WHEEL_SECTORS: WheelSector[] = [
-  { label: '+15 Pts', sublabel: 'Study Bonus', points: 15, color: '#3B82F6', textColor: '#ffffff', icon: '🪙' },
-  { label: '+25 Pts', sublabel: 'Smart Boost', points: 25, color: '#8B5CF6', textColor: '#ffffff', icon: '⚡' },
-  { label: '🌟 50 PTS', sublabel: 'JACKPOT!', points: 50, color: '#F59E0B', textColor: '#000000', icon: '🏆', isJackpot: true },
-  { label: '+10 Pts', sublabel: 'Starter Token', points: 10, color: '#10B981', textColor: '#ffffff', icon: '🌱' },
-  { label: '+30 Pts', sublabel: 'Genius Token', points: 30, color: '#EC4899', textColor: '#ffffff', icon: '💎' },
-  { label: '+20 Pts', sublabel: 'Knowledge Cup', points: 20, color: '#06B6D4', textColor: '#ffffff', icon: '🎓' },
-  { label: '+40 Pts', sublabel: 'Super Scholar', points: 40, color: '#6366F1', textColor: '#ffffff', icon: '🚀' },
-  { label: '+10 Pts', sublabel: 'Daily Gift', points: 10, color: '#14B8A6', textColor: '#ffffff', icon: '🎁' },
+  { label: '+15 Pts', labelTa: '+15 புள்ளிகள்', labelSi: '+15 ලකුණු', sublabel: 'Study Bonus', points: 15, color: '#3B82F6', textColor: '#ffffff', icon: '🪙' },
+  { label: '+25 Pts', labelTa: '+25 புள்ளிகள்', labelSi: '+25 ලකුණු', sublabel: 'Smart Boost', points: 25, color: '#8B5CF6', textColor: '#ffffff', icon: '⚡' },
+  { label: '🌟 50 PTS', labelTa: '🌟 50 புள்ளி', labelSi: '🌟 50 ලකුණු', sublabel: 'JACKPOT!', points: 50, color: '#F59E0B', textColor: '#000000', icon: '🏆', isJackpot: true },
+  { label: '+10 Pts', labelTa: '+10 புள்ளிகள்', labelSi: '+10 ලකුණු', sublabel: 'Starter Token', points: 10, color: '#10B981', textColor: '#ffffff', icon: '🌱' },
+  { label: '+30 Pts', labelTa: '+30 புள்ளிகள்', labelSi: '+30 ලකුණු', sublabel: 'Genius Token', points: 30, color: '#EC4899', textColor: '#ffffff', icon: '💎' },
+  { label: '+20 Pts', labelTa: '+20 புள்ளிகள்', labelSi: '+20 ලකුණු', sublabel: 'Knowledge Cup', points: 20, color: '#06B6D4', textColor: '#ffffff', icon: '🎓' },
+  { label: '+40 Pts', labelTa: '+40 புள்ளிகள்', labelSi: '+40 ලකුණු', sublabel: 'Super Scholar', points: 40, color: '#6366F1', textColor: '#ffffff', icon: '🚀' },
+  { label: '+10 Pts', labelTa: '+10 புள்ளிகள்', labelSi: '+10 ලකුණු', sublabel: 'Daily Gift', points: 10, color: '#14B8A6', textColor: '#ffffff', icon: '🎁' },
 ];
 
 // Local calendar date key (YYYY-MM-DD) matching user's real calendar date
@@ -267,6 +270,8 @@ export const parseGradeToTier = (gradeStr?: string): GradeTier => {
     s.includes('தரம் 01') ||
     s.includes('தரம் 2') ||
     s.includes('தரம் 02') ||
+    s.includes('1 ශ්‍රේණිය') ||
+    s.includes('2 ශ්‍රේණිය') ||
     s.includes('gr 1') ||
     s.includes('gr 2') ||
     s === 'grade 1' ||
@@ -284,8 +289,12 @@ export const parseGradeToTier = (gradeStr?: string): GradeTier => {
     s.includes('தரம் 3') ||
     s.includes('தரம் 4') ||
     s.includes('தரம் 5') ||
+    s.includes('3 ශ්‍රේණිය') ||
+    s.includes('4 ශ්‍රේණිය') ||
+    s.includes('5 ශ්‍රේණිය') ||
     s.includes('scholarship') ||
-    s.includes('புலமைப்பரிசில்')
+    s.includes('புலமைப்பரிசில்') ||
+    s.includes('ශිෂ්‍යත්ව')
   ) {
     return 'primary_late';
   }
@@ -294,8 +303,12 @@ export const parseGradeToTier = (gradeStr?: string): GradeTier => {
     s.includes('grade 11') ||
     s.includes('தரம் 10') ||
     s.includes('தரம் 11') ||
+    s.includes('10 ශ්‍රේණිය') ||
+    s.includes('11 ශ්‍රේණිය') ||
     s.includes('o/l') ||
-    s.includes('ol')
+    s.includes('ol') ||
+    s.includes('සා.පෙළ') ||
+    s.includes('සා/පෙ')
   ) {
     return 'senior';
   }
@@ -304,8 +317,12 @@ export const parseGradeToTier = (gradeStr?: string): GradeTier => {
     s.includes('grade 13') ||
     s.includes('தரம் 12') ||
     s.includes('தரம் 13') ||
+    s.includes('12 ශ්‍රේණිය') ||
+    s.includes('13 ශ්‍රේණිය') ||
     s.includes('a/l') ||
     s.includes('al') ||
+    s.includes('උ.පෙළ') ||
+    s.includes('උ/පෙ') ||
     s.includes('advanced')
   ) {
     return 'advanced';
@@ -317,51 +334,63 @@ export const GRADE_TIERS_META: Record<
   GradeTier,
   {
     nameTa: string;
+    nameSi: string;
     nameEn: string;
     icon: string;
     badgeColor: string;
     descTa: string;
+    descSi: string;
     descEn: string;
   }
 > = {
   primary_early: {
     nameTa: 'தரம் 01 - 02 (ஆரம்ப நிலை)',
+    nameSi: '01 - 02 ශ්‍රේණිය (මූලික අංශය)',
     nameEn: 'Grade 01 - 02 (Early Primary)',
     icon: '🌱',
     badgeColor: 'bg-emerald-500 text-white border-emerald-400',
     descTa: 'எளிய ஒற்றை இலக்க கூட்டல்/கழித்தல் & எளிய வண்ணப் புதிர்கள்',
+    descSi: 'සරල තනි ඉලක්කම් එකතු කිරීම/අඩු කිරීම සහ විනෝදජනක තර්ක',
     descEn: 'Single-digit arithmetic & fun visual logic for young kids',
   },
   primary_late: {
     nameTa: 'தரம் 03 - 05 (புலமைப்பரிசில்)',
+    nameSi: '03 - 05 ශ්‍රේණිය (ශිෂ්‍යත්ව අංශය)',
     nameEn: 'Grade 03 - 05 (Scholarship)',
     icon: '🌿',
     badgeColor: 'bg-teal-600 text-white border-teal-400',
     descTa: 'இரட்டை இலக்க கணக்குகள், வாய்ப்பாடுகள் & புலமைப்பரிசில் நுண்ணறிவு',
+    descSi: 'ද්වි-ඉලක්කම් ගණන්, ගුණ කිරීමේ වගු සහ ශිෂ්‍යත්ව බුද්ධි පරීක්ෂණ',
     descEn: 'Double-digit arithmetic, multiplication tables & scholarship logic',
   },
   junior: {
     nameTa: 'தரம் 06 - 09 (இடைநிலைப் பிரிவு)',
+    nameSi: '06 - 09 ශ්‍රේණිය (කනිෂ්ඨ ද්විතීයික)',
     nameEn: 'Grade 06 - 09 (Junior Secondary)',
     icon: '📘',
     badgeColor: 'bg-blue-600 text-white border-blue-400',
     descTa: 'இருபடி எண்கள், வகுத்தல், அடிப்படை இயற்கணிதம் & அறிவியல்',
+    descSi: 'වර්ග සංඛ්‍යා, බෙදීම, මූලික වීජ ගණිතය සහ කනිෂ්ඨ විද්‍යාව',
     descEn: 'Squares, division, rapid order of operations & junior science',
   },
   senior: {
     nameTa: 'தரம் 10 - 11 (சாதாரண தரம் O/L)',
+    nameSi: '10 - 11 ශ්‍රේණිය (අ.පො.ස. සා/පෙළ)',
     nameEn: 'Grade 10 - 11 (G.C.E. O/L)',
     icon: '🎓',
     badgeColor: 'bg-indigo-600 text-white border-indigo-400',
-    descTa: 'வர்க்கமூலம், சதவீதங்கள், O/L கணிதம் & தர்க்க சிந்தனை',
+    descTa: 'வர்க்கமூலம், சதவீதங்கள், சாதாரண தரம் கணிதம் & தர்க்க சிந்தனை',
+    descSi: 'වර්ගමූල, ප්‍රතිශත, වේගවත් මානසික වීජ ගණිතය සහ සා/පෙළ තර්ක',
     descEn: 'Square roots, percentages, fast mental algebra & O/L logic',
   },
   advanced: {
     nameTa: 'தரம் 12 - 13 (உயர் தரம் A/L)',
+    nameSi: '12 - 13 ශ්‍රේණිය (අ.පො.ස. උ/පෙළ)',
     nameEn: 'Grade 12 - 13 (G.C.E. A/L)',
     icon: '🚀',
     badgeColor: 'bg-purple-600 text-white border-purple-400',
-    descTa: 'A/L வேகக் கணக்கீடுகள், அடுக்குகளின் மதிப்பு & உயர்நிலை அறிவியல் தர்க்கம்',
+    descTa: 'உயர் தரம் வேகக் கணக்கீடுகள், அடுக்குகளின் மதிப்பு & உயர்நிலை அறிவியல் தர்க்கம்',
+    descSi: 'උ/පෙළ වේගවත් බල ගණනය, කලන යෝග්‍යතාව සහ උසස් විද්‍යා ප්‍රහේලිකා',
     descEn: 'A/L rapid powers, higher roots, calculus aptitude & advanced puzzles',
   },
 };
@@ -371,8 +400,11 @@ export const DAILY_QUESTIONS_BY_TIER: Record<
   Array<{
     id: string;
     questionTa: string;
+    questionSi: string;
     questionEn: string;
     options: string[];
+    optionsTa?: string[];
+    optionsSi?: string[];
     correctIndex: number;
     explanation: string;
   }>
@@ -380,131 +412,152 @@ export const DAILY_QUESTIONS_BY_TIER: Record<
   primary_early: [
     {
       id: 'pe1',
-      questionTa: 'ஒரு பசுவிற்கு (Cow) எத்தனை கால்கள் உள்ளன?',
+      questionTa: 'ஒரு பசுவிற்கு எத்தனை கால்கள் உள்ளன?',
+      questionSi: 'එළදෙනකට කකුල් කීයක් තිබේද?',
       questionEn: 'How many legs does a cow have?',
       options: ['2', '4', '6', '8'],
       correctIndex: 1,
-      explanation: 'பசுவிற்கு 4 கால்கள் உள்ளன! (A cow has 4 legs!)',
+      explanation: 'A cow has 4 legs.',
     },
     {
       id: 'pe2',
       questionTa: '1, 2, 3, 4, 5 — அடுத்து வரும் எண் எது?',
+      questionSi: '1, 2, 3, 4, 5 — ඊළඟට එන අංකය කුමක්ද?',
       questionEn: '1, 2, 3, 4, 5 — What number comes next?',
       options: ['6', '7', '8', '4'],
       correctIndex: 0,
-      explanation: '5-க்கு அடுத்து வரும் எண் 6! (The next number is 6!)',
+      explanation: 'The next number is 6.',
     },
     {
       id: 'pe3',
       questionTa: 'பந்து போல் வட்ட வடிவமான பழம் எது?',
+      questionSi: 'බෝලයක් මෙන් රවුම් හැඩැති පළතුර කුමක්ද?',
       questionEn: 'Which fruit is round like a ball?',
-      options: ['ஆரஞ்சு (Orange)', 'வாழைப்பழம் (Banana)', 'அன்னாசி (Pineapple)', 'வெள்ளரி (Cucumber)'],
+      options: ['Orange', 'Banana', 'Pineapple', 'Cucumber'],
+      optionsTa: ['ஆரஞ்சு', 'வாழைப்பழம்', 'அன்னாசி', 'வெள்ளரி'],
+      optionsSi: ['දොඩම්', 'කෙසෙල්', 'අන්නාසි', 'පිපිඤ්ඤා'],
       correctIndex: 0,
-      explanation: 'ஆரஞ்சு உருண்டையான வட்ட வடிவம் கொண்டது! (An orange is round!)',
+      explanation: 'An orange is round.',
     },
   ],
   primary_late: [
     {
       id: 'pl1',
       questionTa: 'தொடரில் அடுத்த எண் என்ன: 5, 10, 15, 20, ?',
+      questionSi: 'රටාවේ ඊළඟ අංකය කුමක්ද: 5, 10, 15, 20, ?',
       questionEn: 'What is the next number in the pattern: 5, 10, 15, 20, ?',
       options: ['25', '30', '22', '24'],
       correctIndex: 0,
-      explanation: 'ஒவ்வொரு எண்ணும் 5 கூடுகிறது: 20 + 5 = 25! (Increases by 5!)',
+      explanation: 'Increases by 5.',
     },
     {
       id: 'pl2',
       questionTa: 'ஒரு வாரத்தில் 7 நாட்கள் எனில், 4 வாரங்களில் எத்தனை நாட்கள் உள்ளன?',
+      questionSi: 'සතියකට දින 7ක් නම්, සති 4කට දින කීයක් තිබේද?',
       questionEn: 'If 1 week has 7 days, how many days are there in 4 weeks?',
       options: ['28', '30', '24', '32'],
       correctIndex: 0,
-      explanation: '4 × 7 = 28 நாட்கள்! (4 × 7 = 28 days!)',
+      explanation: '4 × 7 = 28 days.',
     },
     {
       id: 'pl3',
       questionTa: 'கடிகாரத்தில் முட்கள் சரியாக 3:00 மணியைக் காட்டும்போது உருவாகும் கோணம் என்ன?',
+      questionSi: 'ඔරලෝසු කටු හරියටම 3:00 පෙන්වන විට සෑදෙන කෝණය කුමක්ද?',
       questionEn: 'What angle is formed by the clock hands at exactly 3:00?',
-      options: ['செங்கோணம் (90° Right Angle)', 'விரிகோணம் (120°)', 'குறுகோணம் (45°)', 'நேர்கோடு (180°)'],
+      options: ['Right Angle (90°)', 'Obtuse Angle (120°)', 'Acute Angle (45°)', 'Straight Angle (180°)'],
+      optionsTa: ['செங்கோணம் (90°)', 'விரிகோணம் (120°)', 'குறுகோணம் (45°)', 'நேர்க்கோணம் (180°)'],
+      optionsSi: ['ඍජු කෝණය (90°)', 'මහා කෝණය (120°)', 'සුළු කෝණය (45°)', 'සරල කෝණය (180°)'],
       correctIndex: 0,
-      explanation: '3:00 மணிக்கு உருவாகும் கோணம் 90° செங்கோணம் ஆகும்! (90° Right Angle)',
+      explanation: '90° Right Angle.',
     },
   ],
   junior: [
     {
       id: 'j1',
       questionTa: 'தொடரில் அடுத்த எண் என்ன: 2, 4, 8, 16, ?',
+      questionSi: 'රටාවේ ඊළඟ අංකය කුමක්ද: 2, 4, 8, 16, ?',
       questionEn: 'What is the next number in the pattern: 2, 4, 8, 16, ?',
       options: ['32', '24', '30', '64'],
       correctIndex: 0,
-      explanation: 'ஒவ்வொரு எண்ணும் 2-ஆல் பெருக்கப்படுகிறது: 16 × 2 = 32! (Doubling pattern)',
+      explanation: 'Doubling pattern: 16 × 2 = 32.',
     },
     {
       id: 'j2',
-      questionTa: 'கடல் மட்டத்தில் தூய நீரின் கொதிநிலை (Boiling Point of water) என்ன?',
+      questionTa: 'கடல் மட்டத்தில் தூய நீரின் கொதிநிலை என்ன?',
+      questionSi: 'මුහුදු මට්ටමේදී පිරිසිදු ජලයේ තාපාංකය කුමක්ද?',
       questionEn: 'What is the boiling point of pure water at standard sea level?',
       options: ['100°C', '0°C', '50°C', '120°C'],
       correctIndex: 0,
-      explanation: 'கடல் மட்டத்தில் நீரின் கொதிநிலை 100°C ஆகும்! (100°C boiling point)',
+      explanation: '100°C boiling point.',
     },
     {
       id: 'j3',
       questionTa: 'ஒரு முக்கோணத்தின் மூன்று உட்கோணங்களின் கூட்டுத்தொகை எவ்வளவு?',
+      questionSi: 'ත්‍රිකෝණයක අභ්‍යන්තර කෝණ තුනේ එකතුව කොපමණද?',
       questionEn: 'What is the sum of all three interior angles of a triangle?',
       options: ['180°', '360°', '90°', '270°'],
       correctIndex: 0,
-      explanation: 'எந்தவொரு முக்கோணத்தின் உட்கோணங்களின் கூட்டுத்தொகை 180° ஆகும்!',
+      explanation: '180°.',
     },
   ],
   senior: [
     {
       id: 's1',
       questionTa: 'ஒரு மட்டையும் பந்தும் சேர்த்து $1.10. மட்டையின் விலை பந்தை விட $1.00 அதிகம் என்றால், பந்தின் விலை எவ்வளவு?',
+      questionSi: 'පිත්තක් සහ බෝලයක් එකතුව $1.10 කි. පිත්ත බෝලයට වඩා $1.00 කින් මිල අධික නම්, බෝලයේ මිල කීයද?',
       questionEn: 'A bat and ball cost $1.10 in total. The bat costs $1.00 more than the ball. How much does the ball cost?',
       options: ['$0.05', '$0.10', '$0.15', '$0.01'],
       correctIndex: 0,
-      explanation: 'பந்து = $0.05, மட்டை = $1.05. மொத்தம் = $1.10! (Ball = $0.05)',
+      explanation: 'Ball = $0.05, Bat = $1.05.',
     },
     {
       id: 's2',
       questionTa: 'தொடரில் அடுத்த எண் என்ன: 2, 6, 12, 20, 30, ?',
+      questionSi: 'රටාවේ ඊළඟ අංකය කුමක්ද: 2, 6, 12, 20, 30, ?',
       questionEn: 'What is the next number in the pattern: 2, 6, 12, 20, 30, ?',
       options: ['42', '40', '36', '48'],
       correctIndex: 0,
-      explanation: 'வித்தியாசம்: +4, +6, +8, +10, +12 => 30 + 12 = 42!',
+      explanation: '+4, +6, +8, +10, +12 => 42.',
     },
     {
       id: 's3',
-      questionTa: 'வெற்றிடத்தில் ஒளியின் வேகம் (Speed of light in vacuum) தோராயமாக எவ்வளவு?',
+      questionTa: 'வெற்றிடத்தில் ஒளியின் வேகம் தோராயமாக எவ்வளவு?',
+      questionSi: 'රික්තයක් තුළ ආලෝකයේ වේගය දළ වශයෙන් කොපමණද?',
       questionEn: 'Approximately what is the speed of light in a vacuum?',
       options: ['3 × 10⁸ m/s', '3 × 10⁶ m/s', '3 × 10¹⁰ m/s', '330 m/s'],
       correctIndex: 0,
-      explanation: 'ஒளியின் வேகம் c ≈ 3 × 10⁸ m/s (300,000 km/s)!',
+      explanation: 'c ≈ 3 × 10⁸ m/s.',
     },
   ],
   advanced: [
     {
       id: 'a1',
-      questionTa: 'ஒரு சமச்சீரான நாணயத்தை 3 முறை சுண்டும் போது, சரியாக 2 தலைகள் (Exactly 2 Heads) கிடைப்பதற்கான நிகழ்தகவு என்ன?',
+      questionTa: 'ஒரு சமச்சீரான நாணயத்தை 3 முறை சுண்டும் போது, சரியாக 2 தலைகள் கிடைப்பதற்கான நிகழ்தகவு என்ன?',
+      questionSi: 'සාධාරණ කාසියක් 3 වරක් උඩ දැමූ විට, හරියටම හිස 2ක් ලැබීමේ සම්භාවිතාව කුමක්ද?',
       questionEn: 'When tossing a fair coin 3 times, what is the probability of getting exactly 2 heads?',
       options: ['3/8 (0.375)', '1/2 (0.500)', '1/4 (0.250)', '5/8 (0.625)'],
       correctIndex: 0,
-      explanation: 'மொத்த நிலைகள் = 8. (HHT, HTH, THH) = 3 நிலைகள். நிகழ்தகவு = 3/8!',
+      explanation: '3/8.',
     },
     {
       id: 'a2',
       questionTa: 'சார்பு f(x) = x³ - 3x² + 5 எனில், x = 2-ல் அதன் முதலாம் வகைக்கெழு f\'(2) மதிப்பு என்ன?',
+      questionSi: 'f(x) = x³ - 3x² + 5 නම්, x = 2 හිදී f\'(2) ව්‍යුත්පන්නයේ අගය කුමක්ද?',
       questionEn: 'If f(x) = x³ - 3x² + 5, what is the value of the derivative f\'(2)?',
       options: ['0', '4', '-2', '12'],
       correctIndex: 0,
-      explanation: 'f\'(x) = 3x² - 6x. x=2 எனில், 3(4) - 6(2) = 12 - 12 = 0!',
+      explanation: '0.',
     },
     {
       id: 'a3',
       questionTa: 'சூரிய ஒளி பூமியை வந்தடைய சராசரியாக எத்தனை நிமிடங்கள் ஆகிறது?',
+      questionSi: 'සූර්යාලෝකය පෘථිවියට ළඟා වීමට දළ වශයෙන් මිනිත්තු කීයක් ගතවේද?',
       questionEn: 'Approximately how many minutes does sunlight take to reach Earth?',
-      options: ['8 நிமிடங்கள் 20 விநாடிகள்', '3 நிமிடங்கள்', '12 நிமிடங்கள்', 'உடனடியாக (0s)'],
+      options: ['8 mins 20 secs', '3 mins', '12 mins', 'Instantly (0s)'],
+      optionsTa: ['8 நிமிடங்கள் 20 விநாடிகள்', '3 நிமிடங்கள்', '12 நிமிடங்கள்', 'உடனடியாக (0s)'],
+      optionsSi: ['මිනිත්තු 8 තත්පර 20', 'මිනිත්තු 3', 'මිනිත්තු 12', 'ක්ෂණිකව (0s)'],
       correctIndex: 0,
-      explanation: 'சூரிய ஒளி ~150 மில்லியன் கி.மீ பயணித்து பூமியை அடைய 8 நிமிடம் 20 விநாடிகள் (~500s) ஆகும்!',
+      explanation: '8 minutes 20 seconds (~500s).',
     },
   ],
 };
@@ -710,7 +763,9 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
       }
       setSpinToast(
         language === 'ta'
-          ? `🎉 வெற்றி! +${sector.points} புள்ளிகள் உங்கள் டாஷ்போர்டில் சேர்க்கப்பட்டது! (மொத்த புள்ளிகள்: ${updatedPoints} PTS)`
+          ? `🎉 வெற்றி! +${sector.points} புள்ளிகள் உங்கள் டாஷ்போர்டில் சேர்க்கப்பட்டது! (மொத்த புள்ளிகள்: ${updatedPoints})`
+          : language === 'si'
+          ? `🎉 විශිෂ්ටයි! +${sector.points} ලකුණු ඔබේ පුවරුවට එක් කරන ලදී! (මුළු ලකුණු: ${updatedPoints})`
           : `🎉 Awesome! +${sector.points} points credited to your dashboard! (Total: ${updatedPoints} PTS)`
       );
       setTimeout(() => setSpinToast(null), 6000);
@@ -1112,9 +1167,21 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
   const [isFocusActive, setIsFocusActive] = useState(false);
   const [focusMode, setFocusMode] = useState<'study' | 'shortBreak' | 'longBreak'>('study');
   const [ambientSound, setAmbientSound] = useState<'none' | 'lofi' | 'rain' | 'waves'>('none');
-  const [focusTasks, setFocusTasks] = useState<Array<{ id: string; text: string; done: boolean }>>([
-    { id: '1', text: 'Grade 11 Science Chapter Revision', done: false },
-    { id: '2', text: 'Solve 10 Speed Math questions', done: true },
+  const [focusTasks, setFocusTasks] = useState<Array<{ id: string; text: string; textTa?: string; textSi?: string; done: boolean }>>([
+    {
+      id: '1',
+      text: 'Science Chapter Revision',
+      textTa: 'அறிவியல் அத்தியாயம் மீள்பார்வை',
+      textSi: 'විද්‍යා පරිච්ඡේද පුනරීක්ෂණය',
+      done: false,
+    },
+    {
+      id: '2',
+      text: 'Solve 10 Speed Math questions',
+      textTa: '10 வேகக் கணித வினாக்களைத் தீர்க்க',
+      textSi: 'වේගවත් ගණිත ප්‍රශ්න 10ක් විසඳන්න',
+      done: true,
+    },
   ]);
   const [newTaskText, setNewTaskText] = useState('');
   const [totalFocusedMinutes, setTotalFocusedMinutes] = useState(25);
@@ -1204,11 +1271,11 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
           <div className="flex items-center gap-2 flex-wrap">
             <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 flex items-center gap-1 shadow-xs">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>4-in-1 Study Gamification</span>
+              <span>{language === 'ta' ? '4-இல்-1 கல்வி விளையாட்டுகள்' : language === 'si' ? '4-in-1 අධ්‍යාපනික ක්‍රීඩා' : '4-in-1 Study Gamification'}</span>
             </span>
             <span className="text-xs text-amber-300 font-bold flex items-center gap-1">
               <Flame className="w-4 h-4 text-orange-400 fill-orange-400 animate-bounce" />
-              <span>{streakDays} Day Streak!</span>
+              <span>{language === 'ta' ? `${streakDays} நாள் தொடர்!` : language === 'si' ? `දින ${streakDays} ක අඛණ්ඩතාව!` : `${streakDays} Day Streak!`}</span>
             </span>
           </div>
           <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
@@ -1221,20 +1288,21 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
           <p className="text-xs text-slate-300 max-w-2xl">
             {language === 'ta'
               ? 'தினமும் புதிய சவால்கள், அதிர்ஷ்ட சுழல் சக்கரம், வேகக் கணிதம் மற்றும் இசையுடன் கூடிய அமைதியான படிப்பு அறை.'
+              : language === 'si'
+              ? 'දිනපතා භ්‍රමණ ත්‍යාග, මිනිත්තු 1 මොළයේ ව්‍යායාම, වේගවත් ගණිතය සහ සන්සුන් අධ්‍යයන කාමරය.'
               : 'Daily spin rewards, 1-minute brain workout, speed math rush, and focus study lounge with calming beats.'}
           </p>
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-center flex-wrap">
-          {/* Student's Enrolled Grade Badge (Automatic, no manual tier switcher needed) */}
           <div className="px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-amber-300 font-extrabold text-xs flex items-center gap-1.5 shadow-xs">
             <span>{GRADE_TIERS_META[selectedGradeTier]?.icon || '🌱'}</span>
-            <span>{studentEnrolledGrade}</span>
+            <span>{language === 'ta' ? GRADE_TIERS_META[selectedGradeTier]?.nameTa : language === 'si' ? GRADE_TIERS_META[selectedGradeTier]?.nameSi : formatGradeLabel(studentEnrolledGrade, language)}</span>
           </div>
 
           <div className="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs flex items-center gap-1.5 shadow-xs border border-amber-300">
             <Coins className="w-4 h-4 text-slate-950 shrink-0" />
-            <span className="font-mono">{hubPoints} PTS</span>
+            <span className="font-mono">{hubPoints} {language === 'ta' ? 'புள்ளி' : language === 'si' ? 'ලකුණු' : 'PTS'}</span>
           </div>
 
           <button
@@ -1244,10 +1312,10 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
                 ? 'bg-indigo-600/60 border-indigo-400 text-white'
                 : 'bg-slate-800 border-slate-700 text-slate-400'
             }`}
-            title="Toggle Sound Effects"
+            title={language === 'ta' ? 'ஒலியை இயக்கு/நிறுத்து' : language === 'si' ? 'ශබ්ද ප්‍රයෝග මාරු කරන්න' : 'Toggle Sound Effects'}
           >
             {soundEnabled ? <Volume2 className="w-4 h-4 text-emerald-400" /> : <VolumeX className="w-4 h-4" />}
-            <span>{soundEnabled ? 'Audio ON' : 'Audio OFF'}</span>
+            <span>{soundEnabled ? (language === 'ta' ? 'ஒலி இயக்கத்தில்' : language === 'si' ? 'ශබ්දය සක්‍රීයයි' : 'Audio ON') : (language === 'ta' ? 'ஒலி முடக்கம்' : language === 'si' ? 'ශබ්දය අක්‍රීයයි' : 'Audio OFF')}</span>
           </button>
         </div>
       </div>
@@ -1266,20 +1334,20 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
             <span className="text-2xl">🎡</span>
             {!isSpinWheelEnabled ? (
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">
-                {language === 'ta' ? 'முடக்கப்பட்டுள்ளது' : 'Paused'}
+                {language === 'ta' ? 'முடக்கப்பட்டுள்ளது' : language === 'si' ? 'නවතා ඇත' : 'Paused'}
               </span>
             ) : !hasSpunToday ? (
               <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 animate-pulse">
-                Ready!
+                {language === 'ta' ? 'தயார்!' : language === 'si' ? 'සූදානම්!' : 'Ready!'}
               </span>
             ) : (
-              <span className="text-[10px] font-bold text-slate-400">Claimed</span>
+              <span className="text-[10px] font-bold text-slate-400">{language === 'ta' ? 'பெறப்பட்டது' : language === 'si' ? 'ලබාගත්තා' : 'Claimed'}</span>
             )}
           </div>
           <div className="mt-2">
-            <div className="font-extrabold text-xs text-slate-900">Lucky Spin Wheel</div>
+            <div className="font-extrabold text-xs text-slate-900">{language === 'ta' ? 'அதிர்ஷ்ட சுழல் சக்கரம்' : language === 'si' ? 'වාසනාවන්ත භ්‍රමණ රෝදය' : 'Lucky Spin Wheel'}</div>
             <div className="text-[11px] text-slate-500">
-              {language === 'ta' ? 'அதிர்ஷ்ட சுழல் சக்கரம்' : 'Free Daily Spin'}
+              {language === 'ta' ? 'தினசரி இலவச சுழற்சி' : language === 'si' ? 'දිනපතා නොමිලේ භ්‍රමණය' : 'Free Daily Spin'}
             </div>
           </div>
         </button>
@@ -1295,13 +1363,13 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
           <div className="flex items-center justify-between">
             <span className="text-2xl">🔥</span>
             <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-900">
-              Day {streakDays}
+              {language === 'ta' ? `நாள் ${streakDays}` : language === 'si' ? `දිනය ${streakDays}` : `Day ${streakDays}`}
             </span>
           </div>
           <div className="mt-2">
-            <div className="font-extrabold text-xs text-slate-900">1-Min Brain Workout</div>
+            <div className="font-extrabold text-xs text-slate-900">{language === 'ta' ? '1-நிமிட மூளைச் சவால்' : language === 'si' ? 'මිනිත්තු 1 මොළයේ ව්‍යායාමය' : '1-Min Brain Workout'}</div>
             <div className="text-[11px] text-slate-500">
-              {language === 'ta' ? 'தினசரி மூளைச் சவால்' : 'Daily 3 Questions'}
+              {language === 'ta' ? 'தினசரி 3 வினாக்கள்' : language === 'si' ? 'දිනපතා ප්‍රශ්න 3 ක්' : 'Daily 3 Questions'}
             </div>
           </div>
         </button>
@@ -1317,13 +1385,13 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
           <div className="flex items-center justify-between">
             <span className="text-2xl">⚡</span>
             <span className="text-[10px] font-bold text-blue-700 font-mono">
-              High: {mathHighScore}
+              {language === 'ta' ? `உயர்வு: ${mathHighScore}` : language === 'si' ? `ඉහළම: ${mathHighScore}` : `High: ${mathHighScore}`}
             </span>
           </div>
           <div className="mt-2">
-            <div className="font-extrabold text-xs text-slate-900">Speed Math Rush</div>
+            <div className="font-extrabold text-xs text-slate-900">{language === 'ta' ? 'வேகக் கணித ரேஸ்' : language === 'si' ? 'වේගවත් ගණිත තරගය' : 'Speed Math Rush'}</div>
             <div className="text-[11px] text-slate-500">
-              {language === 'ta' ? 'வேகக் கணித ரேஸ்' : '60s Time Trial'}
+              {language === 'ta' ? '60 வினாடி நேரச் சவால்' : language === 'si' ? 'තත්පර 60 කාල අභියෝගය' : '60s Time Trial'}
             </div>
           </div>
         </button>
@@ -1339,13 +1407,13 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
           <div className="flex items-center justify-between">
             <span className="text-2xl">🎧</span>
             <span className="text-[10px] font-bold text-emerald-800">
-              {isFocusActive ? 'Active' : 'Lo-Fi Lounge'}
+              {isFocusActive ? (language === 'ta' ? 'செயலில்' : language === 'si' ? 'සක්‍රීයයි' : 'Active') : (language === 'ta' ? 'அமைதி அறை' : language === 'si' ? 'ලෝ-ෆයි කාමරය' : 'Lo-Fi Lounge')}
             </span>
           </div>
           <div className="mt-2">
-            <div className="font-extrabold text-xs text-slate-900">Focus Study Room</div>
+            <div className="font-extrabold text-xs text-slate-900">{language === 'ta' ? 'கவனக் குவிப்பு படிப்பு அறை' : language === 'si' ? 'අවධානය යොමු කළ අධ්‍යයන කාමරය' : 'Focus Study Room'}</div>
             <div className="text-[11px] text-slate-500">
-              {language === 'ta' ? 'படிப்பு அறை & டைமர்' : 'Pomodoro Study Cam'}
+              {language === 'ta' ? 'படிப்பு அறை & டைமர்' : language === 'si' ? 'පොමොඩෝරෝ අධ්‍යයන ටයිමරය' : 'Pomodoro Study Cam'}
             </div>
           </div>
         </button>
@@ -1363,12 +1431,16 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
             <h3 className="text-lg font-bold text-slate-900">
               {language === 'ta'
                 ? 'அதிர்ஷ்ட சுழல் சக்கரம் தற்காலிகமாக முடக்கப்பட்டுள்ளது'
+                : language === 'si'
+                ? 'වාසනාවන්ත භ්‍රමණ රෝදය දැනට නවතා ඇත'
                 : 'Lucky Spin Wheel is Currently Paused'}
             </h3>
             <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
               {language === 'ta'
-                ? 'கல்லூரி Super Admin அமைப்புகளின்படி தினசரி சுழல் சக்கரம் தற்காலிகமாக இடைநிறுத்தப்பட்டுள்ளது. வேகக் கணிதம் அல்லது பிற விளையாட்டுகளில் பங்கேற்று புள்ளிகளை வெல்லுங்கள்!'
-                : 'The Lucky Spin Wheel has been temporarily paused by the Super Admin in platform settings. You can continue earning points through Speed Math Rush & Streak Quests!'}
+                ? 'முதன்மை நிர்வாக அமைப்புகளின்படி தினசரி சுழல் சக்கரம் தற்காலிகமாக இடைநிறுத்தப்பட்டுள்ளது. வேகக் கணிதம் அல்லது பிற விளையாட்டுகளில் பங்கேற்று புள்ளிகளை வெல்லுங்கள்!'
+                : language === 'si'
+                ? 'පද්ධති සැකසුම් අනුව දිනපතා භ්‍රමණ රෝදය තාවකාලිකව නවතා ඇත. වේගවත් ගණිතය හෝ දිනපතා අභියෝග හරහා ලකුණු උපයන්න!'
+                : 'The Lucky Spin Wheel has been temporarily paused by platform settings. You can continue earning points through Speed Math Rush & Streak Quests!'}
             </p>
           </div>
           <div className="pt-2 flex flex-wrap justify-center gap-2.5">
@@ -1377,14 +1449,14 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
               onClick={() => setActiveTab('math')}
               className="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-xl transition cursor-pointer shadow-xs"
             >
-              {language === 'ta' ? 'வேகக் கணிதத்தில் விளையாடு' : 'Play Speed Math Rush'}
+              {language === 'ta' ? 'வேகக் கணிதத்தில் விளையாடு' : language === 'si' ? 'වේගවත් ගණිතය ක්‍රීඩා කරන්න' : 'Play Speed Math Rush'}
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('streak')}
               className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl transition cursor-pointer"
             >
-              {language === 'ta' ? 'தினசரி தொடர் பயிற்சி' : 'Streak Workout'}
+              {language === 'ta' ? 'தினசரி தொடர் பயிற்சி' : language === 'si' ? 'දිනපතා මොළයේ ව්‍යායාමය' : 'Streak Workout'}
             </button>
           </div>
         </div>
@@ -1438,7 +1510,7 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
                             dominantBaseline="central"
                             transform={`rotate(${midAngle + 90}, ${textX}, ${textY})`}
                           >
-                            {sector.icon} {sector.label}
+                            {sector.icon} {language === 'ta' ? sector.labelTa : language === 'si' ? sector.labelSi : sector.label}
                           </text>
                         </g>
                       );
@@ -1457,12 +1529,12 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
                   {hasSpunToday ? (
                     <>
                       <Lock className="w-4 h-4 text-amber-400" />
-                      <span className="text-[9px] font-black uppercase tracking-wider text-amber-300">CLAIMED</span>
+                      <span className="text-[9px] font-black uppercase tracking-wider text-amber-300">{language === 'ta' ? 'பெறப்பட்டது' : language === 'si' ? 'ලැබුණි' : 'CLAIMED'}</span>
                     </>
                   ) : (
                     <>
                       <Sparkles className="w-4 h-4 text-amber-400" />
-                      <span className="font-black text-xs">SPIN</span>
+                      <span className="font-black text-xs">{language === 'ta' ? 'சுழற்று' : language === 'si' ? 'කරකවන්න' : 'SPIN'}</span>
                     </>
                   )}
                 </div>
@@ -1479,14 +1551,16 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
             <div className="md:col-span-6 space-y-4">
               <div>
                 <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-600">
-                  {language === 'ta' ? 'தினசரி இலவச வாய்ப்பு (1 Spin / Day)' : 'Daily Free Spin (1 Spin / Day)'}
+                  {language === 'ta' ? 'தினசரி இலவச வாய்ப்பு' : language === 'si' ? 'දිනකට එක් නොමිලේ අවස්ථාවක්' : 'Daily Free Spin (1 Spin / Day)'}
                 </span>
                 <h3 className="text-xl font-black text-slate-900 mt-0.5">
-                  {language === 'ta' ? 'அதிர்ஷ்ட சுழல் சக்கரம் (Lucky Wheel)' : 'Daily Knowledge Wheel'}
+                  {language === 'ta' ? 'அதிர்ஷ்ட சுழல் சக்கரம்' : language === 'si' ? 'දිනපතා දැනුමේ රෝදය' : 'Daily Knowledge Wheel'}
                 </h3>
                 <p className="text-xs text-slate-600 mt-1 leading-relaxed">
                   {language === 'ta'
                     ? 'மாணவர்கள் தினமும் ஒருமுறை மட்டுமே இலவசமாகச் சுழற்றலாம். கிடைக்கும் புள்ளிகள் உடனடியாக உங்கள் டாஷ்போர்டில் சேர்க்கப்படும்!'
+                    : language === 'si'
+                    ? 'ශිෂ්‍යයින්ට දිනකට එක් වරක් නොමිලේ කරකැවිය හැක. ලැබෙන ලකුණු ක්ෂණිකව ඔබේ පුවරුවට එක් වේ!'
                     : 'Spin once per day to unlock study points, bonuses, and special candidate rewards credited straight to your dashboard!'}
                 </p>
               </div>
@@ -1494,35 +1568,35 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
               {/* Prize Showcase */}
               <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
                 <span className="text-[11px] font-bold text-slate-600 block">
-                  {language === 'ta' ? 'சாத்தியமான பரிசுகள்:' : 'Available Prize Pool:'}
+                  {language === 'ta' ? 'சாத்தியமான பரிசுகள்:' : language === 'si' ? 'ලබාගත හැකි ත්‍යාග:' : 'Available Prize Pool:'}
                 </span>
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="flex items-center gap-2 p-2 bg-white rounded-xl border border-slate-100">
                     <span className="text-lg">🏆</span>
                     <div>
-                      <div className="font-bold text-amber-800">+50 Points Jackpot</div>
-                      <div className="text-[10px] text-slate-400">Mega Reward</div>
+                      <div className="font-bold text-amber-800">{language === 'ta' ? '+50 புள்ளிகள் ஜாக்பாட்' : language === 'si' ? '+50 ලකුණු ජැක්පොට්' : '+50 Points Jackpot'}</div>
+                      <div className="text-[10px] text-slate-400">{language === 'ta' ? 'மெகா பரிசு' : language === 'si' ? 'මහා ත්‍යාගය' : 'Mega Reward'}</div>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 p-2 bg-white rounded-xl border border-slate-100">
                     <span className="text-lg">⚡</span>
                     <div>
-                      <div className="font-bold text-purple-800">+25 Pts Smart Boost</div>
-                      <div className="text-[10px] text-slate-400">Speed token</div>
+                      <div className="font-bold text-purple-800">{language === 'ta' ? '+25 புள்ளிகள் ஊக்கம்' : language === 'si' ? '+25 ලකුණු වේග බලය' : '+25 Pts Smart Boost'}</div>
+                      <div className="text-[10px] text-slate-400">{language === 'ta' ? 'வேக டோக்கன்' : language === 'si' ? 'වේග ටෝකනය' : 'Speed token'}</div>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 p-2 bg-white rounded-xl border border-slate-100">
                     <span className="text-lg">💎</span>
                     <div>
-                      <div className="font-bold text-pink-800">+30 Pts Genius</div>
-                      <div className="text-[10px] text-slate-400">Knowledge badge</div>
+                      <div className="font-bold text-pink-800">{language === 'ta' ? '+30 புள்ளிகள் மேதை' : language === 'si' ? '+30 ලකුණු ප්‍රඥා' : '+30 Pts Genius'}</div>
+                      <div className="text-[10px] text-slate-400">{language === 'ta' ? 'அறிவுப் பதக்கம்' : language === 'si' ? 'දැනුම පදක්කම' : 'Knowledge badge'}</div>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 p-2 bg-white rounded-xl border border-slate-100">
                     <span className="text-lg">🎁</span>
                     <div>
-                      <div className="font-bold text-teal-800">+10 to +20 Pts</div>
-                      <div className="text-[10px] text-slate-400">Daily Gift Token</div>
+                      <div className="font-bold text-teal-800">{language === 'ta' ? '+10 முதல் +20 புள்ளிகள்' : language === 'si' ? '+10 සිට +20 ලකුණු' : '+10 to +20 Pts'}</div>
+                      <div className="text-[10px] text-slate-400">{language === 'ta' ? 'தினசரி பரிசு' : language === 'si' ? 'දිනපතා තෑග්ග' : 'Daily Gift Token'}</div>
                     </div>
                   </div>
                 </div>
@@ -1550,13 +1624,17 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
                   )}
                   <span>
                     {isSpinning
-                      ? (language === 'ta' ? 'சுழல்கிறது...' : 'Spinning...')
+                      ? (language === 'ta' ? 'சுழல்கிறது...' : language === 'si' ? 'කරකැවෙමින් පවතී...' : 'Spinning...')
                       : hasSpunToday
                       ? (language === 'ta'
                           ? `இன்றைய வாய்ப்பு முடிந்தது (${timeUntilTomorrow})`
+                          : language === 'si'
+                          ? `අද දින අවස්ථාව අවසන් (${timeUntilTomorrow})`
                           : `Today's Daily Spin Claimed (${timeUntilTomorrow})`)
                       : (language === 'ta'
-                          ? 'இன்றைய இலவச ஸ்பின்னை சுழற்று (Spin Now!)'
+                          ? 'இன்றைய இலவச ஸ்பின்னை சுழற்று'
+                          : language === 'si'
+                          ? 'අද නොමිලේ භ්‍රමණය ලබාගන්න'
                           : 'Claim Free Daily Spin (Spin Now!)')}
                   </span>
                 </button>
@@ -1568,12 +1646,16 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
                       <span>
                         {language === 'ta'
                           ? 'இன்றைய இலவச ஸ்பின் பரிசு வெற்றிகரமாகப் பெறப்பட்டது!'
+                          : language === 'si'
+                          ? 'අද දින නොමිලේ භ්‍රමණ ත්‍යාගය සාර්ථකව ලබා ගන්නා ලදී!'
                           : "Today's daily free spin reward claimed successfully!"}
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-600 leading-relaxed">
                       {language === 'ta'
                         ? 'ஒரு நாளைக்கு ஒரு முறை மட்டுமே இலவச ஸ்பின் செய்ய முடியும். அடுத்த சுழற்சி நள்ளிரவு 12:00 மணிக்கு திறக்கப்படும். இன்னும் மீதமுள்ள நேரம்: '
+                        : language === 'si'
+                        ? 'දිනකට එක් වරක් පමණක් නොමිලේ කරකැවිය හැක. ඊළඟ අවස්ථාව හෙට මධ්‍යම රාත්‍රියේදී විවෘත වේ. ඉතිරි කාලය: '
                         : 'Only 1 free spin allowed per calendar day. Next free spin unlocks at midnight tomorrow. Time remaining: '}
                       <span className="font-extrabold text-amber-800 font-mono ml-1">{timeUntilTomorrow}</span>
                     </p>
@@ -1599,16 +1681,20 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
                 </div>
                 <div>
                   <span className="text-[10px] font-black uppercase text-orange-700 block">
-                    Daily Login Streak
+                    {language === 'ta' ? 'தினசரி உள்நுழைவுத் தொடர்' : language === 'si' ? 'දිනපතා පිවිසුම් අඛණ්ඩතාව' : 'Daily Login Streak'}
                   </span>
                   <div className="flex items-baseline gap-2">
-                    <span className="text-2xl font-black text-orange-950">{streakDays} Day Streak!</span>
-                    <span className="text-xs font-bold text-orange-700">🔥 Flame Active</span>
+                    <span className="text-2xl font-black text-orange-950">
+                      {language === 'ta' ? `${streakDays} நாள் தொடர்!` : language === 'si' ? `දින ${streakDays} ක අඛණ්ඩතාව!` : `${streakDays} Day Streak!`}
+                    </span>
+                    <span className="text-xs font-bold text-orange-700">
+                      {language === 'ta' ? '🔥 சுடர் செயலில்' : language === 'si' ? '🔥 සක්‍රීයයි' : '🔥 Flame Active'}
+                    </span>
                   </div>
                 </div>
               </div>
               <div className="text-xs font-bold text-orange-800 bg-white px-3 py-1.5 rounded-xl border border-orange-200">
-                {language === 'ta' ? 'தொடர்ந்து வந்து போனஸ் பெறுங்கள்' : 'Open daily to keep streak alive!'}
+                {language === 'ta' ? 'தொடர்ந்து வந்து போனஸ் பெறுங்கள்' : language === 'si' ? 'අඛණ්ඩව පිවිස ප්‍රසාද ලකුණු ලබාගන්න!' : 'Open daily to keep streak alive!'}
               </div>
             </div>
 
@@ -1628,7 +1714,7 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
                         : 'bg-white/80 text-slate-400 border-slate-200'
                     }`}
                   >
-                    <div>Day {day}</div>
+                    <div>{language === 'ta' ? `நாள் ${day}` : language === 'si' ? `දිනය ${day}` : `Day ${day}`}</div>
                     <div className="mt-1 font-bold">
                       {day === 7 ? '🎁 +100' : `+${day * 5 + 5}`}
                     </div>
@@ -1643,14 +1729,16 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <span className="text-[10px] font-black uppercase tracking-wider text-blue-700">
-                  ⚡ Quick Dopamine Hit
+                  {language === 'ta' ? '⚡ விரைவு மூளைச் சுறுசுறுப்பு' : language === 'si' ? '⚡ ඉක්මන් මොළයේ උත්තේජනය' : '⚡ Quick Dopamine Hit'}
                 </span>
                 <h3 className="text-lg font-black text-slate-900 mt-0.5">
-                  {language === 'ta' ? 'தினசரி 1 நிமிட மூளைச் சவால் (Daily Brain Workout)' : 'Daily 1-Minute Brain Workout'}
+                  {language === 'ta' ? 'தினசரி 1 நிமிட மூளைச் சவால்' : language === 'si' ? 'දිනපතා මිනිත්තු 1 මොළයේ ව්‍යායාමය' : 'Daily 1-Minute Brain Workout'}
                 </h3>
                 <p className="text-xs text-slate-500">
                   {language === 'ta'
                     ? '3 விரைவான IQ மற்றும் தர்க்கக் கேள்விகள். 60 வினாடிகளில் முடித்துப் புள்ளிகளைப் பெறுங்கள்!'
+                    : language === 'si'
+                    ? 'ප්‍රසාද ලකුණු උපයා ගැනීමට තත්පර 60ක් ඇතුළත වේගවත් ප්‍රශ්න 3කට පිළිතුරු දෙන්න.'
                     : 'Answer 3 fast trivia & logic riddles within 60 seconds to earn bonus points.'}
                 </p>
               </div>
@@ -1658,7 +1746,7 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
               {workoutStarted && (
                 <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-blue-100 text-blue-900 font-mono font-bold text-xs">
                   <Clock className="w-4 h-4 text-blue-700 animate-spin" />
-                  <span>{workoutTimer}s remaining</span>
+                  <span>{language === 'ta' ? `${workoutTimer} விநாடிகள் மீதம்` : language === 'si' ? `තත්පර ${workoutTimer} ඉතිරියි` : `${workoutTimer}s remaining`}</span>
                 </div>
               )}
             </div>
@@ -1670,11 +1758,13 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
                 </div>
                 <div className="max-w-md mx-auto space-y-1">
                   <h4 className="font-bold text-slate-800 text-sm">
-                    {language === 'ta' ? 'இன்றைய 3 வினாடி வினா சவால் தயார்!' : 'Today\'s 3 Rapid Questions Ready!'}
+                    {language === 'ta' ? 'இன்றைய 3 வினாடி வினா சவால் தயார்!' : language === 'si' ? 'අද වේගවත් ප්‍රශ්න 3 සූදානම්!' : "Today's 3 Rapid Questions Ready!"}
                   </h4>
                   <p className="text-xs text-slate-500">
                     {language === 'ta'
                       ? 'கணித புதிர், தொடர் எண் தர்க்கம் மற்றும் பொது அறிவியல் வினாக்கள் உள்ளன.'
+                      : language === 'si'
+                      ? 'ගණිත ප්‍රහේලිකා, අංක රටා තර්ක සහ විද්‍යා ප්‍රශ්න ඇතුළත් වේ.'
                       : 'Features Math riddle, number pattern logic, and science trivia.'}
                   </p>
                 </div>
@@ -1687,7 +1777,7 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
                   }}
                   className="px-6 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs shadow-md active:scale-95 transition"
                 >
-                  🚀 {language === 'ta' ? 'சவாலைத் தொடங்கு (Start 60s Challenge)' : 'Start 60s Workout'}
+                  🚀 {language === 'ta' ? '60 விநாடி சவாலைத் தொடங்கு' : language === 'si' ? 'තත්පර 60 ව්‍යායාමය අරඹන්න' : 'Start 60s Workout'}
                 </button>
               </div>
             )}
@@ -1696,33 +1786,50 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
               <div className="bg-white p-6 rounded-2xl border border-slate-200 space-y-4 shadow-2xs">
                 <div className="flex items-center justify-between text-xs text-slate-500 pb-2 border-b border-slate-100">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-slate-700">Question {currentQuestionIndex + 1} of {activeQuestions.length}</span>
+                    <span className="font-bold text-slate-700">
+                      {language === 'ta'
+                        ? `வினா ${currentQuestionIndex + 1} / ${activeQuestions.length}`
+                        : language === 'si'
+                        ? `ප්‍රශ්නය ${currentQuestionIndex + 1} / ${activeQuestions.length}`
+                        : `Question ${currentQuestionIndex + 1} of ${activeQuestions.length}`}
+                    </span>
                     <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
-                      {GRADE_TIERS_META[selectedGradeTier].icon} {GRADE_TIERS_META[selectedGradeTier].nameTa}
+                      {GRADE_TIERS_META[selectedGradeTier].icon} {language === 'ta' ? GRADE_TIERS_META[selectedGradeTier].nameTa : language === 'si' ? GRADE_TIERS_META[selectedGradeTier].nameSi : GRADE_TIERS_META[selectedGradeTier].nameEn}
                     </span>
                   </div>
-                  <span className="font-bold text-blue-700">60s Sprint</span>
+                  <span className="font-bold text-blue-700">{language === 'ta' ? '60 விநாடி ஓட்டம்' : language === 'si' ? 'තත්පර 60 තරගය' : '60s Sprint'}</span>
                 </div>
 
                 <div className="space-y-1">
                   <h4 className="text-sm font-bold text-slate-900">
                     {language === 'ta'
                       ? activeQuestions[currentQuestionIndex]?.questionTa
+                      : language === 'si'
+                      ? activeQuestions[currentQuestionIndex]?.questionSi
                       : activeQuestions[currentQuestionIndex]?.questionEn}
                   </h4>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
-                  {activeQuestions[currentQuestionIndex]?.options.map((opt, oIdx) => (
-                    <button
-                      key={oIdx}
-                      onClick={() => handleAnswerWorkout(oIdx)}
-                      className="p-3 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 text-left text-xs font-semibold text-slate-800 transition active:scale-[0.98] flex items-center justify-between"
-                    >
-                      <span>{opt}</span>
-                      <ChevronRight className="w-4 h-4 text-slate-400" />
-                    </button>
-                  ))}
+                  {activeQuestions[currentQuestionIndex]?.options.map((opt, oIdx) => {
+                    const qItem = activeQuestions[currentQuestionIndex];
+                    const optLabel =
+                      language === 'ta'
+                        ? qItem?.optionsTa?.[oIdx] || opt
+                        : language === 'si'
+                        ? qItem?.optionsSi?.[oIdx] || opt
+                        : opt;
+                    return (
+                      <button
+                        key={oIdx}
+                        onClick={() => handleAnswerWorkout(oIdx)}
+                        className="p-3 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 text-left text-xs font-semibold text-slate-800 transition active:scale-[0.98] flex items-center justify-between"
+                      >
+                        <span>{optLabel}</span>
+                        <ChevronRight className="w-4 h-4 text-slate-400" />
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -1734,11 +1841,13 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
                 </div>
                 <div>
                   <h4 className="font-black text-slate-900 text-base">
-                    {language === 'ta' ? 'சவால் முடிவடைந்தது!' : 'Workout Complete!'}
+                    {language === 'ta' ? 'சவால் முடிவடைந்தது!' : language === 'si' ? 'ව්‍යායාමය සම්පූර්ණයි!' : 'Workout Complete!'}
                   </h4>
                   <p className="text-xs text-slate-600 mt-0.5">
                     {language === 'ta'
                       ? `நீங்கள் ${activeQuestions.length}-ல் ${workoutScore} கேள்விகளுக்கு சரியான விடை அளித்துள்ளீர்கள்!`
+                      : language === 'si'
+                      ? `ඔබ ප්‍රශ්න ${activeQuestions.length} කින් ${workoutScore} කට නිවැරදිව පිළිතුරු දුන්නා!`
                       : `You scored ${workoutScore} out of ${activeQuestions.length} correct!`}
                   </p>
                 </div>
@@ -1751,7 +1860,7 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
                     }}
                     className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition"
                   >
-                    Close
+                    {language === 'ta' ? 'மூடு' : language === 'si' ? 'වසන්න' : 'Close'}
                   </button>
                   <button
                     onClick={() => {
@@ -1764,7 +1873,7 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
                     className="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold transition flex items-center gap-1"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Try Again</span>
+                    <span>{language === 'ta' ? 'மீண்டும் முயற்சி' : language === 'si' ? 'නැවත උත්සාහ කරන්න' : 'Try Again'}</span>
                   </button>
                 </div>
               </div>
@@ -1781,25 +1890,27 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
             <div>
               <span className="text-[10px] font-black uppercase tracking-wider text-blue-700">
-                ⚡ Rapid Fire Math
+                {language === 'ta' ? '⚡ அதிவேகக் கணிதம்' : language === 'si' ? '⚡ වේගවත් ගණිතය' : '⚡ Rapid Fire Math'}
               </span>
               <h3 className="text-xl font-black text-slate-900 mt-0.5">
-                {language === 'ta' ? 'வேகக் கணித மின்னல் ரேஸ் (Speed Math Rush)' : 'Speed Math Rush'}
+                {language === 'ta' ? 'வேகக் கணித மின்னல் ரேஸ்' : language === 'si' ? 'වේගවත් ගණිත තරගය' : 'Speed Math Rush'}
               </h3>
               <p className="text-xs text-slate-500">
                 {language === 'ta'
                   ? '60 வினாடிகளில் எத்தனை கணக்குகளுக்கு சரியான விடை அளிக்க முடிகிறது என்று பாருங்கள்!'
+                  : language === 'si'
+                  ? 'තත්පර 60ක් ඇතුළත ගුණාකාර ප්‍රසාද ලකුණු සමඟ හැකි තරම් ගණිත ගැටලු විසඳන්න!'
                   : 'Solve as many arithmetic challenges as you can within 60 seconds with combo multiplier!'}
               </p>
             </div>
 
             <div className="flex items-center gap-3">
               <div className="px-3.5 py-1.5 rounded-xl bg-slate-100 text-center">
-                <span className="text-[9px] text-slate-400 font-bold uppercase block">High Score</span>
-                <span className="font-mono font-black text-slate-800 text-sm">{mathHighScore} pts</span>
+                <span className="text-[9px] text-slate-400 font-bold uppercase block">{language === 'ta' ? 'உயர் புள்ளி' : language === 'si' ? 'ඉහළම ලකුණු' : 'High Score'}</span>
+                <span className="font-mono font-black text-slate-800 text-sm">{mathHighScore} {language === 'ta' ? 'புள்ளி' : language === 'si' ? 'ලකුණු' : 'pts'}</span>
               </div>
               <div className="px-3.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-center">
-                <span className="text-[9px] text-amber-700 font-bold uppercase block">Combo Flame</span>
+                <span className="text-[9px] text-amber-700 font-bold uppercase block">{language === 'ta' ? 'தொடர் வேகம்' : language === 'si' ? 'අඛණ්ඩ ගුණනය' : 'Combo Flame'}</span>
                 <span className="font-mono font-black text-amber-900 text-sm">{mathCombo}x 🔥</span>
               </div>
             </div>
@@ -1812,11 +1923,13 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
               </div>
               <div className="max-w-md mx-auto space-y-1">
                 <h4 className="text-base font-black text-slate-900">
-                  {language === 'ta' ? '60 வினாடி நேரடி சவால்' : 'Ready for 60-Second Math Rush?'}
+                  {language === 'ta' ? '60 வினாடி நேரடி சவால்' : language === 'si' ? 'තත්පර 60 ගණිත තරගයට සූදානම්ද?' : 'Ready for 60-Second Math Rush?'}
                 </h4>
                 <p className="text-xs text-slate-600">
                   {language === 'ta'
                     ? 'கூட்டல், கழித்தல் மற்றும் பெருக்கல் வினாக்கள் வரும். தவறில்லாமல் விரைவாக விடையளித்தால் காம்போ புள்ளிகள் கூடும்!'
+                    : language === 'si'
+                    ? 'වේගවත් ප්‍රශ්න: + , - , සහ ×. 2x සහ 3x ප්‍රසාද ලකුණු සඳහා වැරදි නොමැතිව අඛණ්ඩව පිළිතුරු දෙන්න.'
                     : 'Rapid questions: + , - , and ×. Maintain answer streaks without errors for 2x and 3x combo bonuses.'}
                 </p>
               </div>
@@ -1825,7 +1938,7 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
                 className="px-8 py-3.5 bg-blue-700 hover:bg-blue-800 text-white rounded-2xl font-black text-sm shadow-md active:scale-95 transition flex items-center gap-2 mx-auto"
               >
                 <Play className="w-4 h-4 fill-white" />
-                <span>{language === 'ta' ? 'விளையாட்டைத் தொடங்கு (Start Game)' : 'Start Speed Math Game'}</span>
+                <span>{language === 'ta' ? 'விளையாட்டைத் தொடங்கு' : language === 'si' ? 'වේගවත් ගණිත ක්‍රීඩාව අරඹන්න' : 'Start Speed Math Game'}</span>
               </button>
             </div>
           ) : (
@@ -1838,11 +1951,11 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
                 </div>
                 <div className="flex items-center gap-2">
                   <Trophy className="w-4 h-4 text-blue-400" />
-                  <span className="text-lg font-black text-white">{mathScore} pts</span>
+                  <span className="text-lg font-black text-white">{mathScore} {language === 'ta' ? 'புள்ளி' : language === 'si' ? 'ලකුණු' : 'pts'}</span>
                 </div>
                 <div>
                   <span className={`px-2 py-0.5 rounded text-xs font-bold ${mathCombo > 2 ? 'bg-amber-400 text-slate-950 animate-pulse' : 'bg-slate-800 text-slate-400'}`}>
-                    {mathCombo > 0 ? `${mathCombo}x COMBO` : '1x'}
+                    {mathCombo > 0 ? `${mathCombo}x ${language === 'ta' ? 'தொடர்' : language === 'si' ? 'අඛණ්ඩ' : 'COMBO'}` : '1x'}
                   </span>
                 </div>
               </div>
@@ -1859,7 +1972,7 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
               >
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black shadow-2xs mb-4 bg-white border border-slate-200 text-slate-800">
                   <span>{GRADE_TIERS_META[selectedGradeTier].icon}</span>
-                  <span>{GRADE_TIERS_META[selectedGradeTier].nameTa}</span>
+                  <span>{language === 'ta' ? GRADE_TIERS_META[selectedGradeTier].nameTa : language === 'si' ? GRADE_TIERS_META[selectedGradeTier].nameSi : GRADE_TIERS_META[selectedGradeTier].nameEn}</span>
                 </div>
 
                 <div className="text-3xl sm:text-5xl font-black text-slate-900 tracking-wider font-mono">
@@ -1881,14 +1994,20 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
                 </div>
 
                 <div className="mt-4 flex items-center justify-center gap-2 text-xs text-slate-400">
-                  <span>— அல்லது விடையை தட்டச்சு செய்யலாம் —</span>
+                  <span>
+                    {language === 'ta'
+                      ? '— அல்லது விடையை தட்டச்சு செய்யலாம் —'
+                      : language === 'si'
+                      ? '— නැතහොත් පිළිතුර ටයිප් කරන්න —'
+                      : '— or type your answer —'}
+                  </span>
                 </div>
 
                 <form onSubmit={handleMathSubmit} className="mt-3 max-w-xs mx-auto flex gap-2">
                   <input
                     type="number"
                     autoFocus
-                    placeholder="விடை..."
+                    placeholder={language === 'ta' ? 'விடை...' : language === 'si' ? 'පිළිතුර...' : 'Answer...'}
                     value={mathInput}
                     onChange={(e) => setMathInput(e.target.value)}
                     className="flex-1 px-4 py-2.5 rounded-xl border-2 border-slate-300 text-center font-mono font-black text-lg text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
@@ -1897,7 +2016,7 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
                     type="submit"
                     className="px-5 py-2.5 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-xl transition text-xs"
                   >
-                    சரிபார்
+                    {language === 'ta' ? 'சரிபார்' : language === 'si' ? 'පරීක්ෂා කරන්න' : 'Check'}
                   </button>
                 </form>
               </div>
@@ -1914,14 +2033,16 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
             <div>
               <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700">
-                🎧 Study Cam & Focus Lounge
+                {language === 'ta' ? '🎧 படிப்பு & அமைதி அறை' : language === 'si' ? '🎧 අධ්‍යයන හා අවධාන කාමරය' : '🎧 Study Cam & Focus Lounge'}
               </span>
               <h3 className="text-xl font-black text-slate-900 mt-0.5">
-                {language === 'ta' ? 'கவனக் குவிப்பு படிப்பு அறை (Focus Study Room)' : 'Focus Study Room & Pomodoro Cam'}
+                {language === 'ta' ? 'கவனக் குவிப்பு படிப்பு அறை' : language === 'si' ? 'අවධානය යොමු කළ අධ්‍යයන කාමරය' : 'Focus Study Room & Pomodoro Cam'}
               </h3>
               <p className="text-xs text-slate-500">
                 {language === 'ta'
                   ? '25-நிமிட அறிவியல் பூர்வ பொமோடோரோ டைமர் மற்றும் கவனச்சிதறல் இல்லாத பின்னணி லோ-ஃபை படிப்பு இசை.'
+                  : language === 'si'
+                  ? 'සන්සුන් ලෝ-ෆයි අධ්‍යයන සංගීතය සහ දිනපතා ඉලක්ක සමඟ මිනිත්තු 25 පොමොඩෝරෝ අවධාන චක්‍ර.'
                   : '25-minute Pomodoro focus cycles with synthesized ambient Lo-Fi study beats & daily goals.'}
               </p>
             </div>
@@ -1929,7 +2050,7 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
             <div className="flex items-center gap-2">
               <div className="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 flex items-center gap-1.5">
                 <Coffee className="w-4 h-4 text-emerald-600" />
-                <span>Today Focused: {totalFocusedMinutes}m</span>
+                <span>{language === 'ta' ? `இன்று படித்த நேரம்: ${totalFocusedMinutes} நிமி.` : language === 'si' ? `අද අවධානය: මිනි ${totalFocusedMinutes}` : `Today Focused: ${totalFocusedMinutes}m`}</span>
               </div>
             </div>
           </div>
@@ -1940,18 +2061,18 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
               {/* Virtual Desk Atmosphere */}
               <div className="relative rounded-2xl overflow-hidden bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900 p-8 text-center text-white border border-slate-800 shadow-md">
                 {/* Virtual Desk SVG / Animated Ambiance */}
-                <div className="flex justify-center items-center gap-6 mb-4">
+                <div className="flex justify-center items-center gap-6 mb-4 flex-wrap">
                   <div className="p-3 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center gap-2 text-xs">
                     <BookOpen className="w-4 h-4 text-amber-400" />
-                    <span>Open Notebook</span>
+                    <span>{language === 'ta' ? 'திறந்த குறிப்பேடு' : language === 'si' ? 'විවෘත සටහන් පොත' : 'Open Notebook'}</span>
                   </div>
                   <div className="p-3 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center gap-2 text-xs animate-pulse">
                     <Coffee className="w-4 h-4 text-emerald-400" />
-                    <span>Warm Tea ☕</span>
+                    <span>{language === 'ta' ? 'சூடான தேநீர் ☕' : language === 'si' ? 'උණුසුම් තේ ☕' : 'Warm Tea ☕'}</span>
                   </div>
                   <div className="p-3 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center gap-2 text-xs">
                     <Headphones className="w-4 h-4 text-blue-400" />
-                    <span>Lo-Fi Beats</span>
+                    <span>{language === 'ta' ? 'லோ-ஃபை இசை' : language === 'si' ? 'ලෝ-ෆයි සංගීතය' : 'Lo-Fi Beats'}</span>
                   </div>
                 </div>
 
@@ -1961,7 +2082,9 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
                     {String(pomodoroMinutes).padStart(2, '0')}:{String(pomodoroSeconds).padStart(2, '0')}
                   </div>
                   <span className="text-xs uppercase font-bold text-emerald-400 tracking-widest mt-2 block">
-                    {focusMode === 'study' ? 'Deep Focus Session (25 min)' : 'Rest & Recharge Break'}
+                    {focusMode === 'study'
+                      ? (language === 'ta' ? 'ஆழ்ந்த படிப்பு நேரம் (25 நிமிடம்)' : language === 'si' ? 'ගැඹුරු අධ්‍යයන සැසිය (මිනිත්තු 25)' : 'Deep Focus Session (25 min)')
+                      : (language === 'ta' ? 'ஓய்வு & புத்துணர்ச்சி நேரம்' : language === 'si' ? 'විවේක සහ ප්‍රබෝධ කාලය' : 'Rest & Recharge Break')}
                   </span>
                 </div>
 
@@ -1976,12 +2099,16 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
                     }`}
                   >
                     {isFocusActive ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
-                    <span>{isFocusActive ? 'Pause Session' : 'Start Focus (25m)'}</span>
+                    <span>
+                      {isFocusActive
+                        ? (language === 'ta' ? 'இடைநிறுத்து' : language === 'si' ? 'සැසිය නවත්වන්න' : 'Pause Session')
+                        : (language === 'ta' ? 'படிப்பைத் தொடங்கு (25நி)' : language === 'si' ? 'අධ්‍යයනය අරඹන්න (25m)' : 'Start Focus (25m)')}
+                    </span>
                   </button>
                   <button
                     onClick={() => resetFocusTimer(focusMode)}
                     className="p-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
-                    title="Reset Timer"
+                    title={language === 'ta' ? 'டைமரை மீட்டமை' : language === 'si' ? 'ටයිමරය යළි සකසන්න' : 'Reset Timer'}
                   >
                     <RotateCcw className="w-4 h-4" />
                   </button>
@@ -1995,7 +2122,7 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
                       focusMode === 'study' ? 'bg-white/20 text-white' : 'text-slate-400 hover:text-white'
                     }`}
                   >
-                    25m Focus
+                    {language === 'ta' ? '25நி படிப்பு' : language === 'si' ? 'මිනි 25 අධ්‍යයනය' : '25m Focus'}
                   </button>
                   <button
                     onClick={() => resetFocusTimer('shortBreak')}
@@ -2003,7 +2130,7 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
                       focusMode === 'shortBreak' ? 'bg-white/20 text-white' : 'text-slate-400 hover:text-white'
                     }`}
                   >
-                    5m Short Break
+                    {language === 'ta' ? '5நி சிறு ஓய்வு' : language === 'si' ? 'මිනි 5 කෙටි විවේකය' : '5m Short Break'}
                   </button>
                   <button
                     onClick={() => resetFocusTimer('longBreak')}
@@ -2011,7 +2138,7 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
                       focusMode === 'longBreak' ? 'bg-white/20 text-white' : 'text-slate-400 hover:text-white'
                     }`}
                   >
-                    15m Long Break
+                    {language === 'ta' ? '15நி நீண்ட ஓய்வு' : language === 'si' ? 'මිනි 15 දිගු විවේකය' : '15m Long Break'}
                   </button>
                 </div>
               </div>
@@ -2021,11 +2148,11 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                     <Headphones className="w-4 h-4 text-indigo-600" />
-                    <span>Lo-Fi Ambient Study Sound</span>
+                    <span>{language === 'ta' ? 'அமைதியான பின்னணி படிப்பு இசை' : language === 'si' ? 'පසුබිම් අධ්‍යයන සංගීතය' : 'Lo-Fi Ambient Study Sound'}</span>
                   </span>
                   {ambientSound !== 'none' && (
                     <span className="text-[10px] text-emerald-700 font-bold bg-emerald-100 px-2 py-0.5 rounded-full">
-                      Playing ♫
+                      {language === 'ta' ? 'ஒலிக்கிறது ♫' : language === 'si' ? 'වාදනය වේ ♫' : 'Playing ♫'}
                     </span>
                   )}
                 </div>
@@ -2039,7 +2166,7 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
                         : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
                     }`}
                   >
-                    Mute 🔇
+                    {language === 'ta' ? 'அமைதி 🔇' : language === 'si' ? 'නිහඬ 🔇' : 'Mute 🔇'}
                   </button>
                   <button
                     onClick={() => handleAmbientChange('lofi')}
@@ -2049,7 +2176,7 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
                         : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
                     }`}
                   >
-                    Lo-Fi 🎶
+                    {language === 'ta' ? 'லோ-ஃபை 🎶' : language === 'si' ? 'ලෝ-ෆයි 🎶' : 'Lo-Fi 🎶'}
                   </button>
                   <button
                     onClick={() => handleAmbientChange('rain')}
@@ -2059,7 +2186,7 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
                         : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
                     }`}
                   >
-                    Rain 🌧️
+                    {language === 'ta' ? 'மழை 🌧️' : language === 'si' ? 'වැස්ස 🌧️' : 'Rain 🌧️'}
                   </button>
                   <button
                     onClick={() => handleAmbientChange('waves')}
@@ -2069,7 +2196,7 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
                         : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
                     }`}
                   >
-                    Waves 🌊
+                    {language === 'ta' ? 'அலைகள் 🌊' : language === 'si' ? 'රළ 🌊' : 'Waves 🌊'}
                   </button>
                 </div>
               </div>
@@ -2080,44 +2207,52 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                   <BookOpen className="w-4 h-4 text-emerald-600" />
-                  <span>{language === 'ta' ? 'இன்றைய படிப்பு இலக்குகள்' : 'Today\'s Study Goals'}</span>
+                  <span>{language === 'ta' ? 'இன்றைய படிப்பு இலக்குகள்' : language === 'si' ? 'අද අධ්‍යයන ඉලක්ක' : "Today's Study Goals"}</span>
                 </h4>
                 <span className="text-[10px] font-bold text-slate-500">
-                  {focusTasks.filter((t) => t.done).length} / {focusTasks.length} Done
+                  {focusTasks.filter((t) => t.done).length} / {focusTasks.length} {language === 'ta' ? 'முடிந்தது' : language === 'si' ? 'සම්පූර්ණයි' : 'Done'}
                 </span>
               </div>
 
               {/* Task list */}
               <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                {focusTasks.map((task) => (
-                  <div
-                    key={task.id}
-                    onClick={() => toggleTask(task.id)}
-                    className={`p-2.5 rounded-xl border text-xs cursor-pointer flex items-center justify-between transition ${
-                      task.done
-                        ? 'bg-emerald-50/80 border-emerald-200 text-slate-400 line-through'
-                        : 'bg-white border-slate-200 text-slate-800 hover:border-slate-300'
-                    }`}
-                  >
-                    <span className="truncate pr-2">{task.text}</span>
+                {focusTasks.map((task) => {
+                  const taskLabel =
+                    language === 'ta'
+                      ? task.textTa || task.text
+                      : language === 'si'
+                      ? task.textSi || task.text
+                      : task.text;
+                  return (
                     <div
-                      className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
+                      key={task.id}
+                      onClick={() => toggleTask(task.id)}
+                      className={`p-2.5 rounded-xl border text-xs cursor-pointer flex items-center justify-between transition ${
                         task.done
-                          ? 'bg-emerald-600 border-emerald-600 text-white'
-                          : 'border-slate-300 bg-white'
+                          ? 'bg-emerald-50/80 border-emerald-200 text-slate-400 line-through'
+                          : 'bg-white border-slate-200 text-slate-800 hover:border-slate-300'
                       }`}
                     >
-                      {task.done && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                      <span className="truncate pr-2">{taskLabel}</span>
+                      <div
+                        className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
+                          task.done
+                            ? 'bg-emerald-600 border-emerald-600 text-white'
+                            : 'border-slate-300 bg-white'
+                        }`}
+                      >
+                        {task.done && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               {/* Add task form */}
               <form onSubmit={addTask} className="flex gap-2 pt-2 border-t border-slate-200/80">
                 <input
                   type="text"
-                  placeholder={language === 'ta' ? 'புதிய இலக்கு சேர்க்க...' : 'Add study goal...'}
+                  placeholder={language === 'ta' ? 'புதிய இலக்கு சேர்க்க...' : language === 'si' ? 'නව ඉලක්කයක් එක් කරන්න...' : 'Add study goal...'}
                   value={newTaskText}
                   onChange={(e) => setNewTaskText(e.target.value)}
                   className="flex-1 px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-800"
@@ -2131,7 +2266,13 @@ export const StudyGamesHub: React.FC<StudyGamesHubProps> = ({ initialTab = 'spin
               </form>
 
               <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 text-[11px] text-amber-900">
-                💡 <b>Study Habit Tip:</b> 25 நிமிடங்கள் படித்து முடித்தவுடன் தானாக +20 புள்ளிகள் உங்கள் கணக்கில் வரவு வைக்கப்படும்!
+                {language === 'ta' ? (
+                  <>💡 <b>படிப்புப் பழக்கக் குறிப்பு:</b> 25 நிமிடங்கள் படித்து முடித்தவுடன் தானாக +20 புள்ளிகள் உங்கள் கணக்கில் வரவு வைக்கப்படும்!</>
+                ) : language === 'si' ? (
+                  <>💡 <b>අධ්‍යයන උපදෙස:</b> මිනිත්තු 25ක අවධාන සැසියක් සම්පූර්ණ කළ පසු +20 ලකුණු ස්වයංක්‍රීයව ඔබේ ගිණුමට එක් වේ!</>
+                ) : (
+                  <>💡 <b>Study Habit Tip:</b> Complete a full 25-minute focus session to automatically earn +20 points to your dashboard!</>
+                )}
               </div>
             </div>
           </div>

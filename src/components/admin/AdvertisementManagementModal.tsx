@@ -207,6 +207,8 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
       setErrorMsg(
         language === 'ta'
           ? 'தயவுசெய்து குறைந்தது ஒரு புகைப்பட இணைப்பை உள்ளிடவும்.'
+          : language === 'si'
+          ? 'කරුණාකර අවම වශයෙන් එක් ඡායාරූප සබැඳියක්වත් ඇතුළත් කරන්න.'
           : 'Please enter at least one photo URL in the slots.'
       );
       return;
@@ -229,6 +231,8 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
       setErrorMsg(
         language === 'ta'
           ? 'செல்லுபடியாகும் புகைப்பட இணைய முகவரிகளைக் காணவில்லை.'
+          : language === 'si'
+          ? 'වලංගු ඡායාරූප URL ලිපින හමු නොවීය.'
           : 'No valid image URLs found.'
       );
       return;
@@ -285,7 +289,13 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
     if (!file) return;
 
     if (!file.type.startsWith('video/')) {
-      setErrorMsg('Please select a valid video file (MP4, WebM).');
+      setErrorMsg(
+        language === 'ta'
+          ? 'தயவுசெய்து சரியான வீடியோ கோப்பைத் தேர்ந்தெடுக்கவும் (MP4, WebM).'
+          : language === 'si'
+          ? 'කරුණාකර වලංගු වීඩියෝ ගොනුවක් තෝරන්න (MP4, WebM).'
+          : 'Please select a valid video file (MP4, WebM).'
+      );
       return;
     }
 
@@ -308,7 +318,13 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
         setUploadLoading(false);
       };
       reader.onerror = () => {
-        setErrorMsg('Failed to read video file.');
+        setErrorMsg(
+          language === 'ta'
+            ? 'வீடியோ கோப்பைப் படிக்க முடியவில்லை.'
+            : language === 'si'
+            ? 'වීඩියෝ ගොනුව කියවීමට අසමත් විය.'
+            : 'Failed to read video file.'
+        );
         setUploadLoading(false);
       };
       reader.readAsDataURL(file);
@@ -324,6 +340,8 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
       setErrorMsg(
         language === 'ta'
           ? 'தயவுசெய்து பிராண்ட் பெயர், தலைப்பு மற்றும் விவரிப்பை நிரப்பவும்.'
+          : language === 'si'
+          ? 'කරුණාකර සන්නාම නම, මාතෘකාව සහ විස්තරය පුරවන්න.'
           : 'Please enter brand name, title, and description.'
       );
       return;
@@ -392,14 +410,22 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
               <h2 className="text-lg sm:text-xl font-black text-white">
                 {adToEdit
                   ? language === 'ta'
-                    ? 'விளம்பரத்தைத் திருத்துக (Photo / Video)'
+                    ? 'விளம்பரத்தைத் திருத்துக'
+                    : language === 'si'
+                    ? 'දැන්වීම සංස්කරණය කරන්න'
                     : 'Edit Billboard Advertisement'
                   : language === 'ta'
-                  ? 'புதிய விளம்பரம் உருவாக்குங்கள் (Photo / Video)'
+                  ? 'புதிய விளம்பரப் பலகை உருவாக்கு'
+                  : language === 'si'
+                  ? 'නව ප්‍රචාරණ පුවරුවක් සාදන්න'
                   : 'Create Super Admin Advertising Banner'}
               </h2>
               <p className="text-xs text-amber-200/80">
-                Upload Photo Banner or Video Clip to display above Student Welcome Board
+                {language === 'ta'
+                  ? 'மாணவர் வரவேற்புப் பலகையின் மேல் காட்ட புகைப்படம் அல்லது வீடியோ பதிவேற்றவும்'
+                  : language === 'si'
+                  ? 'සිසු පිළිගැනීමේ පුවරුවට ඉහළින් පෙන්වීමට ඡායාරූප හෝ වීඩියෝ උඩුගත කරන්න'
+                  : 'Upload Photo Banner or Video Clip to display above Student Welcome Board'}
               </p>
             </div>
           </div>
@@ -426,12 +452,22 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block font-bold text-slate-700 mb-1">
-                {language === 'ta' ? 'பிராண்ட் / ஸ்பான்சர் பெயர் *' : 'Sponsor / Brand Name *'}
+                {language === 'ta'
+                  ? 'பிராண்ட் / ஸ்பான்சர் பெயர் *'
+                  : language === 'si'
+                  ? 'සන්නාමය / අනුග්‍රාහක නම *'
+                  : 'Sponsor / Brand Name *'}
               </label>
               <input
                 type="text"
                 required
-                placeholder="e.g. Ponder Sip / HNC Foundation"
+                placeholder={
+                  language === 'ta'
+                    ? 'எ.கா: Ponder Sip / HNC Foundation'
+                    : language === 'si'
+                    ? 'උදා: Ponder Sip / HNC Foundation'
+                    : 'e.g. Ponder Sip / HNC Foundation'
+                }
                 value={brandName}
                 onChange={(e) => setBrandName(e.target.value)}
                 className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none font-semibold text-slate-900"
@@ -440,11 +476,21 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
 
             <div>
               <label className="block font-bold text-slate-700 mb-1">
-                {language === 'ta' ? 'பேட்ஜ் உரை (Badge Tag)' : 'Badge Label / Tag'}
+                {language === 'ta'
+                  ? 'பேட்ஜ் அடையாள உரை'
+                  : language === 'si'
+                  ? 'ලාංඡන ලේබලය'
+                  : 'Badge Label / Tag'}
               </label>
               <input
                 type="text"
-                placeholder="e.g. Featured Sponsor / Official Grant"
+                placeholder={
+                  language === 'ta'
+                    ? 'எ.கா: Featured Sponsor'
+                    : language === 'si'
+                    ? 'උදා: Featured Sponsor'
+                    : 'e.g. Featured Sponsor / Official Grant'
+                }
                 value={badgeText}
                 onChange={(e) => setBadgeText(e.target.value)}
                 className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none"
@@ -455,12 +501,22 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
           {/* Row 2: Title */}
           <div>
             <label className="block font-bold text-slate-700 mb-1">
-              {language === 'ta' ? 'விளம்பரத் தலைப்பு (Ad Main Title) *' : 'Billboard Headline / Main Title *'}
+              {language === 'ta'
+                ? 'விளம்பர முதன்மைத் தலைப்பு *'
+                : language === 'si'
+                ? 'දැන්වීම් ප්‍රධාන මාතෘකාව *'
+                : 'Billboard Headline / Main Title *'}
             </label>
             <input
               type="text"
               required
-              placeholder="e.g. Ponder Sip — Organic Ceylon Tea & Refreshments for Students"
+              placeholder={
+                language === 'ta'
+                  ? 'எ.கா: மாணவர்களுக்கான சிறப்பு கல்விச் சலுகை'
+                  : language === 'si'
+                  ? 'උදා: සිසුන් සඳහා විශේෂ අධ්‍යාපන දීමනාව'
+                  : 'e.g. Ponder Sip — Organic Ceylon Tea & Refreshments for Students'
+              }
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               className="w-full px-3 py-2 border border-slate-200 rounded-xl font-semibold text-slate-900 focus:ring-2 focus:ring-amber-500 focus:outline-none"
@@ -470,11 +526,21 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
           {/* Row 3: Tagline */}
           <div>
             <label className="block font-bold text-slate-700 mb-1">
-              {language === 'ta' ? 'துணைத் தலைப்பு / டேக்லைன்' : 'Tagline / Short Subtitle'}
+              {language === 'ta'
+                ? 'துணைத் தலைப்பு / டேக்லைன்'
+                : language === 'si'
+                ? 'කෙටි උප මාතෘකාව'
+                : 'Tagline / Short Subtitle'}
             </label>
             <input
               type="text"
-              placeholder="e.g. Sip Pure Ceylon Excellence • 20% Special Discount for Students"
+              placeholder={
+                language === 'ta'
+                  ? 'எ.கா: மாணவர்களுக்கு 20% சிறப்புத் தள்ளுபடி'
+                  : language === 'si'
+                  ? 'උදා: සිසුන් සඳහා 20% විශේෂ වට්ටමක්'
+                  : 'e.g. Sip Pure Ceylon Excellence • 20% Special Discount for Students'
+              }
               value={tagline}
               onChange={(e) => setTagline(e.target.value)}
               className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none"
@@ -484,12 +550,22 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
           {/* Row 4: Description */}
           <div>
             <label className="block font-bold text-slate-700 mb-1">
-              {language === 'ta' ? 'விளம்பர விவரிப்பு (Full Description) *' : 'Detailed Ad Description *'}
+              {language === 'ta'
+                ? 'விளம்பர முழு விவரிப்பு *'
+                : language === 'si'
+                ? 'සවිස්තරාත්මක දැන්වීම් විස්තරය *'
+                : 'Detailed Ad Description *'}
             </label>
             <textarea
               required
               rows={3}
-              placeholder="Enter detailed promotion offer description for student candidates..."
+              placeholder={
+                language === 'ta'
+                  ? 'மாணவர்களுக்கான விளம்பரச் சலுகையின் விரிவான தகவலை உள்ளிடவும்...'
+                  : language === 'si'
+                  ? 'සිසුන් සඳහා ප්‍රවර්ධන දීමනාවේ සවිස්තරාත්මක විස්තරය ඇතුළත් කරන්න...'
+                  : 'Enter detailed promotion offer description for student candidates...'
+              }
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none"
@@ -503,7 +579,9 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                 <Film className="w-4 h-4 text-amber-700" />
                 <span>
                   {language === 'ta'
-                    ? 'ஊடகப் பதிவேற்றம்: புகைப்படம் அல்லது வீடியோ (Photo / Video Upload)'
+                    ? 'ஊடகப் பதிவேற்றம்: புகைப்படம் அல்லது வீடியோ'
+                    : language === 'si'
+                    ? 'මාධ්‍ය ඇමුණුම: ඡායාරූප හෝ වීඩියෝ'
                     : 'Billboard Media Attachment (Photo & Video Options)'}
                 </span>
               </span>
@@ -520,7 +598,13 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                   }`}
                 >
                   <ImageIcon className="w-3.5 h-3.5" />
-                  <span>{language === 'ta' ? 'புகைப்படம் (Photo)' : 'Photo Banner'}</span>
+                  <span>
+                    {language === 'ta'
+                      ? 'புகைப்படம்'
+                      : language === 'si'
+                      ? 'ඡායාරූපය'
+                      : 'Photo Banner'}
+                  </span>
                 </button>
 
                 <button
@@ -533,7 +617,13 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                   }`}
                 >
                   <Video className="w-3.5 h-3.5" />
-                  <span>{language === 'ta' ? 'வீடியோ (Video)' : 'Video Clip'}</span>
+                  <span>
+                    {language === 'ta'
+                      ? 'வீடியோ'
+                      : language === 'si'
+                      ? 'වීඩියෝව'
+                      : 'Video Clip'}
+                  </span>
                 </button>
               </div>
             </div>
@@ -547,17 +637,27 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                     <div className="flex items-center gap-2">
                       <span className="p-1.5 rounded-lg bg-amber-500 text-slate-950 font-black text-xs flex items-center gap-1 shadow-2xs">
                         <ImageIcon className="w-3.5 h-3.5" />
-                        <span>2+ Photos</span>
+                        <span>
+                          {language === 'ta'
+                            ? '2+ படங்கள்'
+                            : language === 'si'
+                            ? 'ඡායාරූප 2+'
+                            : '2+ Photos'}
+                        </span>
                       </span>
                       <div>
                         <span className="font-extrabold text-slate-900 text-xs block">
                           {language === 'ta'
-                            ? 'பல புகைப்படங்கள் இணைக்கும் விருப்பங்கள் (Multi-Photo Showcase)'
+                            ? 'பல புகைப்படங்கள் இணைக்கும் விருப்பங்கள்'
+                            : language === 'si'
+                            ? 'බහු ඡායාරූප දැන්වීම් විකල්ප (ඡායාරූප 2+)'
                             : 'Multi-Photo Advertisement Options (2+ Photos Supported)'}
                         </span>
                         <span className="text-[11px] text-slate-500">
                           {language === 'ta'
-                            ? '2 முதல் 10+ வரை புகைப்படங்களை சேர்க்கலாம். மாணவர் பலகையில் அழகிய ஸ்லைடராக சுழலும்.'
+                            ? '2 முதல் 10+ வரை புகைப்படங்களைச் சேர்க்கலாம். மாணவர் பலகையில் அழகிய ஸ்லைடராகச் சுழலும்.'
+                            : language === 'si'
+                            ? 'සිසුන් සඳහා ස්වයංක්‍රීයව භ්‍රමණය වන ඡායාරූප පෙළක් සෑදීමට ඡායාරූප 2 සිට 10+ දක්වා එක් කරන්න.'
                             : 'Add 2 to 10+ photos to create an engaging auto-rotating sponsor carousel for students.'}
                         </span>
                       </div>
@@ -575,7 +675,13 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                         }`}
                       >
                         <Upload className="w-3 h-3" />
-                        <span>{language === 'ta' ? 'கோப்பு பதிவேற்றம்' : 'File Upload'}</span>
+                        <span>
+                          {language === 'ta'
+                            ? 'கோப்பு பதிவேற்றம்'
+                            : language === 'si'
+                            ? 'ගොනු උඩුගත කිරීම'
+                            : 'File Upload'}
+                        </span>
                       </button>
 
                       <button
@@ -588,7 +694,13 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                         }`}
                       >
                         <Layers className="w-3 h-3" />
-                        <span>{language === 'ta' ? 'தனித்தனி ஸ்லாட்டுகள்' : 'Photo Slots (1,2,3...)'}</span>
+                        <span>
+                          {language === 'ta'
+                            ? 'தனித்தனி ஸ்லாட்டுகள்'
+                            : language === 'si'
+                            ? 'ඡායාරූප කොටු (1,2,3...)'
+                            : 'Photo Slots (1,2,3...)'}
+                        </span>
                       </button>
 
                       <button
@@ -601,7 +713,13 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                         }`}
                       >
                         <Copy className="w-3 h-3" />
-                        <span>{language === 'ta' ? 'மொத்த இணைப்புகள்' : 'Bulk URLs'}</span>
+                        <span>
+                          {language === 'ta'
+                            ? 'மொத்த இணைப்புகள்'
+                            : language === 'si'
+                            ? 'තොග සබැඳි'
+                            : 'Bulk URLs'}
+                        </span>
                       </button>
                     </div>
                   </div>
@@ -618,7 +736,9 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                           )}
                           <span>
                             {language === 'ta'
-                              ? '📁 கணினியிலிருந்து பல படங்களைத் தேர்ந்தெடுக்கவும் (Upload 2+ Photos)'
+                              ? '📁 கணினியிலிருந்து பல படங்களைத் தேர்ந்தெடுக்கவும்'
+                              : language === 'si'
+                              ? '📁 උපාංගයෙන් ඡායාරූප කිහිපයක් තෝරන්න (2+)'
                               : '📁 Select Multiple Photo Files (2+ Photos from Device)'}
                           </span>
                           <input
@@ -635,7 +755,9 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                             type="url"
                             placeholder={
                               language === 'ta'
-                                ? 'அல்லது ஒற்றை புகைப்பட இணைய முகவரி (Image URL)...'
+                                ? 'அல்லது ஒற்றை புகைப்பட இணைய முகவரி...'
+                                : language === 'si'
+                                ? 'හෝ ගැලරියට එක් කිරීමට ඡායාරූප URL ඇතුළත් කරන්න...'
                                 : 'Or enter single image URL to add to gallery...'
                             }
                             value={newPhotoUrlInput}
@@ -655,13 +777,17 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                             className="px-3.5 py-2 bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white font-bold rounded-xl text-xs flex items-center gap-1 transition cursor-pointer shrink-0"
                           >
                             <Plus className="w-3.5 h-3.5" />
-                            <span>{language === 'ta' ? '+ சேர்' : '+ Add'}</span>
+                            <span>
+                              {language === 'ta' ? 'சேர்' : language === 'si' ? 'එක් කරන්න' : 'Add'}
+                            </span>
                           </button>
                         </div>
                       </div>
                       <p className="text-[10px] text-amber-900/80 font-medium">
                         💡 {language === 'ta'
-                          ? 'குறிப்பு: ஒரே நேரத்தில் 2, 3, 4 அல்லது அதற்கு மேற்பட்ட புகைப்படங்களை Ctrl அல்லது Shift அழுத்தி தேர்ந்தெடுக்கலாம்.'
+                          ? 'குறிப்பு: ஒரே நேரத்தில் 2, 3, 4 அல்லது அதற்கு மேற்பட்ட புகைப்படங்களை Ctrl அல்லது Shift அழுத்தித் தேர்ந்தெடுக்கலாம்.'
+                          : language === 'si'
+                          ? 'ඉඟිය: එකවර ඡායාරූප 2, 3 හෝ ඊට වැඩි ගණනක් තේරීමට Ctrl (හෝ Cmd) / Shift ඔබාගෙන සිටින්න.'
                           : 'Pro Tip: Hold Ctrl (or Cmd on Mac) / Shift to multi-select 2, 3, or more photos simultaneously.'}
                       </p>
                     </div>
@@ -674,6 +800,8 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                         <span className="font-bold text-amber-950">
                           {language === 'ta'
                             ? 'ஒவ்வொரு புகைப்படத்திற்கும் தனித்தனி ஸ்லாட்டுகள்:'
+                            : language === 'si'
+                            ? 'වෙන් කළ ඡායාරූප කොටු (තනි ඡායාරූප URL කළමනාකරණය):'
                             : 'Dedicated Photo Slots (Manage Individual Photo URLs):'}
                         </span>
                         <button
@@ -684,8 +812,10 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                           <Plus className="w-3.5 h-3.5" />
                           <span>
                             {language === 'ta'
-                              ? '+ மற்றொரு புகைப்பட ஸ்லாட் சேர்க்க'
-                              : `+ Add Photo #${customPhotoSlots.length + 1} Slot`}
+                              ? `படம் #${customPhotoSlots.length + 1} ஸ்லாட் சேர்`
+                              : language === 'si'
+                              ? `ඡායාරූප #${customPhotoSlots.length + 1} කොටුව එක් කරන්න`
+                              : `Add Photo #${customPhotoSlots.length + 1} Slot`}
                           </span>
                         </button>
                       </div>
@@ -697,11 +827,24 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                             className="flex items-center gap-2 p-2 rounded-xl bg-amber-50 border border-amber-200"
                           >
                             <span className="px-2 py-1 rounded-md bg-amber-200 text-amber-950 text-[10px] font-black shrink-0">
-                              #{sIdx + 1} {sIdx === 0 ? '(Cover)' : ''}
+                              #{sIdx + 1}{' '}
+                              {sIdx === 0
+                                ? language === 'ta'
+                                  ? '(முகப்பு)'
+                                  : language === 'si'
+                                  ? '(කවරය)'
+                                  : '(Cover)'
+                                : ''}
                             </span>
                             <input
                               type="url"
-                              placeholder={`Enter Photo #${sIdx + 1} direct URL (https://...)...`}
+                              placeholder={
+                                language === 'ta'
+                                  ? `படம் #${sIdx + 1} நேரடி URL உள்ளிடவும் (https://...)`
+                                  : language === 'si'
+                                  ? `ඡායාරූපය #${sIdx + 1} සෘජු URL ඇතුළත් කරන්න (https://...)`
+                                  : `Enter Photo #${sIdx + 1} direct URL (https://...)...`
+                              }
                               value={slotVal}
                               onChange={(e) => handleUpdatePhotoSlot(sIdx, e.target.value)}
                               className="flex-1 px-2.5 py-1.5 bg-white border border-amber-300 rounded-lg text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none"
@@ -711,7 +854,13 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                                 type="button"
                                 onClick={() => handleRemovePhotoSlot(sIdx)}
                                 className="p-1.5 text-rose-600 hover:bg-rose-100 rounded-lg transition cursor-pointer shrink-0"
-                                title="Delete this slot"
+                                title={
+                                  language === 'ta'
+                                    ? 'இந்த ஸ்லாட்டை நீக்கு'
+                                    : language === 'si'
+                                    ? 'මෙම කොටුව මකන්න'
+                                    : 'Delete this slot'
+                                }
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -730,6 +879,8 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                           <span>
                             {language === 'ta'
                               ? '✓ அனைத்து ஸ்லாட்டுகளையும் கேலரியில் இணைக்க'
+                              : language === 'si'
+                              ? '✓ සියලුම ඡායාරූප කොටු ගැලරියට යොදන්න'
                               : '✓ Apply All Photo Slots to Gallery'}
                           </span>
                         </button>
@@ -743,6 +894,8 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                       <label className="block text-xs font-bold text-amber-950">
                         {language === 'ta'
                           ? 'பல புகைப்பட இணைப்புகளை ஒரே நேரத்தில் ஒட்டவும் (ஒவ்வொரு வரியிலும் ஒரு இணைப்பு):'
+                          : language === 'si'
+                          ? 'ඡායාරූප URL තොග වශයෙන් අලවන්න (පේළියකට එක් URL හෝ කොමාවෙන් වෙන් කරන්න):'
                           : 'Bulk Paste Photo URLs (One URL per line or comma-separated):'}
                       </label>
                       <textarea
@@ -758,6 +911,8 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                         <span className="text-[10px] text-slate-500">
                           {language === 'ta'
                             ? 'ஒரே நேரத்தில் 3, 4, 5 அல்லது 10 இணைய முகவரிகளையும் இணைக்கலாம்.'
+                            : language === 'si'
+                            ? 'රූප සබැඳි 2, 3, 4, 5+ අලවා එක් ක්ලික් කිරීමකින් සියල්ල ආයාත කරන්න.'
                             : 'Paste 2, 3, 4, 5+ image links and import them all with one click.'}
                         </span>
                         <button
@@ -769,7 +924,9 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                           <Plus className="w-3.5 h-3.5" />
                           <span>
                             {language === 'ta'
-                              ? 'அனைத்து லிங்க்குகளையும் இணைக்க (Import All)'
+                              ? 'அனைத்து இணைப்புகளையும் சேர்'
+                              : language === 'si'
+                              ? 'සියලුම URL ගැලරියට ආයාත කරන්න'
                               : 'Import All URLs to Gallery'}
                           </span>
                         </button>
@@ -781,7 +938,11 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                 {/* Preset Multi-Photo Packages (Rich 3 to 4 Photo Collections) */}
                 <div className="flex items-center gap-1.5 flex-wrap text-[10px]">
                   <span className="text-slate-600 font-bold">
-                    {language === 'ta' ? 'மாதிரி புகைப்பட தொகுப்புகள் (1-Click Presets):' : '1-Click Multi-Photo Presets:'}
+                    {language === 'ta'
+                      ? 'மாதிரி புகைப்படத் தொகுப்புகள்:'
+                      : language === 'si'
+                      ? 'එක්-ක්ලික් බහු-ඡායාරූප පෙරසිටුවීම්:'
+                      : '1-Click Multi-Photo Presets:'}
                   </span>
                   <button
                     type="button"
@@ -862,6 +1023,8 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                         <span>
                           {language === 'ta'
                             ? `இணைக்கப்பட்ட புகைப்படங்கள் (${galleryImages.length} படங்கள்)`
+                            : language === 'si'
+                            ? `ඇමුණු ඡායාරූප ගැලරිය (ඡායාරූප ${galleryImages.length})`
                             : `Attached Photos Gallery (${galleryImages.length} Photos)`}
                         </span>
                         {galleryImages.length >= 2 ? (
@@ -869,7 +1032,9 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                             <Sparkles className="w-3 h-3 text-emerald-600 animate-pulse" />
                             <span>
                               {language === 'ta'
-                                ? `✓ 2-க்கும் மேற்பட்ட படங்கள் உள்ளன (Auto Carousel Active - ${galleryImages.length} படங்கள்)`
+                                ? `✓ தானியங்கி ஸ்லைடர் செயலில் (${galleryImages.length} படங்கள்)`
+                                : language === 'si'
+                                ? `✓ බහු-ඡායාරූප කැරොසල් සක්‍රියයි (ඡායාරූප ${galleryImages.length})`
                                 : `✓ Multi-Photo Carousel Active (${galleryImages.length} Photos)`}
                             </span>
                           </span>
@@ -877,6 +1042,8 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                           <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold border border-amber-300">
                             {language === 'ta'
                               ? '💡 2-க்கும் மேற்பட்ட படங்களைச் சேர்த்தால் ஸ்லைடராக மாறும்'
+                              : language === 'si'
+                              ? '💡 කැරොසල් ස්ලයිඩරය සක්‍රිය කිරීමට ඡායාරූප 2ක් හෝ වැඩි ගණනක් එක් කරන්න'
                               : '💡 Add 2 or more photos to activate carousel slider'}
                           </span>
                         )}
@@ -891,7 +1058,11 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                         }}
                         className="text-[11px] text-red-600 hover:text-red-800 font-bold transition cursor-pointer"
                       >
-                        {language === 'ta' ? 'அனைத்தையும் நீக்கு (Clear All)' : 'Clear All'}
+                        {language === 'ta'
+                          ? 'அனைத்தையும் நீக்கு'
+                          : language === 'si'
+                          ? 'සියල්ල හිස් කරන්න'
+                          : 'Clear All'}
                       </button>
                     </div>
 
@@ -902,7 +1073,9 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                           <Eye className="w-3.5 h-3.5 text-amber-400" />
                           <span>
                             {language === 'ta'
-                              ? 'நேரடி மாதிரி காட்சி (Student Billboard Live Preview)'
+                              ? 'நேரடி மாதிரி காட்சி (மாணவர் விளம்பரப் பலகை)'
+                              : language === 'si'
+                              ? 'සිසුන්ගේ දැන්වීම් පුවරු සජීවී පෙරදසුන:'
                               : 'Live Student Billboard Multi-Photo Carousel Preview:'}
                           </span>
                         </span>
@@ -924,10 +1097,16 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                             <div className="absolute top-2 left-2 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-xs text-amber-300 text-[10px] font-black border border-amber-400/40 flex items-center gap-1.5 shadow">
                               <ImageIcon className="w-3 h-3 text-amber-400" />
                               <span>
-                                Photo {(previewSlideIdx % galleryImages.length) + 1} of {galleryImages.length}
+                                {language === 'ta'
+                                  ? `படம் ${(previewSlideIdx % galleryImages.length) + 1} / ${galleryImages.length}`
+                                  : language === 'si'
+                                  ? `ඡායාරූප ${(previewSlideIdx % galleryImages.length) + 1} / ${galleryImages.length}`
+                                  : `Photo ${(previewSlideIdx % galleryImages.length) + 1} of ${galleryImages.length}`}
                               </span>
                               {(previewSlideIdx % galleryImages.length) === 0 && (
-                                <span className="text-emerald-400 ml-1">★ Cover</span>
+                                <span className="text-emerald-400 ml-1">
+                                  ★ {language === 'ta' ? 'முகப்பு' : language === 'si' ? 'කවරය' : 'Cover'}
+                                </span>
                               )}
                             </div>
 
@@ -942,7 +1121,13 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                                     )
                                   }
                                   className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-black/70 hover:bg-black text-white transition cursor-pointer shadow-lg"
-                                  title="Previous Slide"
+                                  title={
+                                    language === 'ta'
+                                      ? 'முந்தைய படம்'
+                                      : language === 'si'
+                                      ? 'පෙර ස්ලයිඩය'
+                                      : 'Previous Slide'
+                                  }
                                 >
                                   <ChevronLeft className="w-4 h-4" />
                                 </button>
@@ -952,7 +1137,13 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                                     setPreviewSlideIdx((prev) => (prev + 1) % galleryImages.length)
                                   }
                                   className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-black/70 hover:bg-black text-white transition cursor-pointer shadow-lg"
-                                  title="Next Slide"
+                                  title={
+                                    language === 'ta'
+                                      ? 'அடுத்த படம்'
+                                      : language === 'si'
+                                      ? 'ඊළඟ ස්ලයිඩය'
+                                      : 'Next Slide'
+                                  }
                                 >
                                   <ChevronRight className="w-4 h-4" />
                                 </button>
@@ -972,14 +1163,26 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                                         ? 'w-6 bg-amber-400'
                                         : 'w-2 bg-white/40 hover:bg-white/70'
                                     }`}
-                                    title={`Go to photo ${pIdx + 1}`}
+                                    title={
+                                      language === 'ta'
+                                        ? `படம் ${pIdx + 1}-க்குச் செல்க`
+                                        : language === 'si'
+                                        ? `ඡායාරූප ${pIdx + 1} වෙත යන්න`
+                                        : `Go to photo ${pIdx + 1}`
+                                    }
                                   />
                                 ))}
                               </div>
                             )}
                           </>
                         ) : (
-                          <span className="text-slate-400 text-xs">No photos attached yet</span>
+                          <span className="text-slate-400 text-xs">
+                            {language === 'ta'
+                              ? 'புகைப்படங்கள் எதுவும் இன்னும் இணைக்கப்படவில்லை'
+                              : language === 'si'
+                              ? 'තවමත් ඡායාරූප අමුණා නොමැත'
+                              : 'No photos attached yet'}
+                          </span>
                         )}
                       </div>
 
@@ -1011,7 +1214,9 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                     <div className="space-y-1.5">
                       <span className="text-[11px] font-bold text-slate-700 block">
                         {language === 'ta'
-                          ? 'படங்களை வரிசைப்படுத்துக / முதன்மை அட்டை மாற்றுக (Reorder & Set Cover):'
+                          ? 'படங்களை வரிசைப்படுத்துக / முதன்மை அட்டை மாற்றுக:'
+                          : language === 'si'
+                          ? 'අමුණා ඇති ඡායාරූප කළමනාකරණය කරන්න (අනුපිළිවෙල, කවරය හෝ ඉවත් කිරීම):'
                           : 'Manage Attached Photos (Reorder, Set Cover, or Remove):'}
                       </span>
                       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
@@ -1042,7 +1247,7 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                                 {/* Primary Cover Badge */}
                                 {isPrimary && (
                                   <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 bg-amber-500 text-slate-950 text-[10px] font-black uppercase tracking-wider rounded shadow-xs">
-                                    Cover
+                                    {language === 'ta' ? 'முகப்பு' : language === 'si' ? 'කවරය' : 'Cover'}
                                   </span>
                                 )}
 
@@ -1053,7 +1258,13 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                                       type="button"
                                       onClick={() => handleMovePhoto(idx, 'left')}
                                       className="p-1 bg-black/80 hover:bg-black text-amber-300 rounded text-[9px] font-bold transition cursor-pointer"
-                                      title="Move Left / Earlier"
+                                      title={
+                                        language === 'ta'
+                                          ? 'இடதுபுறம் நகர்த்து'
+                                          : language === 'si'
+                                          ? 'වමට ගෙන යන්න'
+                                          : 'Move Left / Earlier'
+                                      }
                                     >
                                       ◀
                                     </button>
@@ -1063,7 +1274,13 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                                       type="button"
                                       onClick={() => handleMovePhoto(idx, 'right')}
                                       className="p-1 bg-black/80 hover:bg-black text-amber-300 rounded text-[9px] font-bold transition cursor-pointer"
-                                      title="Move Right / Later"
+                                      title={
+                                        language === 'ta'
+                                          ? 'வலதுபுறம் நகர்த்து'
+                                          : language === 'si'
+                                          ? 'දකුණට ගෙන යන්න'
+                                          : 'Move Right / Later'
+                                      }
                                     >
                                       ▶
                                     </button>
@@ -1075,7 +1292,13 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                                   type="button"
                                   onClick={() => handleRemovePhoto(idx)}
                                   className="absolute bottom-1.5 right-1.5 p-1 bg-rose-600/90 hover:bg-rose-700 text-white rounded-md transition shadow cursor-pointer"
-                                  title="Remove this photo"
+                                  title={
+                                    language === 'ta'
+                                      ? 'இந்தப் படத்தை நீக்கு'
+                                      : language === 'si'
+                                      ? 'මෙම ඡායාරූපය ඉවත් කරන්න'
+                                      : 'Remove this photo'
+                                  }
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
@@ -1088,11 +1311,20 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                                   onClick={() => handleSetPrimaryCover(idx)}
                                   className="w-full py-1 text-center bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 text-[10px] font-bold border-t border-slate-200 transition cursor-pointer"
                                 >
-                                  {language === 'ta' ? 'முகப்புப் படம் (Set Cover)' : 'Set as Cover'}
+                                  {language === 'ta'
+                                    ? 'முகப்புப் படமாக அமை'
+                                    : language === 'si'
+                                    ? 'කවරය ලෙස සකසන්න'
+                                    : 'Set as Cover'}
                                 </button>
                               ) : (
                                 <div className="w-full py-1 text-center bg-amber-500/20 text-amber-900 text-[10px] font-black border-t border-amber-300">
-                                  ★ {language === 'ta' ? 'முதன்மை முகப்பு அட்டை' : 'Primary Cover'}
+                                  ★{' '}
+                                  {language === 'ta'
+                                    ? 'முதன்மை முகப்பு அட்டை'
+                                    : language === 'si'
+                                    ? 'ප්‍රධාන කවරය'
+                                    : 'Primary Cover'}
                                 </div>
                               )}
                             </div>
@@ -1109,7 +1341,13 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                   {/* Video File Upload Button */}
                   <label className="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white font-bold rounded-xl text-xs transition shadow-xs flex items-center gap-2 cursor-pointer shrink-0">
                     <Upload className="w-4 h-4" />
-                    <span>{language === 'ta' ? 'வீடியோ பதிவேற்றுக (Upload Video)' : 'Upload Video File'}</span>
+                    <span>
+                      {language === 'ta'
+                        ? 'வீடியோ பதிவேற்றுக'
+                        : language === 'si'
+                        ? 'වීඩියෝ ගොනුව උඩුගත කරන්න'
+                        : 'Upload Video File'}
+                    </span>
                     <input
                       type="file"
                       accept="video/*"
@@ -1118,7 +1356,13 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                     />
                   </label>
 
-                  <span className="text-[11px] text-slate-500 font-medium">or enter Direct Video URL:</span>
+                  <span className="text-[11px] text-slate-500 font-medium">
+                    {language === 'ta'
+                      ? 'அல்லது நேரடி வீடியோ URL உள்ளிடவும்:'
+                      : language === 'si'
+                      ? 'හෝ සෘජු වීඩියෝ URL ඇතුළත් කරන්න:'
+                      : 'or enter Direct Video URL:'}
+                  </span>
 
                   <input
                     type="url"
@@ -1131,7 +1375,13 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
 
                 {/* Preset Video Clips */}
                 <div className="flex items-center gap-2 flex-wrap text-[10px]">
-                  <span className="text-slate-500 font-bold">Preset Video Clips:</span>
+                  <span className="text-slate-500 font-bold">
+                    {language === 'ta'
+                      ? 'மாதிரி வீடியோ கிளிப்புகள்:'
+                      : language === 'si'
+                      ? 'පෙරසැකසූ වීඩියෝ ක්ලිප්:'
+                      : 'Preset Video Clips:'}
+                  </span>
                   <button
                     type="button"
                     onClick={() =>
@@ -1182,7 +1432,13 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
                       type="button"
                       onClick={() => setVideoUrl('')}
                       className="absolute top-2 right-2 p-1 bg-black/70 hover:bg-black text-white rounded-full transition cursor-pointer z-10"
-                      title="Clear Video"
+                      title={
+                        language === 'ta'
+                          ? 'வீடியோவை நீக்கு'
+                          : language === 'si'
+                          ? 'වීඩියෝව ඉවත් කරන්න'
+                          : 'Clear Video'
+                      }
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -1196,11 +1452,17 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-amber-50/60 p-3 rounded-2xl border border-amber-200">
             <div>
               <label className="block font-bold text-amber-900 mb-1">
-                {language === 'ta' ? 'வகை (Category)' : 'Category'}
+                {language === 'ta' ? 'வகை' : language === 'si' ? 'ප්‍රවර්ගය' : 'Category'}
               </label>
               <input
                 type="text"
-                placeholder="e.g. Food & Beverage"
+                placeholder={
+                  language === 'ta'
+                    ? 'உதா: உணவு & பானம்'
+                    : language === 'si'
+                    ? 'උදා: ආහාර සහ පාන වර්ග'
+                    : 'e.g. Food & Beverage'
+                }
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 className="w-full px-3 py-2 bg-white border border-amber-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none"
@@ -1209,7 +1471,11 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
 
             <div>
               <label className="block font-bold text-amber-900 mb-1">
-                {language === 'ta' ? 'ப்ரொமோ கோடு (Promo Code)' : 'Promo Code'}
+                {language === 'ta'
+                  ? 'சலுகைக் குறியீடு'
+                  : language === 'si'
+                  ? 'ප්‍රවර්ධන කේතය'
+                  : 'Promo Code'}
               </label>
               <input
                 type="text"
@@ -1222,7 +1488,11 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
 
             <div>
               <label className="block font-bold text-amber-900 mb-1">
-                {language === 'ta' ? 'தள்ளுபடி % (Discount)' : 'Discount %'}
+                {language === 'ta'
+                  ? 'தள்ளுபடி %'
+                  : language === 'si'
+                  ? 'වට්ටම %'
+                  : 'Discount %'}
               </label>
               <input
                 type="number"
@@ -1240,11 +1510,21 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block font-bold text-slate-700 mb-1">
-                {language === 'ta' ? 'பொத்தான் உரை (Button Text)' : 'Action Button Text'}
+                {language === 'ta'
+                  ? 'செயல் பொத்தான் உரை'
+                  : language === 'si'
+                  ? 'ක්‍රියා බොත්තම් පෙළ'
+                  : 'Action Button Text'}
               </label>
               <input
                 type="text"
-                placeholder="e.g. Explore Ponder Sip / Order Now"
+                placeholder={
+                  language === 'ta'
+                    ? 'உதா: சலுகையைப் பெறுக / இப்போது ஆர்டர் செய்க'
+                    : language === 'si'
+                    ? 'උදා: ගවේෂණය කරන්න / දැන් ඇණවුම් කරන්න'
+                    : 'e.g. Explore Ponder Sip / Order Now'
+                }
                 value={actionButtonText}
                 onChange={(e) => setActionButtonText(e.target.value)}
                 className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none"
@@ -1253,7 +1533,11 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
 
             <div>
               <label className="block font-bold text-slate-700 mb-1">
-                {language === 'ta' ? 'பொத்தான் லிங்க் (Website Link)' : 'Destination URL / Link'}
+                {language === 'ta'
+                  ? 'இலக்கு இணையதள இணைப்பு'
+                  : language === 'si'
+                  ? 'ගමනාන්ත URL / සබැඳිය'
+                  : 'Destination URL / Link'}
               </label>
               <input
                 type="url"
@@ -1269,30 +1553,68 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block font-bold text-slate-700 mb-1">
-                {language === 'ta' ? 'விளம்பர நிலை (Status)' : 'Publication Status'}
+                {language === 'ta'
+                  ? 'விளம்பர நிலை'
+                  : language === 'si'
+                  ? 'ප්‍රකාශන තත්ත්වය'
+                  : 'Publication Status'}
               </label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as 'active' | 'inactive')}
                 className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none font-bold"
               >
-                <option value="active">Active (Live on Student Billboard)</option>
-                <option value="inactive">Inactive (Hidden / Draft)</option>
+                <option value="active">
+                  {language === 'ta'
+                    ? 'செயலில் (மாணவர் பலகையில் நேரலை)'
+                    : language === 'si'
+                    ? 'සක්‍රියයි (සිසුන්ගේ දැන්වීම් පුවරුවේ සජීවී)'
+                    : 'Active (Live on Student Billboard)'}
+                </option>
+                <option value="inactive">
+                  {language === 'ta'
+                    ? 'செயலற்றது (மறைக்கப்பட்டது / வரைவு)'
+                    : language === 'si'
+                    ? 'අක්‍රියයි (සඟවා ඇත / කෙටුම්පත)'
+                    : 'Inactive (Hidden / Draft)'}
+                </option>
               </select>
             </div>
 
             <div>
               <label className="block font-bold text-slate-700 mb-1">
-                {language === 'ta' ? 'இலக்கு பார்வையாளர்கள் (Target)' : 'Target Audience'}
+                {language === 'ta'
+                  ? 'இலக்கு பார்வையாளர்கள்'
+                  : language === 'si'
+                  ? 'ඉලක්කගත ප්‍රේක්ෂකයින්'
+                  : 'Target Audience'}
               </label>
               <select
                 value={targetAudience}
                 onChange={(e) => setTargetAudience(e.target.value as any)}
                 className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none"
               >
-                <option value="all">All Portals (Students & Admins)</option>
-                <option value="students">Students Portal Only</option>
-                <option value="admins">Admin Deck Only</option>
+                <option value="all">
+                  {language === 'ta'
+                    ? 'அனைத்துப் பகுதிகளும் (மாணவர்கள் & நிர்வாகிகள்)'
+                    : language === 'si'
+                    ? 'සියලුම පිවිසුම් (සිසුන් සහ පරිපාලකවරුන්)'
+                    : 'All Portals (Students & Admins)'}
+                </option>
+                <option value="students">
+                  {language === 'ta'
+                    ? 'மாணவர் பகுதி மட்டும்'
+                    : language === 'si'
+                    ? 'සිසුන්ගේ පිවිසුම පමණි'
+                    : 'Students Portal Only'}
+                </option>
+                <option value="admins">
+                  {language === 'ta'
+                    ? 'நிர்வாகி பகுதி மட்டும்'
+                    : language === 'si'
+                    ? 'පරිපාලක පිවිසුම පමණි'
+                    : 'Admin Deck Only'}
+                </option>
               </select>
             </div>
           </div>
@@ -1304,7 +1626,7 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
               onClick={onClose}
               className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl font-bold transition cursor-pointer"
             >
-              Cancel
+              {language === 'ta' ? 'ரத்து செய்' : language === 'si' ? 'අවලංගු කරන්න' : 'Cancel'}
             </button>
 
             <button
@@ -1315,12 +1637,24 @@ export const AdvertisementManagementModal: React.FC<AdvertisementManagementModal
               {isSubmitting || uploadLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Saving...</span>
+                  <span>
+                    {language === 'ta'
+                      ? 'சேமிக்கிறது...'
+                      : language === 'si'
+                      ? 'සුරකිමින්...'
+                      : 'Saving...'}
+                  </span>
                 </>
               ) : (
                 <>
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>{language === 'ta' ? 'விளம்பரத்தைச் சேமிக்கவும்' : 'Save & Publish Banner'}</span>
+                  <span>
+                    {language === 'ta'
+                      ? 'சேமித்து வெளியிடவும்'
+                      : language === 'si'
+                      ? 'සුරැක ප්‍රකාශයට පත් කරන්න'
+                      : 'Save & Publish Banner'}
+                  </span>
                 </>
               )}
             </button>

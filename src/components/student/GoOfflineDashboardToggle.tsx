@@ -27,6 +27,8 @@ import {
   setGoOfflineMode,
   formatBytes,
 } from '../../services/studyMaterialsOfflineService';
+import { formatGradeLabel } from '../../lib/gradeUtils';
+import { localizeTimetableSubject } from '../../services/studyTimetableService';
 
 interface GoOfflineDashboardToggleProps {
   studentGrade?: string;
@@ -71,7 +73,9 @@ export const GoOfflineDashboardToggle: React.FC<GoOfflineDashboardToggleProps> =
         .map((r) => r.title)
         .join(', ');
 
-      const hasMore = count > 4 ? ` (+${count - 4} more)` : '';
+      const hasMoreEn = count > 4 ? ` (+${count - 4} more)` : '';
+      const hasMoreTa = count > 4 ? ` (+${count - 4} மேலும்)` : '';
+      const hasMoreSi = count > 4 ? ` (+${count - 4} තවත්)` : '';
 
       if (count === 0) {
         addStudentToast({
@@ -114,9 +118,9 @@ export const GoOfflineDashboardToggle: React.FC<GoOfflineDashboardToggleProps> =
             : `Offline Mode Active — ${count} Cached Study ${count === 1 ? 'Resource' : 'Resources'} Available`,
         titleTa: `ஆஃப்லைன் பயன்முறை — ${count} பாடக் குறிப்புகள் CacheStorage-இல் தயார்`,
         titleSi: `නොබැඳි මාදිලිය — අධ්‍යයන සම්පත් ${count} ක් CacheStorage හි සූදානම්`,
-        message: `Available in cached storage (${totalSizeLabel}): ${resourceNamesPreview}${hasMore}.`,
-        messageTa: `CacheStorage-இல் (${totalSizeLabel}) கிடைக்கும் வளங்கள்: ${resourceNamesPreview}${hasMore}.`,
-        messageSi: `ගබඩා කර ඇති සම්පත් (${totalSizeLabel}): ${resourceNamesPreview}${hasMore}.`,
+        message: `Available in cached storage (${totalSizeLabel}): ${resourceNamesPreview}${hasMoreEn}.`,
+        messageTa: `CacheStorage-இல் (${totalSizeLabel}) கிடைக்கும் வளங்கள்: ${resourceNamesPreview}${hasMoreTa}.`,
+        messageSi: `ගබඩා කර ඇති සම්පත් (${totalSizeLabel}): ${resourceNamesPreview}${hasMoreSi}.`,
         durationMs: 11000,
         meta: {
           scrollToId: 'offline-study-materials-hub',
@@ -202,6 +206,9 @@ export const GoOfflineDashboardToggle: React.FC<GoOfflineDashboardToggleProps> =
         messageTa: browserOnline
           ? 'நேரலைப் போட்டி ஒத்திசைவு மற்றும் புதிய பாடப் பதிவிறக்கங்கள் மீண்டும் இயங்குகின்றன.'
           : 'டாஷ்போர்டு ஆஃப்லைன் நிலை நிறுத்தப்பட்டது, ஆனால் உங்கள் சாதனத்தில் இணையம் இல்லை.',
+        messageSi: browserOnline
+          ? 'සජීවී තරඟ සමමුහුර්තකරණය සහ නව අධ්‍යයන පැකේජ බාගැනීම් නැවත සක්‍රීයයි.'
+          : 'උපකරණ පුවරුවේ නොබැඳි මාදිලිය අක්‍රීය කර ඇතත් ඔබගේ උපාංගය තවමත් නොබැඳිය.',
         durationMs: 5500,
       });
     }
@@ -266,9 +273,9 @@ export const GoOfflineDashboardToggle: React.FC<GoOfflineDashboardToggleProps> =
                 }`}
               >
                 {language === 'ta'
-                  ? 'ஆஃப்லைன் படிப்புப் பயன்முறை (Go Offline)'
+                  ? 'ஆஃப்லைன் படிப்புப் பயன்முறை'
                   : language === 'si'
-                  ? 'නොබැඳි අධ්‍යයන මාදිලිය (Go Offline)'
+                  ? 'නොබැඳි අධ්‍යයන මාදිලිය'
                   : 'Go Offline Study Mode'}
               </h2>
 
@@ -288,13 +295,19 @@ export const GoOfflineDashboardToggle: React.FC<GoOfflineDashboardToggleProps> =
                   {!browserOnline
                     ? language === 'ta'
                       ? 'இணையம் இல்லை'
+                      : language === 'si'
+                      ? 'උපාංගය නොබැඳිය'
                       : 'Device Offline'
                     : goOffline
                     ? language === 'ta'
                       ? 'ஆஃப்லைன் இயக்கம்'
+                      : language === 'si'
+                      ? 'නොබැඳි සක්‍රීයයි'
                       : 'Offline Active'
                     : language === 'ta'
                     ? 'ஆன்லைன்'
+                    : language === 'si'
+                    ? 'මාර්ගගතයි'
                     : 'Online'}
                 </span>
               </span>
@@ -311,6 +324,8 @@ export const GoOfflineDashboardToggle: React.FC<GoOfflineDashboardToggleProps> =
                   {totalCount}{' '}
                   {language === 'ta'
                     ? `சேமிப்பில் (${totalSize})`
+                    : language === 'si'
+                    ? `ගබඩා කර ඇත (${totalSize})`
                     : `Cached (${totalSize})`}
                 </span>
               </span>
@@ -324,13 +339,19 @@ export const GoOfflineDashboardToggle: React.FC<GoOfflineDashboardToggleProps> =
               {effectiveOffline
                 ? totalCount > 0
                   ? language === 'ta'
-                    ? `CacheStorage-இல் ${totalCount} பாடக் குறிப்புகள் ஆஃப்லைன் பார்வைக்குத் தயாராக உள்ளன.`
+                    ? `உள்ளூர் சேமிப்பில் ${totalCount} பாடக் குறிப்புகள் ஆஃப்லைன் பார்வைக்குத் தயாராக உள்ளன.`
+                    : language === 'si'
+                    ? `නොබැඳිව නැරඹීම සඳහා අධ්‍යයන සම්පත් ${totalCount} ක් ගබඩාවේ සත්‍යාපනය කර ඇත.`
                     : `${totalCount} study ${totalCount === 1 ? 'resource is' : 'resources are'} verified in CacheStorage for offline viewing.`
                   : language === 'ta'
-                  ? 'CacheStorage-இல் இன்னும் பாடக் குறிப்புகள் எதுவும் சேமிக்கப்படவில்லை.'
+                  ? 'உள்ளூர் சேமிப்பில் இன்னும் பாடக் குறிப்புகள் எதுவும் சேமிக்கப்படவில்லை.'
+                  : language === 'si'
+                  ? 'තවමත් අධ්‍යයන සම්පත් ගබඩා කර නැත. පැකේජ බාගැනීමට මාර්ගගත වන්න.'
                   : 'No study resources are cached yet. Switch online to download study packs.'
                 : language === 'ta'
-                ? 'இணையம் இல்லாமல் சேமித்த பாடக் குறிப்புகளைச் சரிபார்க்க & படிக்க Go Offline-ஐ இயக்கவும்.'
+                ? 'இணையம் இல்லாமல் சேமித்த பாடக் குறிப்புகளைச் சரிபார்க்க & படிக்க ஆஃப்லைன் பயன்முறையை இயக்கவும்.'
+                : language === 'si'
+                ? 'ගබඩා කර ඇති අධ්‍යයන සම්පත් පරීක්ෂා කර කියවීමට නොබැඳි මාදිලිය සක්‍රීය කරන්න.'
                 : 'Toggle Go Offline to preview and verify which study resources are available in cached storage.'}
             </p>
           </div>
@@ -347,11 +368,17 @@ export const GoOfflineDashboardToggle: React.FC<GoOfflineDashboardToggleProps> =
                 ? 'bg-white/10 hover:bg-white/15 text-slate-100 border-white/20'
                 : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
             }`}
-            title="Inspect CacheStorage and notify available offline resources"
+            title={
+              language === 'ta'
+                ? 'சேமிக்கப்பட்ட ஆஃப்லைன் வளங்களைச் சரிபார்க்கவும்'
+                : language === 'si'
+                ? 'ගබඩා කර ඇති නොබැඳි සම්පත් පරීක්ෂා කරන්න'
+                : 'Inspect CacheStorage and notify available offline resources'
+            }
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isChecking ? 'animate-spin' : ''}`} />
             <span>
-              {language === 'ta' ? 'சேமிப்பைச் சரிபார்' : 'Check Cache'}
+              {language === 'ta' ? 'சேமிப்பைச் சரிபார்' : language === 'si' ? 'ගබඩාව පරීක්ෂා කරන්න' : 'Check Cache'}
             </span>
           </button>
 
@@ -364,7 +391,19 @@ export const GoOfflineDashboardToggle: React.FC<GoOfflineDashboardToggleProps> =
                 : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
             }`}
           >
-            <span>{isPanelExpanded ? (language === 'ta' ? 'சுருக்கு' : 'Hide List') : (language === 'ta' ? 'பட்டியல் பார்' : 'View List')}</span>
+            <span>
+              {isPanelExpanded
+                ? language === 'ta'
+                  ? 'சுருக்கு'
+                  : language === 'si'
+                  ? 'ලැයිස්තුව සඟවන්න'
+                  : 'Hide List'
+                : language === 'ta'
+                ? 'பட்டியல் பார்'
+                : language === 'si'
+                ? 'ලැයිස්තුව බලන්න'
+                : 'View List'}
+            </span>
             {isPanelExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
 
@@ -391,7 +430,7 @@ export const GoOfflineDashboardToggle: React.FC<GoOfflineDashboardToggleProps> =
                     ? 'මාර්ගගත වන්න'
                     : 'Go Online'
                   : language === 'ta'
-                  ? 'Go Offline'
+                  ? 'ஆஃப்லைனுக்குச் செல்'
                   : language === 'si'
                   ? 'නොබැඳි වන්න'
                   : 'Go Offline'}
@@ -445,10 +484,14 @@ export const GoOfflineDashboardToggle: React.FC<GoOfflineDashboardToggleProps> =
               >
                 {totalCount > 0
                   ? language === 'ta'
-                    ? `CacheStorage-இல் ஆஃப்லைன் பார்வைக்குக் கிடைக்கும் ${totalCount} பாட வளங்கள்:`
+                    ? `உள்ளூர் சேமிப்பில் ஆஃப்லைன் பார்வைக்குக் கிடைக்கும் ${totalCount} பாட வளங்கள்:`
+                    : language === 'si'
+                    ? `ගබඩාවේ දැනට පවතින අධ්‍යයන සම්පත් ${totalCount} (${totalSize}):`
                     : `${totalCount} Study ${totalCount === 1 ? 'Resource' : 'Resources'} Currently Available in Cached Storage (${totalSize}):`
                   : language === 'ta'
-                  ? 'CacheStorage-இல் தற்போது எந்தப் பாட வளமும் சேமிக்கப்படவில்லை.'
+                  ? 'உள்ளூர் சேமிப்பில் தற்போது எந்தப் பாட வளமும் சேமிக்கப்படவில்லை.'
+                  : language === 'si'
+                  ? 'දැනට ගබඩාවේ අධ්‍යයන සම්පත් කිසිවක් හමු නොවීය.'
                   : 'No Study Resources Currently Found in Cached Storage'}
               </span>
             </div>
@@ -461,7 +504,17 @@ export const GoOfflineDashboardToggle: React.FC<GoOfflineDashboardToggleProps> =
                     : 'bg-white border-slate-200 text-slate-500'
                 }`}
               >
-                {audit?.cacheSupported ? 'CacheStorage API Verified' : 'CacheStorage Unavailable'}
+                {audit?.cacheSupported
+                  ? language === 'ta'
+                    ? 'உள்ளூர் சேமிப்பு சரிபார்க்கப்பட்டது'
+                    : language === 'si'
+                    ? 'CacheStorage සත්‍යාපිතයි'
+                    : 'CacheStorage API Verified'
+                  : language === 'ta'
+                  ? 'உள்ளூர் சேமிப்பு இல்லை'
+                  : language === 'si'
+                  ? 'CacheStorage නොමැත'
+                  : 'CacheStorage Unavailable'}
               </span>
             </div>
           </div>
@@ -478,12 +531,16 @@ export const GoOfflineDashboardToggle: React.FC<GoOfflineDashboardToggleProps> =
                 <p className="font-bold">
                   {language === 'ta'
                     ? 'ஆஃப்லைன் படிப்புக்கு முதலில் பாடக் குறிப்புகளைப் பதிவிறக்கவும்.'
+                    : language === 'si'
+                    ? 'ඕනෑම වේලාවක නොබැඳිව කියවීමට මාර්ගගතව සිටියදී අධ්‍යයන පැකේජ හෝ AI කාලසටහන සුරකින්න.'
                     : 'Save study packs or generate your AI Study Timetable while online to read them offline anytime.'}
                 </p>
                 <p className={`text-[11px] mt-0.5 ${effectiveOffline ? 'text-amber-200/80' : 'text-amber-800'}`}>
                   {language === 'ta'
-                    ? `${studentGrade} பாடக் குறிப்புகள் கீழே உள்ள Offline Study Materials Hub-இல் கிடைக்கின்றன.`
-                    : `Recommended ${studentGrade} formula sheets, science diagrams, and model papers are ready to save below.`}
+                    ? `${formatGradeLabel(studentGrade, language)} பாடக் குறிப்புகள் கீழே உள்ள ஆஃப்லைன் பாடக் குறிப்புகள் மையத்தில் கிடைக்கின்றன.`
+                    : language === 'si'
+                    ? `${formatGradeLabel(studentGrade, language)} සඳහා නිර්දේශිත සූත්‍ර පත්‍ර, විද්‍යා රූපසටහන් සහ ආදර්ශ ප්‍රශ්න පත්‍ර පහතින් සුරැකීමට සූදානම්ය.`
+                    : `Recommended ${formatGradeLabel(studentGrade, language)} formula sheets, science diagrams, and model papers are ready to save below.`}
                 </p>
               </div>
 
@@ -494,7 +551,7 @@ export const GoOfflineDashboardToggle: React.FC<GoOfflineDashboardToggleProps> =
                     onClick={handleToggleGoOffline}
                     className="px-3 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-bold hover:bg-slate-100 transition cursor-pointer"
                   >
-                    {language === 'ta' ? 'ஆன்லைன் செல்' : 'Switch Online'}
+                    {language === 'ta' ? 'ஆன்லைன் செல்' : language === 'si' ? 'මාර්ගගත වන්න' : 'Switch Online'}
                   </button>
                 )}
                 <button
@@ -502,7 +559,13 @@ export const GoOfflineDashboardToggle: React.FC<GoOfflineDashboardToggleProps> =
                   onClick={handleScrollToOfflineHub}
                   className="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition flex items-center gap-1 cursor-pointer"
                 >
-                  <span>{language === 'ta' ? 'பாடக் குறிப்புகளுக்குச் செல்' : 'Go to Study Packs'}</span>
+                  <span>
+                    {language === 'ta'
+                      ? 'பாடக் குறிப்புகளுக்குச் செல்'
+                      : language === 'si'
+                      ? 'අධ්‍යයන පැකේජ වෙත යන්න'
+                      : 'Go to Study Packs'}
+                  </span>
                   <ArrowDown className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -527,7 +590,7 @@ export const GoOfflineDashboardToggle: React.FC<GoOfflineDashboardToggleProps> =
                             : 'bg-blue-50 text-blue-700 border border-blue-200'
                         }`}
                       >
-                        {res.subject}
+                        {localizeTimetableSubject(res.subject, language)}
                       </span>
                       <span
                         className={`text-[10px] font-mono font-bold ${
@@ -553,7 +616,11 @@ export const GoOfflineDashboardToggle: React.FC<GoOfflineDashboardToggleProps> =
                     >
                       <ShieldCheck className="w-3 h-3 text-emerald-400 shrink-0" />
                       <span className="truncate">
-                        {language === 'ta' ? 'CacheStorage உறுதி' : 'Verified in CacheStorage'}
+                        {language === 'ta'
+                          ? 'உள்ளூர் சேமிப்பு உறுதி'
+                          : language === 'si'
+                          ? 'CacheStorage හි සත්‍යාපිතයි'
+                          : 'Verified in CacheStorage'}
                       </span>
                     </div>
                   </div>
@@ -568,7 +635,7 @@ export const GoOfflineDashboardToggle: React.FC<GoOfflineDashboardToggleProps> =
                         effectiveOffline ? 'text-slate-400' : 'text-slate-500'
                       }`}
                     >
-                      {res.grade}
+                      {formatGradeLabel(res.grade, language)}
                     </span>
 
                     <button
@@ -581,7 +648,9 @@ export const GoOfflineDashboardToggle: React.FC<GoOfflineDashboardToggleProps> =
                       }`}
                     >
                       <Eye className="w-3 h-3" />
-                      <span>{language === 'ta' ? 'ஆஃப்லைனில் திற' : 'Open Offline'}</span>
+                      <span>
+                        {language === 'ta' ? 'ஆஃப்லைனில் திற' : language === 'si' ? 'නොබැඳිව විවෘත කරන්න' : 'Open Offline'}
+                      </span>
                     </button>
                   </div>
                 </div>
@@ -603,7 +672,8 @@ export const GoOfflineDashboardToggle: React.FC<GoOfflineDashboardToggleProps> =
                     {openingResource.meta.title}
                   </h4>
                   <p className="text-[10px] text-blue-200">
-                    {openingResource.meta.subject} • {openingResource.meta.grade} •{' '}
+                    {localizeTimetableSubject(openingResource.meta.subject, language)} •{' '}
+                    {formatGradeLabel(openingResource.meta.grade, language)} •{' '}
                     {formatBytes(openingResource.payload?.sizeBytes || openingResource.meta.sizeBytes)} • CacheStorage
                   </p>
                 </div>
@@ -612,7 +682,7 @@ export const GoOfflineDashboardToggle: React.FC<GoOfflineDashboardToggleProps> =
                 type="button"
                 onClick={() => setOpeningResource(null)}
                 className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer shrink-0"
-                aria-label="Close offline reader"
+                aria-label={language === 'ta' ? 'ஆஃப்லைன் வாசிப்பாளரை மூடு' : language === 'si' ? 'නොබැඳි කියවනය වසන්න' : 'Close offline reader'}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -623,14 +693,20 @@ export const GoOfflineDashboardToggle: React.FC<GoOfflineDashboardToggleProps> =
                 <FileCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>
                   {language === 'ta'
-                    ? 'இந்த வளம் நேரடியாக CacheStorage-இலிருந்து இணையம் இல்லாமல் ஏற்றப்பட்டது.'
+                    ? 'இந்த வளம் நேரடியாக உள்ளூர் சேமிப்பிலிருந்து இணையம் இல்லாமல் ஏற்றப்பட்டது.'
+                    : language === 'si'
+                    ? 'මෙම සම්පත ජාල ඉල්ලීමකින් තොරව දේශීය CacheStorage වෙතින් කෙලින්ම පූරණය කරන ලදී.'
                     : 'Loaded directly from local browser CacheStorage without any network request.'}
                 </span>
               </div>
 
               {!openingResource.payload ? (
                 <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
-                  Unable to read payload from CacheStorage for this item.
+                  {language === 'ta'
+                    ? 'இந்தப் பாடத்திற்கான உள்ளடக்கத்தை உள்ளூர் சேமிப்பிலிருந்து வாசிக்க முடியவில்லை.'
+                    : language === 'si'
+                    ? 'මෙම අයිතමය සඳහා CacheStorage වෙතින් දත්ත කියවීමට නොහැකි විය.'
+                    : 'Unable to read payload from CacheStorage for this item.'}
                 </div>
               ) : openingResource.payload.parsed?.modules ? (
                 <div className="space-y-2.5">

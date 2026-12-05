@@ -68,7 +68,37 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
       leadAdminName: currentAdmin.name,
     };
     await saveCompetition(enriched);
-    setSuccessToast(editingComp ? `Updated: ${compData.title}` : `Successfully created ${editorType}: ${compData.title}`);
+    const typeLabel =
+      editorType === 'Quiz'
+        ? language === 'ta'
+          ? 'வினாடி வினா'
+          : language === 'si'
+          ? 'ප්‍රශ්න විචාරාත්මක තරඟය'
+          : 'Quiz'
+        : editorType === 'Exam'
+        ? language === 'ta'
+          ? 'பரீட்சை'
+          : language === 'si'
+          ? 'විභාගය'
+          : 'Exam'
+        : language === 'ta'
+        ? 'போட்டி'
+        : language === 'si'
+        ? 'තරඟය'
+        : 'Competition';
+    setSuccessToast(
+      editingComp
+        ? language === 'ta'
+          ? `புதுப்பிக்கப்பட்டது: ${compData.title}`
+          : language === 'si'
+          ? `යාවත්කාලීන කරන ලදී: ${compData.title}`
+          : `Updated: ${compData.title}`
+        : language === 'ta'
+        ? `வெற்றிகரமாக உருவாக்கப்பட்டது (${typeLabel}): ${compData.title}`
+        : language === 'si'
+        ? `සාර්ථකව නිර්මාණය කරන ලදී (${typeLabel}): ${compData.title}`
+        : `Successfully created ${typeLabel}: ${compData.title}`
+    );
     setTimeout(() => setSuccessToast(null), 3500);
   };
 
@@ -97,7 +127,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               {(currentAdmin.adminType === 'subject_admin' || currentAdmin.assignedSubject) && (
                 <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-purple-100 text-purple-900 border border-purple-300 flex items-center gap-1 shadow-2xs">
                   <BookOpen className="w-2.5 h-2.5 text-purple-700" />
-                  <span>{language === 'ta' ? 'பாடம்' : 'Subject'}: {currentAdmin.assignedSubject}</span>
+                  <span>
+                    {language === 'ta' ? 'பாடம்' : language === 'si' ? 'විෂය' : 'Subject'}:{' '}
+                    {currentAdmin.assignedSubject}
+                  </span>
                 </span>
               )}
               <span className="text-[10px] text-slate-300">•</span>
@@ -109,14 +142,23 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               {t('welcomeBack')}, {currentAdmin.name}
             </h1>
             <p className="text-[10px] text-slate-500 mt-0.5 leading-tight truncate">
-              {currentAdmin.department} — Oversight of assigned Olympiads & submissions.
+              {currentAdmin.department} —{' '}
+              {language === 'ta'
+                ? 'ஒதுக்கப்பட்ட போட்டிகள் மற்றும் சமர்ப்பிப்புகளின் மேற்பார்வை.'
+                : language === 'si'
+                ? 'පවරා ඇති තරඟ සහ ඉදිරිපත් කිරීම් අධීක්ෂණය.'
+                : 'Oversight of assigned Olympiads & submissions.'}
             </p>
           </div>
 
           <div className="flex items-center gap-1.5 self-start sm:self-auto shrink-0">
             <span className="px-2 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold rounded-full flex items-center gap-1 shadow-2xs">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Active Supervisor
+              {language === 'ta'
+                ? 'செயலில் உள்ள மேற்பார்வையாளர்'
+                : language === 'si'
+                ? 'සක්‍රිය අධීක්ෂක'
+                : 'Active Supervisor'}
             </span>
           </div>
         </div>
@@ -125,7 +167,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
         <div className="space-y-1 pt-0.5">
           <div className="flex items-center justify-between">
             <span className="text-[9px] font-extrabold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-              <span>⚡ Quick Action Studio Toolbar</span>
+              <span>
+                ⚡{' '}
+                {language === 'ta'
+                  ? 'விரைவு செயல் ஸ்டுடியோ கருவிப்பட்டை'
+                  : language === 'si'
+                  ? 'ක්ෂණික ක්‍රියා මෙවලම් තීරුව'
+                  : 'Quick Action Studio Toolbar'}
+              </span>
             </span>
           </div>
 
@@ -134,7 +183,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               id="adm-quick-create-island-quest"
               onClick={() => openDistrictsStudio('create')}
               className="px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-gradient-to-r from-amber-600 to-orange-600 text-white hover:from-amber-700 hover:to-orange-700 transition-all shadow-xs flex items-center justify-center gap-1 cursor-pointer text-center"
-              title="Create Gamified HNC Arena Island Quest (தீவுப் போட்டி உருவாக்கு)"
+              title={
+                language === 'ta'
+                  ? 'HNC Arena தீவுப் போட்டியை உருவாக்கு'
+                  : language === 'si'
+                  ? 'HNC Arena දූපත් තරඟයක් නිර්මාණය කරන්න'
+                  : 'Create Gamified HNC Arena Island Quest'
+              }
             >
               <Sparkles className="w-3 h-3 text-amber-200 shrink-0" />
               <span className="truncate">
@@ -150,7 +205,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               id="adm-quick-edu-arena-studio"
               onClick={() => openDistrictsStudio('list')}
               className="px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-indigo-50 text-indigo-900 border border-indigo-200/80 hover:bg-indigo-100 transition-all shadow-2xs flex items-center justify-center gap-1 cursor-pointer text-center"
-              title="HNC Edu-Arena Study Gaming Studio (25 மாவட்டங்கள்)"
+              title={
+                language === 'ta'
+                  ? 'HNC Edu-Arena 25 மாவட்ட கற்றல் விளையாட்டு ஸ்டுடியோ'
+                  : language === 'si'
+                  ? 'HNC Edu-Arena දිස්ත්‍රික්ක 25 ඉගෙනුම් මැදිරිය'
+                  : 'HNC Edu-Arena Study Gaming Studio (25 Districts)'
+              }
             >
               <MapPin className="w-3 h-3 text-indigo-700 shrink-0" />
               <span className="truncate">
@@ -166,30 +227,54 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               id="adm-quick-add-quiz"
               onClick={() => openEditor('Quiz', 'details')}
               className="px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-purple-50 text-purple-800 border border-purple-200/80 hover:bg-purple-100 transition-all shadow-2xs flex items-center justify-center gap-1 cursor-pointer text-center"
-              title="Create Timed Speed Quiz (வினாடி வினா)"
+              title={
+                language === 'ta'
+                  ? 'நேர வரம்புடைய விரைவு வினாடி வினா உருவாக்கு'
+                  : language === 'si'
+                  ? 'කාල සීමිත ප්‍රශ්න විචාරාත්මක තරඟයක් සාදන්න'
+                  : 'Create Timed Speed Quiz'
+              }
             >
               <HelpCircle className="w-3 h-3 text-purple-600 shrink-0" />
-              <span>+ Quiz</span>
+              <span>
+                {language === 'ta' ? '+ வினாடி வினா' : language === 'si' ? '+ Quiz' : '+ Quiz'}
+              </span>
             </button>
 
             <button
               id="adm-quick-add-exam"
               onClick={() => openEditor('Exam', 'details')}
               className="px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200/80 hover:bg-indigo-100 transition-all shadow-2xs flex items-center justify-center gap-1 cursor-pointer text-center"
-              title="Create Academic Examination (பரீட்சை)"
+              title={
+                language === 'ta'
+                  ? 'கல்விப் பரீட்சை உருவாக்கு'
+                  : language === 'si'
+                  ? 'අධ්‍යයන විභාගයක් නිර්මාණය කරන්න'
+                  : 'Create Academic Examination'
+              }
             >
               <FileText className="w-3 h-3 text-indigo-600 shrink-0" />
-              <span>+ Exam</span>
+              <span>
+                {language === 'ta' ? '+ பரீட்சை' : language === 'si' ? '+ විභාගය' : '+ Exam'}
+              </span>
             </button>
 
             <button
               id="adm-quick-add-comp"
               onClick={() => openEditor('Competition', 'details')}
               className="px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-blue-700 hover:bg-blue-800 text-white transition-all shadow-xs flex items-center justify-center gap-1 cursor-pointer text-center"
-              title="Create Academic Competition (போட்டி)"
+              title={
+                language === 'ta'
+                  ? 'கல்விப் போட்டி உருவாக்கு'
+                  : language === 'si'
+                  ? 'අධ්‍යයන තරඟයක් නිර්මාණය කරන්න'
+                  : 'Create Academic Competition'
+              }
             >
               <Trophy className="w-3 h-3 shrink-0" />
-              <span>+ Contest</span>
+              <span>
+                {language === 'ta' ? '+ போட்டி' : language === 'si' ? '+ තරඟය' : '+ Contest'}
+              </span>
             </button>
 
             <button
@@ -200,11 +285,21 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                   ? 'bg-red-600 hover:bg-red-700 text-white animate-pulse'
                   : 'bg-red-50 hover:bg-red-100 text-red-700 border border-red-200/80'
               }`}
-              title="Real-time student webcam monitoring (நேரலை கண்காணிப்பு)"
+              title={
+                language === 'ta'
+                  ? 'நிகழ்நேர மாணவர் கேமரா கண்காணிப்பு'
+                  : language === 'si'
+                  ? 'සජීවී සිසු කැමරා අධීක්ෂණය'
+                  : 'Real-time student webcam monitoring'
+              }
             >
               <Video className="w-3 h-3 shrink-0" />
               <span className="truncate">
-                {language === 'ta' ? 'நேரலை' : 'Live Proctor'}
+                {language === 'ta'
+                  ? 'நேரலை கண்காணிப்பு'
+                  : language === 'si'
+                  ? 'සජීවී අධීක්ෂණය'
+                  : 'Live Proctor'}
                 {activeProctorCount > 0 ? ` (${activeProctorCount})` : ''}
               </span>
             </button>
@@ -213,20 +308,44 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               id="adm-quick-paper-studio"
               onClick={() => openEditor('Exam', 'questions')}
               className="px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/80 hover:bg-emerald-100 transition-all shadow-2xs flex items-center justify-center gap-1 cursor-pointer text-center"
-              title="Design question papers and scoring rubrics (வினாத்தாள் தயாரிப்பு)"
+              title={
+                language === 'ta'
+                  ? 'வினாத்தாள் மற்றும் மதிப்பெண் விதி வடிவமைப்பு'
+                  : language === 'si'
+                  ? 'ප්‍රශ්න පත්‍ර සහ ලකුණු ක්‍රම නිර්මාණය කරන්න'
+                  : 'Design question papers and scoring rubrics'
+              }
             >
               <Sparkles className="w-3 h-3 text-emerald-600 shrink-0" />
-              <span className="truncate">Paper Studio</span>
+              <span className="truncate">
+                {language === 'ta'
+                  ? 'வினாத்தாள் ஸ்டுடியோ'
+                  : language === 'si'
+                  ? 'ප්‍රශ්න මැදිරිය'
+                  : 'Paper Studio'}
+              </span>
             </button>
 
             <button
               id="adm-quick-districts-studio"
               onClick={() => onNavigate('Competition Management')}
               className="px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-gradient-to-r from-indigo-700 to-blue-700 text-white hover:from-indigo-800 hover:to-blue-800 transition-all shadow-xs flex items-center justify-center gap-1 cursor-pointer text-center"
-              title="25 மாவட்டப் போட்டிகள் மேலாண்மை"
+              title={
+                language === 'ta'
+                  ? '25 மாவட்டப் போட்டிகள் மேலாண்மை'
+                  : language === 'si'
+                  ? 'දිස්ත්‍රික්ක 25 තරඟ කළමනාකරණය'
+                  : 'Manage 25 District Competitions'
+              }
             >
               <MapPin className="w-3 h-3 text-amber-300 shrink-0" />
-              <span className="truncate">25 Districts</span>
+              <span className="truncate">
+                {language === 'ta'
+                  ? '25 மாவட்டங்கள்'
+                  : language === 'si'
+                  ? 'දිස්ත්‍රික්ක 25'
+                  : '25 Districts'}
+              </span>
             </button>
 
             <button
@@ -242,10 +361,22 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               id="adm-quick-audit-trail"
               onClick={() => onNavigate('Audit Trail')}
               className="px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-blue-900 hover:bg-blue-950 text-white transition-all shadow-2xs flex items-center justify-center gap-1 cursor-pointer text-center"
-              title="Total Audit Details & Compliance Dossier (PDF)"
+              title={
+                language === 'ta'
+                  ? 'முழுத் தணிக்கை விபரங்கள் மற்றும் அறிக்கை (PDF)'
+                  : language === 'si'
+                  ? 'සම්පූර්ණ විගණන විස්තර සහ වාර්තාව (PDF)'
+                  : 'Total Audit Details & Compliance Dossier (PDF)'
+              }
             >
               <Download className="w-3 h-3 text-blue-300 shrink-0" />
-              <span className="truncate">{language === 'ta' ? 'தணிக்கை PDF' : 'Audit PDF'}</span>
+              <span className="truncate">
+                {language === 'ta'
+                  ? 'தணிக்கை PDF'
+                  : language === 'si'
+                  ? 'විගණන PDF'
+                  : 'Audit PDF'}
+              </span>
             </button>
           </div>
         </div>
@@ -308,7 +439,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               onClick={() => onNavigate('Competition Management')}
               className="text-xs font-semibold text-blue-700 hover:text-blue-900 flex items-center gap-1"
             >
-              <span>Manage All</span>
+              <span>
+                {language === 'ta'
+                  ? 'அனைத்தையும் நிர்வகி'
+                  : language === 'si'
+                  ? 'සියල්ල කළමනාකරණය කරන්න'
+                  : 'Manage All'}
+              </span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -316,7 +453,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           <div className="space-y-3">
             {myCompetitions.length === 0 ? (
               <p className="text-xs text-slate-400 py-6 text-center">
-                No competitions assigned currently. Click "+ Quiz", "+ Exam", or "+ Competition" above to create one.
+                {language === 'ta'
+                  ? 'தற்போது எந்தப் போட்டியும் ஒதுக்கப்படவில்லை. உருவாக்க மேலே உள்ள பொத்தான்களை அழுத்தவும்.'
+                  : language === 'si'
+                  ? 'දැනට තරඟ කිසිවක් පවරා නොමැත. නිර්මාණය කිරීමට ඉහත බොත්තම් ක්ලික් කරන්න.'
+                  : 'No competitions assigned currently. Click "+ Quiz", "+ Exam", or "+ Contest" above to create one.'}
               </p>
             ) : (
               myCompetitions.map((comp) => (
@@ -334,7 +475,23 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                           {comp.code}
                         </span>
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
-                          {comp.competitionType || 'Competition'}
+                          {comp.competitionType === 'Quiz'
+                            ? language === 'ta'
+                              ? 'வினாடி வினா'
+                              : language === 'si'
+                              ? 'Quiz'
+                              : 'Quiz'
+                            : comp.competitionType === 'Exam'
+                            ? language === 'ta'
+                              ? 'பரீட்சை'
+                              : language === 'si'
+                              ? 'විභාගය'
+                              : 'Exam'
+                            : language === 'ta'
+                            ? 'போட்டி'
+                            : language === 'si'
+                            ? 'තරඟය'
+                            : 'Competition'}
                         </span>
                       </div>
                       <p className="text-xs text-slate-500 mt-0.5">{comp.category}</p>
@@ -349,42 +506,101 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                       }
                       dot
                     >
-                      {(comp.status || 'Draft').toUpperCase()}
+                      {comp.status === 'Published'
+                        ? language === 'ta'
+                          ? 'பிரசுரிக்கப்பட்டது'
+                          : language === 'si'
+                          ? 'ප්‍රකාශිතයි'
+                          : 'PUBLISHED'
+                        : comp.status === 'Registration Open'
+                        ? language === 'ta'
+                          ? 'பதிவு திறந்துள்ளது'
+                          : language === 'si'
+                          ? 'ලියාපදිංචිය විවෘතයි'
+                          : 'REGISTRATION OPEN'
+                        : comp.status === 'ongoing'
+                        ? language === 'ta'
+                          ? 'நடைபெறுகிறது'
+                          : language === 'si'
+                          ? 'පැවැත්වෙමින් පවතී'
+                          : 'ONGOING'
+                        : comp.status === 'upcoming'
+                        ? language === 'ta'
+                          ? 'வரவிருக்கும்'
+                          : language === 'si'
+                          ? 'ඉදිරියේදී'
+                          : 'UPCOMING'
+                        : comp.status === 'Closed' || comp.status === 'completed'
+                        ? language === 'ta'
+                          ? 'முடிந்தது'
+                          : language === 'si'
+                          ? 'අවසන්'
+                          : 'CLOSED'
+                        : language === 'ta'
+                        ? 'வரைவு'
+                        : language === 'si'
+                        ? 'කෙටුම්පත'
+                        : 'DRAFT'}
                     </Badge>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-200/60 text-xs">
                     <div>
                       <span className="text-[10px] text-slate-400 block uppercase">
-                        Schedule / Deadline
+                        {language === 'ta'
+                          ? 'நேரம் / கடைசித் தேதி'
+                          : language === 'si'
+                          ? 'කාලසටහන / අවසන් දිනය'
+                          : 'Schedule / Deadline'}
                       </span>
                       <span className={`font-semibold ${comp.scheduleMode === 'open' ? 'text-emerald-700' : 'text-slate-700'}`}>
                         {comp.scheduleMode === 'open'
-                          ? '🌐 Open Anytime'
-                          : (comp.registrationEnd || comp.registrationDeadline || 'TBD')}
+                          ? language === 'ta'
+                            ? '🌐 எப்போது வேண்டுமானாலும்'
+                            : language === 'si'
+                            ? '🌐 ඕනෑම වේලාවක'
+                            : '🌐 Open Anytime'
+                          : comp.registrationEnd ||
+                            comp.registrationDeadline ||
+                            (language === 'ta'
+                              ? 'நிர்ணயிக்கப்படவில்லை'
+                              : language === 'si'
+                              ? 'තීරණය කර නැත'
+                              : 'TBD')}
                       </span>
                     </div>
                     <div>
                       <span className="text-[10px] text-slate-400 block uppercase">
-                        Duration
+                        {language === 'ta' ? 'கால அளவு' : language === 'si' ? 'කාලසීමාව' : 'Duration'}
                       </span>
                       <span className="font-semibold text-slate-700">
                         {comp.hasTimeLimit === false || comp.duration === 0
-                          ? '∞ No Limit'
-                          : `${comp.duration || 60} mins`}
+                          ? language === 'ta'
+                            ? '∞ வரம்பில்லை'
+                            : language === 'si'
+                            ? '∞ සීමාවක් නැත'
+                            : '∞ No Limit'
+                          : `${comp.duration || 60} ${
+                              language === 'ta' ? 'நிமி' : language === 'si' ? 'මිනි' : 'mins'
+                            }`}
                       </span>
                     </div>
                     <div>
                       <span className="text-[10px] text-slate-400 block uppercase">
-                        Questions
+                        {language === 'ta' ? 'வினாக்கள்' : language === 'si' ? 'ප්‍රශ්න' : 'Questions'}
                       </span>
                       <span className="font-semibold text-slate-700">
-                        {comp.questions?.length || 0} items
+                        {comp.questions?.length || 0}{' '}
+                        {language === 'ta' ? 'உருப்படிகள்' : language === 'si' ? 'ක්' : 'items'}
                       </span>
                     </div>
                     <div>
                       <span className="text-[10px] text-slate-400 block uppercase">
-                        Enrolled Candidates
+                        {language === 'ta'
+                          ? 'பதிவு செய்தவர்கள்'
+                          : language === 'si'
+                          ? 'ලියාපදිංචි සිසුන්'
+                          : 'Enrolled Candidates'}
                       </span>
                       <span className="font-semibold text-slate-700">
                         {comp.enrolledCount}
@@ -399,14 +615,22 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                       onClick={() => openEditor((comp.competitionType as any) || 'Exam', 'questions', comp)}
                       className="px-2.5 py-1 text-[11px] font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-md border border-emerald-200 transition-colors"
                     >
-                      Paper Studio
+                      {language === 'ta'
+                        ? 'வினாத்தாள் ஸ்டுடியோ'
+                        : language === 'si'
+                        ? 'ප්‍රශ්න මැදිරිය'
+                        : 'Paper Studio'}
                     </button>
                     <button
                       type="button"
                       onClick={() => openEditor((comp.competitionType as any) || 'Competition', 'details', comp)}
                       className="px-2.5 py-1 text-[11px] font-semibold text-blue-800 bg-blue-50 hover:bg-blue-100 rounded-md border border-blue-200 transition-colors"
                     >
-                      Edit Paper
+                      {language === 'ta'
+                        ? 'வினாத்தாளைத் திருத்து'
+                        : language === 'si'
+                        ? 'පත්‍රය සංස්කරණය කරන්න'
+                        : 'Edit Paper'}
                     </button>
                   </div>
                 </div>
@@ -421,18 +645,27 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             <div className="flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-amber-600" />
               <h2 className="text-sm font-bold text-slate-900">
-                Evaluation Queue
+                {language === 'ta'
+                  ? 'மதிப்பீட்டு வரிசை'
+                  : language === 'si'
+                  ? 'ඇගයීම් පෝලිම'
+                  : 'Evaluation Queue'}
               </h2>
             </div>
             <span className="text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
-              {pendingEvaluations.length} Pending
+              {pendingEvaluations.length}{' '}
+              {language === 'ta' ? 'நிலுவையில்' : language === 'si' ? 'පොරොත්තු' : 'Pending'}
             </span>
           </div>
 
           <div className="space-y-3">
             {pendingEvaluations.length === 0 ? (
               <p className="text-xs text-slate-400 py-6 text-center">
-                All assigned candidate submissions are fully evaluated and ratified.
+                {language === 'ta'
+                  ? 'ஒதுக்கப்பட்ட அனைத்து மாணவர் சமர்ப்பிப்புகளும் முழுமையாக மதிப்பீடு செய்யப்பட்டு உறுதிப்படுத்தப்பட்டன.'
+                  : language === 'si'
+                  ? 'පවරා ඇති සියලුම සිසු ඉදිරිපත් කිරීම් සම්පූර්ණයෙන්ම ඇගයීමට ලක් කර අනුමත කර ඇත.'
+                  : 'All assigned candidate submissions are fully evaluated and ratified.'}
               </p>
             ) : (
               pendingEvaluations.slice(0, 4).map((item) => (
@@ -444,25 +677,43 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                     <span className="font-semibold text-slate-800">
                       {item.studentName}
                     </span>
-                    <Badge variant="amber">Review</Badge>
+                    <Badge variant="amber">
+                      {language === 'ta' ? 'மதிப்பாய்வு' : language === 'si' ? 'සමාලෝචනය' : 'Review'}
+                    </Badge>
                   </div>
 
                   <div className="text-[11px] text-slate-600 bg-white p-2 rounded border border-slate-100">
                     <p className="font-medium text-slate-800">{item.competitionTitle}</p>
                     <p className="text-slate-500 mt-0.5 italic">
-                      "{item.feedback || 'Jury evaluation pending final rubric ratification.'}"
+                      &quot;
+                      {item.feedback ||
+                        (language === 'ta'
+                          ? 'நடுவர் மதிப்பீடு இறுதி ஒப்புதலுக்காகக் காத்திருக்கிறது.'
+                          : language === 'si'
+                          ? 'විනිශ්චය මණ්ඩලයේ අවසන් අනුමැතිය අපේක්ෂාවෙන් සිටී.'
+                          : 'Jury evaluation pending final rubric ratification.')}
+                      &quot;
                     </p>
                   </div>
 
                   <div className="flex items-center justify-between pt-1">
                     <span className="text-[11px] font-bold text-slate-700">
-                      Draft Score: {item.score}/{item.maxScore}
+                      {language === 'ta'
+                        ? 'வரைவு மதிப்பெண்'
+                        : language === 'si'
+                        ? 'කෙටුම්පත් ලකුණු'
+                        : 'Draft Score'}
+                      : {item.score}/{item.maxScore}
                     </span>
                     <button
                       onClick={() => onNavigate('Results')}
                       className="text-xs font-semibold text-blue-700 hover:text-blue-900"
                     >
-                      Open Rubric →
+                      {language === 'ta'
+                        ? 'மதிப்பீட்டுப் படிவம் →'
+                        : language === 'si'
+                        ? 'ඇගයීම් ක්‍රමය →'
+                        : 'Open Rubric →'}
                     </button>
                   </div>
                 </div>

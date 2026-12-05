@@ -181,7 +181,14 @@ export const DynamicAdBillboard: React.FC = () => {
         <div className="flex items-center gap-2 flex-wrap">
           <span className="px-2.5 py-0.5 rounded-full bg-amber-500/25 text-amber-300 text-[10px] sm:text-xs font-black uppercase tracking-wider border border-amber-400/40 flex items-center gap-1 shadow-2xs">
             <Sparkles className="w-3 h-3 text-amber-400 animate-pulse" />
-            <span>{currentAd.badgeText || (language === 'ta' ? 'அதிகாரப்பூர்வ விளம்பரம்' : 'Official Sponsor')}</span>
+            <span>
+              {currentAd.badgeText ||
+                (language === 'ta'
+                  ? 'அதிகாரப்பூர்வ விளம்பரம்'
+                  : language === 'si'
+                  ? 'නිල අනුග්‍රාහක'
+                  : 'Official Sponsor')}
+            </span>
           </span>
 
           <span className="text-xs font-bold text-amber-200/90 truncate">
@@ -192,14 +199,22 @@ export const DynamicAdBillboard: React.FC = () => {
             <span className="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-bold border border-amber-400/30 flex items-center gap-1">
               <ImageIcon className="w-3 h-3 text-amber-400" />
               <span>
-                {language === 'ta' ? `${gallery.length} படங்கள்` : `${gallery.length} Photos`}
+                {language === 'ta'
+                  ? `${gallery.length} படங்கள்`
+                  : language === 'si'
+                  ? `ඡායාරූප ${gallery.length}`
+                  : `${gallery.length} Photos`}
               </span>
             </span>
           )}
 
           {currentAd.status === 'inactive' && isSuperAdminOrAdmin && (
             <span className="px-2 py-0.5 rounded-full bg-red-900/60 text-red-200 text-[10px] font-bold border border-red-500/40">
-              Admin Preview: Inactive Draft
+              {language === 'ta'
+                ? 'நிர்வாக முன்னோட்டம்: செயலில் இல்லாத வரைவு'
+                : language === 'si'
+                ? 'පරිපාලක පෙරදසුන: අක්‍රිය කෙටුම්පත'
+                : 'Admin Preview: Inactive Draft'}
             </span>
           )}
         </div>
@@ -210,11 +225,27 @@ export const DynamicAdBillboard: React.FC = () => {
             type="button"
             onClick={() => setShowDiagnosticPanel((prev) => !prev)}
             className="px-2.5 py-1 rounded-lg bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold transition flex items-center gap-1 cursor-pointer shrink-0 shadow-2xs"
-            title="Inspect Firestore advertisement fetch diagnostic logs"
+            title={
+              language === 'ta'
+                ? 'விளம்பர ஒத்திசைவு கண்டறிதல் பதிவுகளைப் பார்வையிடுங்கள்'
+                : language === 'si'
+                ? 'වෙළඳ දැන්වීම් රෝග විනිශ්චය ලොගය පරීක්ෂා කරන්න'
+                : 'Inspect Firestore advertisement fetch diagnostic logs'
+            }
           >
             <Terminal className="w-3 h-3 text-emerald-400" />
             <span className="hidden sm:inline">
-              {showDiagnosticPanel ? 'Hide Diagnostic Log' : '🔍 Diagnostic Log'}
+              {showDiagnosticPanel
+                ? language === 'ta'
+                  ? 'பதிவை மறைக்க'
+                  : language === 'si'
+                  ? 'ලොගය සඟවන්න'
+                  : 'Hide Diagnostic Log'
+                : language === 'ta'
+                ? '🔍 கண்டறிதல் பதிவு'
+                : language === 'si'
+                ? '🔍 රෝග විනිශ්චය ලොගය'
+                : '🔍 Diagnostic Log'}
             </span>
           </button>
 
@@ -223,11 +254,21 @@ export const DynamicAdBillboard: React.FC = () => {
               type="button"
               onClick={handleManageAds}
               className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-amber-200 border border-amber-400/30 text-[11px] font-bold transition flex items-center gap-1 cursor-pointer shrink-0"
-              title="Create or edit billboard ads for students"
+              title={
+                language === 'ta'
+                  ? 'மாணவர்களுக்கான விளம்பர பலகைகளை உருவாக்கு அல்லது திருத்து'
+                  : language === 'si'
+                  ? 'සිසුන් සඳහා වෙළඳ දැන්වීම් සාදන්න හෝ සංස්කරණය කරන්න'
+                  : 'Create or edit billboard ads for students'
+              }
             >
               <Settings className="w-3 h-3 text-amber-300" />
               <span className="hidden sm:inline">
-                {language === 'ta' ? 'விளம்பரம் மேலாண்மை' : 'Manage Ads'}
+                {language === 'ta'
+                  ? 'விளம்பரம் மேலாண்மை'
+                  : language === 'si'
+                  ? 'දැන්වීම් කළමනාකරණය'
+                  : 'Manage Ads'}
               </span>
             </button>
           )}
@@ -257,7 +298,9 @@ export const DynamicAdBillboard: React.FC = () => {
             <div className="pt-1 flex items-center gap-1.5 flex-wrap justify-center md:justify-start">
               <span className="text-[10px] text-amber-300 font-extrabold uppercase tracking-wider flex items-center gap-1 mr-1">
                 <ImageIcon className="w-3 h-3 text-amber-400" />
-                <span>{language === 'ta' ? 'படங்கள்:' : 'Photos:'}</span>
+                <span>
+                  {language === 'ta' ? 'படங்கள்:' : language === 'si' ? 'ඡායාරූප:' : 'Photos:'}
+                </span>
               </span>
               {gallery.map((gImg, gIdx) => (
                 <button
@@ -269,7 +312,13 @@ export const DynamicAdBillboard: React.FC = () => {
                       ? 'border-amber-400 ring-2 ring-amber-400/70 scale-110 shadow-md'
                       : 'border-white/20 opacity-60 hover:opacity-100 hover:scale-105'
                   }`}
-                  title={`View Photo #${gIdx + 1}`}
+                  title={
+                    language === 'ta'
+                      ? `படம் #${gIdx + 1} பார்`
+                      : language === 'si'
+                      ? `ඡායාරූපය #${gIdx + 1} බලන්න`
+                      : `View Photo #${gIdx + 1}`
+                  }
                 >
                   <img src={gImg} alt="" className="w-full h-full object-cover" />
                 </button>
@@ -282,12 +331,24 @@ export const DynamicAdBillboard: React.FC = () => {
             {currentAd.promoCode && (
               <div className="flex items-center gap-1.5 px-3 py-1.5 bg-black/50 rounded-xl border border-amber-400/40 text-xs font-mono font-bold text-amber-300">
                 <Tag className="w-3.5 h-3.5 text-amber-400" />
-                <span>CODE: {currentAd.promoCode}</span>
+                <span>
+                  {language === 'ta'
+                    ? `குறியீடு: ${currentAd.promoCode}`
+                    : language === 'si'
+                    ? `කේතය: ${currentAd.promoCode}`
+                    : `CODE: ${currentAd.promoCode}`}
+                </span>
                 <button
                   type="button"
                   onClick={() => handleCopyPromo(currentAd.promoCode!)}
                   className="ml-1.5 p-1 rounded hover:bg-white/10 text-slate-200 transition cursor-pointer"
-                  title="Copy Promo Code"
+                  title={
+                    language === 'ta'
+                      ? 'குறியீட்டை நகலெடுக்க'
+                      : language === 'si'
+                      ? 'කේතය පිටපත් කරන්න'
+                      : 'Copy Promo Code'
+                  }
                 >
                   {copiedCode === currentAd.promoCode ? (
                     <Check className="w-3.5 h-3.5 text-emerald-400" />
@@ -313,7 +374,14 @@ export const DynamicAdBillboard: React.FC = () => {
                 }}
                 className="px-5 py-2.5 bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black rounded-xl text-xs shadow-md hover:shadow-lg transition transform hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer shrink-0"
               >
-                <span>{currentAd.actionButtonText || (language === 'ta' ? 'மேலும் விவரங்கள் ➔' : 'Explore Offer ➔')}</span>
+                <span>
+                  {currentAd.actionButtonText ||
+                    (language === 'ta'
+                      ? 'மேலும் விவரங்கள் ➔'
+                      : language === 'si'
+                      ? 'විස්තර බලන්න ➔'
+                      : 'Explore Offer ➔')}
+                </span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             ) : (
@@ -322,7 +390,14 @@ export const DynamicAdBillboard: React.FC = () => {
                 onClick={() => handleActionClick(currentAd)}
                 className="px-5 py-2.5 bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black rounded-xl text-xs shadow-md hover:shadow-lg transition transform hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer shrink-0"
               >
-                <span>{currentAd.actionButtonText || (language === 'ta' ? 'மேலும் விவரங்கள் ➔' : 'Explore Offer ➔')}</span>
+                <span>
+                  {currentAd.actionButtonText ||
+                    (language === 'ta'
+                      ? 'மேலும் விவரங்கள் ➔'
+                      : language === 'si'
+                      ? 'විස්තර බලන්න ➔'
+                      : 'Explore Offer ➔')}
+                </span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </button>
             )}
@@ -336,8 +411,16 @@ export const DynamicAdBillboard: React.FC = () => {
                 <Coffee className="w-3.5 h-3.5 text-amber-400" />
                 <span>
                   {showMenuDropdown
-                    ? language === 'ta' ? 'பட்டியலை மறைக்க' : 'Hide Menu'
-                    : language === 'ta' ? 'மெனு பார்க்க (4 உணவுகள்)' : `View Menu (${currentAd.menuItems.length} items)`}
+                    ? language === 'ta'
+                      ? 'பட்டியலை மறைக்க'
+                      : language === 'si'
+                      ? 'ලැයිස්තුව සඟවන්න'
+                      : 'Hide Menu'
+                    : language === 'ta'
+                    ? `மெனு பார்க்க (${currentAd.menuItems.length} வகைகள்)`
+                    : language === 'si'
+                    ? `මෙනුව බලන්න (${currentAd.menuItems.length})`
+                    : `View Menu (${currentAd.menuItems.length} items)`}
                 </span>
               </button>
             )}
@@ -347,7 +430,11 @@ export const DynamicAdBillboard: React.FC = () => {
           {showMenuDropdown && currentAd.menuItems && currentAd.menuItems.length > 0 && (
             <div className="mt-3 p-3 rounded-2xl bg-black/60 border border-amber-400/30 text-left space-y-2 animate-in fade-in duration-200">
               <span className="text-[11px] font-bold text-amber-300 uppercase tracking-wider block">
-                ☕ {currentAd.brandName} Student Specials:
+                {language === 'ta'
+                  ? `☕ ${currentAd.brandName} மாணவர் சிறப்பு சலுகைகள்:`
+                  : language === 'si'
+                  ? `☕ ${currentAd.brandName} ශිෂ්‍ය විශේෂ:`
+                  : `☕ ${currentAd.brandName} Student Specials:`}
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 {currentAd.menuItems.map((item, idx) => (
@@ -380,7 +467,13 @@ export const DynamicAdBillboard: React.FC = () => {
               <div
                 className="relative w-full h-full cursor-pointer overflow-hidden"
                 onClick={() => setLightboxPhoto(currentPhotoSrc)}
-                title="Click to enlarge photo"
+                title={
+                  language === 'ta'
+                    ? 'படத்தை பெரிதாக்க அழுத்தவும்'
+                    : language === 'si'
+                    ? 'විශාල කර බැලීමට ක්ලික් කරන්න'
+                    : 'Click to enlarge photo'
+                }
               >
                 <img
                   src={currentPhotoSrc}
@@ -410,7 +503,13 @@ export const DynamicAdBillboard: React.FC = () => {
                         );
                       }}
                       className="absolute left-1.5 top-1/2 -translate-y-1/2 p-1 rounded-full bg-black/70 hover:bg-black text-white opacity-0 group-hover:opacity-100 transition z-10 cursor-pointer shadow"
-                      title="Previous Photo"
+                      title={
+                        language === 'ta'
+                          ? 'முந்தைய படம்'
+                          : language === 'si'
+                          ? 'පෙර ඡායාරූපය'
+                          : 'Previous Photo'
+                      }
                     >
                       <ChevronLeft className="w-3.5 h-3.5" />
                     </button>
@@ -421,7 +520,13 @@ export const DynamicAdBillboard: React.FC = () => {
                         setActivePhotoIndex((prev) => (prev + 1) % gallery.length);
                       }}
                       className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1 rounded-full bg-black/70 hover:bg-black text-white opacity-0 group-hover:opacity-100 transition z-10 cursor-pointer shadow"
-                      title="Next Photo"
+                      title={
+                        language === 'ta'
+                          ? 'அடுத்த படம்'
+                          : language === 'si'
+                          ? 'ඊළඟ ඡායාරූපය'
+                          : 'Next Photo'
+                      }
                     >
                       <ChevronRight className="w-3.5 h-3.5" />
                     </button>
@@ -444,7 +549,13 @@ export const DynamicAdBillboard: React.FC = () => {
                             ? 'w-4 bg-amber-400'
                             : 'w-1.5 bg-white/50 hover:bg-white/80'
                         }`}
-                        title={`Go to photo ${pIdx + 1}`}
+                        title={
+                          language === 'ta'
+                            ? `படம் ${pIdx + 1}`
+                            : language === 'si'
+                            ? `ඡායාරූපය ${pIdx + 1}`
+                            : `Go to photo ${pIdx + 1}`
+                        }
                       />
                     ))}
                   </div>
@@ -458,7 +569,11 @@ export const DynamicAdBillboard: React.FC = () => {
             )}
             {currentAd.discountPercentage && (
               <div className="absolute top-2 right-2 bg-red-600 text-white font-black text-[10px] uppercase px-2 py-0.5 rounded-full shadow-md z-10 pointer-events-none">
-                {currentAd.discountPercentage}% OFF
+                {language === 'ta'
+                  ? `${currentAd.discountPercentage}% தள்ளுபடி`
+                  : language === 'si'
+                  ? `${currentAd.discountPercentage}% වට්ටම්`
+                  : `${currentAd.discountPercentage}% OFF`}
               </div>
             )}
           </div>
@@ -491,7 +606,7 @@ export const DynamicAdBillboard: React.FC = () => {
                 type="button"
                 onClick={() => setLightboxPhoto(null)}
                 className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
-                title="Close"
+                title={language === 'ta' ? 'மூடுக' : language === 'si' ? 'වසන්න' : 'Close'}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -500,7 +615,7 @@ export const DynamicAdBillboard: React.FC = () => {
             <div className="relative h-72 sm:h-96 w-full rounded-2xl overflow-hidden bg-black flex items-center justify-center">
               <img
                 src={lightboxPhoto}
-                alt="Enlarged Sponsor Photo"
+                alt={currentAd.title || currentAd.brandName}
                 className="w-full h-full object-contain"
               />
 
@@ -572,7 +687,13 @@ export const DynamicAdBillboard: React.FC = () => {
                     ? 'w-6 bg-amber-400'
                     : 'w-2 bg-white/30 hover:bg-white/50'
                 }`}
-                aria-label={`Go to slide ${idx + 1}`}
+                aria-label={
+                  language === 'ta'
+                    ? `விளம்பரம் ${idx + 1}`
+                    : language === 'si'
+                    ? `දැන්වීම ${idx + 1}`
+                    : `Go to slide ${idx + 1}`
+                }
               />
             ))}
           </div>
@@ -584,7 +705,13 @@ export const DynamicAdBillboard: React.FC = () => {
                 setActiveIndex((prev) => (prev - 1 + displayAds.length) % displayAds.length)
               }
               className="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
-              title="Previous Ad"
+              title={
+                language === 'ta'
+                  ? 'முந்தைய விளம்பரம்'
+                  : language === 'si'
+                  ? 'පෙර දැන්වීම'
+                  : 'Previous Ad'
+              }
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -595,7 +722,13 @@ export const DynamicAdBillboard: React.FC = () => {
               type="button"
               onClick={() => setActiveIndex((prev) => (prev + 1) % displayAds.length)}
               className="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
-              title="Next Ad"
+              title={
+                language === 'ta'
+                  ? 'அடுத்த விளம்பரம்'
+                  : language === 'si'
+                  ? 'ඊළඟ දැන්වීම'
+                  : 'Next Ad'
+              }
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -609,36 +742,59 @@ export const DynamicAdBillboard: React.FC = () => {
             <div className="flex items-center gap-2">
               <Terminal className="w-4 h-4 text-emerald-400" />
               <span className="font-extrabold text-emerald-400 uppercase tracking-wider text-[11px]">
-                [DIAGNOSTIC LOG] Firestore Advertisement Fetch & Client Sync State
+                {language === 'ta'
+                  ? 'விளம்பர ஒத்திசைவு கண்டறிதல் நிலை'
+                  : language === 'si'
+                  ? 'වෙළඳ දැන්වීම් සමමුහුර්ත රෝග විනිශ්චය තත්ත්වය'
+                  : '[DIAGNOSTIC LOG] Firestore Advertisement Fetch & Client Sync State'}
               </span>
             </div>
             <span className="text-[10px] text-slate-400 font-bold">
-              Synced: {diagnosticTimestamp}
+              {language === 'ta' ? 'ஒத்திசைக்கப்பட்டது:' : language === 'si' ? 'සමමුහුර්ත කළේ:' : 'Synced:'}{' '}
+              {diagnosticTimestamp}
             </span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
             <div className="p-2 rounded-xl bg-slate-900 border border-slate-800">
-              <span className="text-slate-400 block text-[10px]">Collection Path</span>
+              <span className="text-slate-400 block text-[10px]">
+                {language === 'ta' ? 'சேகரிப்பு பாதை' : language === 'si' ? 'එකතු කිරීමේ මාර්ගය' : 'Collection Path'}
+              </span>
               <span className="font-bold text-amber-300">/advertisements</span>
             </div>
             <div className="p-2 rounded-xl bg-slate-900 border border-slate-800">
-              <span className="text-slate-400 block text-[10px]">Firestore DB ID</span>
+              <span className="text-slate-400 block text-[10px]">
+                {language === 'ta' ? 'தரவுத்தள ID' : language === 'si' ? 'දත්ත ගබඩා ID' : 'Firestore DB ID'}
+              </span>
               <span className="font-bold text-blue-300 truncate block">ai-studio-hnceduhub-...</span>
             </div>
             <div className="p-2 rounded-xl bg-slate-900 border border-slate-800">
-              <span className="text-slate-400 block text-[10px]">State Documents</span>
-              <span className="font-bold text-emerald-400">{advertisements.length} loaded</span>
+              <span className="text-slate-400 block text-[10px]">
+                {language === 'ta' ? 'ஏற்றப்பட்ட ஆவணங்கள்' : language === 'si' ? 'පූරණය කළ ලේඛන' : 'State Documents'}
+              </span>
+              <span className="font-bold text-emerald-400">
+                {advertisements.length}{' '}
+                {language === 'ta' ? 'ஏற்றப்பட்டது' : language === 'si' ? 'පූරණය විය' : 'loaded'}
+              </span>
             </div>
             <div className="p-2 rounded-xl bg-slate-900 border border-slate-800">
-              <span className="text-slate-400 block text-[10px]">Active Filtered Ads</span>
-              <span className="font-bold text-amber-400">{activeAds.length} active</span>
+              <span className="text-slate-400 block text-[10px]">
+                {language === 'ta' ? 'செயலில் உள்ள விளம்பரங்கள்' : language === 'si' ? 'සක්‍රිය දැන්වීම්' : 'Active Filtered Ads'}
+              </span>
+              <span className="font-bold text-amber-400">
+                {activeAds.length}{' '}
+                {language === 'ta' ? 'செயலில்' : language === 'si' ? 'සක්‍රියයි' : 'active'}
+              </span>
             </div>
           </div>
 
           <div className="space-y-1">
             <span className="text-[10px] text-emerald-400/90 font-bold uppercase tracking-wider block">
-              Synced Document Payload Snapshot ({displayAds.length} items currently in rotation):
+              {language === 'ta'
+                ? `ஒத்திசைக்கப்பட்ட விளம்பரங்கள் (${displayAds.length} உருப்படிகள்):`
+                : language === 'si'
+                ? `සමමුහුර්ත කළ දැන්වීම් (${displayAds.length}):`
+                : `Synced Document Payload Snapshot (${displayAds.length} items currently in rotation):`}
             </span>
             <div className="max-h-40 overflow-y-auto space-y-1.5 pr-1">
               {displayAds.map((ad, idx) => (
@@ -655,12 +811,15 @@ export const DynamicAdBillboard: React.FC = () => {
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
-                      Type: {ad.mediaType || (ad.videoUrl ? 'video' : 'image')}
+                      {language === 'ta' ? 'வகை:' : language === 'si' ? 'වර්ගය:' : 'Type:'}{' '}
+                      {ad.mediaType || (ad.videoUrl ? 'video' : 'image')}
                     </span>
                     <span className={`px-1.5 py-0.5 rounded font-bold ${ad.status === 'active' ? 'bg-emerald-900/60 text-emerald-200' : 'bg-red-900/60 text-red-200'}`}>
                       {ad.status}
                     </span>
-                    <span className="text-slate-400">Clicks: {ad.clicksCount || 0}</span>
+                    <span className="text-slate-400">
+                      {language === 'ta' ? 'கிளிக்குகள்:' : language === 'si' ? 'ක්ලික්:' : 'Clicks:'} {ad.clicksCount || 0}
+                    </span>
                   </div>
                 </div>
               ))}
@@ -669,14 +828,22 @@ export const DynamicAdBillboard: React.FC = () => {
 
           <div className="pt-2 border-t border-slate-800 flex items-center justify-between text-[10px] text-slate-400">
             <span>
-              ✓ Listener mode: Realtime Firestore Snapshot (`onSnapshot`). All mutations on Super Admin panel sync instantly.
+              {language === 'ta'
+                ? '✓ நேரலை தரவுத்தள ஒத்திசைவு செயலில் உள்ளது.'
+                : language === 'si'
+                ? '✓ සජීවී දත්ත සමමුහුර්තකරණය සක්‍රියයි.'
+                : '✓ Listener mode: Realtime Firestore Snapshot (`onSnapshot`). All mutations on Super Admin panel sync instantly.'}
             </span>
             <button
               type="button"
               onClick={() => setShowDiagnosticPanel(false)}
               className="text-slate-400 hover:text-white font-bold underline cursor-pointer"
             >
-              Close Diagnostic Panel
+              {language === 'ta'
+                ? 'கண்டறிதல் பலகையை மூடு'
+                : language === 'si'
+                ? 'රෝග විනිශ්චය පුවරුව වසන්න'
+                : 'Close Diagnostic Panel'}
             </button>
           </div>
         </div>

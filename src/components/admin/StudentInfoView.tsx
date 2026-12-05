@@ -26,6 +26,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { EditStudentModal } from '../superadmin/EditStudentModal';
+import { formatGradeLabel } from '../../lib/gradeUtils';
 
 export const StudentInfoView: React.FC = () => {
   const {
@@ -124,25 +125,36 @@ export const StudentInfoView: React.FC = () => {
             <span>
               {language === 'ta'
                 ? 'மாணவர் தகவல்கள் & புள்ளிகள் பட்டியல்'
+                : language === 'si'
+                ? 'සිසු තොරතුරු සහ ලකුණු ලැයිස්තුව'
                 : 'Student Information & Candidate Roster'}
             </span>
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
             {language === 'ta'
               ? 'மாணவர் கல்வி விபரங்கள், மொத்த வெகுமதி புள்ளிகள் மற்றும் போட்டிப் பதிவுகள்.'
+              : language === 'si'
+              ? 'අධ්‍යයන වාර්තා, මුළු ත්‍යාග ලකුණු සහ පාසල් තොරතුරු.'
               : 'Academic records, total student reward points, and institutional affiliations.'}
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <div className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-50 text-blue-800 border border-blue-200">
-            {language === 'ta' ? 'மொத்த மாணவர்கள்: ' : 'Candidates: '}
+            {language === 'ta'
+              ? 'மொத்த மாணவர்கள்: '
+              : language === 'si'
+              ? 'අපේක්ෂකයින්: '
+              : 'Candidates: '}
             <span className="font-bold">{students.length}</span>
           </div>
 
           <div className="text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-50 text-amber-900 border border-amber-300 flex items-center gap-1.5 shadow-2xs">
             <Coins className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />
-            <span>{totalPoints.toLocaleString()} pts</span>
+            <span>
+              {totalPoints.toLocaleString()}{' '}
+              {language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'pts'}
+            </span>
           </div>
         </div>
       </div>
@@ -154,7 +166,13 @@ export const StudentInfoView: React.FC = () => {
           <input
             id="search-admin-students"
             type="text"
-            placeholder={language === 'ta' ? 'மாணவர் பெயர், ஐடி, பாடசாலை...' : 'Search by candidate name, ID, school, code...'}
+            placeholder={
+              language === 'ta'
+                ? 'மாணவர் பெயர், ஐடி, பாடசாலை...'
+                : language === 'si'
+                ? 'සිසුවාගේ නම, අංකය, පාසල සොයන්න...'
+                : 'Search by candidate name, ID, school, code...'
+            }
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600"
@@ -162,7 +180,9 @@ export const StudentInfoView: React.FC = () => {
         </div>
 
         <span className="text-xs text-slate-500">
-          Showing <span className="font-bold text-slate-800">{filteredStudents.length}</span> students
+          {language === 'ta' ? 'காண்பிக்கப்படும் மாணவர்கள்: ' : language === 'si' ? 'පෙන්වන සිසුන්: ' : 'Showing '}
+          <span className="font-bold text-slate-800">{filteredStudents.length}</span>
+          {language === 'en' ? ' students' : ''}
         </span>
       </div>
 
@@ -172,19 +192,59 @@ export const StudentInfoView: React.FC = () => {
           <table className="w-full text-left text-xs text-slate-600">
             <thead className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               <tr>
-                <th className="px-5 py-3.5">Candidate Name & ID</th>
-                <th className="px-5 py-3.5">School / Institution</th>
-                <th className="px-5 py-3.5">Grade</th>
+                <th className="px-5 py-3.5">
+                  {language === 'ta'
+                    ? 'மாணவர் பெயர் & ஐடி'
+                    : language === 'si'
+                    ? 'අපේක්ෂක නම සහ අංකය'
+                    : 'Candidate Name & ID'}
+                </th>
+                <th className="px-5 py-3.5">
+                  {language === 'ta'
+                    ? 'பாடசாலை / நிறுவனம்'
+                    : language === 'si'
+                    ? 'පාසල / ආයතනය'
+                    : 'School / Institution'}
+                </th>
+                <th className="px-5 py-3.5">
+                  {language === 'ta' ? 'வகுப்பு' : language === 'si' ? 'ශ්‍රේණිය' : 'Grade'}
+                </th>
                 <th className="px-5 py-3.5 text-center">
                   <div className="flex items-center justify-center gap-1">
                     <Coins className="w-3.5 h-3.5 text-amber-500" />
-                    <span>{language === 'ta' ? 'புள்ளிகள்' : 'Total Points'}</span>
+                    <span>
+                      {language === 'ta'
+                        ? 'புள்ளிகள்'
+                        : language === 'si'
+                        ? 'මුළු ලකුණු'
+                        : 'Total Points'}
+                    </span>
                   </div>
                 </th>
-                <th className="px-5 py-3.5 text-center">Enrolled Contests</th>
-                <th className="px-5 py-3.5 text-center">Olympiad Awards</th>
-                <th className="px-5 py-3.5 text-center">Membership Status</th>
-                <th className="px-5 py-3.5 text-right">Action</th>
+                <th className="px-5 py-3.5 text-center">
+                  {language === 'ta'
+                    ? 'இணைந்த போட்டிகள்'
+                    : language === 'si'
+                    ? 'සම්බන්ධ වූ තරඟ'
+                    : 'Enrolled Contests'}
+                </th>
+                <th className="px-5 py-3.5 text-center">
+                  {language === 'ta'
+                    ? 'விருதுகள்'
+                    : language === 'si'
+                    ? 'සම්මාන'
+                    : 'Olympiad Awards'}
+                </th>
+                <th className="px-5 py-3.5 text-center">
+                  {language === 'ta'
+                    ? 'உறுப்பினர் நிலை'
+                    : language === 'si'
+                    ? 'සාමාජික තත්ත්වය'
+                    : 'Membership Status'}
+                </th>
+                <th className="px-5 py-3.5 text-right">
+                  {language === 'ta' ? 'செயல்' : language === 'si' ? 'ක්‍රියාව' : 'Action'}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -193,11 +253,17 @@ export const StudentInfoView: React.FC = () => {
                   <td colSpan={8} className="px-5 py-10 text-center text-slate-400 text-xs">
                     <Users className="w-8 h-8 mx-auto text-slate-300 mb-2" />
                     <p className="font-semibold text-slate-600">
-                      {language === 'ta' ? 'பதிவு செய்யப்பட்ட மாணவர்கள் எவருமில்லை' : 'No students found'}
+                      {language === 'ta'
+                        ? 'பதிவு செய்யப்பட்ட மாணவர்கள் எவருமில்லை'
+                        : language === 'si'
+                        ? 'සිසුන් කිසිවෙකු හමු නොවීය'
+                        : 'No students found'}
                     </p>
                     <p className="text-[11px] text-slate-400 mt-0.5">
                       {language === 'ta'
                         ? 'மாணவர்கள் கணக்கு தொடங்கி பதிவு செய்யும்போது அவர்களின் விபரங்கள் இங்கே தோன்றும்.'
+                        : language === 'si'
+                        ? 'සිසුන් ලියාපදිංචි වූ පසු ඔවුන්ගේ තොරතුරු මෙහි දිස්වනු ඇත.'
                         : 'Registered students will appear in this roster once they sign up or enroll.'}
                     </p>
                   </td>
@@ -214,7 +280,14 @@ export const StudentInfoView: React.FC = () => {
                           {(String(std.name || '').trim() || 'S').charAt(0).toUpperCase()}
                         </div>
                         <div>
-                          <p className="font-bold text-slate-900">{std.name || 'Unnamed Student'}</p>
+                          <p className="font-bold text-slate-900">
+                            {std.name ||
+                              (language === 'ta'
+                                ? 'பெயரிடப்படாத மாணவர்'
+                                : language === 'si'
+                                ? 'නම නොදැක්වූ සිසුවා'
+                                : 'Unnamed Student')}
+                          </p>
                           <p className="text-[11px] font-mono text-slate-500">
                             {std.studentId} {std.username ? `(@${std.username})` : ''}
                           </p>
@@ -235,17 +308,24 @@ export const StudentInfoView: React.FC = () => {
                     </td>
 
                     <td className="px-5 py-3.5 text-slate-700 font-medium">
-                      {std.gradeLevel}
+                      {formatGradeLabel(std.gradeLevel, language)}
                     </td>
 
                     <td className="px-5 py-3.5 text-center">
                       <div className="inline-flex flex-col items-center">
                         <span className="inline-flex items-center gap-1 font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-lg text-xs">
                           <Coins className="w-3 h-3 text-amber-500 fill-amber-400" />
-                          <span>{pts} pts</span>
+                          <span>
+                            {pts} {language === 'ta' ? 'பு' : language === 'si' ? 'ල' : 'pts'}
+                          </span>
                         </span>
                         <span className="text-[10px] text-slate-400 mt-0.5">
-                          {std.totalReferrals || 0} refs
+                          {std.totalReferrals || 0}{' '}
+                          {language === 'ta'
+                            ? 'பரிந்துரை'
+                            : language === 'si'
+                            ? 'යොමු කිරීම්'
+                            : 'refs'}
                         </span>
                       </div>
                     </td>
@@ -267,18 +347,58 @@ export const StudentInfoView: React.FC = () => {
                       {(() => {
                         const mem = memberships.find((m) => m.studentId === std.id);
                         if (!mem || mem.status === 'inactive') {
-                          return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Inactive</span>;
+                          return (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">
+                              {language === 'ta'
+                                ? 'செயலற்றது'
+                                : language === 'si'
+                                ? 'අක්‍රියයි'
+                                : 'Inactive'}
+                            </span>
+                          );
                         }
                         if (mem.status === 'active') {
-                          return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Active</span>;
+                          return (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                              {language === 'ta'
+                                ? 'செயலில்'
+                                : language === 'si'
+                                ? 'සක්‍රියයි'
+                                : 'Active'}
+                            </span>
+                          );
                         }
                         if (mem.status === 'expiring_soon') {
-                          return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Expiring Soon</span>;
+                          return (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                              {language === 'ta'
+                                ? 'விரைவில் காலாவதி'
+                                : language === 'si'
+                                ? 'ඉක්මනින් අවසන් වේ'
+                                : 'Expiring Soon'}
+                            </span>
+                          );
                         }
                         if (mem.status === 'expired') {
-                          return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">Expired</span>;
+                          return (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">
+                              {language === 'ta'
+                                ? 'காலாவதியானது'
+                                : language === 'si'
+                                ? 'කල් ඉකුත් වී ඇත'
+                                : 'Expired'}
+                            </span>
+                          );
                         }
-                        return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Pending</span>;
+                        return (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                            {language === 'ta'
+                              ? 'நிலுவையில்'
+                              : language === 'si'
+                              ? 'පොරොත්තු'
+                              : 'Pending'}
+                          </span>
+                        );
                       })()}
                     </td>
 
@@ -288,17 +408,29 @@ export const StudentInfoView: React.FC = () => {
                           id={`btn-admin-edit-std-${std.id}`}
                           onClick={() => setStudentToEdit(std)}
                           className="px-2 py-1 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 rounded-lg transition-colors border border-amber-300 flex items-center gap-1"
-                          title={language === 'ta' ? 'மாணவர் விபரங்களைத் திருத்து' : 'Edit Student Details'}
+                          title={
+                            language === 'ta'
+                              ? 'மாணவர் விபரங்களைத் திருத்து'
+                              : language === 'si'
+                              ? 'සිසු විස්තර සංස්කරණය කරන්න'
+                              : 'Edit Student Details'
+                          }
                         >
                           <Pencil className="w-3.5 h-3.5 text-amber-700" />
-                          <span>{language === 'ta' ? 'திருத்து' : 'Edit'}</span>
+                          <span>
+                            {language === 'ta'
+                              ? 'திருத்து'
+                              : language === 'si'
+                              ? 'සංස්කරණය'
+                              : 'Edit'}
+                          </span>
                         </button>
                         <button
                           id={`btn-admin-view-std-${std.id}`}
                           onClick={() => setSelectedStudent(std)}
                           className="px-2.5 py-1 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors border border-blue-200"
                         >
-                          {language === 'ta' ? 'விபரம்' : 'Dossier'}
+                          {language === 'ta' ? 'விபரம்' : language === 'si' ? 'විස්තර' : 'Dossier'}
                         </button>
                       </div>
                     </td>
@@ -314,7 +446,11 @@ export const StudentInfoView: React.FC = () => {
         <div className="bg-slate-50 border-t border-slate-200 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
           <div className="flex items-center gap-2 flex-wrap">
             <span>
-              {language === 'ta' ? 'காண்பிக்கப்படுகிறது: ' : 'Showing: '}
+              {language === 'ta'
+                ? 'காண்பிக்கப்படுகிறது: '
+                : language === 'si'
+                ? 'පෙන්වන්නේ: '
+                : 'Showing: '}
               <span className="font-bold text-slate-900">
                 {filteredStudents.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}
               </span>
@@ -322,18 +458,32 @@ export const StudentInfoView: React.FC = () => {
               <span className="font-bold text-slate-900">
                 {Math.min(currentPage * pageSize, filteredStudents.length)}
               </span>
-              {' of '}
+              {' / '}
               <span className="font-bold text-slate-900">{filteredStudents.length}</span>
-              {language === 'ta' ? ' மாணவர்கள்' : ' candidates'}
+              {language === 'ta'
+                ? ' மாணவர்கள்'
+                : language === 'si'
+                ? ' අපේක්ෂකයින්'
+                : ' candidates'}
             </span>
 
             {filteredStudents.length > 10 && (
               <div className="flex items-center gap-1.5 sm:ml-3 sm:pl-3 sm:border-l sm:border-slate-200">
                 <span className="text-[11px] text-slate-500">
-                  {language === 'ta' ? 'பக்கத்திற்கு:' : 'Per page:'}
+                  {language === 'ta'
+                    ? 'பக்கத்திற்கு:'
+                    : language === 'si'
+                    ? 'පිටුවකට:'
+                    : 'Per page:'}
                 </span>
                 <select
-                  aria-label="Candidates per page"
+                  aria-label={
+                    language === 'ta'
+                      ? 'பக்கத்திற்கு மாணவர்கள்'
+                      : language === 'si'
+                      ? 'පිටුවකට අපේක්ෂකයින්'
+                      : 'Candidates per page'
+                  }
                   value={pageSize}
                   onChange={(e) => setPageSize(Number(e.target.value))}
                   className="bg-white border border-slate-200 rounded px-1.5 py-0.5 text-xs text-slate-800 font-medium focus:ring-1 focus:ring-blue-600 focus:outline-none cursor-pointer"
@@ -354,10 +504,18 @@ export const StudentInfoView: React.FC = () => {
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
                 className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-1 font-semibold text-slate-700 cursor-pointer shadow-2xs"
-                title="Previous Page"
+                title={
+                  language === 'ta'
+                    ? 'முந்தைய பக்கம்'
+                    : language === 'si'
+                    ? 'පෙර පිටුව'
+                    : 'Previous Page'
+                }
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{language === 'ta' ? 'முந்தைய' : 'Prev'}</span>
+                <span className="hidden sm:inline">
+                  {language === 'ta' ? 'முந்தைய' : language === 'si' ? 'පෙර' : 'Prev'}
+                </span>
               </button>
 
               <div className="flex items-center gap-1 px-1">
@@ -390,9 +548,17 @@ export const StudentInfoView: React.FC = () => {
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
                 className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-1 font-semibold text-slate-700 cursor-pointer shadow-2xs"
-                title="Next Page"
+                title={
+                  language === 'ta'
+                    ? 'அடுத்த பக்கம்'
+                    : language === 'si'
+                    ? 'ඊළඟ පිටුව'
+                    : 'Next Page'
+                }
               >
-                <span className="hidden sm:inline">{language === 'ta' ? 'அடுத்த' : 'Next'}</span>
+                <span className="hidden sm:inline">
+                  {language === 'ta' ? 'அடுத்த' : language === 'si' ? 'ඊළඟ' : 'Next'}
+                </span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -405,20 +571,50 @@ export const StudentInfoView: React.FC = () => {
         <Modal
           isOpen={!!selectedStudent}
           onClose={() => setSelectedStudent(null)}
-          title={`Candidate Roster Record: ${selectedStudent.name}`}
-          subtitle={`Student ID: ${selectedStudent.studentId}`}
+          title={
+            language === 'ta'
+              ? `மாணவர் ஆவணப் பதிவு: ${selectedStudent.name}`
+              : language === 'si'
+              ? `අපේක්ෂක වාර්තාව: ${selectedStudent.name}`
+              : `Candidate Roster Record: ${selectedStudent.name}`
+          }
+          subtitle={
+            language === 'ta'
+              ? `மாணவர் ஐடி: ${selectedStudent.studentId}`
+              : language === 'si'
+              ? `ශිෂ්‍ය හැඳුනුම්පත: ${selectedStudent.studentId}`
+              : `Student ID: ${selectedStudent.studentId}`
+          }
         >
           <div className="space-y-4 text-xs">
             <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
               <div className="flex justify-between">
                 <span className="font-bold text-slate-900 text-sm">{selectedStudent.name}</span>
-                <Badge variant="emerald" dot>Verified Competitor</Badge>
+                <Badge variant="emerald" dot>
+                  {language === 'ta'
+                    ? 'சரிபார்க்கப்பட்ட போட்டியாளர்'
+                    : language === 'si'
+                    ? 'තහවුරු කළ තරඟකරු'
+                    : 'Verified Competitor'}
+                </Badge>
               </div>
               <p className="text-slate-600">
-                School: <strong className="text-slate-800">{selectedStudent.institution}</strong> ({selectedStudent.gradeLevel})
+                {language === 'ta'
+                  ? 'பாடசாலை'
+                  : language === 'si'
+                  ? 'පාසල'
+                  : 'School'}
+                : <strong className="text-slate-800">{selectedStudent.institution}</strong> ({formatGradeLabel(selectedStudent.gradeLevel, language)})
               </p>
               <p className="text-slate-500 italic">
-                "{selectedStudent.bio || 'Candidate participating in HNC academic competitions.'}"
+                &quot;
+                {selectedStudent.bio ||
+                  (language === 'ta'
+                    ? 'HNC கல்விப் போட்டிகளில் பங்கேற்கும் மாணவர்.'
+                    : language === 'si'
+                    ? 'HNC අධ්‍යයන තරඟ සඳහා සහභාගී වන අපේක්ෂකයා.'
+                    : 'Candidate participating in HNC academic competitions.')}
+                &quot;
               </p>
             </div>
 
@@ -429,59 +625,153 @@ export const StudentInfoView: React.FC = () => {
                   <Coins className="w-5 h-5 fill-amber-200" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-amber-800 uppercase block">Total Reward Points</span>
+                  <span className="text-[10px] font-bold text-amber-800 uppercase block">
+                    {language === 'ta'
+                      ? 'மொத்த வெகுமதி புள்ளிகள்'
+                      : language === 'si'
+                      ? 'මුළු ත්‍යාග ලකුණු'
+                      : 'Total Reward Points'}
+                  </span>
                   <span className="text-lg font-black text-amber-900">
-                    {selectedStudent.referralPoints !== undefined ? selectedStudent.referralPoints : 25} Points
+                    {selectedStudent.referralPoints !== undefined ? selectedStudent.referralPoints : 25}{' '}
+                    {language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'Points'}
                   </span>
                 </div>
               </div>
 
               <div className="text-right">
-                <span className="text-[10px] font-bold text-slate-500 block">Referral Code</span>
+                <span className="text-[10px] font-bold text-slate-500 block">
+                  {language === 'ta'
+                    ? 'பரிந்துரைக் குறியீடு'
+                    : language === 'si'
+                    ? 'යොමු කේතය'
+                    : 'Referral Code'}
+                </span>
                 <span className="font-mono font-bold text-xs text-slate-800">
                   {selectedStudent.referralCode || `HNC-${selectedStudent.studentId}`}
                 </span>
                 <p className="text-[10px] text-slate-500 mt-0.5">
-                  👥 {selectedStudent.totalReferrals || 0} friends joined
+                  👥 {selectedStudent.totalReferrals || 0}{' '}
+                  {language === 'ta'
+                    ? 'நண்பர்கள் இணைந்தனர்'
+                    : language === 'si'
+                    ? 'මිතුරන් එක් විය'
+                    : 'friends joined'}
                 </p>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3 border border-slate-200 rounded-lg space-y-1 bg-white">
-                <span className="text-[10px] text-slate-400 uppercase font-bold block">Email</span>
+                <span className="text-[10px] text-slate-400 uppercase font-bold block">
+                  {language === 'ta' ? 'மின்னஞ்சல்' : language === 'si' ? 'විද්‍යුත් තැපෑල' : 'Email'}
+                </span>
                 <p className="text-slate-800 font-medium">{selectedStudent.email}</p>
               </div>
               <div className="p-3 border border-slate-200 rounded-lg space-y-1 bg-white">
-                <span className="text-[10px] text-slate-400 uppercase font-bold block">Guardian Contact</span>
-                <p className="text-slate-800 font-medium">{selectedStudent.guardianName || 'Parent / Guardian'}</p>
+                <span className="text-[10px] text-slate-400 uppercase font-bold block">
+                  {language === 'ta'
+                    ? 'பெற்றோர் / பாதுகாவலர்'
+                    : language === 'si'
+                    ? 'භාරකරු සම්බන්ධතාවය'
+                    : 'Guardian Contact'}
+                </span>
+                <p className="text-slate-800 font-medium">
+                  {selectedStudent.guardianName ||
+                    (language === 'ta'
+                      ? 'பெற்றோர் / பாதுகாவலர்'
+                      : language === 'si'
+                      ? 'දෙමාපිය / භාරකරු'
+                      : 'Parent / Guardian')}
+                </p>
               </div>
             </div>
 
             {/* Membership Details Card */}
             {(() => {
               const mem = memberships.find((m) => m.studentId === selectedStudent.id);
+              const memStatusLabel =
+                mem?.status === 'active'
+                  ? language === 'ta'
+                    ? 'செயலில்'
+                    : language === 'si'
+                    ? 'සක්‍රියයි'
+                    : 'Active'
+                  : mem?.status === 'expiring_soon'
+                  ? language === 'ta'
+                    ? 'விரைவில் காலாவதி'
+                    : language === 'si'
+                    ? 'ඉක්මනින් අවසන් වේ'
+                    : 'Expiring Soon'
+                  : mem?.status === 'expired'
+                  ? language === 'ta'
+                    ? 'காலாவதியானது'
+                    : language === 'si'
+                    ? 'කල් ඉකුත් වී ඇත'
+                    : 'Expired'
+                  : mem?.status === 'pending'
+                  ? language === 'ta'
+                    ? 'நிலுவையில்'
+                    : language === 'si'
+                    ? 'පොරොත්තු'
+                    : 'Pending'
+                  : language === 'ta'
+                  ? 'செயலற்றது'
+                  : language === 'si'
+                  ? 'අක්‍රියයි'
+                  : 'Inactive';
               return (
                 <div className="p-3.5 bg-indigo-50/70 border border-indigo-200 rounded-xl space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-indigo-950 flex items-center gap-1.5 text-xs">
                       <Shield className="w-4 h-4 text-indigo-600" />
-                      <span>Monthly Membership Subscription</span>
+                      <span>
+                        {language === 'ta'
+                          ? 'மாதாந்திர உறுப்பினர் சந்தா'
+                          : language === 'si'
+                          ? 'මාසික සාමාජික දායකත්වය'
+                          : 'Monthly Membership Subscription'}
+                      </span>
                     </span>
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white border border-indigo-200 text-indigo-900">
-                      {mem?.status || 'Inactive'}
+                      {memStatusLabel}
                     </span>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-700 pt-1 border-t border-indigo-100">
                     <div>
-                      <span className="text-slate-400 block text-[10px]">Valid Until</span>
+                      <span className="text-slate-400 block text-[10px]">
+                        {language === 'ta'
+                          ? 'செல்லுபடியாகும் தேதி'
+                          : language === 'si'
+                          ? 'වලංගු දිනය'
+                          : 'Valid Until'}
+                      </span>
                       <span className="font-bold text-slate-900">
-                        {mem?.expiryDate ? new Date(mem.expiryDate).toLocaleDateString() : 'N/A'}
+                        {mem?.expiryDate
+                          ? new Date(mem.expiryDate).toLocaleDateString()
+                          : language === 'ta'
+                          ? 'இல்லை'
+                          : language === 'si'
+                          ? 'නැත'
+                          : 'N/A'}
                       </span>
                     </div>
                     <div>
-                      <span className="text-slate-400 block text-[10px]">Payment Reference</span>
-                      <span className="font-mono text-slate-900 font-semibold">{mem?.paymentReference || 'None'}</span>
+                      <span className="text-slate-400 block text-[10px]">
+                        {language === 'ta'
+                          ? 'கட்டணக் குறிப்பு'
+                          : language === 'si'
+                          ? 'ගෙවීම් යොමුව'
+                          : 'Payment Reference'}
+                      </span>
+                      <span className="font-mono text-slate-900 font-semibold">
+                        {mem?.paymentReference ||
+                          (language === 'ta'
+                            ? 'ஏதுமில்லை'
+                            : language === 'si'
+                            ? 'කිසිවක් නැත'
+                            : 'None')}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -494,13 +784,19 @@ export const StudentInfoView: React.FC = () => {
                 className="px-3 py-2 text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-lg transition-colors flex items-center gap-1.5"
               >
                 <Pencil className="w-3.5 h-3.5 text-amber-700" />
-                <span>{language === 'ta' ? 'விபரங்களைத் திருத்து (Edit)' : 'Edit Details'}</span>
+                <span>
+                  {language === 'ta'
+                    ? 'விபரங்களைத் திருத்து'
+                    : language === 'si'
+                    ? 'විස්තර සංස්කරණය කරන්න'
+                    : 'Edit Details'}
+                </span>
               </button>
               <button
                 onClick={() => setSelectedStudent(null)}
                 className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold text-xs"
               >
-                Close
+                {language === 'ta' ? 'மூடு' : language === 'si' ? 'වසන්න' : 'Close'}
               </button>
             </div>
           </div>

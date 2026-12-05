@@ -102,7 +102,9 @@ export const StudentMembershipModal: React.FC<StudentMembershipModalProps> = ({
     if (!ref) {
       setErrorMsg(
         language === 'ta'
-          ? 'பரிவர்த்தனை குறிப்பு எண்ணை உள்ளிடவும் (Reference ID).'
+          ? 'செல்லுபடியாகும் பரிவர்த்தனை குறிப்பு அல்லது ரசீது எண்ணை உள்ளிடவும்.'
+          : language === 'si'
+          ? 'කරුණාකර වලංගු ගනුදෙනු යොමු අංකයක් හෝ රිසිට්පත් අංකයක් ඇතුළත් කරන්න.'
           : 'Please provide a valid transaction reference or receipt number.'
       );
       return;
@@ -113,6 +115,8 @@ export const StudentMembershipModal: React.FC<StudentMembershipModalProps> = ({
       setErrorMsg(
         language === 'ta'
           ? 'உங்கள் அங்கத்துவக் கோரிக்கை ஏற்கனவே முதன்மை நிர்வாகியின் சரிபார்ப்பில் உள்ளது.'
+          : language === 'si'
+          ? 'ඔබගේ සාමාජිකත්ව ගෙවීමක් දැනටමත් ප්‍රධාන පරිපාලකගේ සමාලෝචනයේ පවතී.'
           : 'You already have a membership payment under review by the Super Admin.'
       );
       return;
@@ -124,6 +128,8 @@ export const StudentMembershipModal: React.FC<StudentMembershipModalProps> = ({
         setErrorMsg(
           language === 'ta'
             ? `உங்களிடம் ஏற்கனவே செல்லுபடியாகும் அங்கத்துவம் உள்ளது (முடிவடையும் திகதி: ${new Date(currentMembership.expiryDate).toLocaleDateString()}). முடிவடைவதற்கு 3 நாட்களுக்கு முன் புதுப்பிக்கலாம்.`
+            : language === 'si'
+            ? `ඔබට දැනටමත් ${new Date(currentMembership.expiryDate).toLocaleDateString()} දක්වා වලංගු සක්‍රිය සාමාජිකත්වයක් ඇත. කල් ඉකුත් වීමට දින 3 කට පෙර අලුත් කළ හැක.`
             : `You already possess an active membership valid until ${new Date(currentMembership.expiryDate).toLocaleDateString()}. Renewal is available 3 days before expiry.`
         );
         return;
@@ -144,7 +150,14 @@ export const StudentMembershipModal: React.FC<StudentMembershipModalProps> = ({
       setIsSubmitted(true);
     } catch (err: any) {
       console.error('Membership payment submission error:', err);
-      setErrorMsg(err?.message || 'Failed to submit payment. Please try again.');
+      setErrorMsg(
+        err?.message ||
+          (language === 'ta'
+            ? 'கட்டணத்தைச் சமர்ப்பிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.'
+            : language === 'si'
+            ? 'ගෙවීම ඉදිරිපත් කිරීමට අසමත් විය. කරුණාකර නැවත උත්සාහ කරන්න.'
+            : 'Failed to submit payment. Please try again.')
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -162,11 +175,17 @@ export const StudentMembershipModal: React.FC<StudentMembershipModalProps> = ({
             <div>
               <h2 className="text-base font-bold">
                 {language === 'ta'
-                  ? 'மாதாந்த அங்கத்துவம் (Monthly Membership)'
+                  ? 'மாதாந்த அங்கத்துவத்தைச் செயல்படுத்துக'
+                  : language === 'si'
+                  ? 'මාසික සාමාජිකත්වය සක්‍රිය කරන්න'
                   : 'Activate Monthly Membership'}
               </h2>
               <p className="text-xs text-blue-200">
-                {duration} Days Full Access to Premium Contests & Olympiads
+                {language === 'ta'
+                  ? `சிறப்புப் போட்டிகள் & ஒலிம்பியாட்களுக்கு ${duration} நாட்கள் முழு அணுகல்`
+                  : language === 'si'
+                  ? `විශේෂ තරඟ සහ ඔලිම්පියාඩ් සඳහා දින ${duration} ක පූර්ණ ප්‍රවේශය`
+                  : `${duration} Days Full Access to Premium Contests & Olympiads`}
               </p>
             </div>
           </div>
@@ -187,31 +206,54 @@ export const StudentMembershipModal: React.FC<StudentMembershipModalProps> = ({
             </div>
             <div>
               <h3 className="text-lg font-bold text-slate-900">
-                {language === 'ta' ? 'கட்டண விபரம் சமர்ப்பிக்கப்பட்டது!' : 'Subscription Payment Submitted!'}
+                {language === 'ta'
+                  ? 'கட்டண விபரம் சமர்ப்பிக்கப்பட்டது!'
+                  : language === 'si'
+                  ? 'දායකත්ව ගෙවීම ඉදිරිපත් කරන ලදී!'
+                  : 'Subscription Payment Submitted!'}
               </h3>
               <p className="text-xs text-slate-600 mt-1 max-w-sm mx-auto">
                 {language === 'ta'
-                  ? 'உங்கள் கட்டண ரசீது சரிபார்ப்புக்காக Super Admin-க்கு அனுப்பப்பட்டுள்ளது. சரிபார்க்கப்பட்டதும் அங்கத்துவம் தானாகவே இயங்கும்.'
+                  ? 'உங்கள் கட்டண ரசீது சரிபார்ப்புக்காக முதன்மை நிர்வாகிக்கு அனுப்பப்பட்டுள்ளது. சரிபார்க்கப்பட்டதும் அங்கத்துவம் தானாகவே இயங்கும்.'
+                  : language === 'si'
+                  ? 'ඔබගේ ගෙවීම් යොමු අංකය ඉදිරිපත් කර ඇත. ප්‍රධාන පරිපාලක විසින් අනුමත කළ පසු ඔබගේ සාමාජිකත්වය සක්‍රිය වනු ඇත.'
                   : 'Your payment reference has been submitted. Status is now Pending Review. Once accredited by the Academic Admin, your membership will become active.'}
               </p>
             </div>
 
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1.5 text-left max-w-sm mx-auto">
               <div className="flex justify-between">
-                <span className="text-slate-500">Student:</span>
+                <span className="text-slate-500">
+                  {language === 'ta' ? 'மாணவர்:' : language === 'si' ? 'ශිෂ්‍යයා:' : 'Student:'}
+                </span>
                 <span className="font-semibold text-slate-900">{currentAuthUser?.fullName || currentStudent.name}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Amount:</span>
+                <span className="text-slate-500">
+                  {language === 'ta' ? 'தொகை:' : language === 'si' ? 'මුදල:' : 'Amount:'}
+                </span>
                 <span className="font-bold text-indigo-700">{fee.toLocaleString()} LKR</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Duration:</span>
-                <span className="font-semibold text-slate-900">{duration} Days</span>
+                <span className="text-slate-500">
+                  {language === 'ta' ? 'கால அளவு:' : language === 'si' ? 'කාලසීමාව:' : 'Duration:'}
+                </span>
+                <span className="font-semibold text-slate-900">
+                  {duration}{' '}
+                  {language === 'ta' ? 'நாட்கள்' : language === 'si' ? 'දින' : 'Days'}
+                </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Status:</span>
-                <span className="font-bold text-amber-700">Pending Review</span>
+                <span className="text-slate-500">
+                  {language === 'ta' ? 'நிலை:' : language === 'si' ? 'තත්ත්වය:' : 'Status:'}
+                </span>
+                <span className="font-bold text-amber-700">
+                  {language === 'ta'
+                    ? 'மதிப்பாய்வில் உள்ளது'
+                    : language === 'si'
+                    ? 'සමාලෝචනය බලාපොරොත්තුවෙන්'
+                    : 'Pending Review'}
+                </span>
               </div>
             </div>
 
@@ -220,7 +262,7 @@ export const StudentMembershipModal: React.FC<StudentMembershipModalProps> = ({
               onClick={onClose}
               className="px-6 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl font-bold text-xs shadow-xs"
             >
-              Done
+              {language === 'ta' ? 'முடிந்தது' : language === 'si' ? 'සම්පූර්ණයි' : 'Done'}
             </button>
           </div>
         ) : (
@@ -236,22 +278,44 @@ export const StudentMembershipModal: React.FC<StudentMembershipModalProps> = ({
             <div className="bg-indigo-50/60 border border-indigo-200 rounded-xl p-3.5 flex items-center justify-between">
               <div>
                 <span className="text-[10px] font-extrabold text-indigo-700 uppercase tracking-wider">
-                  Official Academic Pass
+                  {language === 'ta'
+                    ? 'அதிகாரப்பூர்வ கல்வி அனுமதி'
+                    : language === 'si'
+                    ? 'නිල අධ්‍යයන අවසරපත'
+                    : 'Official Academic Pass'}
                 </span>
-                <h4 className="font-bold text-slate-900 text-sm">HNC Monthly Student Membership</h4>
-                <p className="text-[11px] text-slate-500 mt-0.5">30-day unlimited eligibility for all protected competitions</p>
+                <h4 className="font-bold text-slate-900 text-sm">
+                  {language === 'ta'
+                    ? 'HNC மாதாந்த மாணவர் அங்கத்துவம்'
+                    : language === 'si'
+                    ? 'HNC මාසික ශිෂ්‍ය සාමාජිකත්වය'
+                    : 'HNC Monthly Student Membership'}
+                </h4>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  {language === 'ta'
+                    ? `அனைத்துப் பாதுகாக்கப்பட்ட போட்டிகளுக்கும் ${duration}-நாள் வரம்பற்ற தகுதி`
+                    : language === 'si'
+                    ? `සියලු ආරක්ෂිත තරඟ සඳහා දින ${duration} ක අසීමිත සුදුසුකම`
+                    : `${duration}-day unlimited eligibility for all protected competitions`}
+                </p>
               </div>
               <div className="text-right">
                 <p className="text-lg font-black text-indigo-900">{fee.toLocaleString()} <span className="text-xs font-semibold">LKR</span></p>
                 <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
-                  / Month
+                  {language === 'ta' ? '/ மாதம்' : language === 'si' ? '/ මසකට' : '/ Month'}
                 </span>
               </div>
             </div>
 
             {/* Payment Method Tabs */}
             <div className="space-y-1.5">
-              <label className="font-semibold text-slate-700">Select Payment Method</label>
+              <label className="font-semibold text-slate-700">
+                {language === 'ta'
+                  ? 'கட்டண முறையைத் தேர்ந்தெடுக்கவும்'
+                  : language === 'si'
+                  ? 'ගෙවීම් ක්‍රමය තෝරන්න'
+                  : 'Select Payment Method'}
+              </label>
               <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
@@ -263,7 +327,13 @@ export const StudentMembershipModal: React.FC<StudentMembershipModalProps> = ({
                   }`}
                 >
                   <Building2 className="w-4 h-4 text-blue-700" />
-                  <span>Bank Deposit / Transfer</span>
+                  <span>
+                    {language === 'ta'
+                      ? 'வங்கி வைப்பு / பரிமாற்றம்'
+                      : language === 'si'
+                      ? 'බැංකු තැන්පතු / හුවමාරු'
+                      : 'Bank Deposit / Transfer'}
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -275,7 +345,13 @@ export const StudentMembershipModal: React.FC<StudentMembershipModalProps> = ({
                   }`}
                 >
                   <CreditCard className="w-4 h-4 text-emerald-700" />
-                  <span>Online Card</span>
+                  <span>
+                    {language === 'ta'
+                      ? 'ஆன்லைன் அட்டை'
+                      : language === 'si'
+                      ? 'මාර්ගගත කාඩ්පත'
+                      : 'Online Card'}
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -296,7 +372,13 @@ export const StudentMembershipModal: React.FC<StudentMembershipModalProps> = ({
             {paymentMethod === 'bank_transfer' && (
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
                 <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-slate-600">Select Bank Account:</label>
+                  <label className="text-[11px] font-semibold text-slate-600">
+                    {language === 'ta'
+                      ? 'வங்கிக் கணக்கைத் தேர்ந்தெடுக்கவும்:'
+                      : language === 'si'
+                      ? 'බැංකු ගිණුම තෝරන්න:'
+                      : 'Select Bank Account:'}
+                  </label>
                   <select
                     value={selectedBankId}
                     onChange={(e) => setSelectedBankId(e.target.value)}
@@ -312,11 +394,15 @@ export const StudentMembershipModal: React.FC<StudentMembershipModalProps> = ({
 
                 <div className="bg-white border border-slate-200 rounded-lg p-2.5 space-y-1 text-[11px]">
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Bank:</span>
+                    <span className="text-slate-400">
+                      {language === 'ta' ? 'வங்கி:' : language === 'si' ? 'බැංකුව:' : 'Bank:'}
+                    </span>
                     <span className="font-bold text-slate-800">{selectedBank.bankName}</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-slate-400">Account No:</span>
+                    <span className="text-slate-400">
+                      {language === 'ta' ? 'கணக்கு எண்:' : language === 'si' ? 'ගිණුම් අංකය:' : 'Account No:'}
+                    </span>
                     <div className="flex items-center gap-1 font-mono font-bold text-blue-900">
                       <span>{selectedBank.accountNumber}</span>
                       <button
@@ -329,11 +415,15 @@ export const StudentMembershipModal: React.FC<StudentMembershipModalProps> = ({
                     </div>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Account Name:</span>
+                    <span className="text-slate-400">
+                      {language === 'ta' ? 'கணக்குப் பெயர்:' : language === 'si' ? 'ගිණුමේ නම:' : 'Account Name:'}
+                    </span>
                     <span className="font-semibold text-slate-800">{selectedBank.accountName}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Branch:</span>
+                    <span className="text-slate-400">
+                      {language === 'ta' ? 'கிளை:' : language === 'si' ? 'ශාඛාව:' : 'Branch:'}
+                    </span>
                     <span className="text-slate-700">{selectedBank.branch}</span>
                   </div>
                 </div>
@@ -343,12 +433,19 @@ export const StudentMembershipModal: React.FC<StudentMembershipModalProps> = ({
             {/* LankaQR Details */}
             {paymentMethod === 'lanka_qr' && (
               <div className="bg-amber-50/50 border border-amber-200 rounded-xl p-3.5 text-center space-y-2">
-                <p className="font-bold text-amber-900">Scan & Pay with LankaQR</p>
+                <p className="font-bold text-amber-900">
+                  {language === 'ta'
+                    ? 'LankaQR மூலம் ஸ்கேன் செய்து செலுத்தவும்'
+                    : language === 'si'
+                    ? 'LankaQR සමඟ ස්කෑන් කර ගෙවන්න'
+                    : 'Scan & Pay with LankaQR'}
+                </p>
                 <div className="w-32 h-32 bg-white rounded-lg border border-amber-300 mx-auto flex items-center justify-center p-2">
                   <QrCode className="w-24 h-24 text-slate-800" />
                 </div>
                 <p className="text-[11px] text-slate-600 font-mono">
-                  Merchant: {settings.paymentSettings?.lankaQrMerchantName || 'HNC Competition'}
+                  {language === 'ta' ? 'வணிகர்:' : language === 'si' ? 'වෙළඳ නාමය:' : 'Merchant:'}{' '}
+                  {settings.paymentSettings?.lankaQrMerchantName || 'HNC Competition'}
                 </p>
               </div>
             )}
@@ -356,8 +453,20 @@ export const StudentMembershipModal: React.FC<StudentMembershipModalProps> = ({
             {/* Card Mock/Direct Reference */}
             {paymentMethod === 'card' && (
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-slate-600 space-y-1">
-                <p className="font-bold text-slate-800">Visa / Mastercard / IPG</p>
-                <p className="text-[11px]">Pay online via bank portal and paste your transaction approval code below.</p>
+                <p className="font-bold text-slate-800">
+                  {language === 'ta'
+                    ? 'விசா / மாஸ்டர்கார்டு / IPG'
+                    : language === 'si'
+                    ? 'Visa / Mastercard / IPG'
+                    : 'Visa / Mastercard / IPG'}
+                </p>
+                <p className="text-[11px]">
+                  {language === 'ta'
+                    ? 'வங்கி இணையத்தளம் மூலம் ஆன்லைனில் செலுத்தி, உங்கள் பரிவர்த்தனை ஒப்புதல் குறியீட்டைக் கீழே ஒட்டவும்.'
+                    : language === 'si'
+                    ? 'බැංකු ද්වාරය හරහා මාර්ගගතව ගෙවා ඔබගේ ගනුදෙනු අනුමත කේතය පහතින් අලවන්න.'
+                    : 'Pay online via bank portal and paste your transaction approval code below.'}
+                </p>
               </div>
             )}
 
@@ -365,12 +474,23 @@ export const StudentMembershipModal: React.FC<StudentMembershipModalProps> = ({
             <div className="space-y-3 pt-1">
               <div className="space-y-1">
                 <label className="font-semibold text-slate-700">
-                  Transaction Reference / Slip No <span className="text-rose-500">*</span>
+                  {language === 'ta'
+                    ? 'பரிவர்த்தனை குறிப்பு / ரசீது எண்'
+                    : language === 'si'
+                    ? 'ගනුදෙනු යොමු / රිසිට්පත් අංකය'
+                    : 'Transaction Reference / Slip No'}{' '}
+                  <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. TXN-948201 or Bank Slip Reference"
+                  placeholder={
+                    language === 'ta'
+                      ? 'எ.கா: TXN-948201 அல்லது வங்கி ரசீது எண்'
+                      : language === 'si'
+                      ? 'උදා: TXN-948201 හෝ බැංකු රිසිට්පත් යොමු අංකය'
+                      : 'e.g. TXN-948201 or Bank Slip Reference'
+                  }
                   value={paymentRef}
                   onChange={(e) => setPaymentRef(e.target.value)}
                   className="w-full px-3 py-2 border border-slate-200 rounded-lg text-slate-900 font-mono focus:ring-2 focus:ring-indigo-500"
@@ -378,11 +498,23 @@ export const StudentMembershipModal: React.FC<StudentMembershipModalProps> = ({
               </div>
 
               <div className="space-y-1">
-                <label className="font-semibold text-slate-700">Attach Deposit Slip / Screenshot (Optional)</label>
+                <label className="font-semibold text-slate-700">
+                  {language === 'ta'
+                    ? 'வைப்புச் சீட்டு / ஸ்கிரீன்ஷாட்டை இணைக்கவும் (விருப்பம்)'
+                    : language === 'si'
+                    ? 'තැන්පතු රිසිට්පත / තිර රුව අමුණන්න (විකල්ප)'
+                    : 'Attach Deposit Slip / Screenshot (Optional)'}
+                </label>
                 <label className="flex items-center justify-center gap-2 p-3 border-2 border-dashed border-slate-200 hover:border-slate-300 rounded-xl cursor-pointer bg-slate-50 hover:bg-slate-100 transition">
                   <Upload className="w-4 h-4 text-slate-500" />
                   <span className="text-slate-600 text-xs font-semibold">
-                    {slipFileName ? slipFileName : 'Click to upload bank transfer slip (JPG/PNG)'}
+                    {slipFileName
+                      ? slipFileName
+                      : language === 'ta'
+                      ? 'வங்கிப் பரிமாற்ற ரசீதைப் பதிவேற்ற கிளிக் செய்க (JPG/PNG)'
+                      : language === 'si'
+                      ? 'බැංකු හුවමාරු රිසිට්පත උඩුගත කිරීමට ක්ලික් කරන්න (JPG/PNG)'
+                      : 'Click to upload bank transfer slip (JPG/PNG)'}
                   </span>
                   <input
                     type="file"
@@ -394,7 +526,13 @@ export const StudentMembershipModal: React.FC<StudentMembershipModalProps> = ({
                 {slipImage && (
                   <div className="text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Receipt image attached</span>
+                    <span>
+                      {language === 'ta'
+                        ? 'ரசீதுப் படம் இணைக்கப்பட்டது'
+                        : language === 'si'
+                        ? 'රිසිට්පත් රූපය අමුණා ඇත'
+                        : 'Receipt image attached'}
+                    </span>
                   </div>
                 )}
               </div>
@@ -406,7 +544,7 @@ export const StudentMembershipModal: React.FC<StudentMembershipModalProps> = ({
                 onClick={onClose}
                 className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-semibold transition"
               >
-                Cancel
+                {language === 'ta' ? 'ரத்து' : language === 'si' ? 'අවලංගු කරන්න' : 'Cancel'}
               </button>
               <button
                 type="submit"
@@ -414,11 +552,23 @@ export const StudentMembershipModal: React.FC<StudentMembershipModalProps> = ({
                 className="px-5 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl font-bold transition flex items-center gap-1.5 shadow-xs disabled:opacity-50"
               >
                 {isSubmitting ? (
-                  <span>Submitting...</span>
+                  <span>
+                    {language === 'ta'
+                      ? 'சமர்ப்பிக்கிறது...'
+                      : language === 'si'
+                      ? 'ඉදිරිපත් කරමින්...'
+                      : 'Submitting...'}
+                  </span>
                 ) : (
                   <>
                     <Shield className="w-4 h-4" />
-                    <span>Submit Membership Payment</span>
+                    <span>
+                      {language === 'ta'
+                        ? 'அங்கத்துவக் கட்டணத்தைச் சமர்ப்பி'
+                        : language === 'si'
+                        ? 'සාමාජිකත්ව ගෙවීම ඉදිරිපත් කරන්න'
+                        : 'Submit Membership Payment'}
+                    </span>
                   </>
                 )}
               </button>

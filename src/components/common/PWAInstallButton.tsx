@@ -9,7 +9,7 @@ interface PWAInstallButtonProps {
 }
 
 export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
-  language = 'ta',
+  language = 'en',
   className = '',
   variant = 'button',
 }) => {
@@ -35,11 +35,17 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
         <button
           onClick={handleInstallClick}
           disabled={isInstalling}
-          title={language === 'ta' ? 'செயலியை உங்கள் சாதனத்தில் நிறுவவும்' : 'Install App on your device'}
+          title={
+            language === 'ta'
+              ? 'செயலியை உங்கள் சாதனத்தில் நிறுவவும்'
+              : language === 'si'
+              ? 'ඔබේ උපාංගයේ යෙදුම ස්ථාපනය කරන්න'
+              : 'Install App on your device'
+          }
           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xs hover:from-blue-700 hover:to-indigo-700 transition cursor-pointer ${className}`}
         >
           <Download className="w-3.5 h-3.5 animate-bounce" />
-          <span>{language === 'ta' ? 'செயலி நிறுவு' : 'Install App'}</span>
+          <span>{language === 'ta' ? 'செயலி நிறுவு' : language === 'si' ? 'යෙදුම ස්ථාපනය' : 'Install App'}</span>
         </button>
       );
     }
@@ -51,7 +57,13 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
         className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-blue-700 via-indigo-700 to-blue-800 text-white shadow-xs hover:from-blue-800 hover:to-indigo-800 transition cursor-pointer border border-blue-500/30 ${className}`}
       >
         <Smartphone className="w-3.5 h-3.5 text-blue-200" />
-        <span>{language === 'ta' ? 'செயலியை நிறுவு (Offline Ready)' : 'Install App (Offline Ready)'}</span>
+        <span>
+          {language === 'ta'
+            ? 'செயலியை நிறுவு'
+            : language === 'si'
+            ? 'යෙදුම ස්ථාපනය කරන්න'
+            : 'Install App (Offline Ready)'}
+        </span>
       </button>
     );
   }
@@ -65,7 +77,13 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-white hover:bg-slate-900 border border-slate-700 transition cursor-pointer shadow-xs ${className}`}
         >
           <Smartphone className="w-3.5 h-3.5 text-amber-400" />
-          <span>{language === 'ta' ? 'iPhone-இல் நிறுவு' : 'Install on iPhone'}</span>
+          <span>
+            {language === 'ta'
+              ? 'iPhone-இல் நிறுவு'
+              : language === 'si'
+              ? 'iPhone හි ස්ථාපනය කරන්න'
+              : 'Install on iPhone'}
+          </span>
         </button>
 
         {showIOSGuide && (
@@ -78,10 +96,18 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-slate-900">
-                      {language === 'ta' ? 'iPhone / iPad இல் நிறுவுதல்' : 'Install on iPhone / iPad'}
+                      {language === 'ta'
+                        ? 'iPhone / iPad இல் நிறுவுதல்'
+                        : language === 'si'
+                        ? 'iPhone / iPad හි ස්ථාපනය කරන්න'
+                        : 'Install on iPhone / iPad'}
                     </h3>
                     <p className="text-xs text-slate-500">
-                      {language === 'ta' ? 'ஆஃப்லைன் பயன்பாட்டிற்கான வழிமுறை' : 'Offline home screen setup'}
+                      {language === 'ta'
+                        ? 'ஆஃப்லைன் பயன்பாட்டிற்கான வழிமுறை'
+                        : language === 'si'
+                        ? 'නොබැඳි භාවිතය සඳහා මගපෙන්වීම'
+                        : 'Offline home screen setup'}
                     </p>
                   </div>
                 </div>
@@ -100,7 +126,9 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                   </span>
                   <p>
                     {language === 'ta'
-                      ? 'Safari உலாவியின் கீழ் உள்ள Share பொத்தானை (Square with Arrow) அழுத்தவும்.'
+                      ? 'Safari உலாவியின் கீழ் உள்ள பகிர்வு பொத்தானை அழுத்தவும்.'
+                      : language === 'si'
+                      ? 'Safari බ්‍රවුසරයේ පහළ ඇති Share බොත්තම ඔබන්න.'
                       : 'Tap the Share button in Safari toolbar (Square with up arrow).'}
                   </p>
                 </div>
@@ -110,7 +138,9 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                   </span>
                   <p>
                     {language === 'ta'
-                      ? 'கீழே உருட்டி "Add to Home Screen" (முகப்புத் திரையில் சேர்) என்பதைத் தெரிவு செய்யவும்.'
+                      ? 'கீழே உருட்டி "முகப்புத் திரையில் சேர்" என்பதைத் தெரிவு செய்யவும்.'
+                      : language === 'si'
+                      ? 'පහළට ගොස් "Add to Home Screen" තෝරන්න.'
                       : 'Scroll down and tap "Add to Home Screen".'}
                   </p>
                 </div>
@@ -120,7 +150,9 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                   </span>
                   <p>
                     {language === 'ta'
-                      ? 'மேல் மூலையிலுள்ள "Add" என்பதை அழுத்தவும். இப்போது இணையம் இல்லாமலும் கற்கலாம்!'
+                      ? 'மேல் மூலையிலுள்ள "சேர்" என்பதை அழுத்தவும். இப்போது இணையம் இல்லாமலும் கற்கலாம்!'
+                      : language === 'si'
+                      ? 'ඉහළ කෙළවරේ ඇති "Add" ඔබන්න. දැන් නොබැඳිව ඉගෙන ගත හැක!'
                       : 'Tap "Add" in top corner. You can now access downloaded study materials offline!'}
                   </p>
                 </div>
@@ -130,7 +162,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                 onClick={() => setShowIOSGuide(false)}
                 className="w-full py-2.5 rounded-xl bg-blue-700 text-white font-bold text-xs hover:bg-blue-800 transition cursor-pointer shadow-xs"
               >
-                {language === 'ta' ? 'புரிந்தது' : 'Got it'}
+                {language === 'ta' ? 'புரிந்தது' : language === 'si' ? 'තේරුණා' : 'Got it'}
               </button>
             </div>
           </div>

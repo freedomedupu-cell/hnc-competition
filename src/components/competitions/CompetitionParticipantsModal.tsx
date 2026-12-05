@@ -3,6 +3,7 @@ import { Modal } from '../common/Modal';
 import { Badge } from '../common/Badge';
 import { Competition, CompetitionParticipant, DbPayment, DbVerificationPhoto } from '../../types';
 import { useApp } from '../../context/AppContext';
+import { formatGradeLabel } from '../../lib/gradeUtils';
 import {
   Users,
   Search,
@@ -15,7 +16,6 @@ import {
   Check,
   X,
   FileText,
-  ExternalLink,
   ZoomIn,
   MessageSquare,
   Trash2,
@@ -40,7 +40,7 @@ export const CompetitionParticipantsModal: React.FC<CompetitionParticipantsModal
   onClose,
   competition,
 }) => {
-  const { payments, verificationPhotos, updatePaymentStatus, removeDuplicateCompetitionParticipants } = useApp();
+  const { payments, verificationPhotos, updatePaymentStatus, removeDuplicateCompetitionParticipants, language } = useApp();
   const [activeTab, setActiveTab] = useState<ModalTab>('candidates');
   const [searchTerm, setSearchTerm] = useState('');
   const [previewPhotoUrl, setPreviewPhotoUrl] = useState<string | null>(null);
@@ -48,6 +48,9 @@ export const CompetitionParticipantsModal: React.FC<CompetitionParticipantsModal
   const [dedupSuccessMessage, setDedupSuccessMessage] = useState<string | null>(null);
 
   if (!competition) return null;
+
+  const tr = (en: string, ta: string, si: string) =>
+    language === 'ta' ? ta : language === 'si' ? si : en;
 
   const participants: CompetitionParticipant[] = competition.participants || [];
   const compPayments: DbPayment[] = payments.filter((p) => p.competitionId === competition.id);
@@ -85,8 +88,16 @@ export const CompetitionParticipantsModal: React.FC<CompetitionParticipantsModal
       const removedCount = await removeDuplicateCompetitionParticipants(competition.id);
       setDedupSuccessMessage(
         removedCount > 0
-          ? `Removed ${removedCount} duplicate registration${removedCount > 1 ? 's' : ''} from this competition.`
-          : 'No duplicate entries remained.'
+          ? tr(
+              `Removed ${removedCount} duplicate registration${removedCount > 1 ? 's' : ''} from this competition.`,
+              `இந்தப் போட்டியிலிருந்து ${removedCount} நகல் பதிவு(கள்) நீக்கப்பட்டன.`,
+              `මෙම තරඟයෙන් අනුපිටපත් ලියාපදිංචි කිරීම් ${removedCount} ක් ඉවත් කරන ලදී.`
+            )
+          : tr(
+              'No duplicate entries remained.',
+              'நகல் பதிவுகள் எதுவும் மீதமில்லை.',
+              'අනුපිටපත් සටහන් කිසිවක් ඉතිරිව නැත.'
+            )
       );
       setTimeout(() => setDedupSuccessMessage(null), 4000);
     } finally {
@@ -124,8 +135,6 @@ export const CompetitionParticipantsModal: React.FC<CompetitionParticipantsModal
     );
   });
 
-  const uniqueSchools = new Set(participants.map((p) => p.school).filter(Boolean)).size;
-
   const handleExportCsv = () => {
     if (participants.length === 0) return;
     const headers = ['Student ID', 'Full Name', 'Email', 'Institution / School', 'Grade', 'Registered At'];
@@ -151,8 +160,12 @@ export const CompetitionParticipantsModal: React.FC<CompetitionParticipantsModal
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={`Management Desk: ${competition.title}`}
-      subtitle={`Enrolled Candidates & Verification for ${competition.code || competition.id}`}
+      title={`${tr('Management Desk', 'மேலாண்மை பலகை', 'කළමනාකරණ පුවරුව')}: ${competition.title}`}
+      subtitle={tr(
+        `Enrolled Candidates & Verification for ${competition.code || competition.id}`,
+        `${competition.code || competition.id} - பதிவுசெய்த போட்டியாளர்கள் மற்றும் சரிபார்ப்பு`,
+        `${competition.code || competition.id} සඳහා ලියාපදිංචි අපේක්ෂකයින් සහ සත්‍යාපනය`
+      )}
       maxWidthClass="max-w-5xl"
     >
       <div className="space-y-5">
@@ -163,7 +176,9 @@ export const CompetitionParticipantsModal: React.FC<CompetitionParticipantsModal
               <Users className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-[11px] font-semibold text-blue-700 uppercase tracking-wide">Total Candidates</p>
+              <p className="text-[11px] font-semibold text-blue-700 uppercase tracking-wide">
+                {tr('Total Candidates', 'மொத்த போட்டியாளர்கள்', 'මුළු අපේක්ෂකයින්')}
+              </p>
               <p className="text-lg font-bold text-slate-900">{competition.enrolledCount || participants.length}</p>
             </div>
           </div>
@@ -173,8 +188,12 @@ export const CompetitionParticipantsModal: React.FC<CompetitionParticipantsModal
               <CreditCard className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-[11px] font-semibold text-emerald-700 uppercase tracking-wide">Fee Verifications</p>
-              <p className="text-lg font-bold text-slate-900">{compPayments.length} Records</p>
+              <p className="text-[11px] font-semibold text-emerald-700 uppercase tracking-wide">
+                {tr('Fee Verifications', 'கட்டண சரிபார்ப்புகள்', 'ගාස්තු සත්‍යාපන')}
+              </p>
+              <p className="text-lg font-bold text-slate-900">
+                {compPayments.length} {tr('Records', 'பதிவுகள்', 'වාර්තා')}
+              </p>
             </div>
           </div>
 
@@ -184,8 +203,12 @@ export const CompetitionParticipantsModal: React.FC<CompetitionParticipantsModal
                 <Camera className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-[11px] font-semibold text-purple-700 uppercase tracking-wide">Camera Photos</p>
-                <p className="text-lg font-bold text-slate-900">{compPhotos.length} Verified</p>
+                <p className="text-[11px] font-semibold text-purple-700 uppercase tracking-wide">
+                  {tr('Camera Photos', 'கெமரா புகைப்படங்கள்', 'කැමරා ඡායාරූප')}
+                </p>
+                <p className="text-lg font-bold text-slate-900">
+                  {compPhotos.length} {tr('Verified', 'சரிபார்க்கப்பட்டது', 'සත්‍යාපිතයි')}
+                </p>
               </div>
             </div>
             <button
@@ -195,48 +218,54 @@ export const CompetitionParticipantsModal: React.FC<CompetitionParticipantsModal
               className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>Export CSV</span>
+              <span>{tr('Export CSV', 'CSV பதிவிறக்கு', 'CSV බාගන්න')}</span>
             </button>
           </div>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex items-center gap-2 border-b border-slate-200">
+        <div className="flex items-center gap-2 border-b border-slate-200 overflow-x-auto">
           <button
             type="button"
             onClick={() => setActiveTab('candidates')}
-            className={`pb-2.5 px-3 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 ${
+            className={`pb-2.5 px-3 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'candidates'
                 ? 'border-blue-600 text-blue-700'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
             <Users className="w-4 h-4" />
-            <span>Enrolled Candidates ({participants.length})</span>
+            <span>
+              {tr('Enrolled Candidates', 'பதிவுசெய்த மாணவர்கள்', 'ලියාපදිංචි අපේක්ෂකයින්')} ({participants.length})
+            </span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('payments')}
-            className={`pb-2.5 px-3 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 ${
+            className={`pb-2.5 px-3 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'payments'
                 ? 'border-blue-600 text-blue-700'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
             <CreditCard className="w-4 h-4" />
-            <span>Payments & Fees ({compPayments.length})</span>
+            <span>
+              {tr('Payments & Fees', 'கட்டணங்கள் & பற்றுச்சீட்டு', 'ගෙවීම් සහ ගාස්තු')} ({compPayments.length})
+            </span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('verifications')}
-            className={`pb-2.5 px-3 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 ${
+            className={`pb-2.5 px-3 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'verifications'
                 ? 'border-blue-600 text-blue-700'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
             <Camera className="w-4 h-4" />
-            <span>Camera Verifications ({compPhotos.length})</span>
+            <span>
+              {tr('Camera Verifications', 'கெமரா சரிபார்ப்புகள்', 'කැමරා සත්‍යාපන')} ({compPhotos.length})
+            </span>
           </button>
         </div>
 
@@ -247,10 +276,22 @@ export const CompetitionParticipantsModal: React.FC<CompetitionParticipantsModal
             type="text"
             placeholder={
               activeTab === 'candidates'
-                ? 'Search candidate by name, school, email, or grade...'
+                ? tr(
+                    'Search candidate by name, school, email, or grade...',
+                    'பெயர், பாடசாலை, மின்னஞ்சல் அல்லது தரம் மூலம் தேடுக...',
+                    'නම, පාසල, විද්‍යුත් තැපෑල හෝ ශ්‍රේණිය අනුව සොයන්න...'
+                  )
                 : activeTab === 'payments'
-                ? 'Search payments by student name, transaction ID, or method...'
-                : 'Search verification photos by candidate name or ID...'
+                ? tr(
+                    'Search payments by student name, transaction ID, or method...',
+                    'மாணவர் பெயர், பரிவர்த்தனை எண் அல்லது முறை மூலம் தேடுக...',
+                    'ශිෂ්‍ය නම, ගනුදෙනු අංකය හෝ ක්‍රමය අනුව ගෙවීම් සොයන්න...'
+                  )
+                : tr(
+                    'Search verification photos by candidate name or ID...',
+                    'மாணவர் பெயர் அல்லது ID மூலம் புகைப்படங்களைத் தேடுக...',
+                    'අපේක්ෂක නම හෝ අංකය අනුව සත්‍යාපන ඡායාරූප සොයන්න...'
+                  )
             }
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -273,8 +314,20 @@ export const CompetitionParticipantsModal: React.FC<CompetitionParticipantsModal
                 <div className="flex items-center gap-2.5 text-amber-900">
                   <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
                   <div className="text-xs">
-                    <span className="font-bold">{duplicateParticipantCount} duplicate registration{duplicateParticipantCount > 1 ? 's' : ''} detected</span>{' '}
-                    <span className="text-amber-700">in this competition roster (matching Student ID or Email).</span>
+                    <span className="font-bold">
+                      {tr(
+                        `${duplicateParticipantCount} duplicate registration${duplicateParticipantCount > 1 ? 's' : ''} detected`,
+                        `${duplicateParticipantCount} நகல் பதிவு(கள்) கண்டறியப்பட்டன`,
+                        `අනුපිටපත් ලියාපදිංචි කිරීම් ${duplicateParticipantCount} ක් හඳුනාගෙන ඇත`
+                      )}
+                    </span>{' '}
+                    <span className="text-amber-700">
+                      {tr(
+                        'in this competition roster (matching Student ID or Email).',
+                        '(ஒரே மாணவர் எண் அல்லது மின்னஞ்சல் அடிப்படையில்).',
+                        '(සමාන ශිෂ්‍ය අංකය හෝ විද්‍යුත් තැපෑල අනුව).'
+                      )}
+                    </span>
                   </div>
                 </div>
                 <button
@@ -284,115 +337,143 @@ export const CompetitionParticipantsModal: React.FC<CompetitionParticipantsModal
                   className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-2xs disabled:opacity-50"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  <span>{isRemovingDuplicates ? 'Removing...' : `Remove Duplicates (${duplicateParticipantCount})`}</span>
+                  <span>
+                    {isRemovingDuplicates
+                      ? tr('Removing...', 'நீக்கப்படுகிறது...', 'ඉවත් කරමින්...')
+                      : tr(
+                          `Remove Duplicates (${duplicateParticipantCount})`,
+                          `நகல்களை நீக்குக (${duplicateParticipantCount})`,
+                          `අනුපිටපත් ඉවත් කරන්න (${duplicateParticipantCount})`
+                        )}
+                  </span>
                 </button>
               </div>
             )}
 
             <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-2xs">
-            <div className="max-h-96 overflow-y-auto">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 sticky top-0 z-10">
-                  <tr>
-                    <th className="px-4 py-3">Candidate</th>
-                    <th className="px-4 py-3">Institution / School</th>
-                    <th className="px-4 py-3">Grade Level</th>
-                    <th className="px-4 py-3">Registration Date</th>
-                    <th className="px-4 py-3 text-right">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {filteredParticipants.length === 0 ? (
+              <div className="max-h-96 overflow-y-auto">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 sticky top-0 z-10">
                     <tr>
-                      <td colSpan={5} className="px-4 py-10 text-center text-slate-400">
-                        <Users className="w-8 h-8 mx-auto mb-2 text-slate-300" />
-                        <p className="font-semibold text-slate-600">No participants registered yet</p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">
-                          Students register when the competition is Published or Registration Open.
-                        </p>
-                      </td>
+                      <th className="px-4 py-3">{tr('Candidate', 'போட்டியாளர்', 'අපේක්ෂකයා')}</th>
+                      <th className="px-4 py-3">{tr('Institution / School', 'பள்ளி / நிறுவனம்', 'පාසල / ආයතනය')}</th>
+                      <th className="px-4 py-3">{tr('Grade Level', 'தரம்', 'ශ්‍රේණිය')}</th>
+                      <th className="px-4 py-3">{tr('Registration Date', 'பதிவுத் திகதி', 'ලියාපදිංචි දිනය')}</th>
+                      <th className="px-4 py-3 text-right">{tr('Status', 'நிலை', 'තත්ත්වය')}</th>
                     </tr>
-                  ) : (
-                    filteredParticipants.map(({ participant: p, originalIdx }) => {
-                      const isDupRow = duplicateParticipantIndices.has(originalIdx);
-                      return (
-                      <tr
-                        key={`${p.studentId || 'row'}-${originalIdx}`}
-                        className={`transition-colors ${
-                          isDupRow ? 'bg-amber-50/70 hover:bg-amber-50' : 'hover:bg-slate-50/60'
-                        }`}
-                      >
-                        <td className="px-4 py-3 font-medium text-slate-900">
-                          <div className="flex items-center gap-2.5">
-                            <div className="w-7 h-7 rounded-full bg-blue-100 text-blue-800 font-bold text-[11px] flex items-center justify-center shrink-0">
-                              {(String(p?.studentName || '').trim() || 'S').charAt(0).toUpperCase()}
-                            </div>
-                            <div>
-                              <div className="font-semibold text-slate-900 flex items-center gap-1.5">
-                                <span>{p.studentName}</span>
-                                {isDupRow && (
-                                  <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-200 text-[9px] font-bold uppercase">
-                                    Duplicate
-                                  </span>
-                                )}
-                              </div>
-                              <div className="text-[11px] text-slate-500 font-mono">{p.email}</div>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="px-4 py-3 text-slate-700">
-                          <div className="flex items-center gap-1.5">
-                            <School className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                            <span>{p.school || 'Verified Secondary School'}</span>
-                          </div>
-                        </td>
-                        <td className="px-4 py-3 text-slate-700">
-                          <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-medium border border-slate-200">
-                            {p.grade || competition.grade || 'Enrolled'}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 text-slate-500 text-[11px]">
-                          {p.registeredAt ? new Date(p.registeredAt).toLocaleDateString() : 'Active'}
-                        </td>
-                        <td className="px-4 py-3 text-right">
-                          <div className="flex items-center justify-end gap-2">
-                            <Badge variant="success" className="text-[10px]">
-                              Enrolled
-                            </Badge>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const phone = (p as any).phone || (p as any).whatsappPhone || '0771234567';
-                                const msg = formatExam15MinAlertMessage(competition, p.studentName, 'ta');
-                                logWhatsappSmsDispatch({
-                                  studentId: p.studentId,
-                                  studentName: p.studentName,
-                                  recipientPhone: phone,
-                                  channel: 'whatsapp',
-                                  triggerType: '15_min_before_exam',
-                                  competitionId: competition.id,
-                                  competitionTitle: competition.title,
-                                  messageText: msg,
-                                  status: 'sent',
-                                });
-                                const waUrl = buildWhatsappChatUrl(phone, msg);
-                                window.open(waUrl, '_blank');
-                              }}
-                              className="px-2 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg text-[10px] font-bold flex items-center gap-1 transition-colors shadow-2xs"
-                              title="Send WhatsApp Exam Reminder Alert"
-                            >
-                              <MessageSquare className="w-3 h-3 text-emerald-600" />
-                              <span>📲 Alert</span>
-                            </button>
-                          </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {filteredParticipants.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="px-4 py-10 text-center text-slate-400">
+                          <Users className="w-8 h-8 mx-auto mb-2 text-slate-300" />
+                          <p className="font-semibold text-slate-600">
+                            {tr(
+                              'No participants registered yet',
+                              'இதுவரை எந்தப் போட்டியாளரும் பதிவுசெய்யவில்லை',
+                              'තවමත් කිසිදු තරඟකරුවෙකු ලියාපදිංචි වී නොමැත'
+                            )}
+                          </p>
+                          <p className="text-[11px] text-slate-400 mt-0.5">
+                            {tr(
+                              'Students register when the competition is Published or Registration Open.',
+                              'போட்டி வெளியிடப்படும்போது அல்லது பதிவு திறக்கப்படும்போது மாணவர்கள் பதிவு செய்வார்கள்.',
+                              'තරඟය ප්‍රකාශයට පත් කළ විට හෝ ලියාපදිංචිය විවෘත වූ විට සිසුන් ලියාපදිංචි වේ.'
+                            )}
+                          </p>
                         </td>
                       </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
-            </div>
+                    ) : (
+                      filteredParticipants.map(({ participant: p, originalIdx }) => {
+                        const isDupRow = duplicateParticipantIndices.has(originalIdx);
+                        const rawGrade = p.grade || competition.grade;
+                        const displayGrade = rawGrade
+                          ? formatGradeLabel(rawGrade, language)
+                          : tr('Enrolled', 'பதிவுசெய்தவர்', 'ලියාපදිංචි');
+                        return (
+                          <tr
+                            key={`${p.studentId || 'row'}-${originalIdx}`}
+                            className={`transition-colors ${
+                              isDupRow ? 'bg-amber-50/70 hover:bg-amber-50' : 'hover:bg-slate-50/60'
+                            }`}
+                          >
+                            <td className="px-4 py-3 font-medium text-slate-900">
+                              <div className="flex items-center gap-2.5">
+                                <div className="w-7 h-7 rounded-full bg-blue-100 text-blue-800 font-bold text-[11px] flex items-center justify-center shrink-0">
+                                  {(String(p?.studentName || '').trim() || 'S').charAt(0).toUpperCase()}
+                                </div>
+                                <div>
+                                  <div className="font-semibold text-slate-900 flex items-center gap-1.5">
+                                    <span>{p.studentName}</span>
+                                    {isDupRow && (
+                                      <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-200 text-[9px] font-bold uppercase">
+                                        {tr('Duplicate', 'நகல்', 'අනුපිටපත')}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="text-[11px] text-slate-500 font-mono">{p.email}</div>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="px-4 py-3 text-slate-700">
+                              <div className="flex items-center gap-1.5">
+                                <School className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                <span>{p.school || tr('Verified Secondary School', 'அங்கீகரிக்கப்பட்ட பாடசாலை', 'සත්‍යාපිත පාසල')}</span>
+                              </div>
+                            </td>
+                            <td className="px-4 py-3 text-slate-700">
+                              <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-medium border border-slate-200">
+                                {displayGrade}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3 text-slate-500 text-[11px]">
+                              {p.registeredAt
+                                ? new Date(p.registeredAt).toLocaleDateString()
+                                : tr('Active', 'செயலில்', 'ක්‍රියාකාරී')}
+                            </td>
+                            <td className="px-4 py-3 text-right">
+                              <div className="flex items-center justify-end gap-2">
+                                <Badge variant="success" className="text-[10px]">
+                                  {tr('Enrolled', 'பதிவுசெய்தவர்', 'ලියාපදිංචි')}
+                                </Badge>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const phone = (p as any).phone || (p as any).whatsappPhone || '0771234567';
+                                    const msg = formatExam15MinAlertMessage(competition, p.studentName, language);
+                                    logWhatsappSmsDispatch({
+                                      studentId: p.studentId,
+                                      studentName: p.studentName,
+                                      recipientPhone: phone,
+                                      channel: 'whatsapp',
+                                      triggerType: '15_min_before_exam',
+                                      competitionId: competition.id,
+                                      competitionTitle: competition.title,
+                                      messageText: msg,
+                                      status: 'sent',
+                                    });
+                                    const waUrl = buildWhatsappChatUrl(phone, msg);
+                                    window.open(waUrl, '_blank');
+                                  }}
+                                  className="px-2 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg text-[10px] font-bold flex items-center gap-1 transition-colors shadow-2xs"
+                                  title={tr(
+                                    'Send WhatsApp Exam Reminder Alert',
+                                    'WhatsApp பரீட்சை நினைவூட்டல் அனுப்புக',
+                                    'WhatsApp විභාග සිහිකැඳවීම යවන්න'
+                                  )}
+                                >
+                                  <MessageSquare className="w-3 h-3 text-emerald-600" />
+                                  <span>📲 {tr('Alert', 'எச்சரிக்கை', 'දැනුම්දීම')}</span>
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         )}
@@ -404,11 +485,11 @@ export const CompetitionParticipantsModal: React.FC<CompetitionParticipantsModal
               <table className="w-full text-left text-xs border-collapse">
                 <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 sticky top-0 z-10">
                   <tr>
-                    <th className="px-4 py-3">Candidate</th>
-                    <th className="px-4 py-3">Amount & Method</th>
-                    <th className="px-4 py-3">Reference / Slip</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3 text-right">Admin Actions</th>
+                    <th className="px-4 py-3">{tr('Candidate', 'போட்டியாளர்', 'අපේක්ෂකයා')}</th>
+                    <th className="px-4 py-3">{tr('Amount & Method', 'தொகை & முறை', 'මුදල සහ ක්‍රමය')}</th>
+                    <th className="px-4 py-3">{tr('Reference / Slip', 'குறிப்பு / பற்றுச்சீட்டு', 'යොමු අංකය / රිසිට්පත')}</th>
+                    <th className="px-4 py-3">{tr('Status', 'நிலை', 'තත්ත්වය')}</th>
+                    <th className="px-4 py-3 text-right">{tr('Admin Actions', 'நிர்வாக செயல்கள்', 'පරිපාලක ක්‍රියාමාර්ග')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -416,11 +497,25 @@ export const CompetitionParticipantsModal: React.FC<CompetitionParticipantsModal
                     <tr>
                       <td colSpan={5} className="px-4 py-10 text-center text-slate-400">
                         <CreditCard className="w-8 h-8 mx-auto mb-2 text-slate-300" />
-                        <p className="font-semibold text-slate-600">No payment records found</p>
+                        <p className="font-semibold text-slate-600">
+                          {tr(
+                            'No payment records found',
+                            'கட்டணப் பதிவுகள் எதுவும் இல்லை',
+                            'ගෙවීම් වාර්තා හමු නොවීය'
+                          )}
+                        </p>
                         <p className="text-[11px] text-slate-400 mt-0.5">
                           {competition.entryType === 'Free'
-                            ? 'This is a Free assessment. No fee submission is required.'
-                            : 'Payments made by candidates will appear here for verification.'}
+                            ? tr(
+                                'This is a Free assessment. No fee submission is required.',
+                                'இது ஒரு இலவசப் போட்டி. கட்டணச் சமர்ப்பிப்பு தேவையில்லை.',
+                                'මෙය නොමිලේ පැවැත්වෙන ඇගයීමකි. ගාස්තු ගෙවීමක් අවශ්‍ය නොවේ.'
+                              )
+                            : tr(
+                                'Payments made by candidates will appear here for verification.',
+                                'போட்டியாளர்கள் செலுத்திய கட்டணங்கள் சரிபார்ப்பதற்காக இங்கே தோன்றும்.',
+                                'අපේක්ෂකයින් සිදු කරන ගෙවීම් සත්‍යාපනය සඳහා මෙහි දිස්වේ.'
+                              )}
                         </p>
                       </td>
                     </tr>
@@ -428,14 +523,20 @@ export const CompetitionParticipantsModal: React.FC<CompetitionParticipantsModal
                     filteredPayments.map((pay) => (
                       <tr key={pay.paymentId} className="hover:bg-slate-50/60 transition-colors">
                         <td className="px-4 py-3 font-medium text-slate-900">
-                          <div className="font-semibold text-slate-900">{pay.studentName || 'Candidate'}</div>
-                          <div className="text-[11px] text-slate-500 font-mono">ID: {pay.studentId}</div>
+                          <div className="font-semibold text-slate-900">
+                            {pay.studentName || tr('Candidate', 'போட்டியாளர்', 'අපේක්ෂකයා')}
+                          </div>
+                          <div className="text-[11px] text-slate-500 font-mono">
+                            {tr('ID:', 'அடையாள எண்:', 'අංකය:')} {pay.studentId}
+                          </div>
                         </td>
                         <td className="px-4 py-3 text-slate-700">
                           <div className="font-bold text-slate-900">
                             {pay.currency || 'LKR'} {pay.amount.toLocaleString()}
                           </div>
-                          <div className="text-[11px] text-slate-500">{pay.paymentMethod || 'IPG Online'}</div>
+                          <div className="text-[11px] text-slate-500">
+                            {pay.paymentMethod || tr('IPG Online', 'ஆன்லைன் கட்டணம்', 'මාර්ගගත ගෙවීම')}
+                          </div>
                         </td>
                         <td className="px-4 py-3 text-slate-600">
                           <div className="font-mono text-[11px] text-slate-700">
@@ -448,27 +549,29 @@ export const CompetitionParticipantsModal: React.FC<CompetitionParticipantsModal
                               className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-800"
                             >
                               <FileText className="w-3 h-3" />
-                              <span>View Bank Slip</span>
+                              <span>{tr('View Bank Slip', 'வங்கிப் பற்றுச்சீட்டைக் காண்க', 'බැංකු රිසිට්පත බලන්න')}</span>
                             </button>
                           ) : (
-                            <span className="text-[10px] text-slate-400">Instant Gateway</span>
+                            <span className="text-[10px] text-slate-400">
+                              {tr('Instant Gateway', 'உடனடி கட்டண வாயில்', 'ක්ෂණික ගෙවීම් ද්වාරය')}
+                            </span>
                           )}
                         </td>
                         <td className="px-4 py-3">
                           {pay.status === 'completed' ? (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
                               <CheckCircle2 className="w-3 h-3" />
-                              Approved
+                              {tr('Approved', 'அங்கீகரிக்கப்பட்டது', 'අනුමතයි')}
                             </span>
                           ) : pay.status === 'pending' ? (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
                               <AlertCircle className="w-3 h-3" />
-                              Pending Verification
+                              {tr('Pending Verification', 'சரிபார்ப்பு நிலுவையில்', 'සත්‍යාපනය පොරොත්තුවේ')}
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">
                               <X className="w-3 h-3" />
-                              Rejected
+                              {tr('Rejected', 'நிராகரிக்கப்பட்டது', 'ප්‍රතික්ෂේපිතයි')}
                             </span>
                           )}
                         </td>
@@ -479,10 +582,10 @@ export const CompetitionParticipantsModal: React.FC<CompetitionParticipantsModal
                                 type="button"
                                 onClick={() => updatePaymentStatus(pay.paymentId, 'completed', 'Approved by Academic Admin')}
                                 className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition-colors flex items-center gap-1"
-                                title="Approve Payment"
+                                title={tr('Approve Payment', 'கட்டணத்தை அங்கீகரி', 'ගෙවීම අනුමත කරන්න')}
                               >
                                 <Check className="w-3 h-3" />
-                                <span>Approve</span>
+                                <span>{tr('Approve', 'அங்கீகரி', 'අනුමත කරන්න')}</span>
                               </button>
                             )}
                             {pay.status !== 'rejected' && (
@@ -490,10 +593,10 @@ export const CompetitionParticipantsModal: React.FC<CompetitionParticipantsModal
                                 type="button"
                                 onClick={() => updatePaymentStatus(pay.paymentId, 'rejected', 'Declined by Academic Admin')}
                                 className="px-2 py-1 text-[11px] font-bold rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition-colors flex items-center gap-1"
-                                title="Reject Payment"
+                                title={tr('Reject Payment', 'கட்டணத்தை நிராகரி', 'ගෙවීම ප්‍රතික්ෂේප කරන්න')}
                               >
                                 <X className="w-3 h-3" />
-                                <span>Reject</span>
+                                <span>{tr('Reject', 'நிராகரி', 'ප්‍රතික්ෂේප කරන්න')}</span>
                               </button>
                             )}
                           </div>
@@ -513,9 +616,19 @@ export const CompetitionParticipantsModal: React.FC<CompetitionParticipantsModal
             {filteredPhotos.length === 0 ? (
               <div className="p-10 border border-slate-200 rounded-xl text-center text-slate-400 bg-white">
                 <Camera className="w-8 h-8 mx-auto mb-2 text-slate-300" />
-                <p className="font-semibold text-slate-600">No verification photos taken yet</p>
+                <p className="font-semibold text-slate-600">
+                  {tr(
+                    'No verification photos taken yet',
+                    'சரிபார்ப்புப் புகைப்படங்கள் எதுவும் எடுக்கப்படவில்லை',
+                    'තවමත් සත්‍යාපන ඡායාරූප ගෙන නොමැත'
+                  )}
+                </p>
                 <p className="text-[11px] text-slate-400 mt-0.5">
-                  Candidates taking Exam competitions capture real-time webcam snapshots before entry.
+                  {tr(
+                    'Candidates taking Exam competitions capture real-time webcam snapshots before entry.',
+                    'பரீட்சைப் போட்டிகளில் பங்கேற்கும் மாணவர்கள் நுழையும் முன் நேரடி கெமராப் புகைப்படத்தை எடுப்பார்கள்.',
+                    'විභාග තරඟ සඳහා පෙනී සිටින අපේක්ෂකයින් ඇතුළු වීමට පෙර සජීවී කැමරා ඡායාරූප ලබා ගනී.'
+                  )}
                 </p>
               </div>
             ) : (
@@ -528,21 +641,25 @@ export const CompetitionParticipantsModal: React.FC<CompetitionParticipantsModal
                     <div className="relative aspect-video rounded-lg overflow-hidden bg-slate-100 border border-slate-200">
                       <img
                         src={v.photoUrl}
-                        alt={`Verification of ${v.studentName || 'Candidate'}`}
+                        alt={tr(
+                          `Verification of ${v.studentName || 'Candidate'}`,
+                          `${v.studentName || 'போட்டியாளர்'} சரிபார்ப்பு`,
+                          `${v.studentName || 'අපේක්ෂකයා'} සත්‍යාපනය`
+                        )}
                         className="w-full h-full object-cover"
                       />
                       <button
                         type="button"
                         onClick={() => setPreviewPhotoUrl(v.photoUrl)}
                         className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white"
-                        title="Zoom Photo"
+                        title={tr('Zoom Photo', 'புகைப்படத்தை பெரிதாக்கு', 'ඡායාරූපය විශාල කරන්න')}
                       >
                         <ZoomIn className="w-5 h-5" />
                       </button>
                     </div>
                     <div className="space-y-0.5">
                       <p className="font-bold text-slate-900 text-xs truncate">
-                        {v.studentName || 'Candidate'}
+                        {v.studentName || tr('Candidate', 'போட்டியாளர்', 'අපේක්ෂකයා')}
                       </p>
                       <p className="text-[10px] text-slate-500 font-mono truncate">
                         {v.studentId}
@@ -561,13 +678,19 @@ export const CompetitionParticipantsModal: React.FC<CompetitionParticipantsModal
 
         {/* Modal footer */}
         <div className="flex justify-between items-center text-xs text-slate-500 pt-2 border-t border-slate-100">
-          <span>HNC Competition Governance • Real-time Cloud Synchronization</span>
+          <span>
+            {tr(
+              'HNC Competition Governance • Real-time Cloud Synchronization',
+              'HNC Competition ஆளுகை • நேரடி மேகக் கணினி ஒத்திசைவு',
+              'HNC Competition පාලනය • සජීවී වලාකුළු සමමුහුර්තකරණය'
+            )}
+          </span>
           <button
             type="button"
             onClick={onClose}
             className="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
           >
-            Close
+            {tr('Close', 'மூடுக', 'වසන්න')}
           </button>
         </div>
       </div>
@@ -577,7 +700,13 @@ export const CompetitionParticipantsModal: React.FC<CompetitionParticipantsModal
         <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
           <div className="max-w-2xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl space-y-3 p-4">
             <div className="flex items-center justify-between">
-              <h4 className="font-bold text-slate-900 text-sm">Verification Asset Inspection</h4>
+              <h4 className="font-bold text-slate-900 text-sm">
+                {tr(
+                  'Verification Asset Inspection',
+                  'சரிபார்ப்பு ஆவண ஆய்வு',
+                  'සත්‍යාපන ලේඛන පරීක්ෂාව'
+                )}
+              </h4>
               <button
                 type="button"
                 onClick={() => setPreviewPhotoUrl(null)}
@@ -589,7 +718,7 @@ export const CompetitionParticipantsModal: React.FC<CompetitionParticipantsModal
             <div className="max-h-[70vh] overflow-hidden rounded-xl border border-slate-200 bg-slate-900 flex items-center justify-center">
               <img
                 src={previewPhotoUrl}
-                alt="Enlarged inspection"
+                alt={tr('Enlarged inspection', 'பெரிதாக்கப்பட்ட படம்', 'විශාල කළ පරීක්ෂණය')}
                 className="max-h-[68vh] w-auto object-contain"
               />
             </div>
@@ -599,3 +728,4 @@ export const CompetitionParticipantsModal: React.FC<CompetitionParticipantsModal
     </Modal>
   );
 };
+

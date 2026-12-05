@@ -68,7 +68,7 @@ export const NextEnrolledCompetitionCountdown: React.FC<NextEnrolledCompetitionC
         return isRegistered && !hasSubmitted;
       })
       .map((c) => {
-        const sched = getCompetitionScheduleStatus(c);
+        const sched = getCompetitionScheduleStatus(c, language);
         let targetMs = 0;
         let isTargetStart = true;
 
@@ -98,7 +98,7 @@ export const NextEnrolledCompetitionCountdown: React.FC<NextEnrolledCompetitionC
       })
       .filter((item) => item.diffMs > 0)
       .sort((a, b) => a.targetMs - b.targetMs);
-  }, [competitions, isStudentRegistered, hasStudentSubmitted, nowMs]);
+  }, [competitions, isStudentRegistered, hasStudentSubmitted, nowMs, language]);
 
   // Selected enrolled competition index (default to the nearest 0)
   const [selectedIdx, setSelectedIdx] = useState<number>(0);
@@ -147,20 +147,32 @@ export const NextEnrolledCompetitionCountdown: React.FC<NextEnrolledCompetitionC
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-white/10 text-amber-300 border border-white/15">
-                  {language === 'ta' ? 'நேரலை கவுண்ட்டவுன்' : 'Live Exam Countdown'}
+                  {language === 'ta'
+                    ? 'நேரலை கவுண்ட்டவுன்'
+                    : language === 'si'
+                    ? 'සජීවී ගණන් කිරීම'
+                    : 'Live Exam Countdown'}
                 </span>
                 <span className="text-[11px] font-bold text-slate-300">
-                  {language === 'ta' ? 'பதிவு செய்யப்பட்ட போட்டிகள் எதுவும் இல்லை' : 'No Enrolled Contests Active'}
+                  {language === 'ta'
+                    ? 'பதிவு செய்யப்பட்ட போட்டிகள் எதுவும் இல்லை'
+                    : language === 'si'
+                    ? 'ලියාපදිංචි වූ සක්‍රීය තරඟ නොමැත'
+                    : 'No Enrolled Contests Active'}
                 </span>
               </div>
               <h3 className="text-sm sm:text-base font-extrabold text-white">
                 {language === 'ta'
                   ? 'போட்டிகளில் பதிவு செய்து நேரலை கவுண்ட்டவுனை தொடங்குங்கள்!'
+                  : language === 'si'
+                  ? 'ඔබගේ සජීවී ගණන් කිරීම සක්‍රීය කිරීමට තරඟයකට ලියාපදිංචි වන්න!'
                   : 'Enroll in an Olympiad or Contest to Activate Your Live Countdown!'}
               </h3>
               <p className="text-xs text-slate-300 max-w-xl">
                 {language === 'ta'
                   ? 'உங்கள் வகுப்பிற்குரிய தேசிய ஒலிம்பியாட் அல்லது வினாடி வினாப் போட்டிகளில் பதிவு செய்யும் போது, பரீட்சை தொடங்கும் நேரத்தை வினாடி வாரியாக இங்கு அவதானிக்கலாம்.'
+                  : language === 'si'
+                  ? 'තරඟය ආරම්භ වන සහ අවසන් වන තත්පරය දක්වා සජීවී කාල සටහන බැලීමට ඔබගේ ශ්‍රේණියට ගැලපෙන තරඟයකට ලියාපදිංචි වන්න.'
                   : 'Register for any contest aligned with your grade to see a real-time countdown to contest start and exam close.'}
               </p>
             </div>
@@ -172,7 +184,13 @@ export const NextEnrolledCompetitionCountdown: React.FC<NextEnrolledCompetitionC
             className="self-start md:self-auto px-4.5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 hover:brightness-105 active:scale-95 text-slate-950 font-black text-xs transition flex items-center gap-2 shadow-lg shadow-amber-400/20 cursor-pointer shrink-0"
           >
             <Trophy className="w-4 h-4 text-slate-950" />
-            <span>{language === 'ta' ? 'போட்டிகளைப் பார்க்க →' : 'Explore Competitions →'}</span>
+            <span>
+              {language === 'ta'
+                ? 'போட்டிகளைப் பார்க்க →'
+                : language === 'si'
+                ? 'තරඟ ගවේෂණය කරන්න →'
+                : 'Explore Competitions →'}
+            </span>
           </button>
         </div>
       </div>
@@ -208,21 +226,36 @@ export const NextEnrolledCompetitionCountdown: React.FC<NextEnrolledCompetitionC
               {isLive ? <Flame className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
               <span>
                 {isLive
-                  ? language === 'ta' ? '🔥 நேரலைத் தேர்வு நடக்கிறது!' : '🔥 Exam Window is LIVE!'
-                  : language === 'ta' ? '⏳ அடுத்த பதிவுசெய்த போட்டி' : '⏳ Next Enrolled Competition'}
+                  ? language === 'ta'
+                    ? '🔥 நேரலைத் தேர்வு நடக்கிறது!'
+                    : language === 'si'
+                    ? '🔥 විභාගය දැන් සජීවීව පවතී!'
+                    : '🔥 Exam Window is LIVE!'
+                  : language === 'ta'
+                  ? '⏳ அடுத்த பதிவுசெய்த போட்டி'
+                  : language === 'si'
+                  ? '⏳ ඊළඟ ලියාපදිංචි තරඟය'
+                  : '⏳ Next Enrolled Competition'}
               </span>
             </span>
 
             <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/10 text-emerald-300 border border-white/15 flex items-center gap-1">
               <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-              <span>{language === 'ta' ? 'பதிவு உறுதி செய்யப்பட்டது' : 'Enrolled & Confirmed'}</span>
+              <span>
+                {language === 'ta'
+                  ? 'பதிவு உறுதி செய்யப்பட்டது'
+                  : language === 'si'
+                  ? 'ලියාපදිංචිය තහවුරුයි'
+                  : 'Enrolled & Confirmed'}
+              </span>
             </span>
 
             {/* Multiple Enrolled Switcher Pill if > 1 */}
             {enrolledCompetitions.length > 1 && (
               <div className="flex items-center gap-1 bg-white/10 rounded-xl p-0.5 border border-white/15">
                 <span className="text-[10px] text-slate-300 px-1.5 font-bold">
-                  {enrolledCompetitions.length} {language === 'ta' ? 'போட்டிகள்' : 'Contests'}:
+                  {enrolledCompetitions.length}{' '}
+                  {language === 'ta' ? 'போட்டிகள்' : language === 'si' ? 'තරඟ' : 'Contests'}:
                 </span>
                 {enrolledCompetitions.map((item, idx) => (
                   <button
@@ -246,13 +279,26 @@ export const NextEnrolledCompetitionCountdown: React.FC<NextEnrolledCompetitionC
             <Calendar className="w-3.5 h-3.5 text-blue-300" />
             {schedule.isOpenSchedule ? (
               <strong className="text-emerald-300 font-bold">
-                🌐 {language === 'ta' ? 'திறந்த அட்டவணை (எப்போது வேண்டுமானாலும்)' : 'Open Schedule (Anytime)'}
+                🌐{' '}
+                {language === 'ta'
+                  ? 'திறந்த அட்டவணை (எப்போது வேண்டுமானாலும்)'
+                  : language === 'si'
+                  ? 'විවෘත කාලසටහන (ඕනෑම වේලාවක)'
+                  : 'Open Schedule (Anytime)'}
               </strong>
             ) : (
               <span>
                 {isTargetStart
-                  ? (language === 'ta' ? 'தொடக்க நேரம்:' : 'Starts:')
-                  : (language === 'ta' ? 'நிறைவு நேரம்:' : 'Closes:')}{' '}
+                  ? language === 'ta'
+                    ? 'தொடக்க நேரம்:'
+                    : language === 'si'
+                    ? 'ආරම්භය:'
+                    : 'Starts:'
+                  : language === 'ta'
+                  ? 'நிறைவு நேரம்:'
+                  : language === 'si'
+                  ? 'අවසානය:'
+                  : 'Closes:'}{' '}
                 <strong className="text-white font-mono font-bold">
                   {isTargetStart ? schedule.formattedStart : schedule.formattedEnd}
                 </strong>
@@ -269,13 +315,20 @@ export const NextEnrolledCompetitionCountdown: React.FC<NextEnrolledCompetitionC
                 {competition.category || 'General'}
               </span>
               <span className="text-[11px] text-slate-400">
-                Grade: {competition.grade || studentGrade}
+                {language === 'ta' ? 'வகுப்பு:' : language === 'si' ? 'ශ්‍රේණිය:' : 'Grade:'}{' '}
+                {competition.grade || studentGrade}
               </span>
               <span className="text-[11px] text-slate-400">•</span>
               <span className="text-[11px] text-amber-300 font-bold">
                 {competition.hasTimeLimit === false || competition.duration === 0
-                  ? (language === 'ta' ? '∞ நேரக் கட்டுப்பாடு இல்லை' : '∞ No Time Limit')
-                  : `${competition.duration || 30} ${language === 'ta' ? 'நிமிடங்கள்' : 'Minutes'}`}
+                  ? language === 'ta'
+                    ? '∞ நேரக் கட்டுப்பாடு இல்லை'
+                    : language === 'si'
+                    ? '∞ කාල සීමාවක් නැත'
+                    : '∞ No Time Limit'
+                  : `${competition.duration || 30} ${
+                      language === 'ta' ? 'நிமிடங்கள்' : language === 'si' ? 'මිනිත්තු' : 'Minutes'
+                    }`}
               </span>
             </div>
 
@@ -286,6 +339,8 @@ export const NextEnrolledCompetitionCountdown: React.FC<NextEnrolledCompetitionC
               {competition.description ||
                 (language === 'ta'
                   ? 'தேசிய கல்வி பாடத்திட்ட வழிகாட்டலின் அடிப்படையில் அமைக்கப்பட்ட மாதிரிப் பரீட்சை.'
+                  : language === 'si'
+                  ? 'සිසුන් සඳහා සකස් කළ ජාතික ප්‍රමිති විෂය නිර්දේශ තරඟය.'
                   : 'National standard curriculum competition prepared for students.')}
             </p>
           </div>
@@ -302,7 +357,13 @@ export const NextEnrolledCompetitionCountdown: React.FC<NextEnrolledCompetitionC
                 className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 hover:brightness-105 active:scale-95 text-slate-950 font-black text-xs transition flex items-center gap-2 shadow-lg shadow-amber-400/30 animate-bounce cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-slate-950 text-slate-950" />
-                <span>{language === 'ta' ? 'பரீட்சையைத் தொடங்குக (Start Exam) →' : 'Start Exam Now →'}</span>
+                <span>
+                  {language === 'ta'
+                    ? 'பரீட்சையைத் தொடங்குக →'
+                    : language === 'si'
+                    ? 'දැන් විභාගය අරඹන්න →'
+                    : 'Start Exam Now →'}
+                </span>
               </button>
             ) : (
               <button
@@ -313,7 +374,13 @@ export const NextEnrolledCompetitionCountdown: React.FC<NextEnrolledCompetitionC
                 }}
                 className="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/20 transition flex items-center gap-1.5 active:scale-95 cursor-pointer shadow-xs"
               >
-                <span>{language === 'ta' ? 'விதிமுறைகளைப் பார்க்க' : 'View Instructions'}</span>
+                <span>
+                  {language === 'ta'
+                    ? 'விதிமுறைகளைப் பார்க்க'
+                    : language === 'si'
+                    ? 'උපදෙස් බලන්න'
+                    : 'View Instructions'}
+                </span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
             )}
@@ -322,10 +389,22 @@ export const NextEnrolledCompetitionCountdown: React.FC<NextEnrolledCompetitionC
               type="button"
               onClick={() => setStudentNav('Study Games Hub')}
               className="px-3.5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition flex items-center gap-1.5 active:scale-95 cursor-pointer shadow-xs"
-              title="Practice with Games"
+              title={
+                language === 'ta'
+                  ? 'விளையாட்டுகள் மூலம் பயிற்சி செய்க'
+                  : language === 'si'
+                  ? 'ක්‍රීඩා සමඟ පුහුණු වන්න'
+                  : 'Practice with Games'
+              }
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-              <span>{language === 'ta' ? 'பயிற்சி செய்க' : 'Practice Drills'}</span>
+              <span>
+                {language === 'ta'
+                  ? 'பயிற்சி செய்க'
+                  : language === 'si'
+                  ? 'පුහුණු අභ්‍යාස'
+                  : 'Practice Drills'}
+              </span>
             </button>
           </div>
         </div>
@@ -340,16 +419,22 @@ export const NextEnrolledCompetitionCountdown: React.FC<NextEnrolledCompetitionC
                   <p className="text-xs sm:text-sm font-extrabold text-white">
                     {language === 'ta'
                       ? '🌐 திறந்த அட்டவணை: எந்நேரமும் செய்யக்கூடிய தேர்வு'
+                      : language === 'si'
+                      ? '🌐 විවෘත කාලසටහන: ඕනෑම වේලාවක සූදානම්'
                       : '🌐 Open Schedule: Ready Anytime'}
                   </p>
                   <p className="text-[11px] text-emerald-200 mt-0.5">
                     {competition.hasTimeLimit === false || competition.duration === 0
-                      ? (language === 'ta'
-                          ? 'திகதி மற்றும் நேரக் கட்டுப்பாடுகள் இல்லை — அமைதியாக சிந்தித்து விடையளிக்கலாம்.'
-                          : 'No date lock & no time limit — practice or complete at your own pace.')
-                      : (language === 'ta'
-                          ? `திகதி கட்டுப்பாடு இல்லை (${competition.duration || 30} நிமிட தேர்வு)`
-                          : `Available anytime (${competition.duration || 30} min assessment once started)`)}
+                      ? language === 'ta'
+                        ? 'திகதி மற்றும் நேரக் கட்டுப்பாடுகள் இல்லை — அமைதியாக சிந்தித்து விடையளிக்கலாம்.'
+                        : language === 'si'
+                        ? 'දින හෝ කාල සීමා නැත — ඔබගේ පහසු වේගයෙන් පිළිතුරු සපයන්න.'
+                        : 'No date lock & no time limit — practice or complete at your own pace.'
+                      : language === 'ta'
+                      ? `திகதி கட்டுப்பாடு இல்லை (${competition.duration || 30} நிமிட தேர்வு)`
+                      : language === 'si'
+                      ? `ඕනෑම වේලාවක පිවිසිය හැක (ආරම්භ කළ පසු මිනිත්තු ${competition.duration || 30})`
+                      : `Available anytime (${competition.duration || 30} min assessment once started)`}
                   </p>
                 </div>
               </div>
@@ -361,8 +446,16 @@ export const NextEnrolledCompetitionCountdown: React.FC<NextEnrolledCompetitionC
               <Clock className="w-3.5 h-3.5 text-amber-400" />
               <span>
                 {isTargetStart
-                  ? (language === 'ta' ? 'பரீட்சை தொடங்குவதற்கு மீதமுள்ள நேரம்:' : 'Time Remaining Until Contest Begins:')
-                  : (language === 'ta' ? 'பரீட்சை நிறைவடைவதற்கு மீதமுள்ள நேரம்:' : 'Time Remaining Until Contest Closes:')}
+                  ? language === 'ta'
+                    ? 'பரீட்சை தொடங்குவதற்கு மீதமுள்ள நேரம்:'
+                    : language === 'si'
+                    ? 'තරඟය ආරම්භ වීමට ඉතිරි කාලය:'
+                    : 'Time Remaining Until Contest Begins:'
+                  : language === 'ta'
+                  ? 'பரீட்சை நிறைவடைவதற்கு மீதமுள்ள நேரம்:'
+                  : language === 'si'
+                  ? 'තරඟය අවසන් වීමට ඉතිරි කාලය:'
+                  : 'Time Remaining Until Contest Closes:'}
               </span>
             </div>
 

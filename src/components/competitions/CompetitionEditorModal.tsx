@@ -58,6 +58,7 @@ interface QuestionEditorCardProps {
   q: QuestionItem;
   idx: number;
   totalQuestions: number;
+  appLanguage: 'ta' | 'si' | 'en';
   onUpdateQuestion: (id: string, updates: Partial<QuestionItem>) => void;
   onDeleteQuestion: (id: string) => void;
   onMoveQuestion: (index: number, direction: 'up' | 'down') => void;
@@ -69,12 +70,24 @@ const QuestionEditorCard = React.memo<QuestionEditorCardProps>(({
   q,
   idx,
   totalQuestions,
+  appLanguage,
   onUpdateQuestion,
   onDeleteQuestion,
   onMoveQuestion,
   onDuplicateQuestion,
   onImageUpload,
 }) => {
+  const qt = (ta: string, si: string, en: string) =>
+    appLanguage === 'ta' ? ta : appLanguage === 'si' ? si : en;
+  const qTypeLabel =
+    q.type === 'multiple_choice'
+      ? qt('பல்தேர்வு வினா', 'බහුවරණ ප්‍රශ්නය', 'MULTIPLE CHOICE')
+      : q.type === 'true_false'
+      ? qt('சரி / தவறு', 'සත්‍ය / අසත්‍ය', 'TRUE / FALSE')
+      : q.type === 'short_answer'
+      ? qt('குறுகிய விடை', 'කෙටි පිළිතුර', 'SHORT ANSWER')
+      : qt('பட வினா', 'රූප ප්‍රශ්නය', 'PICTURE QUESTION');
+
   return (
     <div
       key={q.id}
@@ -87,11 +100,11 @@ const QuestionEditorCard = React.memo<QuestionEditorCardProps>(({
             {idx + 1}
           </span>
           <Badge variant="neutral" className="text-[10px] uppercase font-bold tracking-wider">
-            {q.type.replace('_', ' ')}
+            {qTypeLabel}
           </Badge>
           <span className="text-slate-400 text-xs">|</span>
           <div className="flex items-center gap-1">
-            <label className="text-[11px] font-semibold text-slate-600">Marks:</label>
+            <label className="text-[11px] font-semibold text-slate-600">{qt('புள்ளிகள்:', 'ලකුණු:', 'Marks:')}</label>
             <input
               type="number"
               min={1}
@@ -108,7 +121,7 @@ const QuestionEditorCard = React.memo<QuestionEditorCardProps>(({
             type="button"
             onClick={() => onMoveQuestion(idx, 'up')}
             disabled={idx === 0}
-            title="Move Up"
+            title={qt('மேலே நகர்த்துக', 'ඉහළට ගෙන යන්න', 'Move Up')}
             className="p-1 text-slate-500 hover:text-slate-900 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-slate-100 rounded"
           >
             <MoveUp className="w-4 h-4" />
@@ -117,7 +130,7 @@ const QuestionEditorCard = React.memo<QuestionEditorCardProps>(({
             type="button"
             onClick={() => onMoveQuestion(idx, 'down')}
             disabled={idx === totalQuestions - 1}
-            title="Move Down"
+            title={qt('கீழே நகர்த்துக', 'පහළට ගෙන යන්න', 'Move Down')}
             className="p-1 text-slate-500 hover:text-slate-900 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-slate-100 rounded"
           >
             <MoveDown className="w-4 h-4" />
@@ -125,7 +138,7 @@ const QuestionEditorCard = React.memo<QuestionEditorCardProps>(({
           <button
             type="button"
             onClick={() => onDuplicateQuestion(q)}
-            title="வினாவை நகலெடுக்க (Duplicate Question)"
+            title={qt('வினாவை நகலெடுக்க', 'ප්‍රශ්නය පිටපත් කරන්න', 'Duplicate Question')}
             className="p-1 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded"
           >
             <Copy className="w-4 h-4" />
@@ -133,7 +146,7 @@ const QuestionEditorCard = React.memo<QuestionEditorCardProps>(({
           <button
             type="button"
             onClick={() => onDeleteQuestion(q.id)}
-            title="Delete Question"
+            title={qt('வினாவை நீக்குக', 'ප්‍රශ්නය මකන්න', 'Delete Question')}
             className="p-1 text-red-500 hover:text-red-700 hover:bg-red-50 rounded ml-1"
           >
             <Trash2 className="w-4 h-4" />
@@ -145,7 +158,7 @@ const QuestionEditorCard = React.memo<QuestionEditorCardProps>(({
       <div>
         <input
           type="text"
-          placeholder="Enter the question text / prompt..."
+          placeholder={qt('வினா உரையை உள்ளிடவும்...', 'ප්‍රශ්නයේ පෙළ ඇතුළත් කරන්න...', 'Enter the question text / prompt...')}
           value={q.questionText}
           onChange={(e) => onUpdateQuestion(q.id, { questionText: e.target.value })}
           className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -158,10 +171,10 @@ const QuestionEditorCard = React.memo<QuestionEditorCardProps>(({
           <div className="flex items-center justify-between">
             <span className="font-semibold text-slate-700 flex items-center gap-1">
               <ImageIcon className="w-3.5 h-3.5 text-blue-700" />
-              <span>Question Diagram / Picture Reference</span>
+              <span>{qt('வினா வரைபடம் / பட குறிப்பு', 'ප්‍රශ්න රූප සටහන / පින්තූරය', 'Question Diagram / Picture Reference')}</span>
             </span>
             <label className="text-[11px] font-semibold text-blue-700 hover:text-blue-800 cursor-pointer flex items-center gap-1">
-              <Upload className="w-3.5 h-3.5" /> Upload File
+              <Upload className="w-3.5 h-3.5" /> {qt('கோப்பைப் பதிவேற்றுக', 'ගොනුව උඩුගත කරන්න', 'Upload File')}
               <input
                 type="file"
                 accept="image/*"
@@ -177,7 +190,7 @@ const QuestionEditorCard = React.memo<QuestionEditorCardProps>(({
 
           <input
             type="url"
-            placeholder="Or enter image URL (https://...)"
+            placeholder={qt('அல்லது படத்தின் URL-ஐ உள்ளிடவும் (https://...)', 'හෝ රූප URL ඇතුළත් කරන්න (https://...)', 'Or enter image URL (https://...)')}
             value={q.imageUrl || ''}
             onChange={(e) => onUpdateQuestion(q.id, { imageUrl: e.target.value })}
             className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -187,7 +200,7 @@ const QuestionEditorCard = React.memo<QuestionEditorCardProps>(({
             <div className="mt-2 max-w-xs rounded-lg overflow-hidden border border-slate-200">
               <img
                 src={q.imageUrl}
-                alt="Preview"
+                alt={qt('முன்னோட்டம்', 'පෙරදසුන', 'Preview')}
                 className="w-full h-32 object-contain bg-slate-900/5"
                 referrerPolicy="no-referrer"
               />
@@ -201,19 +214,19 @@ const QuestionEditorCard = React.memo<QuestionEditorCardProps>(({
         <div className="space-y-2 pt-1">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold text-slate-600">
-              Options (Select the radio button corresponding to the correct answer):
+              {qt('தெரிவுகள் (சரியான விடைக்குரிய வட்டத்தைத் தேர்ந்தெடுக்கவும்):', 'විකල්ප (නිවැරදි පිළිතුරට අදාළ බොත්තම තෝරන්න):', 'Options (Select the radio button corresponding to the correct answer):')}
             </span>
             <button
               type="button"
               onClick={() => {
                 const curOptions = q.options || [];
                 onUpdateQuestion(q.id, {
-                  options: [...curOptions, `Option ${String.fromCharCode(65 + curOptions.length)}`],
+                  options: [...curOptions, `${qt('தெரிவு', 'විකල්පය', 'Option')} ${String.fromCharCode(65 + curOptions.length)}`],
                 });
               }}
               className="text-[11px] font-semibold text-blue-700 hover:text-blue-800 flex items-center gap-1"
             >
-              <Plus className="w-3 h-3" /> Add Option
+              <Plus className="w-3 h-3" /> {qt('தெரிவு சேர்க்க', 'විකල්පයක් එක් කරන්න', 'Add Option')}
             </button>
           </div>
 
@@ -228,7 +241,7 @@ const QuestionEditorCard = React.memo<QuestionEditorCardProps>(({
                     checked={isCorrect}
                     onChange={() => onUpdateQuestion(q.id, { correctAnswer: opt })}
                     className="text-emerald-600 focus:ring-emerald-500 h-4 w-4"
-                    title="Mark as correct answer"
+                    title={qt('சரியான விடையாகக் குறிக்கவும்', 'නිවැරදි පිළිතුර ලෙස සලකුණු කරන්න', 'Mark as correct answer')}
                   />
                   <span className="w-5 text-[11px] font-bold text-slate-500 text-center">
                     {String.fromCharCode(65 + optIdx)}.
@@ -274,7 +287,7 @@ const QuestionEditorCard = React.memo<QuestionEditorCardProps>(({
       {q.type === 'true_false' && (
         <div className="pt-1">
           <span className="text-[11px] font-semibold text-slate-600 block mb-1.5">
-            Correct Answer (சரியான விடை):
+            {qt('சரியான விடை:', 'නිවැරදි පිළිතුර:', 'Correct Answer:')}
           </span>
           <div className="flex gap-4">
             {['True', 'False'].map((tfVal) => {
@@ -300,7 +313,7 @@ const QuestionEditorCard = React.memo<QuestionEditorCardProps>(({
                     onChange={() => onUpdateQuestion(q.id, { correctAnswer: tfVal, options: ['True', 'False'] })}
                     className="text-emerald-600 focus:ring-emerald-500 h-3.5 w-3.5"
                   />
-                  <span>{tfVal === 'True' ? 'True (சரி)' : 'False (தவறு)'}</span>
+                  <span>{tfVal === 'True' ? qt('சரி', 'සත්‍ය', 'True') : qt('தவறு', 'අසත්‍ය', 'False')}</span>
                 </label>
               );
             })}
@@ -312,11 +325,11 @@ const QuestionEditorCard = React.memo<QuestionEditorCardProps>(({
       {q.type === 'short_answer' && (
         <div className="pt-1 space-y-1">
           <label className="text-[11px] font-semibold text-slate-700 block">
-            Expected Candidate Answer / Keyword:
+            {qt('எதிர்பார்க்கப்படும் சரியான விடை / முக்கியச் சொல்:', 'අපේක්ෂිත පිළිතුර / මූල පදය:', 'Expected Candidate Answer / Keyword:')}
           </label>
           <input
             type="text"
-            placeholder="e.g. 42 or Photosynthesis"
+            placeholder={qt('எ.கா. 42 அல்லது ஒளித்தொகுப்பு', 'උදා: 42 හෝ ප්‍රභාසංශ්ලේෂණය', 'e.g. 42 or Photosynthesis')}
             value={q.correctAnswer}
             onChange={(e) => onUpdateQuestion(q.id, { correctAnswer: e.target.value })}
             className="w-full max-w-md px-3 py-1.5 border border-slate-200 rounded text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -345,6 +358,8 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
   onSave,
 }) => {
   const { language: currentAppLanguage, currentAdmin } = useApp();
+  const tr = (ta: string, si: string, en: string) =>
+    currentAppLanguage === 'ta' ? ta : currentAppLanguage === 'si' ? si : en;
 
   const [activeTab, setActiveTab] = useState<'details' | 'schedule' | 'prizes' | 'questions'>(initialTab || 'details');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -957,9 +972,11 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
 
     if (!effectiveTitle) {
       setValidationError(
-        currentAppLanguage === 'ta'
-          ? 'வினாத்தாள் / போட்டியின் பெயரை (Title) தயவுசெய்து உள்ளிடவும்.'
-          : 'Competition / Exam Paper Name is required.'
+        tr(
+          'வினாத்தாள் / போட்டியின் பெயரை தயவுசெய்து உள்ளிடவும்.',
+          'තරඟයේ / ප්‍රශ්න පත්‍රයේ නම ඇතුළත් කිරීම අනිවාර්යයි.',
+          'Competition / Exam Paper Name is required.'
+        )
       );
       if (activeTab !== 'questions') {
         setActiveTab('details');
@@ -969,9 +986,11 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
 
     if (entryType === 'Paid' && (!entryFee || entryFee <= 0)) {
       setValidationError(
-        currentAppLanguage === 'ta'
-          ? 'கட்டணப் போட்டிகளுக்கு செல்லுபடியான நுழைவுக் கட்டணத்தை உள்ளிடவும்.'
-          : 'Please specify a valid Entry Fee in LKR for Paid competitions.'
+        tr(
+          'கட்டணப் போட்டிகளுக்கு செல்லுபடியான நுழைவுக் கட்டணத்தை (LKR) உள்ளிடவும்.',
+          'ගෙවීම් සහිත තරඟ සඳහා වලංගු ඇතුළත් වීමේ ගාස්තුවක් (LKR) ඇතුළත් කරන්න.',
+          'Please specify a valid Entry Fee in LKR for Paid competitions.'
+        )
       );
       setActiveTab('schedule');
       return;
@@ -1048,9 +1067,11 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
     } catch (err) {
       console.error('Save competition failed:', err);
       setValidationError(
-        currentAppLanguage === 'ta'
-          ? 'போட்டியை சேமிப்பதில் பிழை ஏற்பட்டது. இணைய இணைப்பை சரிபார்க்கவும்.'
-          : 'An error occurred while saving the competition. Please check the network.'
+        tr(
+          'போட்டியை சேமிப்பதில் பிழை ஏற்பட்டது. இணைய இணைப்பை சரிபார்க்கவும்.',
+          'තරඟය සුරැකීමේදී දෝෂයක් ඇතිවිය. කරුණාකර ජාල සම්බන්ධතාවය පරීක්ෂා කරන්න.',
+          'An error occurred while saving the competition. Please check the network.'
+        )
       );
     } finally {
       setIsSubmitting(false);
@@ -1061,7 +1082,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
   const targetId = initialCompetition?.id || (initialCompetition as any)?.competitionId;
   const currentDraftObject: Partial<Competition> = {
     ...(targetId ? { id: targetId } : {}),
-    title: title || 'Untitled Competition Preview',
+    title: title || tr('பெயரிடாத போட்டி முன்னோட்டம்', 'නම් නොකළ තරඟ පෙරදසුන', 'Untitled Competition Preview'),
     description,
     competitionType,
     category,
@@ -1101,7 +1122,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
         isOpen={isOpen}
         onClose={handleSafeClose}
         preventBackdropClose={true}
-        title={initialCompetition ? initialCompetition.title : (currentAppLanguage === 'ta' ? 'புதிய போட்டி உருவாக்கல்' : 'Create New Competition')}
+        title={initialCompetition ? initialCompetition.title : tr('புதிய போட்டி உருவாக்கல்', 'නව තරඟයක් නිර්මාණය කරන්න', 'Create New Competition')}
         maxWidthClass="max-w-4xl"
       >
         <div className="space-y-6">
@@ -1118,7 +1139,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                 }`}
               >
                 <BookOpen className="w-4 h-4" />
-                <span>1. Contest Details</span>
+                <span>{tr('1. போட்டி விபரங்கள்', '1. තරඟ විස්තර', '1. Contest Details')}</span>
               </button>
 
               <button
@@ -1131,7 +1152,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                 }`}
               >
                 <Calendar className="w-4 h-4" />
-                <span>2. Schedule & Entry Fee</span>
+                <span>{tr('2. அட்டவணை & கட்டணம்', '2. කාලසටහන සහ ගාස්තුව', '2. Schedule & Entry Fee')}</span>
               </button>
 
               <button
@@ -1144,7 +1165,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                 }`}
               >
                 <Trophy className="w-4 h-4" />
-                <span>3. Prizes & Honors</span>
+                <span>{tr('3. பரிசுகள் & கௌரவங்கள்', '3. ත්‍යාග සහ ගෞරව', '3. Prizes & Honors')}</span>
               </button>
 
               <button
@@ -1157,9 +1178,9 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                 }`}
               >
                 <FileQuestion className="w-4 h-4" />
-                <span>4. Question Builder ({questions.length})</span>
+                <span>{tr('4. வினாக்கள் உருவாக்கி', '4. ප්‍රශ්න සාදන්නා', '4. Question Builder')} ({questions.length})</span>
                 <span className="ml-1 px-1.5 py-0.2 rounded-full bg-blue-200 text-blue-900 text-[10px] font-bold">
-                  {totalMarks} pts
+                  {totalMarks} {tr('புள்.', 'ලකුණු', 'pts')}
                 </span>
               </button>
             </div>
@@ -1170,7 +1191,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200 animate-pulse">
                   <RefreshCw className="w-3 h-3 animate-spin text-amber-600" />
                   <span>
-                    {currentAppLanguage === 'ta' ? 'சேமிக்கப்படுகிறது...' : 'Saving draft...'}
+                    {tr('சேமிக்கப்படுகிறது...', 'කෙටුම්පත සුරකිමින්...', 'Saving draft...')}
                   </span>
                 </span>
               )}
@@ -1178,9 +1199,11 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
                   <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                   <span>
-                    {currentAppLanguage === 'ta'
-                      ? `வரைவு சேமிக்கப்பட்டது (${lastAutoSavedAt || ''})`
-                      : `Draft auto-saved (${lastAutoSavedAt || ''})`}
+                    {tr(
+                      `வரைவு தானாக சேமிக்கப்பட்டது (${lastAutoSavedAt || ''})`,
+                      `කෙටුම්පත ස්වයංක්‍රීයව සුරකින ලදී (${lastAutoSavedAt || ''})`,
+                      `Draft auto-saved (${lastAutoSavedAt || ''})`
+                    )}
                   </span>
                 </span>
               )}
@@ -1211,14 +1234,16 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                 <Sparkles className="w-5 h-5 text-amber-600 shrink-0" />
                 <div>
                   <p className="font-bold text-xs">
-                    {currentAppLanguage === 'ta'
-                      ? 'முந்தைய வினாத்தாள் வரைவு (Unsaved Draft) கண்டறியப்பட்டது!'
-                      : 'Previous Unsaved Exam Draft Found!'}
+                    {tr(
+                      'முந்தைய சேமிக்கப்படாத வினாத்தாள் வரைவு கண்டறியப்பட்டது!',
+                      'පෙර සුරැකි නොකළ විභාග කෙටුම්පතක් හමුවිය!',
+                      'Previous Unsaved Exam Draft Found!'
+                    )}
                   </p>
                   <p className="text-[11px] text-amber-800 mt-0.5">
                     {availableDraft.title ? `"${availableDraft.title}" • ` : ''}
-                    {availableDraft.questions?.length || 0} {currentAppLanguage === 'ta' ? 'வினாக்கள்' : 'questions'} •{' '}
-                    {currentAppLanguage === 'ta' ? 'சேமிக்கப்பட்ட நேரம்:' : 'Saved at:'}{' '}
+                    {availableDraft.questions?.length || 0} {tr('வினாக்கள்', 'ප්‍රශ්න', 'questions')} •{' '}
+                    {tr('சேமிக்கப்பட்ட நேரம்:', 'සුරැකි වේලාව:', 'Saved at:')}{' '}
                     {new Date(availableDraft.lastSavedAt || Date.now()).toLocaleTimeString()}
                   </p>
                 </div>
@@ -1229,14 +1254,14 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                   onClick={handleRestoreDraft}
                   className="px-3 py-1.5 bg-amber-700 hover:bg-amber-800 text-white font-bold rounded-lg text-xs shadow-2xs transition"
                 >
-                  {currentAppLanguage === 'ta' ? 'வரைவை மீட்டெடு (Restore)' : 'Restore Draft'}
+                  {tr('வரைவை மீட்டெடு', 'කෙටුම්පත ප්‍රතිසාධනය කරන්න', 'Restore Draft')}
                 </button>
                 <button
                   type="button"
                   onClick={handleDiscardDraft}
                   className="px-2.5 py-1.5 bg-white border border-amber-300 text-amber-800 hover:bg-amber-100 font-semibold rounded-lg text-xs transition"
                 >
-                  {currentAppLanguage === 'ta' ? 'புறக்கணி (Discard)' : 'Discard'}
+                  {tr('புறக்கணி', 'ඉවතලන්න', 'Discard')}
                 </button>
               </div>
             </div>
@@ -1249,14 +1274,18 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                 <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
                 <div>
                   <p className="font-bold text-xs">
-                    {currentAppLanguage === 'ta'
-                      ? 'வினாத்தாளில் உள்ள வினாக்கள் வரைவாக (Draft) சேமிக்கப்பட்டுள்ளன.'
-                      : 'Your questions are saved in local draft.'}
+                    {tr(
+                      'வினாத்தாளில் உள்ள வினாக்கள் உள்ளூர் வரைவாக சேமிக்கப்பட்டுள்ளன.',
+                      'ඔබේ ප්‍රශ්න දේශීය කෙටුම්පතේ සුරකින ලදී.',
+                      'Your questions are saved in local draft.'
+                    )}
                   </p>
                   <p className="text-[11px] text-rose-700 mt-0.5">
-                    {currentAppLanguage === 'ta'
-                      ? 'நீங்கள் இப்போது வெளியேற விரும்புகிறீர்களா?'
-                      : 'Are you sure you want to close and exit?'}
+                    {tr(
+                      'நீங்கள் இப்போது மூடி வெளியேற விரும்புகிறீர்களா?',
+                      'ඔබට වසා ඉවත් වීමට අවශ්‍ය බව විශ්වාසද?',
+                      'Are you sure you want to close and exit?'
+                    )}
                   </p>
                 </div>
               </div>
@@ -1266,7 +1295,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                   onClick={() => setConfirmCloseNotice(false)}
                   className="px-3 py-1.5 bg-white border border-slate-300 text-slate-700 font-semibold rounded-lg text-xs hover:bg-slate-50 transition"
                 >
-                  {currentAppLanguage === 'ta' ? 'தொடர்ந்து தொகு (Keep Editing)' : 'Keep Editing'}
+                  {tr('தொடர்ந்து தொகு', 'සංස්කරණය කරගෙන යන්න', 'Keep Editing')}
                 </button>
                 <button
                   type="button"
@@ -1276,7 +1305,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                   }}
                   className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-lg text-xs shadow-2xs transition"
                 >
-                  {currentAppLanguage === 'ta' ? 'ஆம், வெளியேறு (Exit)' : 'Yes, Exit'}
+                  {tr('ஆம், வெளியேறு', 'ඔව්, ඉවත් වන්න', 'Yes, Exit')}
                 </button>
               </div>
             </div>
@@ -1288,12 +1317,16 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
               {/* Name */}
               <div>
                 <label className="block font-semibold text-slate-800 mb-1">
-                  Competition Name <span className="text-red-500">*</span>
+                  {tr('போட்டியின் பெயர்', 'තරඟයේ නම', 'Competition Name')} <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. National High School Mathematics Olympiad 2026"
+                  placeholder={tr(
+                    'எ.கா. தேசிய பாடசாலை கணித ஒலிம்பியாட் 2026',
+                    'උදා: ජාතික පාසල් ගණිත ඔලිම්පියාඩ් 2026',
+                    'e.g. National High School Mathematics Olympiad 2026'
+                  )}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -1303,11 +1336,15 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
               {/* Description */}
               <div>
                 <label className="block font-semibold text-slate-800 mb-1">
-                  Description & Syllabus Scope
+                  {tr('விளக்கம் & பாடத்திட்ட எல்லை', 'විස්තරය සහ විෂය නිර්දේශ පරාසය', 'Description & Syllabus Scope')}
                 </label>
                 <textarea
                   rows={3}
-                  placeholder="Detailed academic challenge scope, assessment criteria, prerequisites..."
+                  placeholder={tr(
+                    'விரிவான கல்வி சவால் எல்லை, மதிப்பீட்டு அளவுகோல்கள், முன்நிபந்தனைகள்...',
+                    'විස්තරාත්මක විෂය පරාසය, ඇගයීම් නිර්ණායක, පූර්ව අවශ්‍යතා...',
+                    'Detailed academic challenge scope, assessment criteria, prerequisites...'
+                  )}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -1318,7 +1355,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block font-semibold text-slate-800 mb-1">
-                    Competition Type <span className="text-red-500">*</span>
+                    {tr('போட்டி வகை', 'තරඟ වර්ගය', 'Competition Type')} <span className="text-red-500">*</span>
                   </label>
                   <div className="grid grid-cols-3 gap-2">
                     {(['Quiz', 'Exam', 'Competition'] as CompetitionType[]).map((t) => (
@@ -1339,32 +1376,55 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                             : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                         }`}
                       >
-                        {t}
+                        {t === 'Quiz'
+                          ? tr('வினாடி வினா', 'ප්‍රශ්නාවලිය', 'Quiz')
+                          : t === 'Exam'
+                          ? tr('பரீட்சை', 'විභාගය', 'Exam')
+                          : tr('போட்டி', 'තරඟය', 'Competition')}
                       </button>
                     ))}
                   </div>
                   <p className="text-[11px] text-slate-500 mt-1">
-                    {competitionType === 'Quiz' && 'Fast-paced testing with rapid questions and instant score evaluation.'}
-                    {competitionType === 'Exam' && 'Formal academic examination paper with structured syllabus scoring.'}
-                    {competitionType === 'Competition' && 'Prestigious Olympiad challenge with honors, awards, and podium rankings.'}
+                    {competitionType === 'Quiz' &&
+                      tr(
+                        'விரைவு வினாக்கள் மற்றும் உடனடி மதிப்பெண் மதிப்பீட்டுடன் கூடிய வேகமான தேர்வு.',
+                        'ඉක්මන් ප්‍රශ්න සහ ක්ෂණික ලකුණු ඇගයීම සහිත වේගවත් පරීක්ෂණය.',
+                        'Fast-paced testing with rapid questions and instant score evaluation.'
+                      )}
+                    {competitionType === 'Exam' &&
+                      tr(
+                        'கட்டமைக்கப்பட்ட பாடத்திட்ட மதிப்பீட்டுடன் கூடிய முறையான கல்விப் பரீட்சை வினாத்தாள்.',
+                        'ව්‍යුහගත විෂය නිර්දේශ ලකුණු ක්‍රමය සහිත විධිමත් අධ්‍යයන විභාග ප්‍රශ්න පත්‍රය.',
+                        'Formal academic examination paper with structured syllabus scoring.'
+                      )}
+                    {competitionType === 'Competition' &&
+                      tr(
+                        'கௌரவங்கள், விருதுகள் மற்றும் தரவரிசைகளுடன் கூடிய உயரிய ஒலிம்பியாட் சவால்.',
+                        'ගෞරව, සම්මාන සහ ශ්‍රේණිගත කිරීම් සහිත උසස් ඔලිම්පියාඩ් අභියෝගය.',
+                        'Prestigious Olympiad challenge with honors, awards, and podium rankings.'
+                      )}
                   </p>
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="block font-semibold text-slate-800">
-                      Category (பாடப்பிரிவு / வகை) <span className="text-red-500">*</span>
+                      {tr('பாடப்பிரிவு / வகை', 'විෂය / ප්‍රවර්ගය', 'Category')} <span className="text-red-500">*</span>
                     </label>
                     {currentAdmin?.assignedSubject && (
                       <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-purple-100 text-purple-900 border border-purple-200">
-                        Assigned: {currentAdmin.assignedSubject}
+                        {tr('நியமிக்கப்பட்டது:', 'පවරා ඇති:', 'Assigned:')} {currentAdmin.assignedSubject}
                       </span>
                     )}
                   </div>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Mathematics, Science, Tamil, ICT, History..."
+                    placeholder={tr(
+                      'எ.கா. Mathematics, Science, Tamil, ICT, History...',
+                      'උදා: Mathematics, Science, Sinhala, ICT, History...',
+                      'e.g. Mathematics, Science, Tamil, ICT, History...'
+                    )}
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs font-semibold text-slate-900"
@@ -1377,7 +1437,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="block font-semibold text-slate-800">
-                      Grade / Level (வகுப்பு / நிலை) <span className="text-red-500">*</span>
+                      {tr('வகுப்பு / நிலை', 'ශ්‍රේණිය / මට්ටම', 'Grade / Level')} <span className="text-red-500">*</span>
                     </label>
                     <span className="text-[10px] text-blue-700 font-bold">
                       {`🎯 ${grade}`}
@@ -1387,7 +1447,11 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                     type="text"
                     list="grade-presets-list"
                     required
-                    placeholder="e.g. Grade 11 (O/L), Grade 10, Grade 6..."
+                    placeholder={tr(
+                      'எ.கா. Grade 11 (O/L), Grade 10, Grade 6...',
+                      'උදා: Grade 11 (O/L), Grade 10, Grade 6...',
+                      'e.g. Grade 11 (O/L), Grade 10, Grade 6...'
+                    )}
                     value={grade}
                     onChange={(e) => setGrade(e.target.value)}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs font-semibold text-slate-900"
@@ -1414,34 +1478,38 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                     <option value="After School - General Competitive Exam (பொது போட்டிப் பரீட்சை)" />
                   </datalist>
                   <p className="text-[10px] text-slate-500 mt-1">
-                    குறிப்பிட்ட வகுப்புக்கு மட்டும் தெரிய வேண்டுமெனில் தட்டச்சு செய்யவும் (எ.கா: Grade 11 (O/L), Grade 10).
+                    {tr(
+                      'குறிப்பிட்ட வகுப்புக்கு மட்டும் தெரிய வேண்டுமெனில் தட்டச்சு செய்யவும் (எ.கா: Grade 11 (O/L), Grade 10).',
+                      'නිශ්චිත ශ්‍රේණියකට පමණක් පෙන්වීමට ටයිප් කරන්න (උදා: Grade 11 (O/L), Grade 10).',
+                      'Type a specific grade level to target only matching students (e.g. Grade 11 (O/L), Grade 10).'
+                    )}
                   </p>
                 </div>
 
                 <div>
                   <label className="block font-semibold text-slate-800 mb-1">
-                    Language Medium <span className="text-red-500">*</span>
+                    {tr('மொழி ஊடகம்', 'භාෂා මාධ්‍යය', 'Language Medium')} <span className="text-red-500">*</span>
                   </label>
                   <select
                     value={language}
                     onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
                     className="w-full px-3 py-2.5 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
-                    <option value="English">English</option>
-                    <option value="Tamil">Tamil</option>
-                    <option value="Sinhala">Sinhala</option>
+                    <option value="English">{tr('ஆங்கிலம்', 'ඉංග්‍රීසි', 'English')}</option>
+                    <option value="Tamil">{tr('தமிழ்', 'දෙමළ', 'Tamil')}</option>
+                    <option value="Sinhala">{tr('சிங்களம்', 'සිංහල', 'Sinhala')}</option>
                   </select>
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="block font-semibold text-slate-800">
-                      Exam Duration / Time Limit {hasTimeLimit && <span className="text-red-500">*</span>}
+                      {tr('பரீட்சை கால அளவு / நேர வரம்பு', 'විභාග කාල සීමාව', 'Exam Duration / Time Limit')} {hasTimeLimit && <span className="text-red-500">*</span>}
                     </label>
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                       hasTimeLimit ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'
                     }`}>
-                      {hasTimeLimit ? `⏱️ ${duration || 60} mins` : '∞ No Limit'}
+                      {hasTimeLimit ? `⏱️ ${duration || 60} ${tr('நிமி.', 'මිනි.', 'mins')}` : tr('∞ வரம்பில்லை', '∞ සීමාවක් නැත', '∞ No Limit')}
                     </span>
                   </div>
                   <div className="grid grid-cols-2 gap-1.5 mb-2">
@@ -1457,7 +1525,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                           : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
                       }`}
                     >
-                      ⏱️ Time Limit
+                      ⏱️ {tr('நேர வரம்பு', 'කාල සීමාව', 'Time Limit')}
                     </button>
                     <button
                       type="button"
@@ -1471,7 +1539,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                           : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
                       }`}
                     >
-                      ∞ No Time Limit
+                      ∞ {tr('நேர வரம்பில்லை', 'කාල සීමාවක් නැත', 'No Time Limit')}
                     </button>
                   </div>
                   {hasTimeLimit ? (
@@ -1485,7 +1553,11 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                     />
                   ) : (
                     <div className="px-3 py-2 border border-emerald-200 bg-emerald-50/70 rounded-lg text-[11px] font-semibold text-emerald-800">
-                      நேரக் கட்டுப்பாடு இல்லை — மாணவர்கள் அவசரமின்றி வினாக்களுக்கு விடையளிக்கலாம்.
+                      {tr(
+                        'நேரக் கட்டுப்பாடு இல்லை — மாணவர்கள் அவசரமின்றி வினாக்களுக்கு விடையளிக்கலாம்.',
+                        'කාල සීමාවක් නොමැත — සිසුන්ට කලබල නොවී ප්‍රශ්නවලට පිළිතුරු දිය හැක.',
+                        'No time limit — students can answer questions freely without countdown pressure.'
+                      )}
                     </div>
                   )}
                 </div>
@@ -1494,10 +1566,10 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="block font-semibold text-slate-800">
-                      இலக்கு மாவட்டம் (District Scope)
+                      {tr('இலக்கு மாவட்டம்', 'ඉලක්ක දිස්ත්‍රික්කය', 'District Scope')}
                     </label>
                     <span className="text-[10px] text-emerald-700 font-bold">
-                      {district === 'All Island' ? '🌐 அனைத்திலங்கை' : `📍 ${district}`}
+                      {district === 'All Island' ? tr('🌐 அனைத்திலங்கை', '🌐 දිවයින පුරා', '🌐 All Island') : `📍 ${district}`}
                     </span>
                   </div>
                   <select
@@ -1508,15 +1580,15 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                     }}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs font-semibold text-slate-900"
                   >
-                    <option value="All Island">🌐 அனைத்திலங்கை (All Island / National)</option>
+                    <option value="All Island">{tr('🌐 அனைத்திலங்கை (தேசிய மட்டம்)', '🌐 දිවයින පුරා (ජාතික මට්ටම)', '🌐 All Island / National')}</option>
                     {PROVINCES_OF_SRI_LANKA.map((prov) => (
-                      <optgroup key={prov.id} label={`${prov.nameTa} (${prov.nameEn})`}>
+                      <optgroup key={prov.id} label={currentAppLanguage === 'ta' ? prov.nameTa : prov.nameEn}>
                         {prov.districts.map((dId) => {
                           const distInfo = SRI_LANKA_25_DISTRICTS.find((d) => d.id === dId);
                           if (!distInfo) return null;
                           return (
                             <option key={dId} value={distInfo.nameTa}>
-                              {distInfo.icon} {distInfo.nameTa} ({distInfo.nameEn})
+                              {distInfo.icon} {currentAppLanguage === 'ta' ? distInfo.nameTa : distInfo.nameEn}
                             </option>
                           );
                         })}
@@ -1524,7 +1596,11 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                     ))}
                   </select>
                   <p className="text-[10px] text-slate-500 mt-1">
-                    குறிப்பிட்ட ஒரு மாவட்டத்திற்கு மட்டும் அல்லது <strong>அனைத்திலங்கை</strong> மாணவர்களுக்கும் பிரசுரிக்கலாம்.
+                    {tr(
+                      'குறிப்பிட்ட ஒரு மாவட்டத்திற்கு மட்டும் அல்லது அனைத்திலங்கை மாணவர்களுக்கும் பிரசுரிக்கலாம்.',
+                      'නිශ්චිත දිස්ත්‍රික්කයකට පමණක් හෝ දිවයින පුරා සිටින සිසුන්ට ප්‍රකාශයට පත් කළ හැක.',
+                      'Publish specifically for one district or across all students island-wide.'
+                    )}
                   </p>
                 </div>
 
@@ -1532,10 +1608,10 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="block font-semibold text-slate-800">
-                      Study Gaming Mode / HNC Arena Gaming Method
+                      {tr('விளையாட்டுப் படிப்பு முறை', 'ක්‍රීඩා අධ්‍යයන ක්‍රමය', 'Study Gaming Mode')}
                     </label>
                     <span className="text-[10px] text-indigo-700 font-bold">
-                      {gamingMode === 'standard' ? 'Standard Academic' : gamingMode.toUpperCase()}
+                      {gamingMode === 'standard' ? tr('வழக்கமான முறை', 'සාමාන්‍ය ක්‍රමය', 'Standard Academic') : gamingMode.toUpperCase()}
                     </span>
                   </div>
                   <select
@@ -1543,14 +1619,18 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                     onChange={(e) => setGamingMode(e.target.value as any)}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs font-semibold text-slate-900"
                   >
-                    <option value="standard">🏛️ Standard Academic Assessment (வழக்கமான தேர்வு முறை)</option>
-                    <option value="kahoot">▲ HNC Speed Rush (மின்னல் வேகப்பந்தயம் & வடிவியல் பட்டன்கள்)</option>
-                    <option value="quizizz">⚡ HNC Power Battle (50-50, Time Freeze, Shields)</option>
-                    <option value="trivia_crack">🎡 HNC Wheel Duel (பாட சுழல் சக்கரம் & மகுடங்கள்)</option>
-                    <option value="brain_out">🧠 HNC Brain Logic (தர்க்க புதிர்கள் & IQ டெஸ்ட்)</option>
+                    <option value="standard">🏛️ {tr('வழக்கமான கல்வி மதிப்பீட்டு முறை', 'සාමාන්‍ය අධ්‍යයන ඇගයීම් ක්‍රමය', 'Standard Academic Assessment')}</option>
+                    <option value="kahoot">▲ {tr('HNC வேகப் பந்தயம் (வடிவியல் பட்டன்கள்)', 'HNC වේග ධාවනය (ජ්‍යාමිතික බොත්තම්)', 'HNC Speed Rush (Rapid Geometric Buttons)')}</option>
+                    <option value="quizizz">⚡ {tr('HNC பவர் போர் (50-50, நேரம் நிறுத்தல், கவசங்கள்)', 'HNC බල සටන (50-50, කාල නැවතුම, පලිහ)', 'HNC Power Battle (50-50, Time Freeze, Shields)')}</option>
+                    <option value="trivia_crack">🎡 {tr('HNC சக்கரப் போட்டி (பாடச் சுழல் சக்கரம்)', 'HNC රෝද සටන (විෂය භ්‍රමණ රෝදය)', 'HNC Wheel Duel (Subject Spin Wheel & Crowns)')}</option>
+                    <option value="brain_out">🧠 {tr('HNC மூளைத் தர்க்கம் (IQ புதிர்கள்)', 'HNC මොළ තර්කනය (IQ ප්‍රහේලිකා)', 'HNC Brain Logic (IQ & Logic Puzzles)')}</option>
                   </select>
                   <p className="text-[10px] text-slate-500 mt-1">
-                    மாணவர்களுக்கு விளையாட்டு முறையில் ஈடுபாட்டை அதிகரிக்க HNC Speed Rush, Power Battle, Wheel Duel அல்லது Brain Logic முறையைத் தேர்வு செய்யலாம்.
+                    {tr(
+                      'மாணவர்களுக்கு விளையாட்டு முறையில் ஈடுபாட்டை அதிகரிக்க Speed Rush, Power Battle, Wheel Duel அல்லது Brain Logic முறையைத் தேர்வு செய்யலாம்.',
+                      'සිසුන්ගේ උනන්දුව වැඩි කිරීමට Speed Rush, Power Battle, Wheel Duel හෝ Brain Logic ක්‍රමයක් තෝරන්න.',
+                      'Boost engagement with Speed Rush, Power Battle, Wheel Duel, or Brain Logic modes.'
+                    )}
                   </p>
                 </div>
               </div>
@@ -1565,11 +1645,11 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
                         <h4 className="font-bold text-slate-900 text-xs sm:text-sm">
-                          {currentAppLanguage === 'ta'
-                            ? 'கேமரா அனுமதி & மாணவர் சரிபார்ப்பு (Camera Verification)'
-                            : currentAppLanguage === 'si'
-                            ? 'කැමරා ප්‍රවේශය සහ සිසුන් සත්‍යාපනය'
-                            : 'Camera Access & Student Identity Verification'}
+                          {tr(
+                            'கேமரா அனுமதி & மாணவர் சரிபார்ப்பு',
+                            'කැමරා ප්‍රවේශය සහ සිසුන් සත්‍යාපනය',
+                            'Camera Access & Student Identity Verification'
+                          )}
                         </h4>
                         <span
                           className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shadow-2xs ${
@@ -1579,16 +1659,16 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                           }`}
                         >
                           {requireCameraVerification
-                            ? (currentAppLanguage === 'ta' ? 'தேவை (கட்டாயம்)' : currentAppLanguage === 'si' ? 'අවශ්‍යයි' : 'Required')
-                            : (currentAppLanguage === 'ta' ? 'தேவையில்லை (உடனடி)' : currentAppLanguage === 'si' ? 'අවශ්‍ය නැත' : 'Disabled')}
+                            ? tr('கட்டாயம்', 'අවශ්‍යයි', 'Required')
+                            : tr('தேவையில்லை', 'අවශ්‍ය නැත', 'Disabled')}
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-600 mt-0.5">
-                        {currentAppLanguage === 'ta'
-                          ? 'மாணவர்கள் போட்டியைத் தொடங்குவதற்கு முன் கேமரா மூலம் முகப் புகைப்படத்தை சரிபார்க்க வேண்டுமா என்பதை முடிவு செய்யுங்கள்.'
-                          : currentAppLanguage === 'si'
-                          ? 'තරඟය ආරම්භ කිරීමට පෙර සිසුන්ගේ අනන්‍යතාවය කැමරාවෙන් තහවුරු කළ යුතුද යන්න තෝරන්න.'
-                          : 'Configure whether students must submit a real-time webcam identity photo before starting the assessment.'}
+                        {tr(
+                          'மாணவர்கள் போட்டியைத் தொடங்குவதற்கு முன் கேமரா மூலம் முகப் புகைப்படத்தை சரிபார்க்க வேண்டுமா என்பதை முடிவு செய்யுங்கள்.',
+                          'තරඟය ආරම්භ කිරීමට පෙර සිසුන්ගේ අනන්‍යතාවය කැමරාවෙන් තහවුරු කළ යුතුද යන්න තෝරන්න.',
+                          'Configure whether students must submit a real-time webcam identity photo before starting the assessment.'
+                        )}
                       </p>
                     </div>
                   </div>
@@ -1603,7 +1683,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                       }`}
                       role="switch"
                       aria-checked={requireCameraVerification}
-                      title="Toggle Camera Verification"
+                      title={tr('கேமரா சரிபார்ப்பை மாற்றுக', 'කැමරා සත්‍යාපනය මාරු කරන්න', 'Toggle Camera Verification')}
                     >
                       <span
                         className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
@@ -1613,8 +1693,8 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                     </button>
                     <span className="text-xs font-bold text-slate-700">
                       {requireCameraVerification
-                        ? (currentAppLanguage === 'ta' ? 'இயக்கப்பட்டுள்ளது' : 'Enabled')
-                        : (currentAppLanguage === 'ta' ? 'முடக்கப்பட்டுள்ளது' : 'Disabled')}
+                        ? tr('இயக்கப்பட்டுள்ளது', 'සක්‍රියයි', 'Enabled')
+                        : tr('முடக்கப்பட்டுள்ளது', 'අක්‍රියයි', 'Disabled')}
                     </span>
                   </div>
                 </div>
@@ -1635,26 +1715,30 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                         <span className="font-bold text-xs flex items-center gap-1.5 text-indigo-900">
                           <ShieldCheck className="w-4 h-4 text-indigo-600" />
                           <span>
-                            {currentAppLanguage === 'ta'
-                              ? 'கேமரா சரிபார்ப்பைக் கட்டாயமாக்கு'
-                              : currentAppLanguage === 'si'
-                              ? 'කැමරා සත්‍යාපනය අනිවාර්ය කරන්න'
-                              : 'Require Camera Verification'}
+                            {tr(
+                              'கேமரா சரிபார்ப்பைக் கட்டாயமாக்கு',
+                              'කැමරා සත්‍යාපනය අනිවාර්ය කරන්න',
+                              'Require Camera Verification'
+                            )}
                           </span>
                         </span>
                         {requireCameraVerification && <Check className="w-4 h-4 text-indigo-600 font-bold" />}
                       </div>
                       <p className="text-[11px] text-slate-600 leading-snug">
-                        {currentAppLanguage === 'ta'
-                          ? 'மாணவர் தேர்வு தொடங்கும் முன் கேமரா அனுமதி வழங்கி செல்ஃபி எடுக்க வேண்டும். ஆள்மாறாட்டத்தை தடுத்து உண்மைத்தன்மையை உறுதி செய்யும்.'
-                          : currentAppLanguage === 'si'
-                          ? 'විභාගය ආරම්භ කිරීමට පෙර සෙල්ෆි ඡායාරූපයක් ගත යුතුය. වංචා වැළැක්වීම සඳහා සුදුසුය.'
-                          : 'Students must verify identity via live webcam selfie before timer starts. Best for formal exams, olympiads, and preventing impersonation.'}
+                        {tr(
+                          'மாணவர் தேர்வு தொடங்கும் முன் கேமரா அனுமதி வழங்கி செல்ஃபி எடுக்க வேண்டும். ஆள்மாறாட்டத்தை தடுத்து உண்மைத்தன்மையை உறுதி செய்யும்.',
+                          'විභාගය ආරම්භ කිරීමට පෙර සෙල්ෆි ඡායාරූපයක් ගත යුතුය. වංචා වැළැක්වීම සඳහා සුදුසුය.',
+                          'Students must verify identity via live webcam selfie before timer starts. Best for formal exams, olympiads, and preventing impersonation.'
+                        )}
                       </p>
                     </div>
                     <div className="mt-2 pt-2 border-t border-indigo-100 flex items-center justify-between text-[10px]">
-                      <span className="text-indigo-700 font-semibold">🔒 Anti-Cheating & Audit</span>
-                      <span className="text-slate-500">Watermarked ID Photo</span>
+                      <span className="text-indigo-700 font-semibold">
+                        🔒 {tr('முறைகேடு தடுப்பு & தணிக்கை', 'වංචා වැළැක්වීම සහ විගණනය', 'Anti-Cheating & Audit')}
+                      </span>
+                      <span className="text-slate-500">
+                        {tr('நீர்முத்திரை அடையாளப் படம்', 'ජල සලකුණු හැඳුනුම් ඡායාරූපය', 'Watermarked ID Photo')}
+                      </span>
                     </div>
                   </button>
 
@@ -1672,26 +1756,30 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                         <span className="font-bold text-xs flex items-center gap-1.5 text-emerald-900">
                           <Zap className="w-4 h-4 text-emerald-600" />
                           <span>
-                            {currentAppLanguage === 'ta'
-                              ? 'கேமரா தேவையில்லை (உடனடி நுழைவு)'
-                              : currentAppLanguage === 'si'
-                              ? 'කැමරාවක් අවශ්‍ය නොවේ (ක්ෂණික)'
-                              : 'No Camera Required (Instant Start)'}
+                            {tr(
+                              'கேமரா தேவையில்லை (உடனடி நுழைவு)',
+                              'කැමරාවක් අවශ්‍ය නොවේ (ක්ෂණික)',
+                              'No Camera Required (Instant Start)'
+                            )}
                           </span>
                         </span>
                         {!requireCameraVerification && <Check className="w-4 h-4 text-emerald-600 font-bold" />}
                       </div>
                       <p className="text-[11px] text-slate-600 leading-snug">
-                        {currentAppLanguage === 'ta'
-                          ? 'கேமரா அனுமதி இன்றி மாணவர்கள் நேரடியாக தேர்வுக்கு செல்லலாம். விரைவு வினாடி வினாக்கள் மற்றும் குறைந்த இணைய வேகத்திற்கு ஏற்றது.'
-                          : currentAppLanguage === 'si'
-                          ? 'කැමරා ප්‍රවේශයකින් තොරව සෘජුවම ප්‍රශ්න ආරම්භ කළ හැක. ඉක්මන් ප්‍රශ්නාවලි සඳහා සුදුසුයි.'
-                          : 'Direct entry into questions without webcam prompts. Ideal for quick quizzes, practice tests, and students with low bandwidth.'}
+                        {tr(
+                          'கேமரா அனுமதி இன்றி மாணவர்கள் நேரடியாக தேர்வுக்கு செல்லலாம். விரைவு வினாடி வினாக்கள் மற்றும் குறைந்த இணைய வேகத்திற்கு ஏற்றது.',
+                          'කැමරා ප්‍රවේශයකින් තොරව සෘජුවම ප්‍රශ්න ආරම්භ කළ හැක. ඉක්මන් ප්‍රශ්නාවලි සඳහා සුදුසුයි.',
+                          'Direct entry into questions without webcam prompts. Ideal for quick quizzes, practice tests, and students with low bandwidth.'
+                        )}
                       </p>
                     </div>
                     <div className="mt-2 pt-2 border-t border-emerald-100 flex items-center justify-between text-[10px]">
-                      <span className="text-emerald-700 font-semibold">⚡ Fast & Zero Friction</span>
-                      <span className="text-slate-500">Direct Entry</span>
+                      <span className="text-emerald-700 font-semibold">
+                        ⚡ {tr('வேகமான & தடையற்ற நுழைவு', 'වේගවත් හා බාධාවකින් තොරව', 'Fast & Zero Friction')}
+                      </span>
+                      <span className="text-slate-500">
+                        {tr('நேரடி நுழைவு', 'සෘජු පිවිසුම', 'Direct Entry')}
+                      </span>
                     </div>
                   </button>
                 </div>
@@ -1705,14 +1793,18 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                       </div>
                       <div>
                         <span className="font-bold text-slate-900 block">
-                          {currentAppLanguage === 'ta'
-                            ? 'வீடியோ சரிபார்ப்பு அனுமதி (Video Verification Access)'
-                            : 'Video Verification Access (3s Live Clip)'}
+                          {tr(
+                            'வீடியோ சரிபார்ப்பு அனுமதி (3 வினாடி நேரலை பதிவு)',
+                            'වීඩියෝ සත්‍යාපන ප්‍රවේශය (තත්පර 3 සජීවී පටිගත කිරීම)',
+                            'Video Verification Access (3s Live Clip)'
+                          )}
                         </span>
                         <span className="text-[11px] text-slate-600">
-                          {currentAppLanguage === 'ta'
-                            ? 'மாணவர் புகைப்படத்துடன் 3 வினாடி நேரலை வீடியோ பதிவையும் (Live Video Clip) சரிபார்ப்பிற்காக சமர்ப்பிக்க அனுமதிக்கிறது.'
-                            : 'Requires a short 3-second live video verification clip along with the identity photo.'}
+                          {tr(
+                            'மாணவர் புகைப்படத்துடன் 3 வினாடி நேரலை வீடியோ பதிவையும் சரிபார்ப்பிற்காக சமர்ப்பிக்க அனுமதிக்கிறது.',
+                            'හැඳුනුම් ඡායාරූපය සමඟ තත්පර 3ක සජීවී වීඩියෝ පටයක් අවශ්‍ය වේ.',
+                            'Requires a short 3-second live video verification clip along with the identity photo.'
+                          )}
                         </span>
                       </div>
                     </div>
@@ -1725,7 +1817,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                       }`}
                       role="switch"
                       aria-checked={requireVideoVerification}
-                      title="Toggle Video Verification"
+                      title={tr('வீடியோ சரிபார்ப்பை மாற்றுக', 'වීඩියෝ සත්‍යාපනය මාරු කරන්න', 'Toggle Video Verification')}
                     >
                       <span
                         className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
@@ -1747,11 +1839,11 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
                         <h4 className="font-bold text-slate-900 text-xs sm:text-sm">
-                          {currentAppLanguage === 'ta'
-                            ? 'மாதாந்த அங்கத்துவத் தேவை (Monthly Membership Pass)'
-                            : currentAppLanguage === 'si'
-                            ? 'මාසික සාමාජිකත්ව අවශ්‍යතාවය'
-                            : 'Monthly Membership Pass Requirement'}
+                          {tr(
+                            'மாதாந்த அங்கத்துவத் தேவை',
+                            'මාසික සාමාජිකත්ව අවශ්‍යතාවය',
+                            'Monthly Membership Pass Requirement'
+                          )}
                         </h4>
                         <span
                           className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shadow-2xs ${
@@ -1760,13 +1852,17 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                               : 'bg-slate-200 text-slate-700'
                           }`}
                         >
-                          {membershipRequired ? 'Membership Required: YES' : 'Membership Required: NO'}
+                          {membershipRequired
+                            ? tr('அங்கத்துவம் தேவை: ஆம்', 'සාමාජිකත්වය අවශ්‍යයි: ඔව්', 'Membership Required: YES')
+                            : tr('அங்கத்துவம் தேவை: இல்லை', 'සාමාජිකත්වය අවශ්‍යයි: නැත', 'Membership Required: NO')}
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-600 mt-0.5">
-                        {currentAppLanguage === 'ta'
-                          ? 'மாணவர்கள் இப்போட்டியில் பங்கேற்க செல்லுபடியான மாதாந்த அங்கத்துவம் வைத்திருக்க வேண்டுமா என்பதை நிர்ணயிக்கவும்.'
-                          : 'Configure whether students must hold an active monthly subscription pass to participate.'}
+                        {tr(
+                          'மாணவர்கள் இப்போட்டியில் பங்கேற்க செல்லுபடியான மாதாந்த அங்கத்துவம் வைத்திருக்க வேண்டுமா என்பதை நிர்ணயிக்கவும்.',
+                          'මෙම තරඟයට සහභාගී වීමට සිසුන් සතුව සක්‍රිය මාසික සාමාජිකත්වයක් තිබිය යුතුද යන්න තෝරන්න.',
+                          'Configure whether students must hold an active monthly subscription pass to participate.'
+                        )}
                       </p>
                     </div>
                   </div>
@@ -1788,7 +1884,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                       />
                     </button>
                     <span className="text-xs font-bold text-slate-700">
-                      {membershipRequired ? 'Required' : 'Not Required'}
+                      {membershipRequired ? tr('தேவை', 'අවශ්‍යයි', 'Required') : tr('தேவையில்லை', 'අවශ්‍ය නොවේ', 'Not Required')}
                     </span>
                   </div>
                 </div>
@@ -1807,16 +1903,20 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-xs flex items-center gap-1.5 text-purple-900">
                           <Shield className="w-3.5 h-3.5 text-purple-600" />
-                          <span>Active Subscription Required</span>
+                          <span>{tr('செயலில் உள்ள அங்கத்துவம் தேவை', 'සක්‍රිය සාමාජිකත්වය අවශ්‍යයි', 'Active Subscription Required')}</span>
                         </span>
                         {membershipRequired && <Check className="w-4 h-4 text-purple-600 font-bold" />}
                       </div>
                       <p className="text-[11px] text-slate-600 leading-snug">
-                        Only students with an active monthly membership can enroll and take this contest.
+                        {tr(
+                          'செல்லுபடியான மாதாந்த அங்கத்துவம் உள்ள மாணவர்கள் மட்டுமே இப்போட்டியில் பதிவுசெய்து பங்கேற்க முடியும்.',
+                          'සක්‍රිය මාසික සාමාජිකත්වය ඇති සිසුන්ට පමණක් මෙම තරඟයට ලියාපදිංචි වී සහභාගී විය හැක.',
+                          'Only students with an active monthly membership can enroll and take this contest.'
+                        )}
                       </p>
                     </div>
                     <div className="mt-2 pt-2 border-t border-purple-100 text-[10px] text-purple-700 font-semibold">
-                      🔒 Protected for Subscribed Students
+                      🔒 {tr('அங்கத்துவ மாணவர்களுக்குப் பாதுகாக்கப்பட்டது', 'සාමාජික සිසුන් සඳහා ආරක්ෂිතයි', 'Protected for Subscribed Students')}
                     </div>
                   </button>
 
@@ -1833,16 +1933,20 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-xs flex items-center gap-1.5 text-emerald-900">
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                          <span>Standard Open Access</span>
+                          <span>{tr('வழக்கமான திறந்த அனுமதி', 'සාමාන්‍ය විවෘත ප්‍රවේශය', 'Standard Open Access')}</span>
                         </span>
                         {!membershipRequired && <Check className="w-4 h-4 text-emerald-600 font-bold" />}
                       </div>
                       <p className="text-[11px] text-slate-600 leading-snug">
-                        All registered students can enter (free or entry fee paid). No monthly membership needed.
+                        {tr(
+                          'பதிவுசெய்த அனைத்து மாணவர்களும் (இலவசம் அல்லது நுழைவுக் கட்டணம் செலுத்தி) பங்கேற்கலாம். மாதாந்த அங்கத்துவம் தேவையில்லை.',
+                          'ලියාපදිංචි සියලුම සිසුන්ට (නොමිලේ හෝ ගාස්තු ගෙවා) ඇතුළත් විය හැක. මාසික සාමාජිකත්වය අවශ්‍ය නොවේ.',
+                          'All registered students can enter (free or entry fee paid). No monthly membership needed.'
+                        )}
                       </p>
                     </div>
                     <div className="mt-2 pt-2 border-t border-emerald-100 text-[10px] text-emerald-700 font-semibold">
-                      ✨ Standard Entry Rules
+                      ✨ {tr('வழக்கமான நுழைவு விதிகள்', 'සාමාන්‍ය ඇතුළත් වීමේ නීති', 'Standard Entry Rules')}
                     </div>
                   </button>
                 </div>
@@ -1858,39 +1962,39 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
                         <h4 className="font-bold text-slate-900 text-xs sm:text-sm">
-                          {currentAppLanguage === 'ta'
-                            ? 'Quiz எண்ணிக்கை & மதிப்பீட்டு அமைப்புகள்'
-                            : currentAppLanguage === 'si'
-                            ? 'Quiz ප්‍රශ්න ගණන සහ ඇගයීම් විකල්ප'
-                            : 'Quiz Questions Count & Evaluation Options'}
+                          {tr(
+                            'வினாக்கள் எண்ணிக்கை & மதிப்பீட்டு அமைப்புகள்',
+                            'ප්‍රශ්න ගණන සහ ඇගයීම් විකල්ප',
+                            'Quiz Questions Count & Evaluation Options'
+                          )}
                         </h4>
                         <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-700 text-white shadow-2xs">
-                          {questions.length} {currentAppLanguage === 'ta' ? 'வினாக்கள்' : currentAppLanguage === 'si' ? 'ප්‍රශ්න' : 'Questions'}
+                          {questions.length} {tr('வினாக்கள்', 'ප්‍රශ්න', 'Questions')}
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-600 mt-0.5">
                         <span className="font-bold text-slate-900">
-                          Total Marks: {totalMarks} {currentAppLanguage === 'ta' ? 'புள்ளிகள்' : currentAppLanguage === 'si' ? 'ලකුණු' : 'Points'}
+                          {tr('மொத்த புள்ளிகள்:', 'මුළු ලකුණු:', 'Total Marks:')} {totalMarks} {tr('புள்ளிகள்', 'ලකුණු', 'Points')}
                         </span>
                         {' • '}
                         <span className="text-blue-800 font-medium">
                           {evaluationMode === 'Automated'
-                            ? (currentAppLanguage === 'ta'
-                                ? 'Questions are evaluated automatically upon submission (தானியங்கி முறை)'
-                                : currentAppLanguage === 'si'
-                                ? 'ස්වයංක්‍රීය ඇගයීම (Automatic Evaluation)'
-                                : 'Questions are evaluated automatically upon submission.')
+                            ? tr(
+                                'சமர்ப்பித்தவுடன் வினாக்கள் தானாக மதிப்பீடு செய்யப்படும்.',
+                                'ඉදිරිපත් කළ පසු ප්‍රශ්න ස්වයංක්‍රීයව ඇගයීමට ලක් වේ.',
+                                'Questions are evaluated automatically upon submission.'
+                              )
                             : evaluationMode === 'Manual Panel'
-                            ? (currentAppLanguage === 'ta'
-                                ? 'Submissions are graded manually by instructor panel (ஆசிரியர் குழு திருத்தம்)'
-                                : currentAppLanguage === 'si'
-                                ? 'ගුරු මණ්ඩල අතින් ඇගයීම'
-                                : 'Submissions are graded manually by instructor panel.')
-                            : (currentAppLanguage === 'ta'
-                                ? 'Hybrid evaluation with moderator review (தானியங்கி + சரிபார்ப்பு)'
-                                : currentAppLanguage === 'si'
-                                ? 'දෙමුහුන් ඇගයීම'
-                                : 'Hybrid evaluation with moderator review.')}
+                            ? tr(
+                                'ஆசிரியர் குழுவினால் சமர்ப்பிப்புகள் கைமுறையாக மதிப்பிடப்படும்.',
+                                'ගුරු මණ්ඩලය විසින් පිළිතුරු අතින් ඇගයීම සිදු කෙරේ.',
+                                'Submissions are graded manually by instructor panel.'
+                              )
+                            : tr(
+                                'தானியங்கி மதிப்பீடும் நடுவர் சரிபார்ப்பும் இணைந்த கலப்பு முறை.',
+                                'පරීක්ෂක සමාලෝචනය සමඟ දෙමුහුන් ඇගයීම.',
+                                'Hybrid evaluation with moderator review.'
+                              )}
                         </span>
                       </p>
                     </div>
@@ -1909,8 +2013,8 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                       <Settings2 className="w-3.5 h-3.5" />
                       <span>
                         {isOptionsExpanded
-                          ? (currentAppLanguage === 'ta' ? 'சுருக்குக (Hide)' : 'Collapse')
-                          : (currentAppLanguage === 'ta' ? 'விருப்பங்களை மாற்றுக (Edit Options)' : 'Edit Options')}
+                          ? tr('சுருக்குக', 'හකුළන්න', 'Collapse')
+                          : tr('விருப்பங்களைத் தொகு', 'විකල්ප සංස්කරණය', 'Edit Options')}
                       </span>
                     </button>
                     <button
@@ -1918,7 +2022,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                       onClick={() => setActiveTab('questions')}
                       className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition shadow-2xs flex items-center gap-1"
                     >
-                      <span>{currentAppLanguage === 'ta' ? 'வினாக்கள் பட்டியல்' : 'Questions Builder'} ({questions.length})</span>
+                      <span>{tr('வினாக்கள் பட்டியல்', 'ප්‍රශ්න සාදන්නා', 'Questions Builder')} ({questions.length})</span>
                       <ArrowRight className="w-3.5 h-3.5 text-slate-500" />
                     </button>
                   </div>
@@ -1932,12 +2036,14 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                         <div>
                           <label className="font-bold text-slate-800 text-xs flex items-center gap-1.5">
                             <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-                            <span>{currentAppLanguage === 'ta' ? '1. Quiz எண்ணிக்கை (Questions Count)' : '1. Quiz Questions Count'}</span>
+                            <span>{tr('1. வினாக்கள் எண்ணிக்கை', '1. ප්‍රශ්න ගණන', '1. Quiz Questions Count')}</span>
                           </label>
                           <p className="text-[11px] text-slate-500 mt-0.5">
-                            {currentAppLanguage === 'ta'
-                              ? 'வினாக்கள் எண்ணிக்கையை கூட்டவோ குறைக்கவோ மாற்றலாம். வினாக்கள் தானாக சரிசெய்யப்படும்.'
-                              : 'Adjust question count. Questions are automatically populated from syllabus or trimmed.'}
+                            {tr(
+                              'வினாக்கள் எண்ணிக்கையை கூட்டவோ குறைக்கவோ மாற்றலாம். வினாக்கள் தானாக சரிசெய்யப்படும்.',
+                              'ප්‍රශ්න ගණන සකස් කරන්න. ප්‍රශ්න ස්වයංක්‍රීයව සකස් වේ.',
+                              'Adjust question count. Questions are automatically populated from syllabus or trimmed.'
+                            )}
                           </p>
                         </div>
 
@@ -1965,7 +2071,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                               onClick={() => handleSetTargetQuestionCount(questions.length - 1)}
                               disabled={questions.length <= 1}
                               className="w-7 h-7 rounded-md bg-white text-slate-800 font-bold hover:bg-slate-200 disabled:opacity-40 transition flex items-center justify-center text-sm shadow-2xs cursor-pointer"
-                              title="Remove 1 question"
+                              title={tr('1 வினாவை நீக்குக', 'ප්‍රශ්න 1ක් අඩු කරන්න', 'Remove 1 question')}
                             >
                               -
                             </button>
@@ -1985,7 +2091,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                               onClick={() => handleSetTargetQuestionCount(questions.length + 1)}
                               disabled={questions.length >= 100}
                               className="w-7 h-7 rounded-md bg-blue-600 text-white font-bold hover:bg-blue-700 disabled:opacity-40 transition flex items-center justify-center text-sm shadow-2xs cursor-pointer"
-                              title="Add 1 question"
+                              title={tr('1 வினாவைச் சேர்க்க', 'ප්‍රශ්න 1ක් එක් කරන්න', 'Add 1 question')}
                             >
                               +
                             </button>
@@ -2000,18 +2106,20 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                         <div>
                           <label className="font-bold text-slate-800 text-xs flex items-center gap-1.5">
                             <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
-                            <span>{currentAppLanguage === 'ta' ? '2. மதிப்பெண்கள் அமைப்பு (Total Marks & Points)' : '2. Question Marks & Total Points'}</span>
+                            <span>{tr('2. வினா மதிப்பெண்கள் & மொத்தப் புள்ளிகள்', '2. ප්‍රශ්න ලකුණු සහ මුළු ලකුණු', '2. Question Marks & Total Points')}</span>
                           </label>
                           <p className="text-[11px] text-slate-500 mt-0.5">
-                            {currentAppLanguage === 'ta'
-                              ? `தற்போதைய மொத்த மதிப்பெண்: ${totalMarks} புள்ளிகள் (${questions.length} வினாக்களுக்கு தனித்தனியாக வழங்கப்பட்ட மதிப்பெண்களின் கூட்டுத்தொகை).`
-                              : `Current Total Marks: ${totalMarks} pts across ${questions.length} questions.`}
+                            {tr(
+                              `தற்போதைய மொத்த மதிப்பெண்: ${totalMarks} புள்ளிகள் (${questions.length} வினாக்களின் கூட்டுத்தொகை).`,
+                              `වත්මන් මුළු ලකුණු: ප්‍රශ්න ${questions.length}ක් සඳහා ලකුණු ${totalMarks}.`,
+                              `Current Total Marks: ${totalMarks} pts across ${questions.length} questions.`
+                            )}
                           </p>
                         </div>
 
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
-                            Total: {totalMarks} pts
+                            {tr('மொத்தம்:', 'මුළු:', 'Total:')} {totalMarks} {tr('புள்.', 'ලකුණු', 'pts')}
                           </span>
                         </div>
                       </div>
@@ -2022,12 +2130,14 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                       <div>
                         <label className="font-bold text-slate-800 text-xs flex items-center gap-1.5">
                           <span className="w-2 h-2 rounded-full bg-purple-600"></span>
-                          <span>{currentAppLanguage === 'ta' ? '3. மதிப்பீட்டு முறை (Evaluation Mode)' : '3. Evaluation Mode & Grading'}</span>
+                          <span>{tr('3. மதிப்பீட்டு முறை', '3. ඇගයීම් ක්‍රමය', '3. Evaluation Mode & Grading')}</span>
                         </label>
                         <p className="text-[11px] text-slate-500 mt-0.5">
-                          {currentAppLanguage === 'ta'
-                            ? 'தேர்வு சமர்ப்பிக்கப்படும் போது வினாக்கள் எவ்வாறு மதிப்பீடு செய்யப்பட வேண்டும் என்பதைத் தேர்வு செய்யவும்.'
-                            : 'Choose whether questions are graded instantly by system or reviewed by instructors.'}
+                          {tr(
+                            'தேர்வு சமர்ப்பிக்கப்படும் போது வினாக்கள் எவ்வாறு மதிப்பீடு செய்யப்பட வேண்டும் என்பதைத் தேர்வு செய்யவும்.',
+                            'පිළිතුරු පද්ධතිය මගින් ක්ෂණිකව හෝ ගුරුවරුන් විසින් ඇගයීමට ලක් කරන්නේද යන්න තෝරන්න.',
+                            'Choose whether questions are graded instantly by system or reviewed by instructors.'
+                          )}
                         </p>
                       </div>
 
@@ -2042,13 +2152,15 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                           }`}
                         >
                           <div className="flex items-center justify-between w-full">
-                            <span className="font-bold text-xs">⚡ {currentAppLanguage === 'ta' ? 'தானியங்கி மதிப்பீடு' : 'Automated Evaluation'}</span>
+                            <span className="font-bold text-xs">⚡ {tr('தானியங்கி மதிப்பீடு', 'ස්වයංක්‍රීය ඇගයීම', 'Automated Evaluation')}</span>
                             {evaluationMode === 'Automated' && <Check className="w-3.5 h-3.5 text-blue-700" />}
                           </div>
                           <span className="text-[10px] text-slate-500 mt-1 leading-snug">
-                            {currentAppLanguage === 'ta'
-                              ? 'சமர்ப்பித்தவுடன் கணினி மூலம் உடனடி திருத்தம் மற்றும் முடிவுகள் வெளியீடு (Questions evaluated automatically upon submission).'
-                              : 'Questions are evaluated automatically upon submission with instant score calculation.'}
+                            {tr(
+                              'சமர்ப்பித்தவுடன் கணினி மூலம் உடனடி திருத்தம் மற்றும் முடிவுகள் வெளியீடு.',
+                              'ඉදිරිපත් කළ වහාම ස්වයංක්‍රීයව ලකුණු ගණනය කර ඇගයීමට ලක් කෙරේ.',
+                              'Questions are evaluated automatically upon submission with instant score calculation.'
+                            )}
                           </span>
                         </button>
 
@@ -2062,13 +2174,15 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                           }`}
                         >
                           <div className="flex items-center justify-between w-full">
-                            <span className="font-bold text-xs">✍️ {currentAppLanguage === 'ta' ? 'ஆசிரியர் நேரடித் திருத்தம்' : 'Manual Examiner Review'}</span>
+                            <span className="font-bold text-xs">✍️ {tr('ஆசிரியர் நேரடித் திருத்தம்', 'පරීක්ෂක අතින් ඇගයීම', 'Manual Examiner Review')}</span>
                             {evaluationMode === 'Manual Panel' && <Check className="w-3.5 h-3.5 text-blue-700" />}
                           </div>
                           <span className="text-[10px] text-slate-500 mt-1 leading-snug">
-                            {currentAppLanguage === 'ta'
-                              ? 'நியமிக்கப்பட்ட ஆசிரியர்கள்/பரீட்சகர்கள் வினாக்களை கைமுறையாக சரிபார்த்து மதிப்பெண் வழங்குவர்.'
-                              : 'Submissions are reviewed and graded manually by designated teachers or examiners.'}
+                            {tr(
+                              'நியமிக்கப்பட்ட ஆசிரியர்கள்/பரீட்சகர்கள் வினாக்களை கைமுறையாக சரிபார்த்து மதிப்பெண் வழங்குவர்.',
+                              'නම් කරන ලද ගුරුවරුන් හෝ පරීක්ෂකවරුන් විසින් පිළිතුරු අතින් පරීක්ෂා කර ලකුණු ලබා දෙනු ඇත.',
+                              'Submissions are reviewed and graded manually by designated teachers or examiners.'
+                            )}
                           </span>
                         </button>
 
@@ -2082,13 +2196,15 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                           }`}
                         >
                           <div className="flex items-center justify-between w-full">
-                            <span className="font-bold text-xs">🛡️ {currentAppLanguage === 'ta' ? 'கலப்பு முறை' : 'Hybrid Moderation'}</span>
+                            <span className="font-bold text-xs">🛡️ {tr('கலப்பு முறை', 'දෙමුහුන් ඇගයීම', 'Hybrid Moderation')}</span>
                             {evaluationMode === 'Hybrid' && <Check className="w-3.5 h-3.5 text-blue-700" />}
                           </div>
                           <span className="text-[10px] text-slate-500 mt-1 leading-snug">
-                            {currentAppLanguage === 'ta'
-                              ? 'தானியங்கி மதிப்பெண்களுடன் ஆசிரியர் சரிபார்ப்புக்குப் பின் இறுதி முடிவுகள் வெளியிடப்படும்.'
-                              : 'Automated initial grading followed by instructor review and score moderation.'}
+                            {tr(
+                              'தானியங்கி மதிப்பெண்களுடன் ஆசிரியர் சரிபார்ப்புக்குப் பின் இறுதி முடிவுகள் வெளியிடப்படும்.',
+                              'ස්වයංක්‍රීය මූලික ඇගයීමෙන් පසු ගුරුවරුන් විසින් සමාලෝචනය කර ලකුණු තහවුරු කරනු ලැබේ.',
+                              'Automated initial grading followed by instructor review and score moderation.'
+                            )}
                           </span>
                         </button>
                       </div>
@@ -2108,22 +2224,28 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                   <div>
                     <h4 className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
                       <Calendar className="w-4 h-4 text-indigo-600" />
-                      <span>Schedule Mode & Exam Timing Rules (பரீட்சை அட்டவணை & நேர வரம்பு)</span>
+                      <span>{tr('பரீட்சை அட்டவணை & நேர வரம்பு விதிகள்', 'කාලසටහන් ක්‍රමය සහ විභාග වේලා නීති', 'Schedule Mode & Exam Timing Rules')}</span>
                     </h4>
                     <p className="text-[11px] text-slate-600 mt-0.5">
-                      குறிப்பிட்ட நேர அட்டவணையுடன் கூடிய பரீட்சையா அல்லது எந்நேரமும் நேரக் கட்டுப்பாடின்றி செய்யக்கூடிய வினாக்களா என்பதைத் தேர்ந்தெடுக்கவும்.
+                      {tr(
+                        'குறிப்பிட்ட நேர அட்டவணையுடன் கூடிய பரீட்சையா அல்லது எந்நேரமும் நேரக் கட்டுப்பாடின்றி செய்யக்கூடிய வினாக்களா என்பதைத் தேர்ந்தெடுக்கவும்.',
+                        'නිශ්චිත කාලසටහනකට අනුව පැවැත්වෙන විභාගයක්ද නැතහොත් ඕනෑම වේලාවක සීමාවකින් තොරව කළ හැකි ප්‍රශ්නාවලියක්ද යන්න තෝරන්න.',
+                        'Choose whether this exam runs on a fixed schedule or allows open-ended anytime participation.'
+                      )}
                     </p>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
                       scheduleMode === 'open' ? 'bg-emerald-600 text-white' : 'bg-indigo-600 text-white'
                     }`}>
-                      {scheduleMode === 'open' ? '🌐 Open Schedule' : '📅 Scheduled Window'}
+                      {scheduleMode === 'open'
+                        ? tr('🌐 திறந்த அட்டவணை', '🌐 විවෘත කාලසටහන', '🌐 Open Schedule')
+                        : tr('📅 குறிப்பிட்ட அட்டவணை', '📅 නියමිත කාලසටහන', '📅 Scheduled Window')}
                     </span>
                     <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
                       hasTimeLimit ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-teal-100 text-teal-900 border border-teal-300'
                     }`}>
-                      {hasTimeLimit ? `⏱️ ${duration || 60} mins` : '∞ No Time Limit'}
+                      {hasTimeLimit ? `⏱️ ${duration || 60} ${tr('நிமி.', 'මිනි.', 'mins')}` : tr('∞ நேர வரம்பில்லை', '∞ කාල සීමාවක් නැත', '∞ No Time Limit')}
                     </span>
                   </div>
                 </div>
@@ -2143,12 +2265,16 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-xs flex items-center gap-1.5 text-indigo-900">
                           <Calendar className="w-4 h-4 text-indigo-600" />
-                          <span>Scheduled Time Window (குறிப்பிட்ட நேர அட்டவணை)</span>
+                          <span>{tr('குறிப்பிட்ட நேர அட்டவணை', 'නියමිත කාල පරාසය', 'Scheduled Time Window')}</span>
                         </span>
                         {scheduleMode === 'scheduled' && <Check className="w-4 h-4 text-indigo-600" />}
                       </div>
                       <p className="text-[11px] text-slate-600 leading-snug">
-                        Enforces strict Start Date/Time, End Date/Time, and Registration deadline. Ideal for formal exams & live contests.
+                        {tr(
+                          'கண்டிப்பான ஆரம்ப/முடிவு திகதி, நேரம் மற்றும் பதிவு இறுதித் திகதியைக் கட்டாயமாக்குகிறது. முறையான பரீட்சைகள் & நேரடிப் போட்டிகளுக்கு ஏற்றது.',
+                          'දැඩි ආරම්භක/අවසන් දිනය, වේලාව සහ ලියාපදිංචි අවසන් දිනය ක්‍රියාත්මක කරයි. විධිමත් විභාග සහ සජීවී තරඟ සඳහා සුදුසුය.',
+                          'Enforces strict Start Date/Time, End Date/Time, and Registration deadline. Ideal for formal exams & live contests.'
+                        )}
                       </p>
                     </div>
                   </button>
@@ -2166,12 +2292,16 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-xs flex items-center gap-1.5 text-emerald-900">
                           <Globe className="w-4 h-4 text-emerald-600" />
-                          <span>Open Schedule — Anytime (எப்போது வேண்டுமானாலும்)</span>
+                          <span>{tr('திறந்த அட்டவணை — எப்போது வேண்டுமானாலும்', 'විවෘත කාලසටහන — ඕනෑම වේලාවක', 'Open Schedule — Anytime')}</span>
                         </span>
                         {scheduleMode === 'open' && <Check className="w-4 h-4 text-emerald-600" />}
                       </div>
                       <p className="text-[11px] text-slate-600 leading-snug">
-                        No start/end date locks! Students can register and answer questions anytime at their own pace.
+                        {tr(
+                          'ஆரம்ப/முடிவு திகதித் தடைகள் இல்லை! மாணவர்கள் எப்போது வேண்டுமானாலும் பதிவுசெய்து தங்கள் வேகத்தில் விடையளிக்கலாம்.',
+                          'ආරම්භක/අවසන් දින සීමා නැත! සිසුන්ට ඕනෑම වේලාවක ලියාපදිංචි වී තමන්ගේම වේගයෙන් පිළිතුරු සැපයිය හැක.',
+                          'No start/end date locks! Students can register and answer questions anytime at their own pace.'
+                        )}
                       </p>
                     </div>
                   </button>
@@ -2194,8 +2324,14 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                     <div className="flex items-center gap-2.5">
                       <Clock className="w-4 h-4 text-amber-600 shrink-0" />
                       <div>
-                        <p className="font-bold text-xs">Strict Countdown Timer (நேர வரையறை உண்டு)</p>
-                        <p className="text-[10px] text-slate-600">Auto-submits when allotted minutes reach 00:00.</p>
+                        <p className="font-bold text-xs">{tr('கண்டிப்பான நேரக்கணிப்பு வரம்பு', 'දැඩි ගණන් කිරීමේ කාල සීමාව', 'Strict Countdown Timer')}</p>
+                        <p className="text-[10px] text-slate-600">
+                          {tr(
+                            'ஒதுக்கப்பட்ட நிமிடங்கள் 00:00 ஆகும்போது தானாகச் சமர்ப்பிக்கப்படும்.',
+                            'වෙන් කළ මිනිත්තු 00:00 වූ විට ස්වයංක්‍රීයව ඉදිරිපත් වේ.',
+                            'Auto-submits when allotted minutes reach 00:00.'
+                          )}
+                        </p>
                       </div>
                     </div>
                     {hasTimeLimit && (
@@ -2208,7 +2344,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                           onChange={(e) => setDuration(Math.max(1, Number(e.target.value)))}
                           className="w-16 px-2 py-1 border border-amber-300 rounded-md bg-white text-center font-bold text-slate-900"
                         />
-                        <span className="text-[10px] font-bold text-amber-900">min</span>
+                        <span className="text-[10px] font-bold text-amber-900">{tr('நிமி.', 'මිනි.', 'min')}</span>
                       </div>
                     )}
                   </button>
@@ -2228,8 +2364,14 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                     <div className="flex items-center gap-2.5">
                       <InfinityIcon className="w-4 h-4 text-teal-600 shrink-0" />
                       <div>
-                        <p className="font-bold text-xs">No Time Limit / Untimed (நேரக் கட்டுப்பாடு இல்லை)</p>
-                        <p className="text-[10px] text-slate-600">No countdown clock or timeout auto-submit; ideal for practice.</p>
+                        <p className="font-bold text-xs">{tr('நேரக் கட்டுப்பாடு இல்லை', 'කාල සීමාවක් නොමැත', 'No Time Limit / Untimed')}</p>
+                        <p className="text-[10px] text-slate-600">
+                          {tr(
+                            'நேரக் கடிகாரம் அல்லது தானியங்கி முடிவு இல்லை; பயிற்சிக்கு சிறந்தது.',
+                            'කාල ගණකයක් හෝ ස්වයංක්‍රීය අවසන් කිරීමක් නැත; පුහුණුව සඳහා සුදුසුය.',
+                            'No countdown clock or timeout auto-submit; ideal for practice.'
+                          )}
+                        </p>
                       </div>
                     </div>
                     {!hasTimeLimit && <Check className="w-4 h-4 text-teal-600 shrink-0" />}
@@ -2241,12 +2383,12 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
               <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
                 <h4 className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
                   <Award className="w-4 h-4 text-blue-700" />
-                  <span>Entry Type & Assessment Pricing</span>
+                  <span>{tr('நுழைவு வகை & கட்டண அமைப்பு', 'ඇතුළත් වීමේ වර්ගය සහ ගාස්තු', 'Entry Type & Assessment Pricing')}</span>
                 </h4>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block font-semibold text-slate-800 mb-1">Entry Type</label>
+                    <label className="block font-semibold text-slate-800 mb-1">{tr('நுழைவு வகை', 'ඇතුළත් වීමේ වර්ගය', 'Entry Type')}</label>
                     <div className="grid grid-cols-2 gap-2">
                       {(['Free', 'Paid'] as const).map((et) => (
                         <button
@@ -2262,7 +2404,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                               : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                           }`}
                         >
-                          {et === 'Free' ? 'Free Entry' : 'Paid Entry'}
+                          {et === 'Free' ? tr('இலவச நுழைவு', 'නොමිලේ ප්‍රවේශය', 'Free Entry') : tr('கட்டண நுழைவு', 'ගෙවීම් ප්‍රවේශය', 'Paid Entry')}
                         </button>
                       ))}
                     </div>
@@ -2270,22 +2412,22 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
 
                   <div>
                     <label className="block font-semibold text-slate-800 mb-1">
-                      Entry Fee (LKR) {entryType === 'Paid' && <span className="text-red-500">*</span>}
+                      {tr('நுழைவுக் கட்டணம் (LKR)', 'ඇතුළත් වීමේ ගාස්තුව (LKR)', 'Entry Fee (LKR)')} {entryType === 'Paid' && <span className="text-red-500">*</span>}
                     </label>
                     <input
                       type="number"
                       min={0}
                       step={50}
                       disabled={entryType === 'Free'}
-                      placeholder={entryType === 'Free' ? 'Free for all students' : 'e.g. 1500'}
+                      placeholder={entryType === 'Free' ? tr('அனைத்து மாணவர்களுக்கும் இலவசம்', 'සියලු සිසුන්ට නොමිලේ', 'Free for all students') : tr('எ.கா. 1500', 'උදා: 1500', 'e.g. 1500')}
                       value={entryType === 'Free' ? '' : entryFee}
                       onChange={(e) => setEntryFee(Number(e.target.value))}
                       className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-slate-100 disabled:text-slate-400"
                     />
                     <p className="text-[11px] text-slate-500 mt-1">
                       {entryType === 'Free'
-                        ? 'Zero enrollment cost for public participation.'
-                        : 'Official registration fee in Sri Lankan Rupees (LKR).'}
+                        ? tr('பொது பங்கேற்பிற்கு கட்டணம் எதுவும் இல்லை.', 'පොදු සහභාගීත්වය සඳහා ලියාපදිංචි ගාස්තුවක් නොමැත.', 'Zero enrollment cost for public participation.')
+                        : tr('இலங்கை ரூபாயில் (LKR) அதிகாரப்பூர்வ பதிவுக் கட்டணம்.', 'ශ්‍රී ලංකා රුපියල් (LKR) වලින් නිල ලියාපදිංචි ගාස්තුව.', 'Official registration fee in Sri Lankan Rupees (LKR).')}
                     </p>
                   </div>
                 </div>
@@ -2295,7 +2437,11 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                 <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center gap-2.5">
                   <Globe className="w-4 h-4 text-emerald-600 shrink-0" />
                   <p className="text-[11px] font-semibold">
-                    🌐 Open Schedule இயக்கப்பட்டுள்ளது: மாணவர்கள் கீழே உள்ள திகதி/நேரக் கட்டுப்பாடுகள் இன்றி எப்போது வேண்டுமானாலும் இப்போட்டி/வினாத்தாளைச் செய்ய முடியும். (Date fields below are optional/ignored in Open mode.)
+                    🌐 {tr(
+                      'திறந்த அட்டவணை இயக்கப்பட்டுள்ளது: மாணவர்கள் கீழே உள்ள திகதி/நேரக் கட்டுப்பாடுகள் இன்றி எப்போது வேண்டுமானாலும் இப்போட்டி/வினாத்தாளைச் செய்ய முடியும்.',
+                      'විවෘත කාලසටහන සක්‍රියයි: පහත දින හා වේලා සීමාවන්ගෙන් තොරව සිසුන්ට ඕනෑම වේලාවක මෙම විභාගයට සහභාගී විය හැක.',
+                      'Open Schedule enabled: Students can attempt this paper anytime without date/time locks (date fields below are optional).'
+                    )}
                   </p>
                 </div>
               )}
@@ -2306,12 +2452,12 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                 <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-3">
                   <h4 className="font-bold text-slate-900 flex items-center gap-1.5 text-sm">
                     <Calendar className="w-4 h-4 text-emerald-600" />
-                    <span>Registration Window (பதிவு காலம்)</span>
+                    <span>{tr('பதிவு காலம்', 'ලියාපදිංචි කාල සීමාව', 'Registration Window')}</span>
                   </h4>
 
                   <div>
                     <label className="block font-semibold text-slate-700 mb-1 text-xs">
-                      Registration Starts Date (பதிவு ஆரம்பத் திகதி)
+                      {tr('பதிவு ஆரம்பத் திகதி', 'ලියාපදිංචි ආරම්භක දිනය', 'Registration Starts Date')}
                     </label>
                     <input
                       type="date"
@@ -2323,7 +2469,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
 
                   <div>
                     <label className="block font-semibold text-slate-700 mb-1 text-xs">
-                      Registration End Date (பதிவு முடிவுத் திகதி / Deadline)
+                      {tr('பதிவு முடிவுத் திகதி', 'ලියාපදිංචි අවසන් දිනය', 'Registration End Date')}
                     </label>
                     <input
                       type="date"
@@ -2338,13 +2484,13 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                 <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-3">
                   <h4 className="font-bold text-slate-900 flex items-center gap-1.5 text-sm">
                     <Clock className="w-4 h-4 text-purple-600" />
-                    <span>Competition Examination Window (போட்டி / தேர்வு காலம் & நேரம்)</span>
+                    <span>{tr('போட்டி / தேர்வு காலம் & நேரம்', 'තරඟ / විභාග කාලසීමාව සහ වේලාව', 'Competition Examination Window')}</span>
                   </h4>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block font-semibold text-slate-700 mb-1 text-xs">
-                        Competition Starts Date (ஆரம்பத் திகதி)
+                        {tr('ஆரம்பத் திகதி', 'ආරම්භක දිනය', 'Competition Starts Date')}
                       </label>
                       <input
                         type="date"
@@ -2355,7 +2501,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                     </div>
                     <div>
                       <label className="block font-semibold text-slate-700 mb-1 text-xs">
-                        Competition Starts Time (ஆரம்ப நேரம்)
+                        {tr('ஆரம்ப நேரம்', 'ආරම්භක වේලාව', 'Competition Starts Time')}
                       </label>
                       <input
                         type="time"
@@ -2369,7 +2515,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block font-semibold text-slate-700 mb-1 text-xs">
-                        Competition End Date (முடிவுத் திகதி)
+                        {tr('முடிவுத் திகதி', 'අවසන් දිනය', 'Competition End Date')}
                       </label>
                       <input
                         type="date"
@@ -2380,7 +2526,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                     </div>
                     <div>
                       <label className="block font-semibold text-slate-700 mb-1 text-xs">
-                        Competition End Time (முடிவு நேரம்)
+                        {tr('முடிவு நேரம்', 'අවසන් වේලාව', 'Competition End Time')}
                       </label>
                       <input
                         type="time"
@@ -2402,9 +2548,13 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                 <div className="flex items-center gap-2">
                   <Trophy className="w-5 h-5 text-amber-600" />
                   <div>
-                    <h4 className="font-bold text-amber-950">Prize & Certification Structure</h4>
+                    <h4 className="font-bold text-amber-950">{tr('பரிசுகள் & சான்றிதழ் கட்டமைப்பு', 'ත්‍යාග සහ සහතික ව්‍යුහය', 'Prize & Certification Structure')}</h4>
                     <p className="text-[11px] text-amber-800">
-                      Enable medals, cash grants, trophies, and digital completion certificates.
+                      {tr(
+                        'பதக்கங்கள், பணப் பரிசுகள், கோப்பைகள் மற்றும் டிஜிட்டல் சான்றிதழ்களை இயக்கவும்.',
+                        'පදක්කම්, මුදල් ත්‍යාග, කුසලාන සහ ඩිජිටල් සහතික සක්‍රිය කරන්න.',
+                        'Enable medals, cash grants, trophies, and digital completion certificates.'
+                      )}
                     </p>
                   </div>
                 </div>
@@ -2415,7 +2565,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                     onChange={(e) => setPrizesEnabled(e.target.checked)}
                     className="rounded text-blue-600 h-4 w-4"
                   />
-                  <span>Enable Prize Pool</span>
+                  <span>{tr('பரிசுத் தொகுப்பை இயக்குக', 'ත්‍යාග සක්‍රිය කරන්න', 'Enable Prize Pool')}</span>
                 </label>
               </div>
 
@@ -2423,11 +2573,11 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block font-semibold text-slate-800 mb-1">
-                      🥇 First Prize / Gold Honor
+                      🥇 {tr('முதலாம் பரிசு / தங்கப் பதக்கம்', 'පළමු ත්‍යාගය / රන් ගෞරවය', 'First Prize / Gold Honor')}
                     </label>
                     <input
                       type="text"
-                      placeholder="e.g. Gold Medal, Trophy & LKR 50,000 Cash Award"
+                      placeholder={tr('எ.கா. தங்கப் பதக்கம், கோப்பை & LKR 50,000 பணப் பரிசு', 'උදා: රන් පදක්කම, කුසලානය සහ රු. 50,000 ත්‍යාගය', 'e.g. Gold Medal, Trophy & LKR 50,000 Cash Award')}
                       value={firstPrize}
                       onChange={(e) => setFirstPrize(e.target.value)}
                       className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -2436,11 +2586,11 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
 
                   <div>
                     <label className="block font-semibold text-slate-800 mb-1">
-                      🥈 Second Prize / Silver Honor
+                      🥈 {tr('இரண்டாம் பரிசு / வெள்ளிப் பதக்கம்', 'දෙවන ත්‍යාගය / රිදී ගෞරවය', 'Second Prize / Silver Honor')}
                     </label>
                     <input
                       type="text"
-                      placeholder="e.g. Silver Medal & LKR 30,000"
+                      placeholder={tr('எ.கா. வெள்ளிப் பதக்கம் & LKR 30,000', 'උදා: රිදී පදක්කම සහ රු. 30,000', 'e.g. Silver Medal & LKR 30,000')}
                       value={secondPrize}
                       onChange={(e) => setSecondPrize(e.target.value)}
                       className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -2449,11 +2599,11 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
 
                   <div>
                     <label className="block font-semibold text-slate-800 mb-1">
-                      🥉 Third Prize / Bronze Honor
+                      🥉 {tr('மூன்றாம் பரிசு / வெண்கலப் பதக்கம்', 'තෙවන ත්‍යාගය / ලෝකඩ ගෞරවය', 'Third Prize / Bronze Honor')}
                     </label>
                     <input
                       type="text"
-                      placeholder="e.g. Bronze Medal & LKR 15,000"
+                      placeholder={tr('எ.கா. வெண்கலப் பதக்கம் & LKR 15,000', 'උදා: ලෝකඩ පදක්කම සහ රු. 15,000', 'e.g. Bronze Medal & LKR 15,000')}
                       value={thirdPrize}
                       onChange={(e) => setThirdPrize(e.target.value)}
                       className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -2462,11 +2612,11 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
 
                   <div>
                     <label className="block font-semibold text-slate-800 mb-1">
-                      📜 Participation Certificate
+                      📜 {tr('பங்கேற்புச் சான்றிதழ்', 'සහභාගීත්ව සහතිකය', 'Participation Certificate')}
                     </label>
                     <input
                       type="text"
-                      placeholder="e.g. Verified Digital Certificate of Excellence"
+                      placeholder={tr('எ.கா. அங்கீகரிக்கப்பட்ட சிறப்பு டிஜிட்டல் சான்றிதழ்', 'උදා: සත්‍යාපිත විශිෂ්ටත්වයේ ඩිජිටල් සහතිකය', 'e.g. Verified Digital Certificate of Excellence')}
                       value={participationCertificate}
                       onChange={(e) => setParticipationCertificate(e.target.value)}
                       className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -2475,7 +2625,11 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                 </div>
               ) : (
                 <div className="p-6 text-center border-2 border-dashed border-slate-200 rounded-xl bg-slate-50 text-slate-500">
-                  Prizes are disabled for this competition. Standard participation records will be awarded.
+                  {tr(
+                    'இப்போட்டிக்கு பரிசுகள் முடக்கப்பட்டுள்ளன. வழக்கமான பங்கேற்புப் பதிவுகள் மட்டுமே வழங்கப்படும்.',
+                    'මෙම තරඟය සඳහා ත්‍යාග අක්‍රිය කර ඇත. සාමාන්‍ය සහභාගීත්ව වාර්තා පමණක් ලබා දෙනු ඇත.',
+                    'Prizes are disabled for this competition. Standard participation records will be awarded.'
+                  )}
                 </div>
               )}
             </div>
@@ -2491,9 +2645,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                     <label className="text-[11px] font-bold text-slate-800 flex items-center gap-1.5">
                       <BookOpen className="w-3.5 h-3.5 text-blue-700" />
                       <span>
-                        {currentAppLanguage === 'ta'
-                          ? 'வினாத்தாள் / போட்டிப் பெயர் (Paper / Competition Title):'
-                          : 'Question Paper / Competition Title:'}{' '}
+                        {tr('வினாத்தாள் / போட்டிப் பெயர்:', 'ප්‍රශ්න පත්‍රයේ / තරඟයේ නම:', 'Question Paper / Competition Title:')}{' '}
                         <span className="text-red-500">*</span>
                       </span>
                     </label>
@@ -2501,11 +2653,11 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                       type="text"
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
-                      placeholder={
-                        currentAppLanguage === 'ta'
-                          ? 'எ.கா. தரம் 10 கணித வினாத்தாள் 2026'
-                          : 'e.g. Grade 10 Mathematics Term Test Paper 2026'
-                      }
+                      placeholder={tr(
+                        'எ.கா. தரம் 10 கணித வினாத்தாள் 2026',
+                        'උදා: 10 ශ්‍රේණිය ගණිත වාර පරීක්ෂණ ප්‍රශ්න පත්‍රය 2026',
+                        'e.g. Grade 10 Mathematics Term Test Paper 2026'
+                      )}
                       className="mt-1 w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-2xs"
                     />
                   </div>
@@ -2513,12 +2665,12 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                   <div className="flex flex-wrap items-center gap-2">
                     <div>
                       <label className="text-[10px] font-semibold text-slate-600 block">
-                        {currentAppLanguage === 'ta' ? 'பாடம் (Subject - Type):' : 'Subject (Type):'}
+                        {tr('பாடம்:', 'විෂය:', 'Subject:')}
                       </label>
                       <input
                         type="text"
                         list="quick-paper-subject-suggestions"
-                        placeholder="e.g. Mathematics..."
+                        placeholder={tr('எ.கா. Mathematics...', 'උදා: Mathematics...', 'e.g. Mathematics...')}
                         value={category}
                         onChange={(e) => setCategory(e.target.value)}
                         className="mt-0.5 px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800 w-36 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-2xs"
@@ -2532,12 +2684,12 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
 
                     <div>
                       <label className="text-[10px] font-semibold text-slate-600 block">
-                        {currentAppLanguage === 'ta' ? 'தரம் (Grade - Type):' : 'Grade (Type):'}
+                        {tr('தரம்:', 'ශ්‍රේණිය:', 'Grade:')}
                       </label>
                       <input
                         type="text"
                         list="quick-paper-grade-suggestions"
-                        placeholder="e.g. Grade 10..."
+                        placeholder={tr('எ.கா. Grade 10...', 'උදා: Grade 10...', 'e.g. Grade 10...')}
                         value={grade}
                         onChange={(e) => setGrade(e.target.value)}
                         className="mt-0.5 px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800 w-36 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-2xs"
@@ -2551,7 +2703,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
 
                     <div>
                       <label className="text-[10px] font-semibold text-slate-600 block">
-                        {currentAppLanguage === 'ta' ? 'நேர வரம்பு (Time Limit):' : 'Time Limit:'}
+                        {tr('நேர வரம்பு:', 'කාල සීමාව:', 'Time Limit:')}
                       </label>
                       <div className="flex items-center gap-1 mt-0.5">
                         {hasTimeLimit ? (
@@ -2564,7 +2716,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                               onChange={(e) => setDuration(Math.max(1, Number(e.target.value)))}
                               className="w-14 px-2 py-1 bg-white border border-slate-300 rounded-lg text-xs font-bold text-center text-slate-800"
                             />
-                            <span className="text-[10px] text-slate-500 font-medium">mins</span>
+                            <span className="text-[10px] text-slate-500 font-medium">{tr('நிமி.', 'මිනි.', 'mins')}</span>
                             <button
                               type="button"
                               onClick={() => {
@@ -2572,7 +2724,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                                 setDuration(0);
                               }}
                               className="ml-1 px-1.5 py-0.5 rounded bg-slate-100 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-[10px] font-bold text-slate-600 hover:text-emerald-800 cursor-pointer"
-                              title="Switch to No Time Limit (Untimed)"
+                              title={tr('நேர வரம்பில்லாத முறைக்கு மாற்றுக', 'කාල සීමාවක් නැති ක්‍රමයට මාරු කරන්න', 'Switch to No Time Limit (Untimed)')}
                             >
                               ∞
                             </button>
@@ -2585,9 +2737,9 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                               setDuration(30);
                             }}
                             className="px-2.5 py-1 bg-emerald-50 border border-emerald-300 rounded-lg text-[11px] font-bold text-emerald-800 hover:bg-emerald-100 cursor-pointer"
-                            title="Click to enable a countdown time limit"
+                            title={tr('நேர வரம்பை இயக்க கிளிக் செய்யவும்', 'කාල සීමාව සක්‍රිය කිරීමට ක්ලික් කරන්න', 'Click to enable a countdown time limit')}
                           >
-                            ∞ No Limit
+                            {tr('∞ வரம்பில்லை', '∞ සීමාවක් නැත', '∞ No Limit')}
                           </button>
                         )}
                       </div>
@@ -2604,17 +2756,17 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                     <div>
                       <span className="font-bold text-slate-900 text-sm flex items-center gap-2 flex-wrap">
                         <span>
-                          {currentAppLanguage === 'ta' ? 'Quiz எண்ணிக்கை:' : 'Quiz Questions Count:'}
+                          {tr('வினாக்கள் எண்ணிக்கை:', 'ප්‍රශ්න ගණන:', 'Quiz Questions Count:')}
                         </span>
                         <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-700 text-white shadow-2xs">
-                          {questions.length} {currentAppLanguage === 'ta' ? 'வினாக்கள்' : 'Questions'}
+                          {questions.length} {tr('வினாக்கள்', 'ප්‍රශ්න', 'Questions')}
                         </span>
                         <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-700 text-white shadow-2xs">
-                          Total: {totalMarks} {currentAppLanguage === 'ta' ? 'புள்ளிகள்' : 'Marks'}
+                          {tr('மொத்தம்:', 'මුළු:', 'Total:')} {totalMarks} {tr('புள்ளிகள்', 'ලකුණු', 'Marks')}
                         </span>
                       </span>
                       <span className="text-slate-500 block text-[11px] mt-0.5">
-                        Subject: {category} • Grade: {grade} • Evaluation: {evaluationMode}
+                        {tr('பாடம்:', 'විෂය:', 'Subject:')} {category} • {tr('தரம்:', 'ශ්‍රේණිය:', 'Grade:')} {grade} • {tr('மதிப்பீடு:', 'ඇගයීම:', 'Evaluation:')} {evaluationMode}
                       </span>
                     </div>
                   </div>
@@ -2643,7 +2795,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                         onClick={() => handleSetTargetQuestionCount(questions.length - 1)}
                         disabled={questions.length <= 1}
                         className="w-6 h-6 rounded bg-slate-100 text-slate-700 font-bold hover:bg-slate-200 disabled:opacity-40 transition flex items-center justify-center text-xs cursor-pointer"
-                        title="Reduce 1 question"
+                        title={tr('1 வினாவை நீக்குக', 'ප්‍රශ්න 1ක් අඩු කරන්න', 'Reduce 1 question')}
                       >
                         -
                       </button>
@@ -2663,7 +2815,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                         onClick={() => handleSetTargetQuestionCount(questions.length + 1)}
                         disabled={questions.length >= 100}
                         className="w-6 h-6 rounded bg-blue-600 text-white font-bold hover:bg-blue-700 disabled:opacity-40 transition flex items-center justify-center text-xs cursor-pointer"
-                        title="Add 1 question"
+                        title={tr('1 வினாவைச் சேர்க்க', 'ප්‍රශ්න 1ක් එක් කරන්න', 'Add 1 question')}
                       >
                         +
                       </button>
@@ -2673,34 +2825,34 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[11px] font-semibold text-slate-500 mr-1">Create Question:</span>
+                    <span className="text-[11px] font-semibold text-slate-500 mr-1">{tr('வினா உருவாக்குக:', 'ප්‍රශ්නයක් සාදන්න:', 'Create Question:')}</span>
                     <button
                       type="button"
                       onClick={() => handleAddQuestion('multiple_choice')}
                       className="px-2.5 py-1.5 rounded-lg bg-blue-700 text-white font-semibold hover:bg-blue-800 transition-colors flex items-center gap-1 shadow-2xs"
                     >
-                      <Plus className="w-3.5 h-3.5" /> Multiple Choice
+                      <Plus className="w-3.5 h-3.5" /> {tr('பல்தேர்வு', 'බහුවරණ', 'Multiple Choice')}
                     </button>
                     <button
                       type="button"
                       onClick={() => handleAddQuestion('true_false')}
                       className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50 transition-colors shadow-2xs"
                     >
-                      True / False
+                      {tr('சரி / தவறு', 'සත්‍ය / අසත්‍ය', 'True / False')}
                     </button>
                     <button
                       type="button"
                       onClick={() => handleAddQuestion('short_answer')}
                       className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50 transition-colors shadow-2xs"
                     >
-                      Short Answer
+                      {tr('குறுகிய விடை', 'කෙටි පිළිතුර', 'Short Answer')}
                     </button>
                     <button
                       type="button"
                       onClick={() => handleAddQuestion('picture_question')}
                       className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50 transition-colors flex items-center gap-1 shadow-2xs"
                     >
-                      <ImageIcon className="w-3.5 h-3.5 text-blue-700" /> Picture Question
+                      <ImageIcon className="w-3.5 h-3.5 text-blue-700" /> {tr('பட வினா', 'රූප ප්‍රශ්නය', 'Picture Question')}
                     </button>
                   </div>
 
@@ -2710,11 +2862,11 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                         type="button"
                         onClick={handleClearAllQuestions}
                         className="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 font-bold text-xs transition-colors flex items-center gap-1.5 shadow-2xs"
-                        title="Clear all questions"
+                        title={tr('அனைத்து வினாக்களையும் நீக்குக', 'සියලුම ප්‍රශ්න මකන්න', 'Clear all questions')}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>
-                          {currentAppLanguage === 'ta' ? 'அனைத்தையும் நீக்குக (Empty)' : 'Clear All Questions'}
+                          {tr('அனைத்தையும் நீக்குக', 'සියලු ප්‍රශ්න මකන්න', 'Clear All Questions')}
                         </span>
                       </button>
                     )}
@@ -2723,15 +2875,15 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                       id="btn-open-ai-exam-generator"
                       onClick={() => setShowAiExamGeneratorModal(true)}
                       className="px-3 py-1.5 rounded-lg bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-700 hover:from-blue-800 hover:to-purple-800 text-white font-bold text-xs transition-colors flex items-center gap-1.5 shadow-2xs cursor-pointer"
-                      title="Generate Sri Lankan Curriculum & Gazette Aligned Questions"
+                      title={tr('இலங்கை பாடத்திட்ட & வர்த்தமானி வினாக்களை உருவாக்குக', 'ශ්‍රී ලංකා විෂය නිර්දේශ සහ ගැසට් පත්‍ර අනුකූල ප්‍රශ්න සාදන්න', 'Generate Sri Lankan Curriculum & Gazette Aligned Questions')}
                     >
                       <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                       <span>
-                        {currentAppLanguage === 'ta'
-                          ? '🇱🇰 இலங்கை AI வினா ஆக்கி'
-                          : currentAppLanguage === 'si'
-                          ? '🇱🇰 ශ්‍රී ලංකා AI ප්‍රශ්න සාදනය'
-                          : '🇱🇰 Sri Lankan AI Generator'}
+                        {tr(
+                          '🇱🇰 இலங்கை AI வினா ஆக்கி',
+                          '🇱🇰 ශ්‍රී ලංකා AI ප්‍රශ්න සාදනය',
+                          '🇱🇰 Sri Lankan AI Generator'
+                        )}
                       </span>
                     </button>
                     <button
@@ -2742,9 +2894,11 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                     >
                       <FileSpreadsheet className="w-3.5 h-3.5" />
                       <span>
-                        {currentAppLanguage === 'ta'
-                          ? 'மொத்தமாக வினாக்கள் ஏற்று (Excel / Text)'
-                          : 'Bulk Upload Questions (Excel / Text)'}
+                        {tr(
+                          'மொத்தமாக வினாக்கள் ஏற்று (Excel / Text)',
+                          'තොග වශයෙන් ප්‍රශ්න උඩුගත කරන්න (Excel / Text)',
+                          'Bulk Upload Questions (Excel / Text)'
+                        )}
                       </span>
                     </button>
                   </div>
@@ -2758,12 +2912,14 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                     <FileQuestion className="w-10 h-10 mx-auto text-slate-300" />
                     <div>
                       <p className="font-bold text-slate-800 text-sm">
-                        {currentAppLanguage === 'ta' ? 'வினாத்தாளில் வினாக்கள் எதுவும் இல்லை' : 'Question paper is empty'}
+                        {tr('வினாத்தாளில் வினாக்கள் எதுவும் இல்லை', 'ප්‍රශ්න පත්‍රය හිස්ය', 'Question paper is empty')}
                       </p>
                       <p className="text-slate-500 text-[11px] mt-1 max-w-md mx-auto">
-                        {currentAppLanguage === 'ta'
-                          ? 'இங்கு வினாக்கள் ஏதும் இல்லை. நீங்கள் புதிதாக வினாவைச் சேர்க்கலாம், AI மூலம் உருவாக்கலாம் அல்லது Excel/Text மூலம் மொத்தமாகப் பதிவேற்றலாம்.'
-                          : 'No pre-filled questions. Generate with Sri Lankan AI, upload from Excel/Text, or add single questions.'}
+                        {tr(
+                          'இங்கு வினாக்கள் ஏதும் இல்லை. நீங்கள் புதிதாக வினாவைச் சேர்க்கலாம், AI மூலம் உருவாக்கலாம் அல்லது Excel/Text மூலம் மொத்தமாகப் பதிவேற்றலாம்.',
+                          'මෙහි පෙර පිරවූ ප්‍රශ්න නොමැත. ශ්‍රී ලංකා AI මගින් සාදන්න, Excel/Text වෙතින් උඩුගත කරන්න හෝ තනි ප්‍රශ්න එක් කරන්න.',
+                          'No pre-filled questions. Generate with Sri Lankan AI, upload from Excel/Text, or add single questions.'
+                        )}
                       </p>
                     </div>
 
@@ -2775,11 +2931,11 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                       >
                         <Sparkles className="w-4 h-4 text-amber-300" />
                         <span>
-                          {currentAppLanguage === 'ta'
-                            ? '🇱🇰 இலங்கை பாடத்திட்ட AI வினா ஆக்கி'
-                            : currentAppLanguage === 'si'
-                            ? '🇱🇰 ශ්‍රී ලංකා විෂය නිර්දේශ AI ප්‍රශ්න සාදනය'
-                            : '🇱🇰 Sri Lankan AI Auto Generator'}
+                          {tr(
+                            '🇱🇰 இலங்கை பாடத்திட்ட AI வினா ஆக்கி',
+                            '🇱🇰 ශ්‍රී ලංකා විෂය නිර්දේශ AI ප්‍රශ්න සාදනය',
+                            '🇱🇰 Sri Lankan AI Auto Generator'
+                          )}
                         </span>
                       </button>
                       <button
@@ -2789,9 +2945,11 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                       >
                         <FileSpreadsheet className="w-4 h-4" />
                         <span>
-                          {currentAppLanguage === 'ta'
-                            ? 'Excel / Text மூலம் பதிவேற்றுக (Bulk Upload)'
-                            : 'Bulk Upload (Excel / CSV / Text)'}
+                          {tr(
+                            'Excel / Text மூலம் பதிவேற்றுக',
+                            'Excel / CSV / Text මගින් උඩුගත කරන්න',
+                            'Bulk Upload (Excel / CSV / Text)'
+                          )}
                         </span>
                       </button>
                       <button
@@ -2801,7 +2959,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>
-                          {currentAppLanguage === 'ta' ? 'புதிய வினாவைச் சேர்க்க (Add Question)' : 'Add Single Question'}
+                          {tr('புதிய வினாவைச் சேர்க்க', 'තනි ප්‍රශ්නයක් එක් කරන්න', 'Add Single Question')}
                         </span>
                       </button>
                     </div>
@@ -2813,6 +2971,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                       q={q}
                       idx={idx}
                       totalQuestions={questions.length}
+                      appLanguage={currentAppLanguage}
                       onUpdateQuestion={handleUpdateQuestion}
                       onDeleteQuestion={handleDeleteQuestion}
                       onMoveQuestion={handleMoveQuestion}
@@ -2833,7 +2992,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
               disabled={isSubmitting}
               className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors"
             >
-              Cancel
+              {tr('ரத்து செய்', 'අවලංගු කරන්න', 'Cancel')}
             </button>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -2843,7 +3002,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                 className="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 transition-colors flex items-center gap-1.5 shadow-2xs"
               >
                 <Eye className="w-4 h-4 text-slate-500" />
-                <span>Preview</span>
+                <span>{tr('முன்னோட்டம்', 'පෙරදසුන', 'Preview')}</span>
               </button>
 
               <button
@@ -2852,7 +3011,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                 onClick={() => handleSubmit('Draft')}
                 className="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 transition-colors shadow-2xs"
               >
-                Save as Draft
+                {tr('வரைவாகச் சேமி', 'කෙටුම්පතක් ලෙස සුරකින්න', 'Save as Draft')}
               </button>
 
               <button
@@ -2867,7 +3026,11 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
                   className="w-4 h-4 object-contain filter brightness-0 invert"
                   referrerPolicy="no-referrer"
                 />
-                <span>{isSubmitting ? 'Publishing...' : 'Publish Competition'}</span>
+                <span>
+                  {isSubmitting
+                    ? tr('வெளியிடப்படுகிறது...', 'ප්‍රකාශයට පත් වෙමින්...', 'Publishing...')
+                    : tr('போட்டியை வெளியிடு', 'තරඟය ප්‍රකාශයට පත් කරන්න', 'Publish Competition')}
+                </span>
               </button>
             </div>
           </div>
@@ -2895,7 +3058,7 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
             setShowBulkImportModal(false);
           }}
           existingCount={questions.length}
-          currentLanguage={language === 'Tamil' ? 'ta' : language === 'Sinhala' ? 'si' : 'en'}
+          currentLanguage={currentAppLanguage}
           defaultMarks={5}
           competitionType={competitionType}
         />

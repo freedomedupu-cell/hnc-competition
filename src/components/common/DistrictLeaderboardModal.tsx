@@ -58,9 +58,10 @@ export const DistrictLeaderboardModal: React.FC<DistrictLeaderboardModalProps> =
   currentUserXp = 0,
   currentUserCompletedCount = 0,
   currentUserDistrictKey,
-  currentLanguage = 'ta',
+  currentLanguage,
 }) => {
-  const { currentAuthUser, currentStudent } = useApp();
+  const { currentAuthUser, currentStudent, language } = useApp();
+  const activeLang = currentLanguage || language || 'en';
 
   const [activeScope, setActiveScope] = useState<'island' | 'district'>('island');
   const [selectedDistrict, setSelectedLeaderboardDistrict] = useState<string>(
@@ -97,8 +98,11 @@ export const DistrictLeaderboardModal: React.FC<DistrictLeaderboardModalProps> =
 
     // Only integrate current user if they are a student and have actual activity
     if (!isAdmin && (currentUserXp > 0 || currentUserCompletedCount > 0)) {
-      const studentName = currentStudent?.fullName || currentAuthUser?.fullName || 'நீங்கள் (Your Profile)';
-      const studentSchool = currentStudent?.school || 'HNC Edu-Hub Arena Student';
+      const studentName =
+        currentStudent?.fullName ||
+        currentAuthUser?.fullName ||
+        (activeLang === 'ta' ? 'நீங்கள்' : activeLang === 'si' ? 'ඔබ' : 'Your Profile');
+      const studentSchool = currentStudent?.school || 'HNC Edu-Hub Arena';
       const rawDistKey = (currentStudent?.district || currentAuthUser?.district || currentUserDistrictKey || 'jaffna').toLowerCase().replace(/\s+/g, '_');
       const matchedDistInfo = SRI_LANKA_25_DISTRICTS.find((d) => d.id === rawDistKey || d.nameEn.toLowerCase() === rawDistKey) || SRI_LANKA_25_DISTRICTS[0];
 
@@ -129,7 +133,7 @@ export const DistrictLeaderboardModal: React.FC<DistrictLeaderboardModalProps> =
         id: 'current-user-live-entry',
         rank: 0,
         name: studentName,
-        school: `${studentSchool} (${matchedDistInfo.nameTa})`,
+        school: studentSchool,
         districtKey: matchedDistInfo.id,
         districtNameTa: matchedDistInfo.nameTa,
         districtNameEn: matchedDistInfo.nameEn,
@@ -202,8 +206,10 @@ export const DistrictLeaderboardModal: React.FC<DistrictLeaderboardModalProps> =
       preventBackdropClose={true}
       maxWidthClass="max-w-4xl"
       title={
-        currentLanguage === 'ta'
-          ? '🏆 25 மாவட்டங்களின் தேசிய தரவரிசைப் பட்டியல் (National Leaderboard)'
+        activeLang === 'ta'
+          ? '🏆 25 மாவட்டங்களின் தேசிய தரவரிசைப் பட்டியல்'
+          : activeLang === 'si'
+          ? '🏆 දිස්ත්‍රික්ක 25 ජාතික ප්‍රමුඛතා පුවරුව'
           : '🏆 25 Sri Lankan Districts National Leaderboard'
       }
     >
@@ -214,24 +220,38 @@ export const DistrictLeaderboardModal: React.FC<DistrictLeaderboardModalProps> =
             <div className="flex items-center gap-2 flex-wrap">
               <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-black uppercase tracking-wider border border-amber-400/40 flex items-center gap-1">
                 <Crown className="w-3 h-3 text-amber-400" />
-                <span>25 Districts Arena Rankings</span>
+                <span>
+                  {activeLang === 'ta'
+                    ? '25 மாவட்ட அரங்க தரவரிசை'
+                    : activeLang === 'si'
+                    ? 'දිස්ත්‍රික්ක 25 ශ්‍රේණිගත කිරීම්'
+                    : '25 Districts Arena Rankings'}
+                </span>
               </span>
               <span className="px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 text-[10px] font-bold border border-indigo-400/30">
-                {currentLanguage === 'ta' ? 'தேசிய கல்விக் சாதனைப் பட்டியல்' : 'Official All-Island Standings'}
+                {activeLang === 'ta'
+                  ? 'தேசிய கல்விக் சாதனைப் பட்டியல்'
+                  : activeLang === 'si'
+                  ? 'නිල දීප ව්‍යාප්ත ප්‍රමුඛතා සටහන'
+                  : 'Official All-Island Standings'}
               </span>
             </div>
 
             <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center gap-2">
               <span>
-                {currentLanguage === 'ta'
+                {activeLang === 'ta'
                   ? 'தேசிய மற்றும் மாவட்ட மாணவர் தகுதிப் பட்டியல்'
+                  : activeLang === 'si'
+                  ? 'ශ්‍රී ලංකා දිස්ත්‍රික්ක 25 අධ්‍යයන ප්‍රමුඛතා පුවරුව'
                   : 'Sri Lanka 25 Districts Academic Leaderboard'}
               </span>
             </h2>
 
             <p className="text-xs text-slate-300 max-w-xl leading-relaxed">
-              {currentLanguage === 'ta'
+              {activeLang === 'ta'
                 ? 'இலங்கையின் 25 மாவட்டங்களில் உயரிய XP புள்ளிகள், மகுடங்கள் மற்றும் துல்லியமான விடைகளுடன் முதலிடம் வகிக்கும் தேசிய மாணவர்கள்!'
+                : activeLang === 'si'
+                ? 'ශ්‍රී ලංකාවේ දිස්ත්‍රික්ක 25 පුරා ඉහළම XP ලකුණු සහ ජයග්‍රහණ ලබාගත් දක්ෂ සිසුන්!'
                 : 'Recognizing top academic performers and district conquerors across all 25 Sri Lankan administrative districts!'}
             </p>
           </div>
@@ -241,14 +261,21 @@ export const DistrictLeaderboardModal: React.FC<DistrictLeaderboardModalProps> =
             <div className="z-10 bg-white/10 backdrop-blur-md p-3.5 px-5 rounded-2xl border border-white/20 text-center shrink-0 min-w-[170px]">
               <span className="text-[10px] uppercase font-bold text-amber-300 block mb-0.5 flex items-center justify-center gap-1">
                 <UserCheck className="w-3 h-3" />
-                <span>{currentLanguage === 'ta' ? 'உங்கள் தற்போதைய நிலை' : 'Your Live Rank'}</span>
+                <span>
+                  {activeLang === 'ta'
+                    ? 'உங்கள் தற்போதைய நிலை'
+                    : activeLang === 'si'
+                    ? 'ඔබේ සජීවී ස්ථානය'
+                    : 'Your Live Rank'}
+                </span>
               </span>
               <div className="text-2xl font-black text-amber-400 flex items-center justify-center gap-1">
                 <span>#{userLiveRankEntry.rank}</span>
                 <span className="text-xs font-semibold text-slate-300">/ {leaderboardList.length}</span>
               </div>
               <div className="text-[11px] font-bold text-white mt-1">
-                {userLiveRankEntry.totalXp} XP • {userLiveRankEntry.completedDistrictsCount} / 25 Districts
+                {userLiveRankEntry.totalXp} XP • {userLiveRankEntry.completedDistrictsCount} / 25{' '}
+                {activeLang === 'ta' ? 'மாவட்டங்கள்' : activeLang === 'si' ? 'දිස්ත්‍රික්ක' : 'Districts'}
               </div>
             </div>
           )}
@@ -272,7 +299,7 @@ export const DistrictLeaderboardModal: React.FC<DistrictLeaderboardModalProps> =
                 }`}
               >
                 <Globe className="w-3.5 h-3.5" />
-                <span>{currentLanguage === 'ta' ? 'அனைத்து இலங்கை (All Island)' : 'All Island'}</span>
+                <span>{activeLang === 'ta' ? 'அனைத்து இலங்கை' : activeLang === 'si' ? 'දීප ව්‍යාප්ත' : 'All Island'}</span>
               </button>
 
               <button
@@ -285,7 +312,7 @@ export const DistrictLeaderboardModal: React.FC<DistrictLeaderboardModalProps> =
                 }`}
               >
                 <MapPin className="w-3.5 h-3.5 text-amber-500" />
-                <span>{currentLanguage === 'ta' ? 'மாவட்டம் வாரியாக' : 'District Wise'}</span>
+                <span>{activeLang === 'ta' ? 'மாவட்டம் வாரியாக' : activeLang === 'si' ? 'දිස්ත්‍රික්ක අනුව' : 'District Wise'}</span>
               </button>
             </div>
 
@@ -294,7 +321,13 @@ export const DistrictLeaderboardModal: React.FC<DistrictLeaderboardModalProps> =
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder={currentLanguage === 'ta' ? 'மாணவர் பெயர் / பாடசாலை மூலம் தேடுக...' : 'Search student or school...'}
+                placeholder={
+                  activeLang === 'ta'
+                    ? 'மாணவர் பெயர் / பாடசாலை மூலம் தேடுக...'
+                    : activeLang === 'si'
+                    ? 'ශිෂ්‍යයා හෝ පාසල සොයන්න...'
+                    : 'Search student or school...'
+                }
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -308,7 +341,7 @@ export const DistrictLeaderboardModal: React.FC<DistrictLeaderboardModalProps> =
             <div className="flex items-center gap-2">
               <span className="font-bold text-slate-700 flex items-center gap-1 text-[11px]">
                 <MapPin className="w-3.5 h-3.5 text-blue-600" />
-                <span>{currentLanguage === 'ta' ? 'மாவட்டத் தேர்வு:' : 'Select District:'}</span>
+                <span>{activeLang === 'ta' ? 'மாவட்டத் தேர்வு:' : activeLang === 'si' ? 'දිස්ත්‍රික්කය තෝරන්න:' : 'Select District:'}</span>
               </span>
               <select
                 value={selectedDistrict}
@@ -318,10 +351,12 @@ export const DistrictLeaderboardModal: React.FC<DistrictLeaderboardModalProps> =
                 }}
                 className="px-3 py-1 rounded-xl border border-slate-300 bg-white font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
-                <option value="all">🌐 {currentLanguage === 'ta' ? 'அனைத்து 25 மாவட்டங்களும்' : 'All 25 Districts'}</option>
+                <option value="all">
+                  🌐 {activeLang === 'ta' ? 'அனைத்து 25 மாவட்டங்களும்' : activeLang === 'si' ? 'සියලුම දිස්ත්‍රික්ක 25' : 'All 25 Districts'}
+                </option>
                 {SRI_LANKA_25_DISTRICTS.map((d) => (
                   <option key={d.id} value={d.id}>
-                    📍 {currentLanguage === 'ta' ? d.nameTa : d.nameEn} ({d.provinceTa})
+                    📍 {activeLang === 'ta' ? `${d.nameTa} (${d.provinceTa})` : activeLang === 'si' ? `${d.nameSi || d.nameEn} (${d.provinceEn})` : `${d.nameEn} (${d.provinceEn})`}
                   </option>
                 ))}
               </select>
@@ -331,7 +366,7 @@ export const DistrictLeaderboardModal: React.FC<DistrictLeaderboardModalProps> =
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="font-bold text-slate-500 text-[11px] mr-1 flex items-center gap-1">
                 <Filter className="w-3 h-3" />
-                <span>{currentLanguage === 'ta' ? 'வகுப்புப் பிரிவு:' : 'Grade Level:'}</span>
+                <span>{activeLang === 'ta' ? 'வகுப்புப் பிரிவு:' : activeLang === 'si' ? 'ශ්‍රේණි මට්ටම:' : 'Grade Level:'}</span>
               </span>
 
               <button
@@ -343,7 +378,7 @@ export const DistrictLeaderboardModal: React.FC<DistrictLeaderboardModalProps> =
                     : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
                 }`}
               >
-                {currentLanguage === 'ta' ? 'அனைத்தும்' : 'All Grades'}
+                {activeLang === 'ta' ? 'அனைத்தும்' : activeLang === 'si' ? 'සියලුම ශ්‍රේණි' : 'All Grades'}
               </button>
 
               <button
@@ -355,7 +390,7 @@ export const DistrictLeaderboardModal: React.FC<DistrictLeaderboardModalProps> =
                     : 'bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100'
                 }`}
               >
-                {currentLanguage === 'ta' ? 'ஆரம்பப் பிரிவு (Gr 1-5)' : 'Primary (Gr 1-5)'}
+                {activeLang === 'ta' ? 'ஆரம்பப் பிரிவு (1-5)' : activeLang === 'si' ? 'ප්‍රාථමික (1-5)' : 'Primary (Gr 1-5)'}
               </button>
 
               <button
@@ -367,7 +402,7 @@ export const DistrictLeaderboardModal: React.FC<DistrictLeaderboardModalProps> =
                     : 'bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100'
                 }`}
               >
-                {currentLanguage === 'ta' ? 'இடைநிலைப் பிரிவு (Gr 6-9)' : 'Junior (Gr 6-9)'}
+                {activeLang === 'ta' ? 'இடைநிலைப் பிரிவு (6-9)' : activeLang === 'si' ? 'කනිෂ්ඨ (6-9)' : 'Junior (Gr 6-9)'}
               </button>
 
               <button
@@ -379,7 +414,7 @@ export const DistrictLeaderboardModal: React.FC<DistrictLeaderboardModalProps> =
                     : 'bg-purple-50 text-purple-900 border border-purple-200 hover:bg-purple-100'
                 }`}
               >
-                {currentLanguage === 'ta' ? 'சாதாரண தரம் O/L (Gr 10-11)' : 'Senior O/L (Gr 10-11)'}
+                {activeLang === 'ta' ? 'சாதாரண தரம் (10-11)' : activeLang === 'si' ? 'සාමාන්‍ය පෙළ (10-11)' : 'Senior O/L (Gr 10-11)'}
               </button>
 
               <button
@@ -391,7 +426,7 @@ export const DistrictLeaderboardModal: React.FC<DistrictLeaderboardModalProps> =
                     : 'bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100'
                 }`}
               >
-                {currentLanguage === 'ta' ? 'உயர்தரம் A/L (Gr 12-13)' : 'Advanced A/L (Gr 12-13)'}
+                {activeLang === 'ta' ? 'உயர்தரம் (12-13)' : activeLang === 'si' ? 'උසස් පෙළ (12-13)' : 'Advanced A/L (Gr 12-13)'}
               </button>
 
               <button
@@ -403,7 +438,7 @@ export const DistrictLeaderboardModal: React.FC<DistrictLeaderboardModalProps> =
                     : 'bg-indigo-50 text-indigo-900 border border-indigo-200 hover:bg-indigo-100'
                 }`}
               >
-                {currentLanguage === 'ta' ? '👔 போட்டிப் பரீட்சைகள் (Teaching, GS, SLEAS, SLAS)' : '👔 After School Competitions'}
+                {activeLang === 'ta' ? '👔 போட்டிப் பரீட்சைகள்' : activeLang === 'si' ? '👔 පාසලෙන් පසු තරඟ' : '👔 After School Competitions'}
               </button>
             </div>
           </div>
@@ -419,7 +454,7 @@ export const DistrictLeaderboardModal: React.FC<DistrictLeaderboardModalProps> =
                   🥈 #2
                 </div>
                 <div className="inline-block px-2 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[9px] font-black uppercase tracking-wider">
-                  Silver Medalist
+                  {activeLang === 'ta' ? 'வெள்ளிப் பதக்கம்' : activeLang === 'si' ? 'රිදී පදක්කම' : 'Silver Medalist'}
                 </div>
                 <div className="font-extrabold text-xs text-slate-900 truncate" title={top2.name}>
                   {top2.name}
@@ -435,7 +470,8 @@ export const DistrictLeaderboardModal: React.FC<DistrictLeaderboardModalProps> =
             {top1 && (
               <div className="bg-gradient-to-t from-amber-200 via-amber-100 to-white p-4.5 rounded-3xl border-2 border-amber-400 text-center shadow-xl relative space-y-1.5 transform -translate-y-2.5 ring-4 ring-amber-300/40">
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 text-slate-950 font-black text-[10px] px-3 py-0.5 rounded-full uppercase tracking-wider border border-amber-300 shadow-md flex items-center gap-1 animate-pulse">
-                  <Crown className="w-3 h-3 text-slate-950" /> Gold Champion
+                  <Crown className="w-3 h-3 text-slate-950" />{' '}
+                  {activeLang === 'ta' ? 'தங்க சாம்பியன்' : activeLang === 'si' ? 'රන් ශූරයා' : 'Gold Champion'}
                 </div>
                 <div className="w-12 h-12 mx-auto rounded-full bg-gradient-to-br from-amber-300 to-amber-500 text-amber-950 font-black text-base flex items-center justify-center border-2 border-yellow-200 shadow-md">
                   🥇 #1
@@ -457,7 +493,7 @@ export const DistrictLeaderboardModal: React.FC<DistrictLeaderboardModalProps> =
                   🥉 #3
                 </div>
                 <div className="inline-block px-2 py-0.5 rounded-full bg-amber-100 text-amber-950 text-[9px] font-black uppercase tracking-wider">
-                  Bronze Contender
+                  {activeLang === 'ta' ? 'வெண்கலப் பதக்கம்' : activeLang === 'si' ? 'ලෝකඩ පදක්කම' : 'Bronze Contender'}
                 </div>
                 <div className="font-extrabold text-xs text-slate-900 truncate" title={top3.name}>
                   {top3.name}
@@ -475,10 +511,19 @@ export const DistrictLeaderboardModal: React.FC<DistrictLeaderboardModalProps> =
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs font-extrabold text-slate-700 px-2">
             <span>
-              {filteredLeaderboard.length} {currentLanguage === 'ta' ? 'மாணவர்கள் தரவரிசைப் பட்டியலில்' : 'Students Ranked'}
+              {filteredLeaderboard.length}{' '}
+              {activeLang === 'ta'
+                ? 'மாணவர்கள் தரவரிசைப் பட்டியலில்'
+                : activeLang === 'si'
+                ? 'සිසුන් ශ්‍රේණිගත කර ඇත'
+                : 'Students Ranked'}
             </span>
             <span className="text-[11px] text-slate-400">
-              {currentLanguage === 'ta' ? 'XP புள்ளிகள் & பூர்த்தி செய்யப்பட்ட மாவட்டங்கள் அடிப்படையிலானது' : 'Sorted by XP Points & Districts Conquered'}
+              {activeLang === 'ta'
+                ? 'XP புள்ளிகள் & பூர்த்தி செய்யப்பட்ட மாவட்டங்கள் அடிப்படையிலானது'
+                : activeLang === 'si'
+                ? 'XP ලකුණු සහ ජයගත් දිස්ත්‍රික්ක අනුව පෙළගස්වා ඇත'
+                : 'Sorted by XP Points & Districts Conquered'}
             </span>
           </div>
 
@@ -487,7 +532,11 @@ export const DistrictLeaderboardModal: React.FC<DistrictLeaderboardModalProps> =
               <div className="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-300 space-y-1">
                 <Trophy className="w-8 h-8 text-slate-300 mx-auto" />
                 <p className="font-bold text-xs text-slate-700">
-                  {currentLanguage === 'ta' ? 'தேர்ந்தெடுக்கப்பட்ட வடிகட்டியில் மாணவர்கள் எவரும் இல்லை' : 'No students found for this filter selection'}
+                  {activeLang === 'ta'
+                    ? 'தேர்ந்தெடுக்கப்பட்ட வடிகட்டியில் மாணவர்கள் எவரும் இல்லை'
+                    : activeLang === 'si'
+                    ? 'තෝරාගත් පෙරහනට ගැලපෙන සිසුන් නොමැත'
+                    : 'No students found for this filter selection'}
                 </p>
               </div>
             ) : (
@@ -535,7 +584,7 @@ export const DistrictLeaderboardModal: React.FC<DistrictLeaderboardModalProps> =
                           </span>
                           {entry.isCurrentUser && (
                             <span className="px-2 py-0.2 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black uppercase tracking-wider">
-                              {currentLanguage === 'ta' ? 'நீங்கள்' : 'YOU'}
+                              {activeLang === 'ta' ? 'நீங்கள்' : activeLang === 'si' ? 'ඔබ' : 'YOU'}
                             </span>
                           )}
                           <span className="px-2 py-0.2 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[10px] font-bold">
@@ -547,7 +596,7 @@ export const DistrictLeaderboardModal: React.FC<DistrictLeaderboardModalProps> =
                           <span>🏫 {entry.school}</span>
                           <span>•</span>
                           <span className="font-semibold text-blue-700">
-                            📍 {entry.districtNameTa} ({entry.districtNameEn})
+                            📍 {activeLang === 'ta' ? entry.districtNameTa : activeLang === 'si' ? (entry.districtNameSi || entry.districtNameEn) : entry.districtNameEn}
                           </span>
                         </div>
                       </div>
@@ -560,7 +609,8 @@ export const DistrictLeaderboardModal: React.FC<DistrictLeaderboardModalProps> =
                           ⚡ {entry.totalXp} XP
                         </span>
                         <span className="text-[10px] text-slate-500 font-semibold block">
-                          👑 {entry.completedDistrictsCount} / 25 {currentLanguage === 'ta' ? 'மாவட்டங்கள்' : 'Districts'}
+                          👑 {entry.completedDistrictsCount} / 25{' '}
+                          {activeLang === 'ta' ? 'மாவட்டங்கள்' : activeLang === 'si' ? 'දිස්ත්‍රික්ක' : 'Districts'}
                         </span>
                       </div>
                     </div>
@@ -574,14 +624,19 @@ export const DistrictLeaderboardModal: React.FC<DistrictLeaderboardModalProps> =
         {/* Footer Actions */}
         <div className="flex items-center justify-between pt-3 border-t border-slate-200">
           <span className="text-[11px] text-slate-500 font-medium">
-            💡 {currentLanguage === 'ta' ? 'மாவட்டப் போர்க்களங்களில் வெற்றிபெற்று உங்கள் XP மற்றும் தரவரிசையை உயர்த்துங்கள்!' : 'Complete district quests to increase your XP and climb the national leaderboard!'}
+            💡{' '}
+            {activeLang === 'ta'
+              ? 'மாவட்டப் போர்க்களங்களில் வெற்றிபெற்று உங்கள் XP மற்றும் தரவரிசையை உயர்த்துங்கள்!'
+              : activeLang === 'si'
+              ? 'ඔබේ XP සහ ජාතික ස්ථානය ඉහළ නැංවීමට දිස්ත්‍රික් තරඟ සම්පූර්ණ කරන්න!'
+              : 'Complete district quests to increase your XP and climb the national leaderboard!'}
           </span>
           <button
             type="button"
             onClick={onClose}
             className="px-5 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition cursor-pointer"
           >
-            {currentLanguage === 'ta' ? 'மூடுக' : 'Close'}
+            {activeLang === 'ta' ? 'மூடுக' : activeLang === 'si' ? 'වසන්න' : 'Close'}
           </button>
         </div>
       </div>

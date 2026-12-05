@@ -55,29 +55,36 @@ export const SubjectPublicationAlertBanner: React.FC<SubjectPublicationAlertBann
     setTimeout(() => setToastMessage(null), 3500);
   };
 
+  const tr = (ta: string, si: string, en: string) =>
+    language === 'ta' ? ta : language === 'si' ? si : en;
+
   const handleRequestPushPermission = async () => {
     const res = await requestSubjectPushPermission();
     setPushSettings(getStoredSubjectPushSettings());
 
     if (res.granted) {
       showToast(
-        language === 'ta'
-          ? '🔔 உலாவி அறிவிப்புகள் வெற்றிகரமாக இயக்கப்பட்டன!'
-          : language === 'si'
-          ? '🔔 බ්‍රවුසර දැනුම්දීම් සාර්ථකව සක්‍රීය කරන ලදී!'
-          : '🔔 Browser push notifications enabled successfully!'
+        tr(
+          '🔔 உலாவி அறிவிப்புகள் வெற்றிகரமாக இயக்கப்பட்டன!',
+          '🔔 බ්‍රවුසර දැනුම්දීම් සාර්ථකව සක්‍රීය කරන ලදී!',
+          '🔔 Browser push notifications enabled successfully!'
+        )
       );
     } else if (res.permission === 'denied') {
       showToast(
-        language === 'ta'
-          ? '⚠️ உலாவியில் அறிவிப்பு அனுமதி மறுக்கப்பட்டுள்ளது. Browser Settings-இல் மாற்றவும்.'
-          : '⚠️ Browser notification permission denied. Please allow it in browser settings.'
+        tr(
+          '⚠️ உலாவியில் அறிவிப்பு அனுமதி மறுக்கப்பட்டுள்ளது. உலாவி அமைப்புகளில் அனுமதிக்கவும்.',
+          '⚠️ බ්‍රවුසර දැනුම්දීම් අවසරය ප්‍රතික්ෂේප වී ඇත. කරුණාකර බ්‍රවුසර සැකසුම් තුළ එයට ඉඩ දෙන්න.',
+          '⚠️ Browser notification permission denied. Please allow it in browser settings.'
+        )
       );
     } else {
       showToast(
-        language === 'ta'
-          ? '⚠️ இந்த உலாவியில் புஷ் அறிவிப்புகள் ஆதரிக்கப்படவில்லை.'
-          : '⚠️ Push notifications are not supported in this browser.'
+        tr(
+          '⚠️ இந்த உலாவியில் புஷ் அறிவிப்புகள் ஆதரிக்கப்படவில்லை.',
+          '⚠️ මෙම බ්‍රවුසරය තුළ පුෂ් දැනුම්දීම් සහාය නොදක්වයි.',
+          '⚠️ Push notifications are not supported in this browser.'
+        )
       );
     }
   };
@@ -89,15 +96,19 @@ export const SubjectPublicationAlertBanner: React.FC<SubjectPublicationAlertBann
     if (nextVal) {
       playSubjectPublicationChime();
       showToast(
-        language === 'ta'
-          ? '🔊 அறிவிப்பு ஒலி இயக்கப்பட்டது!'
-          : '🔊 Push notification chime enabled!'
+        tr(
+          '🔊 அறிவிப்பு ஒலி இயக்கப்பட்டது!',
+          '🔊 දැනුම්දීම් ශබ්දය සක්‍රීය කරන ලදී!',
+          '🔊 Push notification chime enabled!'
+        )
       );
     } else {
       showToast(
-        language === 'ta'
-          ? '🔇 அறிவிப்பு ஒலி முடக்கப்பட்டது.'
-          : '🔇 Notification chime muted.'
+        tr(
+          '🔇 அறிவிப்பு ஒலி முடக்கப்பட்டது.',
+          '🔇 දැනුම්දීම් ශබ්දය නිශ්ශබ්ද කරන ලදී.',
+          '🔇 Notification chime muted.'
+        )
       );
     }
   };
@@ -125,15 +136,19 @@ export const SubjectPublicationAlertBanner: React.FC<SubjectPublicationAlertBann
 
     if (sent) {
       showToast(
-        language === 'ta'
-          ? '🔔 சோதனை அறிவிப்பு உங்கள் திரைக்கு அனுப்பப்பட்டது!'
-          : '🔔 Test push notification & audio chime sent to your screen!'
+        tr(
+          '🔔 சோதனை அறிவிப்பு மற்றும் ஒலி உங்கள் திரைக்கு அனுப்பப்பட்டது!',
+          '🔔 පරීක්ෂණ පුෂ් දැනුම්දීම සහ ශබ්දය ඔබගේ තිරයට යවන ලදී!',
+          '🔔 Test push notification & audio chime sent to your screen!'
+        )
       );
     } else {
       showToast(
-        language === 'ta'
-          ? '🔔 சோதனை ஒலி ஒலித்தது! (உலாவி அறிவிப்புக்கு "Allow Notification" கிளிக் செய்யவும்)'
-          : '🔔 Audio chime played! (Click Allow Notifications to receive desktop push)'
+        tr(
+          '🔔 சோதனை ஒலி ஒலித்தது! (உலாவி அறிவிப்புக்கு "அறிவிப்பை இயக்கு" பொத்தானை அழுத்தவும்)',
+          '🔔 ශබ්ද සංඥාව වාදනය විය! (ඩෙස්ක්ටොප් පුෂ් ලබාගැනීමට "දැනුම්දීම් සක්‍රීය කරන්න" ක්ලික් කරන්න)',
+          '🔔 Audio chime played! (Click Enable Push to receive desktop notifications)'
+        )
       );
     }
   };
@@ -164,7 +179,7 @@ export const SubjectPublicationAlertBanner: React.FC<SubjectPublicationAlertBann
               <div className="space-y-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-500/30 text-purple-200 border border-purple-400/30">
-                    {language === 'ta' ? 'பதிவு செய்யப்பட்ட பாடம்' : 'Enrolled Subject Alert'}
+                    {tr('பதிவு செய்யப்பட்ட பாடம்', 'ලියාපදිංචි විෂය දැනුම්දීම', 'Enrolled Subject Alert')}
                   </span>
                   <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950">
                     {currentAlert.subject}
@@ -184,11 +199,11 @@ export const SubjectPublicationAlertBanner: React.FC<SubjectPublicationAlertBann
                 </h3>
 
                 <p className="text-xs text-indigo-200/90 leading-tight">
-                  {language === 'ta'
-                    ? `உங்கள் பாடத்திட்டத்தில் புதிய ${currentAlert.subject} போட்டி/வினாடி வினா வெளியிடப்பட்டுள்ளது. இப்போதே பதிவு செய்து பரிசுகளை வெல்லுங்கள்!`
-                    : language === 'si'
-                    ? `ඔබ ලියාපදිංචි වී ඇති විෂය සඳහා නව තරඟයක් ප්‍රකාශයට පත් කරන ලදී!`
-                    : `A brand-new contest in your enrolled subject (${currentAlert.subject}) is officially published and accepting student registrations!`}
+                  {tr(
+                    `உங்கள் பாடத்திட்டத்தில் புதிய ${currentAlert.subject} போட்டி/வினாடி வினா வெளியிடப்பட்டுள்ளது. இப்போதே பதிவு செய்து பரிசுகளை வெல்லுங்கள்!`,
+                    `ඔබ ලියාපදිංචි වී ඇති ${currentAlert.subject} විෂය සඳහා නව තරඟයක් ප්‍රකාශයට පත් කර ඇත! දැන්ම ලියාපදිංචි වන්න.`,
+                    `A brand-new contest in your enrolled subject (${currentAlert.subject}) is officially published and accepting student registrations!`
+                  )}
                 </p>
               </div>
             </div>
@@ -204,7 +219,7 @@ export const SubjectPublicationAlertBanner: React.FC<SubjectPublicationAlertBann
                   }}
                   className="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 hover:from-amber-300 hover:to-orange-300 shadow-sm transition-all flex items-center gap-1.5 active:scale-95"
                 >
-                  <span>{language === 'ta' ? 'விபரங்கள் & பதிவு' : 'View & Register'}</span>
+                  <span>{tr('விபரங்கள் & பதிவு', 'විස්තර සහ ලියාපදිංචිය', 'View & Register')}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </button>
               )}
@@ -215,7 +230,7 @@ export const SubjectPublicationAlertBanner: React.FC<SubjectPublicationAlertBann
                   onClick={() => setActiveAlertIndex((prev) => (prev + 1) % filteredAlerts.length)}
                   className="px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-white transition-colors"
                 >
-                  {language === 'ta' ? 'அடுத்தது' : 'Next'} ({activeAlertIndex + 1}/{filteredAlerts.length})
+                  {tr('அடுத்தது', 'ඊළඟ', 'Next')} ({activeAlertIndex + 1}/{filteredAlerts.length})
                 </button>
               )}
 
@@ -223,7 +238,7 @@ export const SubjectPublicationAlertBanner: React.FC<SubjectPublicationAlertBann
                 type="button"
                 onClick={() => dismissSubjectPublicationAlert(currentAlert.id)}
                 className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-colors"
-                title={language === 'ta' ? 'நீக்குக' : 'Dismiss'}
+                title={tr('நீக்குக', 'ඉවත් කරන්න', 'Dismiss')}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -237,7 +252,7 @@ export const SubjectPublicationAlertBanner: React.FC<SubjectPublicationAlertBann
         <div className="flex items-center gap-2 min-w-0 flex-wrap">
           <span className="flex items-center gap-1 text-[11px] font-bold text-indigo-300 uppercase tracking-wider shrink-0">
             <Bell className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
-            <span>{language === 'ta' ? 'பாட அறிவிப்புகள்' : 'Subject Alerts'}:</span>
+            <span>{tr('பாட அறிவிப்புகள்', 'විෂය දැනුම්දීම්', 'Subject Alerts')}:</span>
           </span>
 
           <div className="flex items-center gap-1.5 flex-wrap">
@@ -245,19 +260,26 @@ export const SubjectPublicationAlertBanner: React.FC<SubjectPublicationAlertBann
               const matchedMeta = SRI_LANKAN_ACADEMIC_SUBJECTS.find(
                 (s) => s.nameEn.toLowerCase() === subj.toLowerCase() || s.nameTa.includes(subj)
               );
+              const localizedSubj = matchedMeta
+                ? tr(matchedMeta.nameTa, (matchedMeta as any).nameSi || matchedMeta.nameEn, matchedMeta.nameEn)
+                : subj;
               return (
                 <span
                   key={subj}
                   className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-950/80 border border-indigo-700/50 text-indigo-200 flex items-center gap-1"
                 >
                   <span>{matchedMeta?.icon || '📚'}</span>
-                  <span>{subj}</span>
+                  <span>{localizedSubj}</span>
                 </span>
               );
             })}
             {studentEnrolledSubjects.length > 4 && (
               <span className="text-[10px] text-slate-400 font-semibold">
-                +{studentEnrolledSubjects.length - 4} more
+                {tr(
+                  `+${studentEnrolledSubjects.length - 4} மேலும்`,
+                  `+තව ${studentEnrolledSubjects.length - 4}ක්`,
+                  `+${studentEnrolledSubjects.length - 4} more`
+                )}
               </span>
             )}
           </div>
@@ -270,15 +292,15 @@ export const SubjectPublicationAlertBanner: React.FC<SubjectPublicationAlertBann
               type="button"
               onClick={handleRequestPushPermission}
               className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-400 text-slate-950 hover:bg-amber-300 transition-colors flex items-center gap-1 shadow-xs"
-              title="Allow Browser Push Notifications"
+              title={tr('உலாவி புஷ் அறிவிப்புகளை அனுமதி', 'බ්‍රවුසර පුෂ් දැනුම්දීම් අනුමත කරන්න', 'Allow Browser Push Notifications')}
             >
               <Bell className="w-3 h-3" />
-              <span>{language === 'ta' ? 'அறிவிப்பை இயக்கு' : 'Enable Push'}</span>
+              <span>{tr('அறிவிப்பை இயக்கு', 'දැනුම්දීම් සක්‍රීය කරන්න', 'Enable Push')}</span>
             </button>
           ) : (
             <span className="text-[10px] font-semibold text-emerald-400 flex items-center gap-1 bg-emerald-950/60 border border-emerald-800/60 px-2 py-0.5 rounded-md">
               <CheckCircle2 className="w-3 h-3" />
-              <span>{language === 'ta' ? 'உலாவி புஷ் தயார்' : 'Push Active'}</span>
+              <span>{tr('உலாவி புஷ் தயார்', 'පුෂ් සක්‍රීයයි', 'Push Active')}</span>
             </span>
           )}
 
@@ -290,7 +312,11 @@ export const SubjectPublicationAlertBanner: React.FC<SubjectPublicationAlertBann
                 ? 'bg-blue-950/60 border-blue-700/50 text-blue-300 hover:bg-blue-900/60'
                 : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white'
             }`}
-            title={pushSettings.soundEnabled ? 'Mute Chime' : 'Enable Chime'}
+            title={
+              pushSettings.soundEnabled
+                ? tr('ஒலியை முடக்கு', 'ශබ්දය නිශ්ශබ්ද කරන්න', 'Mute Chime')
+                : tr('ஒலியை இயக்கு', 'ශබ්දය සක්‍රීය කරන්න', 'Enable Chime')
+            }
           >
             {pushSettings.soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
           </button>
@@ -299,9 +325,9 @@ export const SubjectPublicationAlertBanner: React.FC<SubjectPublicationAlertBann
             type="button"
             onClick={handleTestNotification}
             className="px-2 py-1 rounded-lg text-[10px] font-semibold bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 transition-colors"
-            title="Test push notification & audio chime"
+            title={tr('புஷ் அறிவிப்பு & ஒலியை சோதிக்கவும்', 'පුෂ් දැනුම්දීම සහ ශබ්දය පරීක්ෂා කරන්න', 'Test push notification & audio chime')}
           >
-            🔔 {language === 'ta' ? 'சோதனை' : 'Test'}
+            🔔 {tr('சோதனை', 'පරීක්ෂාව', 'Test')}
           </button>
 
           {onOpenSubjectsModal && (
@@ -311,7 +337,7 @@ export const SubjectPublicationAlertBanner: React.FC<SubjectPublicationAlertBann
               className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-indigo-600/60 hover:bg-indigo-600 text-white border border-indigo-500/50 transition-colors flex items-center gap-1"
             >
               <Settings className="w-3 h-3" />
-              <span>{language === 'ta' ? 'பாடங்களை மாற்று' : 'Manage Subjects'}</span>
+              <span>{tr('பாடங்களை மாற்று', 'විෂයයන් කළමනාකරණය', 'Manage Subjects')}</span>
             </button>
           )}
         </div>

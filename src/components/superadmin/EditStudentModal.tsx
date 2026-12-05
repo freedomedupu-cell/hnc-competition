@@ -147,33 +147,42 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
     setNewPassword(gen);
   };
 
+  const tr = (ta: string, si: string, en: string) =>
+    language === 'ta' ? ta : language === 'si' ? si : en;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!student) return;
 
     if (!fullName.trim()) {
       setErrorMsg(
-        language === 'ta'
-          ? 'மாணவர் பெயர் அவசியமானது.'
-          : 'Student Full Name is required.'
+        tr(
+          'மாணவர் பெயர் அவசியமானது.',
+          'ශිෂ්‍යයාගේ සම්පූර්ණ නම අවශ්‍ය වේ.',
+          'Student Full Name is required.'
+        )
       );
       return;
     }
 
     if (!studentId.trim()) {
       setErrorMsg(
-        language === 'ta'
-          ? 'மாணவர் இலக்கம் (Student ID) அவசியமானது.'
-          : 'Student ID is required.'
+        tr(
+          'மாணவர் இலக்கம் அவசியமானது.',
+          'ශිෂ්‍ය හැඳුනුම්පත් අංකය අවශ්‍ය වේ.',
+          'Student ID is required.'
+        )
       );
       return;
     }
 
     if (newPassword && newPassword.trim().length < 4) {
       setErrorMsg(
-        language === 'ta'
-          ? 'கடவுச்சொல் குறைந்தது 4 எழுத்துக்கள் கொண்டிருக்க வேண்டும்.'
-          : 'Password must be at least 4 characters.'
+        tr(
+          'கடவுச்சொல் குறைந்தது 4 எழுத்துக்கள் கொண்டிருக்க வேண்டும்.',
+          'මුරපදය අවම වශයෙන් අක්ෂර 4ක් වත් තිබිය යුතුය.',
+          'Password must be at least 4 characters.'
+        )
       );
       return;
     }
@@ -201,9 +210,11 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
       });
 
       setSuccessMsg(
-        language === 'ta'
-          ? 'மாணவர் விபரங்கள் வெற்றிகரமாகப் புதுப்பிக்கப்பட்டன!'
-          : 'Student details updated successfully!'
+        tr(
+          'மாணவர் விபரங்கள் வெற்றிகரமாகப் புதுப்பிக்கப்பட்டன!',
+          'ශිෂ්‍ය තොරතුරු සාර්ථකව යාවත්කාලීන කරන ලදී!',
+          'Student details updated successfully!'
+        )
       );
 
       setTimeout(() => {
@@ -214,9 +225,11 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
       setIsSaving(false);
       setErrorMsg(
         err?.message ||
-          (language === 'ta'
-            ? 'புதுப்பித்தலில் பிழை ஏற்பட்டது. மீண்டும் முயற்சிக்கவும்.'
-            : 'Failed to update student details. Please try again.')
+          tr(
+            'புதுப்பித்தலில் பிழை ஏற்பட்டது. மீண்டும் முயற்சிக்கவும்.',
+            'ශිෂ්‍ය තොරතුරු යාවත්කාලීන කිරීම අසාර්ථක විය. කරුණාකර නැවත උත්සාහ කරන්න.',
+            'Failed to update student details. Please try again.'
+          )
       );
     }
   };
@@ -227,13 +240,11 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={
-        language === 'ta'
-          ? 'மாணவர் விபரங்களைத் திருத்து (Edit Student)'
-          : language === 'si'
-          ? 'ශිෂ්‍ය තොරතුරු සංස්කරණය කරන්න'
-          : 'Edit Student Details'
-      }
+      title={tr(
+        'மாணவர் விபரங்களைத் திருத்து',
+        'ශිෂ්‍ය තොරතුරු සංස්කරණය කරන්න',
+        'Edit Student Details'
+      )}
       subtitle={`UID: ${student.id} • ${student.name}`}
     >
       <form onSubmit={handleSubmit} className="space-y-5">
@@ -242,14 +253,18 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
           <Sparkles className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
           <div>
             <span className="font-bold block">
-              {language === 'ta'
-                ? 'Super Admin மாணவர் திருத்தக் கட்டுப்பாடு'
-                : 'Super Admin Student Correction Panel'}
+              {tr(
+                'சூப்பர் அட்மின் மாணவர் திருத்தப் பலகை',
+                'සුපිරි පරිපාලක ශිෂ්‍ය නිවැරදි කිරීමේ පුවරුව',
+                'Super Admin Student Correction Panel'
+              )}
             </span>
             <span className="text-[11px] text-blue-700">
-              {language === 'ta'
-                ? 'மாணவர்கள் தவறுதலாகப் பதிவு செய்த பெயர்கள், வகுப்பு, பாடசாலை, தொலைபேசி எண், Student ID அல்லது கடவுச்சொல்லை இங்கு எளிதாக மாற்றிச் சரிசெய்யலாம்.'
-                : 'Correct typos, change grade, school, phone, registration number, or reset password for any candidate. Updates sync in real-time.'}
+              {tr(
+                'மாணவர்கள் தவறுதலாகப் பதிவு செய்த பெயர்கள், வகுப்பு, பாடசாலை, தொலைபேசி எண், மாணவர் எண் அல்லது கடவுச்சொல்லை இங்கு எளிதாக மாற்றிச் சரிசெய்யலாம்.',
+                'ඕනෑම අපේක්ෂකයෙකුගේ අක්ෂර වින්‍යාස දෝෂ, ශ්‍රේණිය, පාසල, දුරකථන අංකය, ලියාපදිංචි අංකය හෝ මුරපදය මෙහිදී සංස්කරණය කර සජීවීව යාවත්කාලීන කරන්න.',
+                'Correct typos, change grade, school, phone, registration number, or reset password for any candidate. Updates sync in real-time.'
+              )}
             </span>
           </div>
         </div>
@@ -260,26 +275,36 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
             <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
             <div>
               <span className="font-extrabold block text-rose-900">
-                {language === 'ta'
-                  ? '⚠️ நகல் பதிவு முரண்பாடு கண்டறியப்பட்டது (Duplicate Conflict Detected)'
-                  : '⚠️ Duplicate Conflict Detected'}
+                {tr(
+                  '⚠️ நகல் பதிவு முரண்பாடு கண்டறியப்பட்டது',
+                  '⚠️ ද්විත්ව ලියාපදිංචි ගැටුමක් හඳුනාගන්නා ලදී',
+                  '⚠️ Duplicate Conflict Detected'
+                )}
               </span>
               <span className="text-[11px] text-rose-800">
-                {language === 'ta'
-                  ? `இந்த மாணவரின் ${
-                      duplicateWarning.isEmailDup && duplicateWarning.isPhoneDup
-                        ? 'மின்னஞ்சல் மற்றும் தொலைபேசி எண்'
-                        : duplicateWarning.isEmailDup
-                        ? 'மின்னஞ்சல் முகவரி'
-                        : 'தொலைபேசி எண்'
-                    } வேறு மாணவர் கணக்கிலும் பதிவு செய்யப்பட்டுள்ளது. இம்முரண்பாட்டைத் தீர்க்க கீழே உள்ள விபரங்களைத் திருத்திச் சேமிக்கவும்.`
-                  : `This candidate's ${
-                      duplicateWarning.isEmailDup && duplicateWarning.isPhoneDup
-                        ? 'email address and phone number'
-                        : duplicateWarning.isEmailDup
-                        ? 'email address'
-                        : 'phone number'
-                    } is shared with another registered account. Update the values below to resolve this duplicate.`}
+                {tr(
+                  `இந்த மாணவரின் ${
+                    duplicateWarning.isEmailDup && duplicateWarning.isPhoneDup
+                      ? 'மின்னஞ்சல் மற்றும் தொலைபேசி எண்'
+                      : duplicateWarning.isEmailDup
+                      ? 'மின்னஞ்சல் முகவரி'
+                      : 'தொலைபேசி எண்'
+                  } வேறு மாணவர் கணக்கிலும் பதிவு செய்யப்பட்டுள்ளது. இம்முரண்பாட்டைத் தீர்க்க கீழே உள்ள விபரங்களைத் திருத்திச் சேமிக்கவும்.`,
+                  `මෙම අපේක්ෂකයාගේ ${
+                    duplicateWarning.isEmailDup && duplicateWarning.isPhoneDup
+                      ? 'විද්‍යුත් තැපැල් ලිපිනය සහ දුරකථන අංකය'
+                      : duplicateWarning.isEmailDup
+                      ? 'විද්‍යුත් තැපැල් ලිපිනය'
+                      : 'දුරකථන අංකය'
+                  } වෙනත් ලියාපදිංචි ගිණුමක් සමඟ බෙදා ගැනේ. මෙම ගැටුම විසඳීමට පහත තොරතුරු යාවත්කාලීන කරන්න.`,
+                  `This candidate's ${
+                    duplicateWarning.isEmailDup && duplicateWarning.isPhoneDup
+                      ? 'email address and phone number'
+                      : duplicateWarning.isEmailDup
+                      ? 'email address'
+                      : 'phone number'
+                  } is shared with another registered account. Update the values below to resolve this duplicate.`
+                )}
               </span>
             </div>
           </div>
@@ -307,9 +332,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <User className="w-3.5 h-3.5 text-blue-600" />
               <span>
-                {language === 'ta'
-                  ? 'மாணவர் முழுப் பெயர் (Full Name) *'
-                  : 'Student Full Name *'}
+                {tr('மாணவர் முழுப் பெயர் *', 'ශිෂ්‍යයාගේ සම්පූර්ණ නම *', 'Student Full Name *')}
               </span>
             </label>
             <input
@@ -317,7 +340,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
               required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              placeholder="e.g. Harish Vigneswaran / ஹரிஷ் விக்னேஸ்வரன்"
+              placeholder={tr('எ.கா: ஹரிஷ் விக்னேஸ்வரன்', 'උදා: හරිෂ් විග්නේශ්වරන්', 'e.g. Harish Vigneswaran')}
               className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white font-medium"
             />
           </div>
@@ -326,18 +349,16 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
           <div className="space-y-1">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-slate-700">
-                {language === 'ta'
-                  ? 'மாணவர் எண் (Student ID / Index) *'
-                  : 'Student ID / Registration No *'}
+                {tr('மாணவர் பதிவு எண் *', 'ශිෂ්‍ය හැඳුනුම්පත් / ලියාපදිංචි අංකය *', 'Student ID / Registration No *')}
               </label>
               <button
                 type="button"
                 onClick={generateNewStudentId}
                 className="text-[10px] text-blue-700 font-bold bg-blue-50 hover:bg-blue-100 px-1.5 py-0.5 rounded border border-blue-200 flex items-center gap-1"
-                title="Generate New ID"
+                title={tr('புதிய எண் உருவாக்கு', 'නව අංකයක් සාදන්න', 'Generate New ID')}
               >
                 <RefreshCw className="w-2.5 h-2.5" />
-                <span>{language === 'ta' ? 'புதிய எண்' : 'New ID'}</span>
+                <span>{tr('புதிய எண்', 'නව අංකය', 'New ID')}</span>
               </button>
             </div>
             <input
@@ -353,9 +374,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
           {/* Username */}
           <div className="space-y-1">
             <label className="text-xs font-bold text-slate-700">
-              {language === 'ta'
-                ? 'பயனர்பெயர் (Login Username)'
-                : 'Username (for login)'}
+              {tr('உள்நுழைவு பயனர்பெயர்', 'පිවිසුම් පරිශීලක නාමය', 'Username (for login)')}
             </label>
             <div className="relative">
               <span className="absolute left-3 top-2 text-slate-400 font-mono text-xs">@</span>
@@ -363,7 +382,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="username"
+                placeholder={tr('பயனர்பெயர்', 'පරිශීලක නාමය', 'username')}
                 className="w-full pl-7 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white"
               />
             </div>
@@ -375,7 +394,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
               <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                 <GraduationCap className="w-3.5 h-3.5 text-blue-600" />
                 <span>
-                  {language === 'ta' ? 'வகுப்பு / தரம் (Grade) *' : 'Grade / Class *'}
+                  {tr('வகுப்பு / தரம் *', 'ශ්‍රේණිය / පන්තිය *', 'Grade / Class *')}
                 </span>
               </label>
               <button
@@ -383,7 +402,9 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
                 onClick={() => setIsCustomGrade(!isCustomGrade)}
                 className="text-[10px] text-blue-600 font-bold hover:underline"
               >
-                {isCustomGrade ? 'List' : 'Type freely'}
+                {isCustomGrade
+                  ? tr('பட்டியல்', 'ලැයිස්තුව', 'List')
+                  : tr('தட்டச்சு செய்க', 'නිදහසේ ලියන්න', 'Type freely')}
               </button>
             </div>
             {isCustomGrade ? (
@@ -417,9 +438,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <School className="w-3.5 h-3.5 text-blue-600" />
               <span>
-                {language === 'ta'
-                  ? 'பாடசாலை (School / Institution) *'
-                  : 'School / Institution *'}
+                {tr('பாடசாலை / நிறுவனம் *', 'පාසල / ආයතනය *', 'School / Institution *')}
               </span>
             </label>
             <input
@@ -427,7 +446,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
               required
               value={school}
               onChange={(e) => setSchool(e.target.value)}
-              placeholder="e.g. Royal College, Colombo / Hartley College"
+              placeholder={tr('எ.கா: யாழ்ப்பாணம் இந்துக் கல்லூரி', 'උදා: රාජකීය විද්‍යාලය, කොළඹ', 'e.g. Royal College, Colombo')}
               className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white font-medium"
             />
           </div>
@@ -438,7 +457,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
               <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5 text-blue-600" />
                 <span>
-                  {language === 'ta' ? 'மாவட்டம் (District) *' : 'District *'}
+                  {tr('மாவட்டம் *', 'දිස්ත්‍රික්කය *', 'District *')}
                 </span>
               </label>
               <button
@@ -446,7 +465,9 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
                 onClick={() => setIsCustomDistrict(!isCustomDistrict)}
                 className="text-[10px] text-blue-600 font-bold hover:underline"
               >
-                {isCustomDistrict ? 'List' : 'Type freely'}
+                {isCustomDistrict
+                  ? tr('பட்டியல்', 'ලැයිස්තුව', 'List')
+                  : tr('தட்டச்சு செய்க', 'නිදහසේ ලියන්න', 'Type freely')}
               </button>
             </div>
             {isCustomDistrict ? (
@@ -454,7 +475,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
                 type="text"
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
-                placeholder="e.g. Jaffna, Colombo, Kandy"
+                placeholder={tr('எ.கா: யாழ்ப்பாணம், கொழும்பு', 'උදා: යාපනය, කොළඹ, මහනුවර', 'e.g. Jaffna, Colombo, Kandy')}
                 className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white font-medium"
               />
             ) : (
@@ -480,7 +501,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <Phone className="w-3.5 h-3.5 text-blue-600" />
               <span>
-                {language === 'ta' ? 'தொலைபேசி எண் (Phone / WhatsApp)' : 'Phone Number'}
+                {tr('தொலைபேசி எண் / வாட்ஸ்அப்', 'දුරකථන අංකය / WhatsApp', 'Phone Number')}
               </span>
             </label>
             <input
@@ -497,7 +518,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <Mail className="w-3.5 h-3.5 text-blue-600" />
               <span>
-                {language === 'ta' ? 'மின்னஞ்சல் (Email)' : 'Email Address'}
+                {tr('மின்னஞ்சல் முகவரி', 'විද්‍යුත් තැපැල් ලිපිනය', 'Email Address')}
               </span>
             </label>
             <input
@@ -514,7 +535,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5 text-blue-600" />
               <span>
-                {language === 'ta' ? 'பிறந்த திகதி (Date of Birth)' : 'Date of Birth'}
+                {tr('பிறந்த திகதி', 'උපන් දිනය', 'Date of Birth')}
               </span>
             </label>
             <input
@@ -528,15 +549,13 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
           {/* Guardian Name */}
           <div className="space-y-1">
             <label className="text-xs font-bold text-slate-700">
-              {language === 'ta'
-                ? 'பெற்றோர் / பாதுகாவலர் (Parent/Guardian)'
-                : 'Parent / Guardian Name'}
+              {tr('பெற்றோர் / பாதுகாவலர் பெயர்', 'දෙමාපිය / භාරකරුගේ නම', 'Parent / Guardian Name')}
             </label>
             <input
               type="text"
               value={guardianName}
               onChange={(e) => setGuardianName(e.target.value)}
-              placeholder="Guardian Full Name"
+              placeholder={tr('பாதுகாவலர் முழுப் பெயர்', 'භාරකරුගේ සම්පූර්ණ නම', 'Guardian Full Name')}
               className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white font-medium"
             />
           </div>
@@ -545,13 +564,13 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
           <div className="space-y-1">
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <Home className="w-3.5 h-3.5 text-blue-600" />
-              <span>{language === 'ta' ? 'முகவரி (Address)' : 'Address'}</span>
+              <span>{tr('முகவரி', 'ලිපිනය', 'Address')}</span>
             </label>
             <input
               type="text"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              placeholder="e.g. Point Pedro, Jaffna"
+              placeholder={tr('எ.கா: பருத்தித்துறை, யாழ்ப்பாணம்', 'උදා: කොළඹ 07', 'e.g. Point Pedro, Jaffna')}
               className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white"
             />
           </div>
@@ -561,7 +580,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
               <span>
-                {language === 'ta' ? 'கணக்கு நிலை (Account Status)' : 'Account Status'}
+                {tr('கணக்கு நிலை', 'ගිණුම් තත්ත්වය', 'Account Status')}
               </span>
             </label>
             <select
@@ -569,8 +588,8 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
               onChange={(e) => setStatus(e.target.value as 'active' | 'inactive')}
               className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white font-bold"
             >
-              <option value="active">Active (இயங்கும்)</option>
-              <option value="inactive">Inactive / Suspended (முடக்கம்)</option>
+              <option value="active">{tr('செயலில் உள்ளது', 'සක්‍රීයයි', 'Active')}</option>
+              <option value="inactive">{tr('முடக்கப்பட்டது', 'අක්‍රීය / අත්හිටුවා ඇත', 'Inactive / Suspended')}</option>
             </select>
           </div>
 
@@ -580,9 +599,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
               <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                 <Coins className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />
                 <span>
-                  {language === 'ta'
-                    ? 'வெகுமதி புள்ளிகள் (Points)'
-                    : 'Reward Points Balance'}
+                  {tr('வெகுமதி புள்ளிகள் இருப்பு', 'ත්‍යාග ලකුණු ශේෂය', 'Reward Points Balance')}
                 </span>
               </label>
               <div className="flex items-center gap-1">
@@ -614,9 +631,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
           {/* Referral Code */}
           <div className="space-y-1 sm:col-span-2">
             <label className="text-xs font-bold text-slate-700">
-              {language === 'ta'
-                ? 'பரிந்துரைக் குறியீடு (Referral Code)'
-                : 'Referral Code'}
+              {tr('பரிந்துரைக் குறியீடு', 'යොමු කිරීමේ කේතය', 'Referral Code')}
             </label>
             <input
               type="text"
@@ -634,9 +649,11 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
             <span className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
               <Key className="w-3.5 h-3.5 text-amber-400" />
               <span>
-                {language === 'ta'
-                  ? 'கடவுச்சொல்லை மாற்றுக (விரும்பினால் மட்டும்)'
-                  : 'Reset / Change Student Password (Optional)'}
+                {tr(
+                  'கடவுச்சொல்லை மாற்றுக (விரும்பினால் மட்டும்)',
+                  'ශිෂ්‍ය මුරපදය යළි සකසන්න / වෙනස් කරන්න (විකල්ප)',
+                  'Reset / Change Student Password (Optional)'
+                )}
               </span>
             </span>
             <button
@@ -645,7 +662,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
               className="px-2 py-0.5 text-[10px] bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 rounded-md font-medium flex items-center gap-1"
             >
               <RotateCcw className="w-2.5 h-2.5" />
-              <span>{language === 'ta' ? 'தானியங்கி கடவுச்சொல்' : 'Generate'}</span>
+              <span>{tr('தானியங்கி கடவுச்சொல்', 'ස්වයංක්‍රීයව සාදන්න', 'Generate')}</span>
             </button>
           </div>
           <div className="relative">
@@ -654,11 +671,11 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
               type="text"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              placeholder={
-                language === 'ta'
-                  ? 'மாற்ற விரும்பினால் புதிய கடவுச்சொல்லை தட்டச்சு செய்க...'
-                  : 'Leave empty to keep existing password, or enter new password...'
-              }
+              placeholder={tr(
+                'மாற்ற விரும்பினால் புதிய கடவுச்சொல்லைத் தட்டச்சு செய்க...',
+                'පවතින මුරපදය තබා ගැනීමට හිස්ව තබන්න, නැතහොත් නව මුරපදය ඇතුළත් කරන්න...',
+                'Leave empty to keep existing password, or enter new password...'
+              )}
               className="w-full pl-8 pr-3 py-2 text-xs bg-slate-800 border border-slate-700 text-white rounded-lg placeholder:text-slate-500 font-mono focus:outline-none focus:ring-2 focus:ring-amber-500"
             />
           </div>
@@ -672,7 +689,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
             onClick={onClose}
             className="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
           >
-            {language === 'ta' ? 'ரத்துசெய்' : 'Cancel'}
+            {tr('ரத்துசெய்', 'අවලංගු කරන්න', 'Cancel')}
           </button>
           <button
             type="submit"
@@ -682,15 +699,13 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
             {isSaving ? (
               <>
                 <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                <span>{language === 'ta' ? 'சேமிக்கப்படுகிறது...' : 'Saving...'}</span>
+                <span>{tr('சேமிக்கப்படுகிறது...', 'සුරකිමින්...', 'Saving...')}</span>
               </>
             ) : (
               <>
                 <Check className="w-3.5 h-3.5" />
                 <span>
-                  {language === 'ta'
-                    ? 'விபரங்களைச் சேமி (Save Changes)'
-                    : 'Save Changes'}
+                  {tr('மாற்றங்களைச் சேமி', 'වෙනස්කම් සුරකින්න', 'Save Changes')}
                 </span>
               </>
             )}

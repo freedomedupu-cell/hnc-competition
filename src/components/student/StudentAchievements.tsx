@@ -406,7 +406,7 @@ export const StudentAchievements: React.FC<{ compact?: boolean }> = ({ compact =
         <div className="flex items-center gap-3 bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2">
           <div className="text-right">
             <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400 block">
-              {language === 'ta' ? 'நிறைவு சதவீதம்' : 'Unlocked Rate'}
+              {language === 'ta' ? 'நிறைவு சதவீதம்' : language === 'si' ? 'සම්පූර්ණ ප්‍රතිශතය' : 'Unlocked Rate'}
             </span>
             <span className="text-sm font-extrabold text-slate-900">{percentageUnlocked}%</span>
           </div>
@@ -444,7 +444,7 @@ export const StudentAchievements: React.FC<{ compact?: boolean }> = ({ compact =
             }`}
           >
             <Trophy className="w-3.5 h-3.5" />
-            <span>{language === 'ta' ? 'போட்டிகள்' : 'Competitions'}</span>
+            <span>{language === 'ta' ? 'போட்டிகள்' : language === 'si' ? 'තරඟ' : 'Competitions'}</span>
           </button>
           <button
             type="button"
@@ -456,7 +456,7 @@ export const StudentAchievements: React.FC<{ compact?: boolean }> = ({ compact =
             }`}
           >
             <Compass className="w-3.5 h-3.5" />
-            <span>{language === 'ta' ? 'மாவட்ட ஆய்வு' : 'District Quest'}</span>
+            <span>{language === 'ta' ? 'மாவட்ட ஆய்வு' : language === 'si' ? 'දිස්ත්‍රික් අභියෝග' : 'District Quest'}</span>
           </button>
           <button
             type="button"
@@ -468,7 +468,7 @@ export const StudentAchievements: React.FC<{ compact?: boolean }> = ({ compact =
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>{language === 'ta' ? 'சுயவிவரம் & சமூக' : 'Profile & Perks'}</span>
+            <span>{language === 'ta' ? 'சுயவிவரம் & சமூக' : language === 'si' ? 'පැතිකඩ සහ වරප්‍රසාද' : 'Profile & Perks'}</span>
           </button>
         </div>
       )}
@@ -516,11 +516,11 @@ export const StudentAchievements: React.FC<{ compact?: boolean }> = ({ compact =
                         className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${badge.badgePillColor} flex items-center gap-1 shrink-0`}
                       >
                         <CheckCircle2 className="w-3 h-3" />
-                        <span>UNLOCKED</span>
+                        <span>{language === 'ta' ? 'திறக்கப்பட்டது' : language === 'si' ? 'අගුළු හරින ලදී' : 'UNLOCKED'}</span>
                       </span>
                     ) : (
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 shrink-0">
-                        LOCKED
+                        {language === 'ta' ? 'பூட்டப்பட்டது' : language === 'si' ? 'අගුළු දමා ඇත' : 'LOCKED'}
                       </span>
                     )}
                   </div>
@@ -533,7 +533,7 @@ export const StudentAchievements: React.FC<{ compact?: boolean }> = ({ compact =
                   {badge.progressMax > 1 && (
                     <div className="pt-1.5 space-y-1">
                       <div className="flex justify-between text-[10px] font-semibold text-slate-500">
-                        <span>Progress</span>
+                        <span>{language === 'ta' ? 'முன்னேற்றம்' : language === 'si' ? 'ප්‍රගතිය' : 'Progress'}</span>
                         <span>
                           {badge.progressCurrent}/{badge.progressMax}
                         </span>
@@ -560,10 +560,10 @@ export const StudentAchievements: React.FC<{ compact?: boolean }> = ({ compact =
               <div className="mt-3 pt-2.5 border-t border-slate-100/80 flex items-center justify-between text-[11px]">
                 <span className="text-slate-400 font-medium flex items-center gap-1">
                   <Star className="w-3 h-3 text-amber-400" />
-                  <span>+{badge.perkRewardPoints} PTS</span>
+                  <span>+{badge.perkRewardPoints} {language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'PTS'}</span>
                 </span>
                 <span className="text-blue-600 font-bold group-hover:translate-x-0.5 transition flex items-center gap-0.5 text-[10px]">
-                  <span>Details</span>
+                  <span>{language === 'ta' ? 'விவரங்கள்' : language === 'si' ? 'විස්තර' : 'Details'}</span>
                   <ChevronRight className="w-3 h-3" />
                 </span>
               </div>
@@ -610,10 +610,12 @@ export const StudentAchievements: React.FC<{ compact?: boolean }> = ({ compact =
                         : 'bg-slate-100 text-slate-600 border-slate-300'
                     }`}
                   >
-                    {selectedBadge.unlocked ? 'UNLOCKED MILESTONE' : 'LOCKED MILESTONE'}
+                    {selectedBadge.unlocked
+                      ? (language === 'ta' ? 'திறக்கப்பட்ட சாதனை' : language === 'si' ? 'අගුළු හරින ලද ජයග්‍රහණය' : 'UNLOCKED MILESTONE')
+                      : (language === 'ta' ? 'பூட்டப்பட்ட சாதனை' : language === 'si' ? 'අගුළු දැමූ ජයග්‍රහණය' : 'LOCKED MILESTONE')}
                   </span>
                   <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
-                    +{selectedBadge.perkRewardPoints} Points
+                    +{selectedBadge.perkRewardPoints} {language === 'ta' ? 'புள்ளிகள்' : language === 'si' ? 'ලකුණු' : 'Points'}
                   </span>
                 </div>
               </div>
@@ -622,7 +624,7 @@ export const StudentAchievements: React.FC<{ compact?: boolean }> = ({ compact =
             {/* Badge Description */}
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-700 space-y-2">
               <span className="font-bold text-slate-900 block uppercase text-[10px] tracking-wider">
-                {language === 'ta' ? 'சாதனை விபரம்' : 'Milestone Description'}
+                {language === 'ta' ? 'சாதனை விபரம்' : language === 'si' ? 'ජයග්‍රහණ විස්තරය' : 'Milestone Description'}
               </span>
               <p className="leading-relaxed">{getDescription(selectedBadge)}</p>
             </div>
@@ -630,7 +632,7 @@ export const StudentAchievements: React.FC<{ compact?: boolean }> = ({ compact =
             {/* Progress status */}
             <div className="space-y-2 text-xs">
               <div className="flex justify-between font-bold text-slate-800">
-                <span>{language === 'ta' ? 'முன்னேற்ற நிலை' : 'Requirement Progress'}</span>
+                <span>{language === 'ta' ? 'முன்னேற்ற நிலை' : language === 'si' ? 'අවශ්‍ය ප්‍රගතිය' : 'Requirement Progress'}</span>
                 <span>
                   {selectedBadge.progressCurrent} / {selectedBadge.progressMax}
                 </span>
@@ -666,7 +668,11 @@ export const StudentAchievements: React.FC<{ compact?: boolean }> = ({ compact =
                   className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2 shadow-xs transition"
                 >
                   <Share2 className="w-4 h-4" />
-                  <span>{showShareToast ? 'Copied to Clipboard!' : 'Share Achievement'}</span>
+                  <span>
+                    {showShareToast
+                      ? (language === 'ta' ? 'நகலெடுக்கப்பட்டது!' : language === 'si' ? 'පිටපත් කරන ලදී!' : 'Copied to Clipboard!')
+                      : (language === 'ta' ? 'சாதனையைப் பகிர்க' : language === 'si' ? 'ජයග්‍රහණය බෙදාගන්න' : 'Share Achievement')}
+                  </span>
                 </button>
               )}
               <button
@@ -674,7 +680,7 @@ export const StudentAchievements: React.FC<{ compact?: boolean }> = ({ compact =
                 onClick={() => setSelectedBadge(null)}
                 className="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition"
               >
-                Close
+                {language === 'ta' ? 'மூடு' : language === 'si' ? 'වසන්න' : 'Close'}
               </button>
             </div>
           </div>

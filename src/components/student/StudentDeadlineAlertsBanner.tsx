@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import { Competition } from '../../types';
+import { formatGradeLabel } from '../../lib/gradeUtils';
+import { localizeTimetableSubject } from '../../services/studyTimetableService';
 import {
   DeadlineAlert,
   getStudentDeadlineAlerts,
@@ -97,19 +99,32 @@ export const StudentDeadlineAlertsBanner: React.FC<StudentDeadlineAlertsBannerPr
         showToast(
           language === 'ta'
             ? '🔔 புஷ் அறிவிப்புகள் வெற்றிகரமாக செயல்படுத்தப்பட்டன! காலக்கெடுகள் வரும்போது உங்களுக்கு அறிவிப்பு வரும்.'
+            : language === 'si'
+            ? '🔔 Push දැනුම්දීම් සාර්ථකව සක්‍රීය කරන ලදී! අවසන් දින ආසන්න වන විට ඔබට දැනුම්දීම් ලැබෙනු ඇත.'
             : '🔔 Push notifications enabled successfully! You will receive timely deadline alerts.'
         );
-        sendLocalPushNotification('🎉 HNC Push Notifications Active', {
-          body:
-            language === 'ta'
-              ? 'போட்டி காலக்கெடு அறிவிப்புகள் இனி உங்கள் சாதனத்தில் உடனடியாக தோன்றும்!'
-              : 'You will now receive competition deadlines & exam reminders right on this device!',
-          playChime: true,
-        });
+        sendLocalPushNotification(
+          language === 'ta'
+            ? '🎉 HNC புஷ் அறிவிப்புகள் செயலில் உள்ளன'
+            : language === 'si'
+            ? '🎉 HNC Push දැනුම්දීම් සක්‍රීයයි'
+            : '🎉 HNC Push Notifications Active',
+          {
+            body:
+              language === 'ta'
+                ? 'போட்டி காலக்கெடு அறிவிப்புகள் இனி உங்கள் சாதனத்தில் உடனடியாகத் தோன்றும்!'
+                : language === 'si'
+                ? 'තරඟ අවසන් දින සහ විභාග මතක්කිරීම් දැන් මෙම උපාංගයට ක්ෂණිකව ලැබෙනු ඇත!'
+                : 'You will now receive competition deadlines & exam reminders right on this device!',
+            playChime: true,
+          }
+        );
       } else {
         showToast(
           language === 'ta'
             ? '⚠️ புஷ் அனுமதி நிராகரிக்கப்பட்டது அல்லது இந்த உலாவியில் முடக்கப்பட்டுள்ளது. டாஷ்போர்டு அறிவிப்புகள் தொடரும்.'
+            : language === 'si'
+            ? '⚠️ Push අවසරය ප්‍රතික්ෂේප වී හෝ සීමා කර ඇත. උපකරණ පුවරු දැනුම්දීම් සාමාන්‍ය පරිදි ක්‍රියාත්මක වේ.'
             : '⚠️ Push permission denied or restricted. Dashboard visual alerts will continue normally.'
         );
       }
@@ -119,6 +134,8 @@ export const StudentDeadlineAlertsBanner: React.FC<StudentDeadlineAlertsBannerPr
       showToast(
         language === 'ta'
           ? '🔕 புஷ் அறிவிப்புகள் முடக்கப்பட்டன.'
+          : language === 'si'
+          ? '🔕 Push දැනුම්දීම් තාවකාලිකව නතර කරන ලදී.'
           : '🔕 Push notifications paused.'
       );
     }
@@ -128,14 +145,31 @@ export const StudentDeadlineAlertsBanner: React.FC<StudentDeadlineAlertsBannerPr
   const handleTestAlert = () => {
     const testTitle =
       criticalCount > 0
-        ? `🔥 HNC அவசர காலக்கெடு சோதனை: ${deadlineAlerts[0]?.title}`
-        : '⏰ HNC போட்டி காலக்கெடு அறிவிப்பு சோதனை';
+        ? language === 'ta'
+          ? `🔥 HNC அவசர காலக்கெடு சோதனை: ${deadlineAlerts[0]?.title}`
+          : language === 'si'
+          ? `🔥 HNC හදිසි අවසන් දින පරීක්ෂාව: ${deadlineAlerts[0]?.title}`
+          : `🔥 HNC Urgent Deadline Test: ${deadlineAlerts[0]?.title}`
+        : language === 'ta'
+        ? '⏰ HNC போட்டி காலக்கெடு அறிவிப்பு சோதனை'
+        : language === 'si'
+        ? '⏰ HNC තරඟ අවසන් දින දැනුම්දීම් පරීක්ෂාව'
+        : '⏰ HNC Competition Deadline Alert Test';
+
+    const firstDesc =
+      language === 'ta'
+        ? deadlineAlerts[0]?.descriptionTa
+        : language === 'si'
+        ? deadlineAlerts[0]?.descriptionSi
+        : deadlineAlerts[0]?.descriptionEn;
 
     const testBody =
       criticalCount > 0
-        ? deadlineAlerts[0]?.descriptionTa
+        ? firstDesc || ''
         : language === 'ta'
-        ? 'இது ஒரு சோதனை அறிவிப்பு! அனைத்து தேர்வு காலக்கெடுகளும் சரியாக கண்காணிக்கப்படுகின்றன.'
+        ? 'இது ஒரு சோதனை அறிவிப்பு! அனைத்து தேர்வு காலக்கெடுகளும் சரியாகக் கண்காணிக்கப்படுகின்றன.'
+        : language === 'si'
+        ? 'මෙය පරීක්ෂණ දැනුම්දීමකි! සියලුම තරඟ අවසන් දින සක්‍රීයව නිරීක්ෂණය කෙරේ.'
         : 'This is a test notification! All competition deadlines are being actively tracked.';
 
     if (pushSettings.soundEnabled) {
@@ -153,13 +187,17 @@ export const StudentDeadlineAlertsBanner: React.FC<StudentDeadlineAlertsBannerPr
       showToast(
         language === 'ta'
           ? '🔔 சோதனை அறிவிப்பு உங்கள் திரையில் அனுப்பப்பட்டது மற்றும் ஒலி ஒலித்தது!'
+          : language === 'si'
+          ? '🔔 පරීක්ෂණ දැනුම්දීම සහ ශබ්ද සංඥාව ඔබගේ තිරයට යවන ලදී!'
           : '🔔 Test notification & audio chime sent to your screen!'
       );
     } else {
       showToast(
         language === 'ta'
-          ? '🔔 சோதனை ஒலி ஒலித்தது! (உலாவி அறிவிப்புக்கு "Allow Notification" கிளிக் செய்யவும்)'
-          : '🔔 Audio chime played! (Click Allow Notification to receive desktop push)'
+          ? '🔔 சோதனை ஒலி ஒலித்தது! (உலாவி அறிவிப்புக்கு அனுமதி வழங்கவும்)'
+          : language === 'si'
+          ? '🔔 ශබ්ද සංඥාව වාදනය විය! (ඩෙස්ක්ටොප් දැනුම්දීම් ලබා ගැනීමට අවසර දෙන්න)'
+          : '🔔 Audio chime played! (Click Enable Push Alerts to receive desktop push)'
       );
     }
   };
@@ -170,9 +208,21 @@ export const StudentDeadlineAlertsBanner: React.FC<StudentDeadlineAlertsBannerPr
     setPushSettings(updated);
     if (updated.soundEnabled) {
       playDeadlineAlertChime();
-      showToast(language === 'ta' ? '🔊 அறிவிப்பு ஒலி இயக்கப்பட்டது' : '🔊 Chime sound enabled');
+      showToast(
+        language === 'ta'
+          ? '🔊 அறிவிப்பு ஒலி இயக்கப்பட்டது'
+          : language === 'si'
+          ? '🔊 දැනුම්දීම් ශබ්දය සක්‍රීයයි'
+          : '🔊 Chime sound enabled'
+      );
     } else {
-      showToast(language === 'ta' ? '🔇 அறிவிப்பு ஒலி முடக்கப்பட்டது' : '🔇 Chime sound muted');
+      showToast(
+        language === 'ta'
+          ? '🔇 அறிவிப்பு ஒலி முடக்கப்பட்டது'
+          : language === 'si'
+          ? '🔇 දැනුම්දීම් ශබ්දය නිහඬ කරන ලදී'
+          : '🔇 Chime sound muted'
+      );
     }
   };
 
@@ -204,16 +254,26 @@ export const StudentDeadlineAlertsBanner: React.FC<StudentDeadlineAlertsBannerPr
           <div>
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-200/80 px-2 py-0.5 rounded-full">
-                {language === 'ta' ? 'அனைத்தும் தயார்' : 'Deadlines Status'}
+                {language === 'ta'
+                  ? 'அனைத்தும் தயார்'
+                  : language === 'si'
+                  ? 'අවසන් දින තත්ත්වය'
+                  : 'Deadlines Status'}
               </span>
               <span className="text-xs font-bold text-emerald-950">
-                {language === 'ta' ? 'தற்போது அவசர காலக்கெடு எதுவும் இல்லை' : 'No Critical Deadlines Pending'}
+                {language === 'ta'
+                  ? 'தற்போது அவசர காலக்கெடு எதுவும் இல்லை'
+                  : language === 'si'
+                  ? 'හදිසි අවසන් දින කිසිවක් නොමැත'
+                  : 'No Critical Deadlines Pending'}
               </span>
             </div>
             <p className="text-[11px] text-emerald-700 mt-0.5">
               {language === 'ta'
-                ? `தரம் ${studentGrade} மாணவருக்கான அனைத்து பரீட்சை கால அட்டவணைகளும் சரியான நேரத்தில் உள்ளன.`
-                : `All enrolled competition deadlines for ${studentGrade} are on schedule.`}
+                ? `${formatGradeLabel(studentGrade, language)} மாணவருக்கான அனைத்துப் பரீட்சை கால அட்டவணைகளும் சரியான நேரத்தில் உள்ளன.`
+                : language === 'si'
+                ? `${formatGradeLabel(studentGrade, language)} සඳහා ලියාපදිංචි වූ සියලුම තරඟ අවසන් දින නියමිත පරිදි පවතී.`
+                : `All enrolled competition deadlines for ${formatGradeLabel(studentGrade, language)} are on schedule.`}
             </p>
           </div>
         </div>
@@ -231,8 +291,16 @@ export const StudentDeadlineAlertsBanner: React.FC<StudentDeadlineAlertsBannerPr
             <Bell className="w-3.5 h-3.5" />
             <span>
               {pushSettings.enabled
-                ? language === 'ta' ? 'புஷ் ஆன் ✅' : 'Push ON ✅'
-                : language === 'ta' ? 'புஷ் அறிவிப்பை இயக்கு' : 'Enable Push Alerts'}
+                ? language === 'ta'
+                  ? 'புஷ் ஆன் ✅'
+                  : language === 'si'
+                  ? 'Push සක්‍රීයයි ✅'
+                  : 'Push ON ✅'
+                : language === 'ta'
+                ? 'புஷ் அறிவிப்பை இயக்கு'
+                : language === 'si'
+                ? 'Push දැනුම්දීම් සක්‍රීය කරන්න'
+                : 'Enable Push Alerts'}
             </span>
           </button>
 
@@ -240,10 +308,18 @@ export const StudentDeadlineAlertsBanner: React.FC<StudentDeadlineAlertsBannerPr
             type="button"
             onClick={handleTestAlert}
             className="text-xs font-bold px-2.5 py-1.5 rounded-xl bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition flex items-center gap-1"
-            title="Test alert & sound"
+            title={
+              language === 'ta'
+                ? 'அறிவிப்பு & ஒலியைச் சோதிக்கவும்'
+                : language === 'si'
+                ? 'දැනුම්දීම සහ ශබ්දය පරීක්ෂා කරන්න'
+                : 'Test alert & sound'
+            }
           >
             <Volume2 className="w-3.5 h-3.5 text-slate-600" />
-            <span className="hidden sm:inline">{language === 'ta' ? 'சோதனை' : 'Test'}</span>
+            <span className="hidden sm:inline">
+              {language === 'ta' ? 'சோதனை' : language === 'si' ? 'පරීක්ෂා' : 'Test'}
+            </span>
           </button>
         </div>
       </div>
@@ -295,17 +371,31 @@ export const StudentDeadlineAlertsBanner: React.FC<StudentDeadlineAlertsBannerPr
                 }`}
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-rose-600 animate-ping inline-block" />
-                {language === 'ta' ? 'அவசர காலக்கெடு எச்சரிக்கை' : 'URGENT DEADLINES'}
+                {language === 'ta'
+                  ? 'அவசர காலக்கெடு எச்சரிக்கை'
+                  : language === 'si'
+                  ? 'හදිසි අවසන් දින ඇඟවීම්'
+                  : 'URGENT DEADLINES'}
               </span>
 
               {criticalCount > 0 && (
                 <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-rose-600 text-white shadow-2xs">
-                  {criticalCount} {language === 'ta' ? 'இன்று முடிவடைகிறது' : 'Ends Today'}
+                  {criticalCount}{' '}
+                  {language === 'ta'
+                    ? 'இன்று முடிவடைகிறது'
+                    : language === 'si'
+                    ? 'අද අවසන් වේ'
+                    : 'Ends Today'}
                 </span>
               )}
 
               <span className="text-xs font-extrabold text-slate-800">
-                {totalCount} {language === 'ta' ? 'செயலில் உள்ள காலக்கெடுகள்' : 'Active Deadlines'}
+                {totalCount}{' '}
+                {language === 'ta'
+                  ? 'செயலில் உள்ள காலக்கெடுகள்'
+                  : language === 'si'
+                  ? 'සක්‍රීය අවසන් දින'
+                  : 'Active Deadlines'}
               </span>
             </div>
 
@@ -313,6 +403,8 @@ export const StudentDeadlineAlertsBanner: React.FC<StudentDeadlineAlertsBannerPr
               <span>
                 {language === 'ta'
                   ? 'போட்டி மற்றும் தேர்வு காலக்கெடு அறிவிப்புகள்'
+                  : language === 'si'
+                  ? 'ඉදිරි තරඟ අවසන් දින සහ දැනුම්දීම්'
                   : 'Upcoming Competition Deadlines & Alerts'}
               </span>
             </h3>
@@ -333,8 +425,16 @@ export const StudentDeadlineAlertsBanner: React.FC<StudentDeadlineAlertsBannerPr
             <Bell className="w-3.5 h-3.5 text-current" />
             <span>
               {pushSettings.enabled
-                ? language === 'ta' ? 'புஷ் ஆன் ✅' : 'Push Alerts ON ✅'
-                : language === 'ta' ? 'புஷ் இயக்கு' : 'Enable Push'}
+                ? language === 'ta'
+                  ? 'புஷ் ஆன் ✅'
+                  : language === 'si'
+                  ? 'Push සක්‍රීයයි ✅'
+                  : 'Push Alerts ON ✅'
+                : language === 'ta'
+                ? 'புஷ் இயக்கு'
+                : language === 'si'
+                ? 'Push සක්‍රීය කරන්න'
+                : 'Enable Push'}
             </span>
           </button>
 
@@ -342,10 +442,18 @@ export const StudentDeadlineAlertsBanner: React.FC<StudentDeadlineAlertsBannerPr
             type="button"
             onClick={handleTestAlert}
             className="text-xs font-bold px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 shadow-2xs transition flex items-center gap-1 cursor-pointer"
-            title="Test local push notification and audio chime"
+            title={
+              language === 'ta'
+                ? 'உலாவி அறிவிப்பு மற்றும் ஒலியைச் சோதிக்கவும்'
+                : language === 'si'
+                ? 'ප්‍රාදේශීය push දැනුම්දීම සහ ශබ්දය පරීක්ෂා කරන්න'
+                : 'Test local push notification and audio chime'
+            }
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>{language === 'ta' ? 'சோதனை செய்' : 'Test Alert'}</span>
+            <span>
+              {language === 'ta' ? 'சோதனை செய்' : language === 'si' ? 'පරීක්ෂා කරන්න' : 'Test Alert'}
+            </span>
           </button>
 
           <button
@@ -356,7 +464,19 @@ export const StudentDeadlineAlertsBanner: React.FC<StudentDeadlineAlertsBannerPr
                 ? 'bg-amber-50 border-amber-300 text-amber-800'
                 : 'bg-slate-100 border-slate-200 text-slate-400'
             }`}
-            title={pushSettings.soundEnabled ? 'Chime sound is enabled' : 'Chime sound is muted'}
+            title={
+              pushSettings.soundEnabled
+                ? language === 'ta'
+                  ? 'ஒலி இயக்கத்தில் உள்ளது'
+                  : language === 'si'
+                  ? 'ශබ්ද සංඥාව සක්‍රීයයි'
+                  : 'Chime sound is enabled'
+                : language === 'ta'
+                ? 'ஒலி முடக்கப்பட்டுள்ளது'
+                : language === 'si'
+                ? 'ශබ්ද සංඥාව නිහඬයි'
+                : 'Chime sound is muted'
+            }
           >
             {pushSettings.soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
           </button>
@@ -365,7 +485,19 @@ export const StudentDeadlineAlertsBanner: React.FC<StudentDeadlineAlertsBannerPr
             type="button"
             onClick={() => setIsCollapsed(!isCollapsed)}
             className="p-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
-            title={isCollapsed ? 'Expand' : 'Collapse'}
+            title={
+              isCollapsed
+                ? language === 'ta'
+                  ? 'விரிவாக்கு'
+                  : language === 'si'
+                  ? 'විහිදුවන්න'
+                  : 'Expand'
+                : language === 'ta'
+                ? 'சுருக்கு'
+                : language === 'si'
+                ? 'හකුළන්න'
+                : 'Collapse'
+            }
           >
             {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
           </button>
@@ -410,7 +542,24 @@ export const StudentDeadlineAlertsBanner: React.FC<StudentDeadlineAlertsBannerPr
                       </span>
 
                       <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
-                        {alert.competitionType} • {alert.category}
+                        {alert.competitionType === 'Exam'
+                          ? language === 'ta'
+                            ? 'பரீட்சை'
+                            : language === 'si'
+                            ? 'විභාගය'
+                            : 'Exam'
+                          : alert.competitionType === 'Competition'
+                          ? language === 'ta'
+                            ? 'போட்டி'
+                            : language === 'si'
+                            ? 'තරඟය'
+                            : 'Competition'
+                          : language === 'ta'
+                          ? 'வினாடி வினா'
+                          : language === 'si'
+                          ? 'ප්‍රශ්නාවලිය'
+                          : 'Quiz'}{' '}
+                        • {localizeTimetableSubject(alert.category || 'General', language)}
                       </span>
                     </div>
 
@@ -444,7 +593,7 @@ export const StudentDeadlineAlertsBanner: React.FC<StudentDeadlineAlertsBannerPr
                 {/* Bottom Action Footer */}
                 <div className="flex items-center justify-between pt-1 border-t border-slate-100 text-xs">
                   <span className="text-[10px] text-slate-500 font-semibold">
-                    {language === 'ta' ? 'காலக்கெடு:' : 'Deadline:'}{' '}
+                    {language === 'ta' ? 'காலக்கெடு:' : language === 'si' ? 'අවසන් දිනය:' : 'Deadline:'}{' '}
                     <span className="font-mono font-bold text-slate-700">{alert.targetDateString}</span>
                   </span>
 
@@ -455,7 +604,7 @@ export const StudentDeadlineAlertsBanner: React.FC<StudentDeadlineAlertsBannerPr
                         onClick={() => onViewDetails(alert.competition)}
                         className="text-[11px] font-bold text-slate-600 hover:text-slate-900 underline"
                       >
-                        {language === 'ta' ? 'விபரம்' : 'Details'}
+                        {language === 'ta' ? 'விபரம்' : language === 'si' ? 'විස්තර' : 'Details'}
                       </button>
                     )}
 
@@ -470,8 +619,16 @@ export const StudentDeadlineAlertsBanner: React.FC<StudentDeadlineAlertsBannerPr
                     >
                       <span>
                         {alert.deadlineType === 'registration_deadline'
-                          ? language === 'ta' ? 'பதிவு செய்' : 'Register'
-                          : language === 'ta' ? 'தேர்வு எழுதுக' : 'Take Exam'}
+                          ? language === 'ta'
+                            ? 'பதிவு செய்'
+                            : language === 'si'
+                            ? 'ලියාපදිංචි වන්න'
+                            : 'Register'
+                          : language === 'ta'
+                          ? 'தேர்வு எழுதுக'
+                          : language === 'si'
+                          ? 'විභාගයට පිවිසෙන්න'
+                          : 'Take Exam'}
                       </span>
                       <ChevronRight className="w-3.5 h-3.5" />
                     </button>

@@ -11,7 +11,7 @@ interface NetworkStatusIndicatorProps {
 }
 
 export const NetworkStatusIndicator: React.FC<NetworkStatusIndicatorProps> = ({
-  language = 'ta',
+  language = 'en',
   className = '',
 }) => {
   const [status, setStatus] = useState<NetworkQuality>(() =>
@@ -114,12 +114,12 @@ export const NetworkStatusIndicator: React.FC<NetworkStatusIndicatorProps> = ({
 
   const getStatusText = () => {
     if (status === 'connected') {
-      return language === 'ta' ? 'Firebase Live' : language === 'si' ? 'සම්බන්ධයි' : 'Firebase Live';
+      return language === 'ta' ? 'நேரலை இணைப்பு' : language === 'si' ? 'සජීවී සම්බන්ධතාවය' : 'Firebase Live';
     }
     if (status === 'unstable') {
-      return language === 'ta' ? 'இணைப்பு பலவீனமாக உள்ளது' : language === 'si' ? 'අස්ථායි' : 'Connection Unstable';
+      return language === 'ta' ? 'இணைப்பு பலவீனம்' : language === 'si' ? 'අස්ථායි සම්බන්ධතාවය' : 'Connection Unstable';
     }
-    return language === 'ta' ? 'ஆஃப்லைன் (மறுஇணைக்கிறது...)' : language === 'si' ? 'නොබැඳි' : 'Offline (Reconnecting)';
+    return language === 'ta' ? 'ஆஃப்லைன்' : language === 'si' ? 'නොබැඳි' : 'Offline (Reconnecting)';
   };
 
   return (
@@ -185,7 +185,11 @@ export const NetworkStatusIndicator: React.FC<NetworkStatusIndicatorProps> = ({
             <div className="flex items-center gap-2">
               <Database className="w-4 h-4 text-blue-600" />
               <h4 className="font-bold text-slate-900 text-xs">
-                {language === 'ta' ? 'Firebase தரவுத்தள இணைப்பு நிலை' : 'Database Network Status'}
+                {language === 'ta'
+                  ? 'தரவுத்தள இணைப்பு நிலை'
+                  : language === 'si'
+                  ? 'දත්ත සමුදා සම්බන්ධතා තත්ත්වය'
+                  : 'Database Network Status'}
               </h4>
             </div>
             <button
@@ -200,7 +204,11 @@ export const NetworkStatusIndicator: React.FC<NetworkStatusIndicatorProps> = ({
             {/* Real-time status */}
             <div className="flex items-center justify-between">
               <span className="text-slate-500">
-                {language === 'ta' ? 'தற்போதைய நிலை:' : 'Current Status:'}
+                {language === 'ta'
+                  ? 'தற்போதைய நிலை:'
+                  : language === 'si'
+                  ? 'වත්මන් තත්ත්වය:'
+                  : 'Current Status:'}
               </span>
               <span
                 className={`font-bold px-2 py-0.5 rounded-full text-[11px] flex items-center gap-1 ${
@@ -217,10 +225,10 @@ export const NetworkStatusIndicator: React.FC<NetworkStatusIndicatorProps> = ({
                   }`}
                 />
                 {status === 'connected'
-                  ? language === 'ta' ? 'நிலையான இணைப்பு' : 'Stable'
+                  ? language === 'ta' ? 'நிலையான இணைப்பு' : language === 'si' ? 'ස්ථාවරයි' : 'Stable'
                   : status === 'unstable'
-                  ? language === 'ta' ? 'பலவீனமான இணைப்பு' : 'Unstable Latency'
-                  : language === 'ta' ? 'இணைப்பு துண்டிக்கப்பட்டது' : 'Offline'}
+                  ? language === 'ta' ? 'பலவீனமான இணைப்பு' : language === 'si' ? 'අස්ථායි' : 'Unstable Latency'
+                  : language === 'ta' ? 'இணைப்பு துண்டிக்கப்பட்டது' : language === 'si' ? 'නොබැඳි' : 'Offline'}
               </span>
             </div>
 
@@ -228,7 +236,11 @@ export const NetworkStatusIndicator: React.FC<NetworkStatusIndicatorProps> = ({
             {latencyMs !== null && (
               <div className="flex items-center justify-between">
                 <span className="text-slate-500">
-                  {language === 'ta' ? 'இணைப்பு வேகம் (Latency):' : 'Roundtrip Latency:'}
+                  {language === 'ta'
+                    ? 'இணைப்பு வேகம்:'
+                    : language === 'si'
+                    ? 'සම්බන්ධතා ප්‍රමාදය:'
+                    : 'Roundtrip Latency:'}
                 </span>
                 <span className="font-mono font-bold text-slate-700">
                   {latencyMs} ms
@@ -241,12 +253,18 @@ export const NetworkStatusIndicator: React.FC<NetworkStatusIndicatorProps> = ({
               <div className="flex items-center gap-1.5 font-bold text-blue-900">
                 <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
                 <span>
-                  {language === 'ta' ? 'தானியங்கி உள்ளூர் பாதுகாப்பு (Offline Cache)' : 'Local Cache Safeguard Active'}
+                  {language === 'ta'
+                    ? 'தானியங்கி உள்ளூர் பாதுகாப்பு'
+                    : language === 'si'
+                    ? 'ස්වයංක්‍රීය දේශීය ආරක්ෂණය'
+                    : 'Local Cache Safeguard Active'}
                 </span>
               </div>
               <p>
                 {language === 'ta'
                   ? 'இணைப்பு பலவீனமாக இருந்தாலும், உங்கள் விடைகளும் படிப்பு அட்டவணையும் உள்ளூரில் சேமிக்கப்பட்டு இணைப்பு வந்ததும் தானாக ஒத்திசைக்கப்படும்.'
+                  : language === 'si'
+                  ? 'විභාගය අතරතුර සම්බන්ධතාවය බිඳ වැටුණද, ඔබේ පිළිතුරු සහ ප්‍රගතිය දේශීයව සුරැකෙන අතර නැවත සම්බන්ධ වූ පසු ස්වයංක්‍රීයව යාවත්කාලීන වේ.'
                   : 'Even if the connection fluctuates during an exam, your responses and progress are safeguarded in local storage and will sync automatically once reconnected.'}
               </p>
             </div>
@@ -263,7 +281,9 @@ export const NetworkStatusIndicator: React.FC<NetworkStatusIndicatorProps> = ({
               className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center gap-1 transition disabled:opacity-50"
             >
               <RefreshCw className={`w-3 h-3 ${isChecking ? 'animate-spin' : ''}`} />
-              <span>{language === 'ta' ? 'மீளச் சரிபார்' : 'Check Now'}</span>
+              <span>
+                {language === 'ta' ? 'மீளச் சரிபார்' : language === 'si' ? 'දැන් පරීක්ෂා කරන්න' : 'Check Now'}
+              </span>
             </button>
           </div>
         </div>

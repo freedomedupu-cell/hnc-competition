@@ -481,7 +481,9 @@ export const StudentExamInterface: React.FC<StudentExamInterfaceProps> = ({
               <span>•</span>
               <span>{competition.grade || 'Open'}</span>
               <span>•</span>
-              <span className="font-mono text-slate-400">Total Marks: {competition.totalMarks || 100}</span>
+              <span className="font-mono text-slate-400">
+                {language === 'ta' ? 'மொத்த புள்ளிகள்:' : language === 'si' ? 'මුළු ලකුණු:' : 'Total Marks:'} {competition.totalMarks || 100}
+              </span>
             </div>
           </div>
         </div>
@@ -650,7 +652,7 @@ export const StudentExamInterface: React.FC<StudentExamInterfaceProps> = ({
                     className="absolute bottom-4 right-4 bg-slate-900/80 hover:bg-slate-900 text-white rounded-lg p-2 text-xs flex items-center gap-1.5 backdrop-blur-sm transition"
                   >
                     <ZoomIn className="h-3.5 w-3.5" />
-                    Enlarge Image
+                    {language === 'ta' ? 'படத்தை பெரிதாக்கு' : language === 'si' ? 'පින්තූරය විශාල කරන්න' : 'Enlarge Image'}
                   </button>
                 </div>
               )}
@@ -707,15 +709,22 @@ export const StudentExamInterface: React.FC<StudentExamInterfaceProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {(currentQuestion.options && currentQuestion.options.length === 2
                     ? currentQuestion.options
-                    : (language === 'ta' ? ['சரி (True)', 'தவறு (False)'] : ['True', 'False'])
+                    : language === 'ta'
+                    ? ['சரி', 'தவறு']
+                    : language === 'si'
+                    ? ['සත්‍ය', 'අසත්‍ය']
+                    : ['True', 'False']
                   ).map((choice) => {
                     const normAnswer = (currentAnswer || '').toLowerCase();
                     const normChoice = choice.toLowerCase();
+                    const isTrueOption =
+                      normChoice.includes('true') || normChoice.includes('சரி') || normChoice.includes('සත්‍ය') || normChoice.includes('හරි');
+                    const isFalseOption =
+                      normChoice.includes('false') || normChoice.includes('தவறு') || normChoice.includes('අසත්‍ය') || normChoice.includes('වැරදි');
                     const isSelected =
                       normAnswer === normChoice ||
-                      (normChoice.includes('true') && (normAnswer === 'true' || normAnswer.includes('சரி') || normAnswer === 'a')) ||
-                      (normChoice.includes('false') && (normAnswer === 'false' || normAnswer.includes('தவறு') || normAnswer === 'b')) ||
-                      (normChoice.includes('சரி') && normAnswer.includes('true'));
+                      (isTrueOption && (normAnswer === 'true' || normAnswer.includes('சரி') || normAnswer.includes('සත්‍ය') || normAnswer.includes('හරි') || normAnswer === 'a')) ||
+                      (isFalseOption && (normAnswer === 'false' || normAnswer.includes('தவறு') || normAnswer.includes('අසත්‍ය') || normAnswer.includes('වැරදි') || normAnswer === 'b'));
 
                     return (
                       <button
@@ -726,7 +735,7 @@ export const StudentExamInterface: React.FC<StudentExamInterfaceProps> = ({
                         disabled={isLocked}
                         className={`rounded-2xl border p-6 text-center flex flex-col items-center justify-center gap-2 transition duration-150 ${
                           isSelected
-                            ? choice.toLowerCase().includes('true') || choice.includes('சரி')
+                            ? isTrueOption
                               ? 'border-emerald-600 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-500/30 font-bold'
                               : 'border-rose-600 bg-rose-50 text-rose-950 ring-2 ring-rose-500/30 font-bold'
                             : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 text-slate-800'
@@ -734,7 +743,17 @@ export const StudentExamInterface: React.FC<StudentExamInterfaceProps> = ({
                       >
                         <span className="text-xl font-bold">{choice}</span>
                         <span className="text-xs text-slate-500">
-                          {isSelected ? (language === 'ta' ? '✓ தேர்ந்தெடுக்கப்பட்ட விடை' : '✓ Selected Answer') : (language === 'ta' ? 'தேர்ந்தெடுக்க கிளிக் செய்க' : 'Click to select')}
+                          {isSelected
+                            ? language === 'ta'
+                              ? '✓ தேர்ந்தெடுக்கப்பட்ட விடை'
+                              : language === 'si'
+                              ? '✓ තෝරාගත් පිළිතුර'
+                              : '✓ Selected Answer'
+                            : language === 'ta'
+                            ? 'தேர்ந்தெடுக்க கிளிக் செய்க'
+                            : language === 'si'
+                            ? 'තේරීමට ක්ලික් කරන්න'
+                            : 'Click to select'}
                         </span>
                       </button>
                     );
@@ -751,9 +770,9 @@ export const StudentExamInterface: React.FC<StudentExamInterfaceProps> = ({
                       className="block text-xs font-semibold uppercase tracking-wider text-slate-500"
                     >
                       {language === 'ta'
-                        ? 'உங்கள் விடை (Your Answer)'
+                        ? 'உங்கள் விடை'
                         : language === 'si'
-                        ? 'ඔබේ පිළිතුර (Your Answer)'
+                        ? 'ඔබේ පිළිතුර'
                         : 'Your Answer'}
                     </label>
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-xs">
@@ -763,9 +782,9 @@ export const StudentExamInterface: React.FC<StudentExamInterfaceProps> = ({
                       </span>
                       <span>
                         {language === 'ta'
-                          ? '🎙️ குரல் தட்டச்சு பெறப்படுகிறது (தமிழ் / Sinhala / English)'
+                          ? '🎙️ குரல் தட்டச்சு (தமிழ் / சிங்களம் / ஆங்கிலம்)'
                           : language === 'si'
-                          ? '🎙️ හඬ ටයිප් කිරීම සහය දක්වයි (தமிழ் / සිංහල / English)'
+                          ? '🎙️ හඬ ටයිප් කිරීම (දෙමළ / සිංහල / ඉංග්‍රීසි)'
                           : '🎙️ Voice Typing Supported (Tamil / Sinhala / English)'}
                       </span>
                     </span>
@@ -808,9 +827,9 @@ export const StudentExamInterface: React.FC<StudentExamInterfaceProps> = ({
                         className="block text-xs font-semibold uppercase tracking-wider text-slate-500"
                       >
                         {language === 'ta'
-                          ? 'உங்கள் விளக்கம் / விடை (Your Analysis)'
+                          ? 'உங்கள் விளக்கம் / விடை'
                           : language === 'si'
-                          ? 'ඔබේ පිළිතුර (Your Analysis)'
+                          ? 'ඔබේ විශ්ලේෂණය / පිළිතුර'
                           : 'Your Analysis / Identification'}
                       </label>
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-xs">
@@ -820,9 +839,9 @@ export const StudentExamInterface: React.FC<StudentExamInterfaceProps> = ({
                         </span>
                         <span>
                           {language === 'ta'
-                            ? '🎙️ குரல் தட்டச்சு பெறப்படுகிறது (தமிழ் / Sinhala / English)'
+                            ? '🎙️ குரல் தட்டச்சு (தமிழ் / சிங்களம் / ஆங்கிலம்)'
                             : language === 'si'
-                            ? '🎙️ හඬ ටයිප් කිරීම සහය දක්වයි (தமிழ் / සිංහල / English)'
+                            ? '🎙️ හඬ ටයිප් කිරීම (දෙමළ / සිංහල / ඉංග්‍රීසි)'
                             : '🎙️ Voice Typing Supported (Tamil / Sinhala / English)'}
                         </span>
                       </span>
@@ -984,7 +1003,7 @@ export const StudentExamInterface: React.FC<StudentExamInterfaceProps> = ({
                 }`} />
                 <span className="text-xs font-bold">
                   {isUntimed
-                    ? (language === 'ta' ? 'நேர வரம்பில்லை (Elapsed)' : language === 'si' ? 'කාල සීමාවක් නැත' : 'No Time Limit')
+                    ? (language === 'ta' ? 'நேர வரம்பில்லை' : language === 'si' ? 'කාල සීමාවක් නැත' : 'No Time Limit')
                     : (language === 'ta' ? 'மீதமுள்ள நேரம்' : language === 'si' ? 'ඉතිරි කාලය' : 'Time Left')}
                 </span>
               </div>
@@ -998,7 +1017,7 @@ export const StudentExamInterface: React.FC<StudentExamInterfaceProps> = ({
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-2">
                   <span className="h-3.5 w-3.5 rounded-md bg-emerald-500 inline-block" />
-                  Answered
+                  {language === 'ta' ? 'விடையளித்தவை' : language === 'si' ? 'පිළිතුරු සැපයූ' : 'Answered'}
                 </span>
                 <span className="font-bold text-emerald-700">{answeredCount}</span>
               </div>
@@ -1006,7 +1025,7 @@ export const StudentExamInterface: React.FC<StudentExamInterfaceProps> = ({
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-2">
                   <span className="h-3.5 w-3.5 rounded-md bg-slate-200 border border-slate-300 inline-block" />
-                  Unanswered
+                  {language === 'ta' ? 'விடையளிக்காதவை' : language === 'si' ? 'පිළිතුරු නොදුන්' : 'Unanswered'}
                 </span>
                 <span className="font-bold text-slate-500">{unansweredCount}</span>
               </div>
@@ -1014,9 +1033,11 @@ export const StudentExamInterface: React.FC<StudentExamInterfaceProps> = ({
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-2">
                   <span className="h-3.5 w-3.5 rounded-md border-2 border-blue-600 bg-blue-50 inline-block" />
-                  Currently Viewing
+                  {language === 'ta' ? 'தற்போதைய வினா' : language === 'si' ? 'දැනට නරඹන ප්‍රශ්නය' : 'Currently Viewing'}
                 </span>
-                <span className="font-bold text-blue-700">Question {currentIdx + 1}</span>
+                <span className="font-bold text-blue-700">
+                  {language === 'ta' ? `வினா ${currentIdx + 1}` : language === 'si' ? `ප්‍රශ්නය ${currentIdx + 1}` : `Question ${currentIdx + 1}`}
+                </span>
               </div>
             </div>
 
@@ -1030,7 +1051,7 @@ export const StudentExamInterface: React.FC<StudentExamInterfaceProps> = ({
                 className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 hover:bg-emerald-500 active:scale-95 transition disabled:opacity-50"
               >
                 <Send className="h-4 w-4" />
-                <span>Submit Competition</span>
+                <span>{language === 'ta' ? 'போட்டியைச் சமர்ப்பிக்கவும்' : language === 'si' ? 'තරඟය යොමු කරන්න' : 'Submit Competition'}</span>
               </button>
             </div>
           </div>
@@ -1159,6 +1180,8 @@ export const StudentExamInterface: React.FC<StudentExamInterfaceProps> = ({
             <p className="text-red-100">
               {language === 'ta'
                 ? `தேர்வுப் பக்கத்தை விட்டு வெளியேறியது நேரலை கண்காணிப்பு பதிவேட்டில் பதிவாகியுள்ளது (மொத்தம்: ${tabSwitchesCount} தடவைகள்). தேவையின்றி தாவல் மாறினால் தேர்வு ரத்தாகலாம்.`
+                : language === 'si'
+                ? `විභාග පිටුවෙන් පිටවීම සජීවී නිරීක්ෂණ වාර්තාවේ සටහන් වී ඇත (මුළු: ${tabSwitchesCount}). අඛණ්ඩ උල්ලංඝනය කිරීම් හේතුවෙන් විභාගය අවලංගු විය හැක.`
                 : `Leaving the exam interface has been logged in the proctor audit trail (Total: ${tabSwitchesCount} switch(es)). Continuous violations may result in exam disqualification.`}
             </p>
           </div>
@@ -1180,26 +1203,31 @@ export const StudentExamInterface: React.FC<StudentExamInterfaceProps> = ({
             </div>
             <div className="space-y-2">
               <div className="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider">
-                {language === 'ta' ? 'தேர்வு கண்காணிப்பாளர் செய்தி' : 'Live Proctor Directive'}
+                {language === 'ta' ? 'தேர்வு கண்காணிப்பாளர் செய்தி' : language === 'si' ? 'විභාග පරීක්ෂක පණිවිඩය' : 'Live Proctor Directive'}
               </div>
               <h3 className="text-lg font-black text-slate-900">
                 {language === 'ta'
                   ? 'கண்காணிப்பாளரிடமிருந்து முக்கிய செய்தி!'
+                  : language === 'si'
+                  ? 'පරීක්ෂකවරයාගෙන් වැදගත් පණිවිඩයක්!'
                   : 'Important Proctor Alert!'}
               </h3>
               <div className="p-4 bg-amber-50 rounded-2xl border border-amber-200 text-xs sm:text-sm text-slate-800 font-semibold leading-relaxed">
                 "{latestWarningModal.message}"
               </div>
               <p className="text-[11px] text-slate-400">
-                Sent by {latestWarningModal.sentBy} at{' '}
-                {new Date(latestWarningModal.sentAt).toLocaleTimeString()}
+                {language === 'ta'
+                  ? `அனுப்பியவர்: ${latestWarningModal.sentBy} • ${new Date(latestWarningModal.sentAt).toLocaleTimeString()}`
+                  : language === 'si'
+                  ? `යැවූයේ: ${latestWarningModal.sentBy} • ${new Date(latestWarningModal.sentAt).toLocaleTimeString()}`
+                  : `Sent by ${latestWarningModal.sentBy} at ${new Date(latestWarningModal.sentAt).toLocaleTimeString()}`}
               </p>
             </div>
             <button
               onClick={() => setLatestWarningModal(null)}
               className="w-full py-3 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold text-sm shadow-md transition"
             >
-              {language === 'ta' ? 'புரிந்துகொண்டேன் (I Understand)' : 'Acknowledge & Continue Exam'}
+              {language === 'ta' ? 'புரிந்துகொண்டேன், தொடரவும்' : language === 'si' ? 'තේරුණා, විභාගය කරගෙන යන්න' : 'Acknowledge & Continue Exam'}
             </button>
           </div>
         </div>
@@ -1219,7 +1247,7 @@ export const StudentExamInterface: React.FC<StudentExamInterfaceProps> = ({
             <div className="flex items-center gap-1.5 font-bold">
               <span className={`w-2 h-2 rounded-full ${cameraStatus === 'active' ? 'bg-emerald-400 animate-ping' : 'bg-amber-400'}`} />
               <span className="text-[11px] tracking-wide">
-                {language === 'ta' ? 'நேரலை கேமரா' : 'Live Proctor'}
+                {language === 'ta' ? 'நேரலை கேமரா' : language === 'si' ? 'සජීවී නිරීක්ෂණය' : 'Live Proctor'}
               </span>
             </div>
             <div className="flex items-center gap-1">
@@ -1227,7 +1255,11 @@ export const StudentExamInterface: React.FC<StudentExamInterfaceProps> = ({
                 type="button"
                 onClick={() => setIsProctorMinimized(!isProctorMinimized)}
                 className="p-1 hover:bg-slate-800 text-slate-400 hover:text-white rounded-md transition"
-                title={isProctorMinimized ? 'Expand video box' : 'Minimize video box'}
+                title={
+                  isProctorMinimized
+                    ? language === 'ta' ? 'வீடியோ பெட்டியை விரிவாக்கு' : language === 'si' ? 'වීඩියෝ පෙට්ටිය විශාල කරන්න' : 'Expand video box'
+                    : language === 'ta' ? 'வீடியோ பெட்டியைச் சுருக்கு' : language === 'si' ? 'වීඩියෝ පෙට්ටිය කුඩා කරන්න' : 'Minimize video box'
+                }
               >
                 {isProctorMinimized ? <Maximize2 className="w-3.5 h-3.5" /> : <Minimize2 className="w-3.5 h-3.5" />}
               </button>
@@ -1250,7 +1282,7 @@ export const StudentExamInterface: React.FC<StudentExamInterfaceProps> = ({
               {cameraStatus === 'starting' && (
                 <div className="text-center p-3 space-y-1.5 text-slate-400 text-xs">
                   <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto" />
-                  <span className="text-[11px]">{language === 'ta' ? 'கேமரா தயாராகிறது...' : 'Starting camera...'}</span>
+                  <span className="text-[11px]">{language === 'ta' ? 'கேமரா தயாராகிறது...' : language === 'si' ? 'කැමරාව ආරම්භ වෙමින්...' : 'Starting camera...'}</span>
                 </div>
               )}
 
@@ -1258,14 +1290,14 @@ export const StudentExamInterface: React.FC<StudentExamInterfaceProps> = ({
                 <div className="text-center p-3 space-y-2 text-amber-300 text-xs">
                   <VideoOff className="w-7 h-7 mx-auto text-amber-400" />
                   <p className="text-[10px] leading-tight">
-                    {language === 'ta' ? 'கேமரா அனுமதி மறுக்கப்பட்டுள்ளது' : 'Camera permission blocked'}
+                    {language === 'ta' ? 'கேமரா அனுமதி மறுக்கப்பட்டுள்ளது' : language === 'si' ? 'කැමරා අවසරය අවහිර කර ඇත' : 'Camera permission blocked'}
                   </p>
                   <button
                     type="button"
                     onClick={startExamWebcam}
                     className="px-2.5 py-1 bg-amber-500 hover:bg-amber-400 text-slate-900 rounded-lg text-[10px] font-bold shadow-xs"
                   >
-                    {language === 'ta' ? 'மீண்டும் இயக்கு' : 'Retry Camera'}
+                    {language === 'ta' ? 'மீண்டும் இயக்கு' : language === 'si' ? 'නැවත උත්සාහ කරන්න' : 'Retry Camera'}
                   </button>
                 </div>
               )}
@@ -1274,7 +1306,7 @@ export const StudentExamInterface: React.FC<StudentExamInterfaceProps> = ({
               {cameraStatus === 'active' && (
                 <div className="absolute top-2 left-2 flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-black/60 backdrop-blur-xs text-[9px] font-mono text-emerald-400">
                   <ShieldCheck className="w-3 h-3 text-emerald-400" />
-                  <span>MONITORED</span>
+                  <span>{language === 'ta' ? 'கண்காணிக்கப்படுகிறது' : language === 'si' ? 'නිරීක්ෂණය කෙරේ' : 'MONITORED'}</span>
                 </div>
               )}
 
@@ -1286,11 +1318,11 @@ export const StudentExamInterface: React.FC<StudentExamInterfaceProps> = ({
           {/* Footer Bar: Candidate Name & Live Telemetry */}
           <div className="px-3 py-2 bg-slate-950/80 text-[11px] text-slate-300 flex items-center justify-between border-t border-slate-800">
             <span className="truncate max-w-[140px] font-medium text-white">
-              {currentAuthUser?.fullName || currentStudent?.name || 'Candidate'}
+              {currentAuthUser?.fullName || currentStudent?.name || (language === 'ta' ? 'பங்கேற்பாளர்' : language === 'si' ? 'අපේක්ෂකයා' : 'Candidate')}
             </span>
             {tabSwitchesCount > 0 && (
               <span className="px-1.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold text-[10px]">
-                {tabSwitchesCount} Tabs
+                {tabSwitchesCount} {language === 'ta' ? 'தாவல்கள்' : language === 'si' ? 'ටැබ්' : 'Tabs'}
               </span>
             )}
           </div>

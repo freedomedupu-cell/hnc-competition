@@ -59,6 +59,9 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
     setDistrictsStudioInitialAction,
   } = useApp();
 
+  const tr = (ta: string, si: string, en: string) =>
+    language === 'ta' ? ta : language === 'si' ? si : en;
+
   // Search & Filters
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
@@ -118,7 +121,13 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
     setEditorInitialTab('questions');
     setIsEditorOpen(true);
     setIsAiGeneratorOpen(false);
-    showNotification('✅ Sri Lankan AI questions imported successfully into Question Paper Studio!');
+    showNotification(
+      tr(
+        '✅ இலங்கை AI வினாக்கள் வினாத்தாள் தயாரிப்புப் பணிமனையில் வெற்றிகரமாக இறக்குமதி செய்யப்பட்டுள்ளன!',
+        '✅ ශ්‍රී ලංකා AI ප්‍රශ්න ප්‍රශ්න පත්‍ර මැදිරියට සාර්ථකව ආයාත කරන ලදී!',
+        '✅ Sri Lankan AI questions imported successfully into Question Paper Studio!'
+      )
+    );
   };
 
   // Dynamic available categories from actual competitions only
@@ -195,7 +204,7 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
       return (
         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1 shadow-2xs">
           <Clock className="w-3 h-3 text-amber-600 animate-pulse" />
-          <span>Pending Approval</span>
+          <span>{tr('அனுமதிக்காகக் காத்திருக்கிறது', 'අනුමැතිය බලාපොරොත්තුවෙන්', 'Pending Approval')}</span>
         </span>
       );
     }
@@ -203,7 +212,7 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
       return (
         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-900 border border-rose-300 flex items-center gap-1 shadow-2xs">
           <AlertCircle className="w-3 h-3 text-rose-600" />
-          <span>Revision Required</span>
+          <span>{tr('திருத்தம் தேவை', 'සංශෝධනය අවශ්‍යයි', 'Revision Required')}</span>
         </span>
       );
     }
@@ -212,7 +221,7 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
     if (s.includes('draft')) {
       return (
         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-300">
-          Draft
+          {tr('வரைவு', 'කෙටුම්පත', 'Draft')}
         </span>
       );
     }
@@ -220,28 +229,28 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
       return (
         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
-          Registration Open
+          {tr('பதிவு திறந்துள்ளது', 'ලියාපදිංචිය විවෘතයි', 'Registration Open')}
         </span>
       );
     }
     if (s.includes('published')) {
       return (
         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-300">
-          Published
+          {tr('வெளியிடப்பட்டது', 'ප්‍රකාශිතයි', 'Published')}
         </span>
       );
     }
     if (s.includes('ongoing')) {
       return (
         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800 border border-purple-300">
-          Ongoing
+          {tr('நடைபெறுகிறது', 'පැවැත්වෙමින්', 'Ongoing')}
         </span>
       );
     }
     if (s.includes('closed')) {
       return (
         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300">
-          Closed
+          {tr('மூடப்பட்டது', 'වසා ඇත', 'Closed')}
         </span>
       );
     }
@@ -251,13 +260,25 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
   // Status mutation handlers
   const handleQuickStatusChange = async (compId: string, nextStatus: CompetitionStatus) => {
     await updateCompetitionStatus(compId, nextStatus);
-    showNotification(`Competition status updated to ${nextStatus}.`);
+    showNotification(
+      tr(
+        `போட்டி நிலை "${nextStatus}" ஆகப் புதுப்பிக்கப்பட்டது.`,
+        `තරඟ තත්ත්වය "${nextStatus}" ලෙස යාවත්කාලීන කරන ලදී.`,
+        `Competition status updated to ${nextStatus}.`
+      )
+    );
   };
 
   const handleDeleteConfirm = async () => {
     if (!deleteTargetComp) return;
     await deleteCompetition(deleteTargetComp.id);
-    showNotification(`Deleted competition "${deleteTargetComp.title}".`);
+    showNotification(
+      tr(
+        `"${deleteTargetComp.title}" போட்டி நீக்கப்பட்டது.`,
+        `"${deleteTargetComp.title}" තරඟය මකා දමන ලදී.`,
+        `Deleted competition "${deleteTargetComp.title}".`
+      )
+    );
     setDeleteTargetComp(null);
   };
 
@@ -747,19 +768,33 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
                     <div className="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-slate-500">
                       <span className="font-mono font-medium text-slate-600">{comp.code}</span>
                       <span>•</span>
-                      <span>{comp.grade || 'Open'}</span>
+                      <span>{comp.grade || tr('பொது', 'විවෘත', 'Open')}</span>
                       <span>•</span>
-                      <span>Medium: {comp.language || 'English'}</span>
+                      <span>
+                        {tr('மொழி ஊடகம்', 'මාධ්‍යය', 'Medium')}:{' '}
+                        {comp.language === 'Tamil'
+                          ? tr('தமிழ்', 'දෙමළ', 'Tamil')
+                          : comp.language === 'Sinhala'
+                          ? tr('சிங்களம்', 'සිංහල', 'Sinhala')
+                          : tr('ஆங்கிலம்', 'ඉංග්‍රීසි', 'English')}
+                      </span>
                       <span>•</span>
                       <span className="inline-flex items-center gap-1 font-bold text-indigo-800 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
-                        {comp.district ? `📍 ${comp.district}` : '🌐 அனைத்திலங்கை'}
+                        {comp.district
+                          ? `📍 ${comp.district}`
+                          : `🌐 ${tr('அனைத்திலங்கை', 'දිවයින පුරා', 'All Island')}`}
                       </span>
                     </div>
                   </div>
 
                   {/* Description snippet */}
                   <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                    {comp.description || 'Comprehensive evaluation covering theoretical foundations and advanced exercises.'}
+                    {comp.description ||
+                      tr(
+                        'அடிப்படைக் கோட்பாடுகள் மற்றும் மேம்பட்ட பயிற்சிகளை உள்ளடக்கிய விரிவான மதிப்பீடு.',
+                        'මූලික සිද්ධාන්ත සහ උසස් අභ්‍යාස ආවරණය වන සවිස්තරාත්මක ඇගයීම.',
+                        'Comprehensive evaluation covering theoretical foundations and advanced exercises.'
+                      )}
                   </p>
 
                   {/* Pending Approval / Super Admin Action Box */}
@@ -768,11 +803,13 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
                       <div className="flex items-center justify-between text-[11px] text-amber-950 font-bold">
                         <span className="flex items-center gap-1.5">
                           <Clock className="w-4 h-4 text-amber-600 animate-spin" />
-                          <span>Super Admin Approval Required</span>
+                          <span>
+                            {tr('சூப்பர் அட்மின் அனுமதி தேவை', 'ප්‍රධාන පරිපාලක අනුමැතිය අවශ්‍යයි', 'Super Admin Approval Required')}
+                          </span>
                         </span>
                         {comp.leadAdminName && (
                           <span className="text-[10px] text-amber-800 font-medium bg-amber-100/90 px-2 py-0.5 rounded border border-amber-200">
-                            By: {comp.leadAdminName}
+                            {tr('வழங்கியவர்:', 'ඉදිරිපත් කළේ:', 'By:')} {comp.leadAdminName}
                           </span>
                         )}
                       </div>
@@ -783,12 +820,20 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
                             type="button"
                             onClick={async () => {
                               await approveCompetitionBySuperAdmin(comp.id);
-                              showNotification(`🎉 Approved & published "${comp.title}" to Live Student Arena!`);
+                              showNotification(
+                                tr(
+                                  `🎉 "${comp.title}" அனுமதிக்கப்பட்டு நேரலை மாணவர் அரங்கில் வெளியிடப்பட்டது!`,
+                                  `🎉 "${comp.title}" අනුමත කර සිසුන් වෙත සජීවීව ප්‍රකාශයට පත් කරන ලදී!`,
+                                  `🎉 Approved & published "${comp.title}" to Live Student Arena!`
+                                )
+                              );
                             }}
                             className="flex-1 py-1.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-200" />
-                            <span>Approve & Publish Directly</span>
+                            <span>
+                              {tr('நேரடியாக அனுமதித்து வெளியிடுக', 'අනුමත කර සෘජුව ප්‍රකාශයට පත් කරන්න', 'Approve & Publish Directly')}
+                            </span>
                           </button>
                           <button
                             type="button"
@@ -799,12 +844,17 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
                             className="py-1.5 px-3 rounded-lg bg-rose-100 text-rose-800 border border-rose-300 hover:bg-rose-200 text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer"
                           >
                             <AlertCircle className="w-3.5 h-3.5 text-rose-600" />
-                            <span>Reject / Revise</span>
+                            <span>{tr('நிராகரி / திருத்து', 'ප්‍රතික්ෂේප / සංශෝධනය', 'Reject / Revise')}</span>
                           </button>
                         </div>
                       ) : (
                         <p className="text-[11px] text-amber-800 font-medium italic">
-                          ⏳ Submitted to Super Admin for approval. Students will not see this contest until approved.
+                          ⏳{' '}
+                          {tr(
+                            'அனுமதிக்காக சூப்பர் அட்மினிடம் சமர்ப்பிக்கப்பட்டது. அனுமதி பெறும் வரை மாணவர்களுக்குத் தெரியாது.',
+                            'අනුමැතිය සඳහා ප්‍රධාන පරිපාලක වෙත යොමු කර ඇත. අනුමත කරන තෙක් සිසුන්ට නොපෙනේ.',
+                            'Submitted to Super Admin for approval. Students will not see this contest until approved.'
+                          )}
                         </p>
                       )}
                     </div>
@@ -815,8 +865,17 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
                     <div className="p-3 bg-rose-50 rounded-xl border border-rose-200 text-[11px] text-rose-900 flex items-start gap-2">
                       <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                       <div>
-                        <span className="font-bold">Super Admin Revision Note: </span>
-                        <span>{comp.approvalComment || 'Please revise the question paper according to curriculum standards.'}</span>
+                        <span className="font-bold">
+                          {tr('சூப்பர் அட்மின் திருத்தக் குறிப்பு: ', 'ප්‍රධාන පරිපාලක සංශෝධන සටහන: ', 'Super Admin Revision Note: ')}
+                        </span>
+                        <span>
+                          {comp.approvalComment ||
+                            tr(
+                              'பாடத்திட்ட தரநிலைகளுக்கு ஏற்ப வினாத்தாளைத் திருத்தவும்.',
+                              'විෂය නිර්දේශ ප්‍රමිතීන්ට අනුකූලව ප්‍රශ්න පත්‍රය සංශෝධනය කරන්න.',
+                              'Please revise the question paper according to curriculum standards.'
+                            )}
+                        </span>
                       </div>
                     </div>
                   )}
@@ -828,37 +887,46 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
                     <Clock className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                     <span className="truncate font-medium">
                       {comp.hasTimeLimit === false || comp.duration === 0
-                        ? '∞ No Limit'
-                        : `${comp.duration || 60} mins`}
+                        ? `∞ ${tr('வரம்பற்றது', 'සීමාවක් නැත', 'No Limit')}`
+                        : `${comp.duration || 60} ${tr('நிமிடம்', 'මිනිත්තු', 'mins')}`}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1.5 text-blue-900 bg-blue-50/80 px-2 py-1 rounded border border-blue-200/60 font-semibold truncate">
-                    <FileQuestion className="w-3.5 h-3.5 text-blue-700 shrink-0" />
-                    <span className="truncate">
-                      {comp.competitionType || 'Quiz'}: {questionCount} {language === 'ta' ? 'வினாக்கள்' : language === 'si' ? 'ප්‍රශ්න' : 'Questions'} ({totalMarks} pts)
-                    </span>
-                  </div>
+                  {(() => {
+                    const compTypeLabel = tr('வினாக்கள்', 'ප්‍රශ්න', 'Questions');
+                    return (
+                      <div className="flex items-center gap-1.5 text-blue-900 bg-blue-50/80 px-2 py-1 rounded border border-blue-200/60 font-semibold truncate">
+                        <FileQuestion className="w-3.5 h-3.5 text-blue-700 shrink-0" />
+                        <span className="truncate">
+                          {compTypeLabel}: {questionCount} {tr('வினாக்கள்', 'ප්‍රශ්න', 'Questions')} ({totalMarks}{' '}
+                          {tr('புள்ளி', 'ලකුණු', 'pts')})
+                        </span>
+                      </div>
+                    );
+                  })()}
 
                   <div className="flex items-center gap-1.5 text-slate-700">
                     <Users className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                    <span>{comp.enrolledCount || comp.participants?.length || 0} Enrolled</span>
+                    <span>
+                      {comp.enrolledCount || comp.participants?.length || 0}{' '}
+                      {tr('பதிவுகள்', 'ලියාපදිංචි', 'Enrolled')}
+                    </span>
                   </div>
                 </div>
 
                 {/* Dates & Prizes line */}
                 <div className="space-y-1 text-[11px] text-slate-500 border-t border-slate-100 pt-2">
                   <div className="flex items-center justify-between">
-                    <span>Schedule / Deadline:</span>
+                    <span>{tr('அட்டவணை / இறுதித் திகதி:', 'කාලසටහන / අවසන් දිනය:', 'Schedule / Deadline:')}</span>
                     <span className={`font-semibold ${comp.scheduleMode === 'open' ? 'text-emerald-700' : 'text-slate-700'}`}>
                       {comp.scheduleMode === 'open'
-                        ? '🌐 Open Anytime (எந்நேரமும்)'
-                        : (comp.registrationEnd || comp.registrationDeadline || 'TBD')}
+                        ? `🌐 ${tr('எந்நேரமும் திறந்தது', 'ඕනෑම වේලාවක විවෘතයි', 'Open Anytime')}`
+                        : (comp.registrationEnd || comp.registrationDeadline || tr('நியமிக்கப்படும்', 'තීරණය කිරීමට', 'TBD'))}
                     </span>
                   </div>
                   {comp.prizesEnabled && comp.prizeDetails?.firstPrize && (
                     <div className="flex items-center justify-between text-amber-900 font-medium">
-                      <span>Top Prize:</span>
+                      <span>{tr('முதல் பரிசு:', 'ප්‍රථම ත්‍යාගය:', 'Top Prize:')}</span>
                       <span className="truncate max-w-[180px]">{comp.prizeDetails.firstPrize}</span>
                     </div>
                   )}
@@ -873,10 +941,10 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
                         type="button"
                         onClick={() => handleQuickStatusChange(comp.id, 'Published')}
                         className="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition-colors shadow-2xs flex items-center gap-1 cursor-pointer"
-                        title="போட்டியை உடனடியாக பிரசுரி (Publish Now)"
+                        title={tr('போட்டியை உடனடியாக பிரசுரி', 'තරඟය දැන්ම ප්‍රකාශයට පත් කරන්න', 'Publish Now')}
                       >
                         <CheckCircle2 className="w-3 h-3" />
-                        <span>Publish (பிரசுரி)</span>
+                        <span>{tr('பிரசுரி', 'ප්‍රකාශ කරන්න', 'Publish')}</span>
                       </button>
                     ) : (
                       <div className="flex items-center gap-1">
@@ -886,16 +954,16 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
                             onClick={() => handleQuickStatusChange(comp.id, 'Registration Open')}
                             className="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-[11px] font-bold transition-colors border border-emerald-200 cursor-pointer"
                           >
-                            Open Registration
+                            {tr('பதிவைத் திற', 'ලියාපදිංචිය විවෘත කරන්න', 'Open Registration')}
                           </button>
                         )}
                         <button
                           type="button"
                           onClick={() => handleQuickStatusChange(comp.id, 'Draft')}
                           className="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 text-[11px] font-medium transition-colors border border-slate-200 cursor-pointer"
-                          title="பிரசுரத்தை நிறுத்தி வரைவாக்கு (Unpublish / Draft)"
+                          title={tr('பிரசுரத்தை நிறுத்தி வரைவாக்கு', 'ප්‍රකාශනය නවතා කෙටුම්පතක් කරන්න', 'Unpublish / Draft')}
                         >
-                          Unpublish (மறை)
+                          {tr('மறை', 'සඟවන්න', 'Unpublish')}
                         </button>
                       </div>
                     )}
@@ -907,7 +975,9 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
                       className="px-2.5 py-1 rounded-md bg-purple-50 text-purple-800 hover:bg-purple-100 text-[11px] font-semibold transition-colors border border-purple-200 flex items-center gap-1"
                     >
                       <Users className="w-3 h-3" />
-                      <span>Candidates ({comp.enrolledCount || comp.participants?.length || 0})</span>
+                      <span>
+                        {tr('பங்கேற்பாளர்கள்', 'අපේක්ෂකයින්', 'Candidates')} ({comp.enrolledCount || comp.participants?.length || 0})
+                      </span>
                     </button>
                   </div>
 
@@ -921,17 +991,17 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
                         setEditorInitialTab('questions');
                         setIsEditorOpen(true);
                       }}
-                      title="Question Paper Studio (வினாத்தாள் தயாரிப்பு)"
+                      title={tr('வினாத்தாள் தயாரிப்புக் கூடம்', 'ප්‍රශ්න පත්‍ර මැදිරිය', 'Question Paper Studio')}
                       className="px-2 py-1 text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 rounded-md transition-colors text-[11px] font-semibold flex items-center gap-1 border border-slate-200"
                     >
                       <FileQuestion className="w-3.5 h-3.5 text-emerald-600" />
-                      <span className="hidden sm:inline">Paper Studio</span>
+                      <span className="hidden sm:inline">{tr('வினாத்தாள் கூடம்', 'ප්‍රශ්න පත්‍ර', 'Paper Studio')}</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setPreviewComp(comp)}
-                      title="Candidate Preview"
+                      title={tr('மாணவர் முன்னோட்டம்', 'ශිෂ්‍ය පෙරදසුන', 'Candidate Preview')}
                       className="p-1.5 text-slate-600 hover:text-blue-700 hover:bg-blue-50 rounded-md transition-colors"
                     >
                       <Eye className="w-4 h-4" />
@@ -940,7 +1010,7 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
                     <button
                       type="button"
                       onClick={() => setShareComp(comp)}
-                      title="மாணவர்களுடன் பகிர்க (Share Competition Link)"
+                      title={tr('மாணவர்களுடன் பகிர்க', 'සිසුන් සමඟ බෙදාගන්න', 'Share Competition Link')}
                       className="p-1.5 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-md transition-colors"
                     >
                       <Share2 className="w-4 h-4 text-emerald-600" />
@@ -954,7 +1024,7 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
                         setEditorInitialTab('details');
                         setIsEditorOpen(true);
                       }}
-                      title="Edit Competition"
+                      title={tr('போட்டியைத் திருத்து', 'තරඟය සංස්කරණය කරන්න', 'Edit Competition')}
                       className="p-1.5 text-slate-600 hover:text-blue-700 hover:bg-blue-50 rounded-md transition-colors"
                     >
                       <Edit className="w-4 h-4" />
@@ -963,7 +1033,7 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
                     <button
                       type="button"
                       onClick={() => setDeleteTargetComp(comp)}
-                      title="Delete Competition"
+                      title={tr('போட்டியை நீக்கு', 'තරඟය මකන්න', 'Delete Competition')}
                       className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -991,8 +1061,8 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
             await saveCompetition(compData);
             showNotification(
               editingComp
-                ? `Updated: ${compData.title}`
-                : `Successfully created ${editorInitialType}: ${compData.title}`
+                ? tr(`புதுப்பிக்கப்பட்டது: ${compData.title}`, `යාවත්කාලීන කරන ලදී: ${compData.title}`, `Updated: ${compData.title}`)
+                : tr(`வெற்றிகரமாக உருவாக்கப்பட்டது: ${compData.title}`, `සාර්ථකව නිර්මාණය කරන ලදී: ${compData.title}`, `Successfully created ${editorInitialType}: ${compData.title}`)
             );
           }}
         />
@@ -1023,16 +1093,26 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
         <Modal
           isOpen={!!deleteTargetComp}
           onClose={() => setDeleteTargetComp(null)}
-          title="Delete Competition"
+          title={tr('போட்டியை நீக்கு', 'තරඟය මකන්න', 'Delete Competition')}
           maxWidthClass="max-w-md"
         >
           <div className="space-y-4 text-xs">
             <div className="flex items-start gap-3 p-3 bg-red-50 text-red-900 border border-red-200 rounded-xl">
               <ShieldAlert className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold text-sm">Are you sure you want to delete this competition?</p>
+                <p className="font-bold text-sm">
+                  {tr(
+                    'இந்தப் போட்டியை நிச்சயமாக நீக்க விரும்புகிறீர்களா?',
+                    'ඔබට මෙම තරඟය මැකීමට අවශ්‍ය බව විශ්වාසද?',
+                    'Are you sure you want to delete this competition?'
+                  )}
+                </p>
                 <p className="text-red-700 mt-1">
-                  You are about to delete <strong>{deleteTargetComp.title}</strong> ({deleteTargetComp.code}). This action is permanent and will remove all question items and registrations.
+                  {tr(
+                    `${deleteTargetComp.title} (${deleteTargetComp.code}) ஐ நீக்க உள்ளீர்கள். இந்தச் செயல் நிரந்தரமானது மற்றும் அனைத்து வினாக்களையும் பதிவுகளையும் நீக்கும்.`,
+                    `ඔබ ${deleteTargetComp.title} (${deleteTargetComp.code}) මැකීමට සූදානම් වේ. මෙම ක්‍රියාව ස්ථිර වන අතර සියලුම ප්‍රශ්න සහ ලියාපදිංචි කිරීම් ඉවත් කරනු ඇත.`,
+                    `You are about to delete ${deleteTargetComp.title} (${deleteTargetComp.code}). This action is permanent and will remove all question items and registrations.`
+                  )}
                 </p>
               </div>
             </div>
@@ -1043,14 +1123,14 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
                 onClick={() => setDeleteTargetComp(null)}
                 className="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50 transition-colors"
               >
-                Cancel
+                {tr('ரத்து செய்', 'අවලංගු කරන්න', 'Cancel')}
               </button>
               <button
                 type="button"
                 onClick={handleDeleteConfirm}
                 className="px-4 py-2 rounded-lg bg-red-600 text-white font-bold hover:bg-red-700 transition-colors shadow-xs"
               >
-                Yes, Delete Competition
+                {tr('ஆம், போட்டியை நீக்கு', 'ඔව්, තරඟය මකන්න', 'Yes, Delete Competition')}
               </button>
             </div>
           </div>
@@ -1126,7 +1206,13 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
             setEditorInitialType('Competition');
             setEditorInitialTab('details');
             setIsEditorOpen(true);
-            showNotification(`🎯 ${district.nameTa} போட்டிக்கான வினாத்தாள் எடிட்டரில் தயார்!`);
+            showNotification(
+              tr(
+                `🎯 ${district.nameTa} போட்டிக்கான வினாத்தாள் எடிட்டரில் தயார்!`,
+                `🎯 ${district.nameEn} තරඟය සඳහා ප්‍රශ්න පත්‍ර සංස්කාරකය සූදානම්!`,
+                `🎯 Question paper ready in editor for ${district.nameEn} contest!`
+              )
+            );
           }}
         />
       )}
@@ -1140,7 +1226,7 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
           existingCount={0}
           initialGrade="Grade 10"
           initialSubject="Mathematics"
-          initialLanguage="Tamil"
+          initialLanguage={language === 'ta' ? 'Tamil' : language === 'si' ? 'Sinhala' : 'English'}
         />
       )}
 
@@ -1149,25 +1235,41 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
         <Modal
           isOpen={!!rejectTargetComp}
           onClose={() => setRejectTargetComp(null)}
-          title="Request Revisions / Reject Competition"
+          title={tr('திருத்தங்களைக் கோரு / போட்டியை நிராகரி', 'සංශෝධන ඉල්ලන්න / තරඟය ප්‍රතික්ෂේප කරන්න', 'Request Revisions / Reject Competition')}
           maxWidthClass="max-w-md"
         >
           <div className="space-y-4 text-xs">
             <div className="p-3 bg-amber-50 text-amber-900 border border-amber-200 rounded-xl flex items-start gap-2.5">
               <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold">Returning "{rejectTargetComp.title}" for Revision</p>
+                <p className="font-bold">
+                  {tr(
+                    `"${rejectTargetComp.title}" திருத்தத்திற்காகத் திருப்பி அனுப்பப்படுகிறது`,
+                    `"${rejectTargetComp.title}" සංශෝධනය සඳහා ආපසු යවනු ලැබේ`,
+                    `Returning "${rejectTargetComp.title}" for Revision`
+                  )}
+                </p>
                 <p className="text-[11px] text-amber-700 mt-1">
-                  Specify the academic corrections or reasons for revision. The author / coordinator will see this feedback in their portal.
+                  {tr(
+                    'கல்வித் திருத்தங்கள் அல்லது நிராகரிப்புக்கான காரணத்தைக் குறிப்பிடவும். ஆசிரியர் / ஒருங்கிணைப்பாளர் இந்தக் கருத்தைத் தமது தளத்தில் காண்பார்.',
+                    'අධ්‍යාපනික නිවැරදි කිරීම් හෝ සංශෝධන සඳහා හේතු සඳහන් කරන්න. කර්තෘ / සම්බන්ධීකාරක මෙම ප්‍රතිපෝෂණය ඔවුන්ගේ පුවරුවේ දකිනු ඇත.',
+                    'Specify the academic corrections or reasons for revision. The author / coordinator will see this feedback in their portal.'
+                  )}
                 </p>
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="font-bold text-slate-700">Reason / Revision Feedback (கருத்து):</label>
+              <label className="font-bold text-slate-700">
+                {tr('காரணம் / திருத்தக் கருத்து:', 'හේතුව / සංශෝධන ප්‍රතිපෝෂණය:', 'Reason / Revision Feedback:')}
+              </label>
               <textarea
                 rows={3}
-                placeholder="e.g. Please verify question 4 options, adjust time duration to 30 mins, or align with NIE Grade 10 Term 2 competencies..."
+                placeholder={tr(
+                  'உ.ம். வினா 4 இன் தெரிவுகளைச் சரிபார்க்கவும், நேர வரம்பை 30 நிமிடங்களாக மாற்றவும்...',
+                  'උදා: ප්‍රශ්න 4 හි විකල්ප පරීක්ෂා කරන්න, කාල සීමාව මිනිත්තු 30 දක්වා වෙනස් කරන්න...',
+                  'e.g. Please verify question 4 options, adjust time duration to 30 mins, or align with NIE Grade 10 Term 2 competencies...'
+                )}
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
                 className="w-full p-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500 text-xs"
@@ -1180,21 +1282,33 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
                 onClick={() => setRejectTargetComp(null)}
                 className="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50 transition-colors cursor-pointer"
               >
-                Cancel
+                {tr('ரத்து செய்', 'අවලංගු කරන්න', 'Cancel')}
               </button>
               <button
                 type="button"
                 onClick={async () => {
-                  const reason = rejectionReason.trim() || 'Curriculum revision requested by Super Admin';
+                  const reason =
+                    rejectionReason.trim() ||
+                    tr(
+                      'சூப்பர் அட்மினால் பாடத்திட்ட திருத்தம் கோரப்பட்டது',
+                      'ප්‍රධාන පරිපාලක විසින් විෂය නිර්දේශ සංශෝධනයක් ඉල්ලා ඇත',
+                      'Curriculum revision requested by Super Admin'
+                    );
                   await rejectCompetitionBySuperAdmin(rejectTargetComp.id, reason);
-                  showNotification(`Returned "${rejectTargetComp.title}" with revision note.`);
+                  showNotification(
+                    tr(
+                      `"${rejectTargetComp.title}" திருத்தக் குறிப்புடன் திருப்பி அனுப்பப்பட்டது.`,
+                      `"${rejectTargetComp.title}" සංශෝධන සටහනක් සමඟ ආපසු යවන ලදී.`,
+                      `Returned "${rejectTargetComp.title}" with revision note.`
+                    )
+                  );
                   setRejectTargetComp(null);
                   setRejectionReason('');
                 }}
                 className="px-4 py-2 rounded-lg bg-rose-600 text-white font-bold hover:bg-rose-700 transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
               >
                 <AlertCircle className="w-4 h-4 text-rose-200" />
-                <span>Submit Rejection Note</span>
+                <span>{tr('நிராகரிப்புக் குறிப்பைச் சமர்ப்பி', 'ප්‍රතික්ෂේප සටහන යොමු කරන්න', 'Submit Rejection Note')}</span>
               </button>
             </div>
           </div>
@@ -1213,7 +1327,13 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
             setEditorInitialTab('questions');
             setIsEditorOpen(true);
             setIsAutoAiModalOpen(false);
-            showNotification('✨ AI Questions imported into Question Paper Studio for fine-tuning!');
+            showNotification(
+              tr(
+                '✨ AI வினாக்கள் நுட்பமான திருத்தத்திற்காக வினாத்தாள் தயாரிப்புக் கூடத்திற்கு இறக்குமதி செய்யப்பட்டுள்ளன!',
+                '✨ සියුම් සංස්කරණය සඳහා AI ප්‍රශ්න ප්‍රශ්න පත්‍ර මැදිරියට ආයාත කරන ලදී!',
+                '✨ AI Questions imported into Question Paper Studio for fine-tuning!'
+              )
+            );
           }}
         />
       )}

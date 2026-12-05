@@ -136,17 +136,23 @@ export const StudentUpcomingCompetitionAlertBanner: React.FC<StudentUpcomingComp
                 <span>
                   {language === 'ta'
                     ? `இன்னும் ${topAlert.hoursLeft} மணிநேரத்தில்`
+                    : language === 'si'
+                    ? `පැය ${topAlert.hoursLeft} කින් ඇරඹේ`
                     : `Starts in ${topAlert.hoursLeft} hours`}
                 </span>
               </span>
 
               <span className="text-xs font-semibold text-indigo-200">
-                {comp.category} • {comp.grade || 'All Grades'}
+                {comp.category} • {comp.grade || (language === 'ta' ? 'அனைத்து வகுப்புகள்' : language === 'si' ? 'සියලු ශ්‍රේණි' : 'All Grades')}
               </span>
 
               {activeAlerts.length > 1 && (
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600/40 text-indigo-200 border border-indigo-400/20">
-                  +{activeAlerts.length - 1} more scheduled
+                  {language === 'ta'
+                    ? `+${activeAlerts.length - 1} மேலும் திட்டமிடப்பட்டுள்ளது`
+                    : language === 'si'
+                    ? `තවත් +${activeAlerts.length - 1} ක් නියමිතයි`
+                    : `+${activeAlerts.length - 1} more scheduled`}
                 </span>
               )}
             </div>
@@ -158,6 +164,8 @@ export const StudentUpcomingCompetitionAlertBanner: React.FC<StudentUpcomingComp
             <p className="text-xs text-indigo-200/90 leading-relaxed max-w-xl">
               {language === 'ta'
                 ? 'அதிகாரப்பூர்வ போட்டி விரைவில் தொடங்குகிறது! பாடத்திட்டத்தை மீள்நோக்கி பதிவு செய்து தயார் நிலையில் இருங்கள்.'
+                : language === 'si'
+                ? 'ජාතික අධ්‍යයන තරඟය ඉක්මනින් ආරම්භ වේ! විස්තර පරීක්ෂා කර කලින්ම සූදානම් වන්න.'
                 : 'National academic contest starts soon. Review competition details and prepare your entry ahead of time.'}
             </p>
           </div>
@@ -171,10 +179,22 @@ export const StudentUpcomingCompetitionAlertBanner: React.FC<StudentUpcomingComp
               target="_blank"
               rel="noopener noreferrer"
               className="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-sm"
-              title="Open WhatsApp Alert"
+              title={
+                language === 'ta'
+                  ? 'வாட்ஸ்அப் நினைவூட்டலைத் திறக்க'
+                  : language === 'si'
+                  ? 'WhatsApp දැනුම්දීම විවෘත කරන්න'
+                  : 'Open WhatsApp Alert'
+              }
             >
               <MessageSquare className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">WhatsApp Alert</span>
+              <span className="hidden sm:inline">
+                {language === 'ta'
+                  ? 'வாட்ஸ்அப் அறிவிப்பு'
+                  : language === 'si'
+                  ? 'WhatsApp දැනුම්දීම'
+                  : 'WhatsApp Alert'}
+              </span>
             </a>
           )}
 
@@ -183,7 +203,13 @@ export const StudentUpcomingCompetitionAlertBanner: React.FC<StudentUpcomingComp
             onClick={() => onViewCompetition(comp)}
             className="px-4 py-2 bg-white hover:bg-indigo-50 text-indigo-950 text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-sm cursor-pointer"
           >
-            <span>{language === 'ta' ? 'விவரங்களைப் பார்' : 'View Competition'}</span>
+            <span>
+              {language === 'ta'
+                ? 'விவரங்களைப் பார்'
+                : language === 'si'
+                ? 'තරඟය බලන්න'
+                : 'View Competition'}
+            </span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
 
@@ -191,7 +217,13 @@ export const StudentUpcomingCompetitionAlertBanner: React.FC<StudentUpcomingComp
             type="button"
             onClick={() => handleDismiss(comp.id)}
             className="p-2 text-indigo-300 hover:text-white rounded-lg hover:bg-white/10 transition cursor-pointer"
-            title="Dismiss notification"
+            title={
+              language === 'ta'
+                ? 'அறிவிப்பை மறை'
+                : language === 'si'
+                ? 'දැනුම්දීම ඉවත් කරන්න'
+                : 'Dismiss notification'
+            }
           >
             <X className="w-4 h-4" />
           </button>

@@ -418,7 +418,10 @@ export async function loginWithEmailPassword(
   pass: string
 ): Promise<{ firebaseUser: FirebaseUser | null; userProfile: DbUser }> {
   const rawIdentifier = identifierOrEmail.trim();
-  const trimmedPass = pass;
+  const rawPass = pass;
+  const trimmedPass = pass.trim();
+  const candidatePasswords =
+    trimmedPass && trimmedPass !== rawPass ? [trimmedPass, rawPass] : [rawPass];
   const normalizedIdentifier = rawIdentifier.toLowerCase();
   let firebaseUser: FirebaseUser | null = null;
 
@@ -435,31 +438,39 @@ export async function loginWithEmailPassword(
     }
 
     let firebaseVerified = false;
-    try {
-      const cred = await signInWithEmailAndPassword(auth, 'freedomedupu@gmail.com', trimmedPass);
-      firebaseUser = cred.user;
-      firebaseVerified = true;
-    } catch {
-      firebaseVerified = false;
+    for (const candidate of candidatePasswords) {
+      try {
+        const cred = await signInWithEmailAndPassword(auth, 'freedomedupu@gmail.com', candidate);
+        firebaseUser = cred.user;
+        firebaseVerified = true;
+        break;
+      } catch {
+        firebaseVerified = false;
+      }
     }
 
     // Check optional server-side SUPER_ADMIN_PASSCODE secret if configured
     let serverConfigured = false;
     let serverVerified = false;
     try {
-      const controller = new AbortController();
-      const tId = setTimeout(() => controller.abort(), 3000);
-      const resp = await fetch('/api/auth/verify-superadmin', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: normalizedIdentifier, password: trimmedPass }),
-        signal: controller.signal,
-      });
-      clearTimeout(tId);
-      if (resp.ok) {
-        const data = await resp.json();
-        serverConfigured = Boolean(data?.configured);
-        serverVerified = Boolean(data?.verified);
+      for (const candidate of candidatePasswords) {
+        const controller = new AbortController();
+        const tId = setTimeout(() => controller.abort(), 3000);
+        const resp = await fetch('/api/auth/verify-superadmin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: normalizedIdentifier, password: candidate }),
+          signal: controller.signal,
+        });
+        clearTimeout(tId);
+        if (resp.ok) {
+          const data = await resp.json();
+          serverConfigured = Boolean(data?.configured);
+          serverVerified = Boolean(data?.verified);
+          if (!serverConfigured || serverVerified) break;
+        } else {
+          break;
+        }
       }
     } catch {}
 
@@ -515,8 +526,10 @@ export async function loginWithEmailPassword(
         (d) => d.customPasswordConfigured === true && Boolean(d.passwordHash)
       );
       if (configuredDocs.length > 0) {
-        const computedHash = await hashCredential(trimmedPass);
-        const exactMatch = configuredDocs.find((d) => d.passwordHash === computedHash);
+        const candidateHashes = await Promise.all(candidatePasswords.map((p) => hashCredential(p)));
+        const exactMatch = configuredDocs.find(
+          (d) => Boolean(d.passwordHash) && candidateHashes.includes(d.passwordHash as string)
+        );
         if (!exactMatch) {
           throw new Error('Invalid password. Please check your credentials.');
         }
@@ -551,14 +564,15 @@ export async function loginWithEmailPassword(
 
   // 2. Candidate & Staff Look-up: Locate user account by Username, Student ID, Staff ID, or Email (Parallelized)
   let targetUserDoc: DbUser | null = null;
+  let usedCachedFallback = false;
 
   try {
     const isEmail = normalizedIdentifier.includes('@');
     const isStudentId = normalizedIdentifier.startsWith('hnc-') || normalizedIdentifier.startsWith('std-');
 
-    // Create a 5-second safety timeout promise to avoid infinite spinning
+    // Create a 10-second safety timeout promise to avoid infinite spinning on slow mobile links
     const timeoutPromise = new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error('Network lookup timed out. Please try again.')), 5000)
+      setTimeout(() => reject(new Error('Network lookup timed out. Please try again.')), 10000)
     );
 
     const lookupTask = (async () => {
@@ -625,9 +639,24 @@ export async function loginWithEmailPassword(
           if (uDoc.exists()) return uDoc.data() as DbUser;
         }
 
-        // Secondary fallback search for Student ID if user typed without prefix
-        const uSnapId = await getDocs(query(collection(db, 'users'), where('studentId', '==', rawIdentifier)));
-        if (!uSnapId.empty) return uSnapId.docs[0].data() as DbUser;
+        // Secondary fallback search for legacy mixed-case admin usernames or unprefixed Student IDs
+        const fallbackQueries = [
+          getDocs(query(collection(db, 'users'), where('studentId', '==', rawIdentifier))),
+        ];
+        if (rawIdentifier !== normalizedIdentifier) {
+          fallbackQueries.push(
+            getDocs(query(collection(db, 'users'), where('username', '==', rawIdentifier))),
+            getDocs(query(collection(db, 'admins'), where('username', '==', rawIdentifier)))
+          );
+        }
+        const [uSnapId, uSnapRawUser, aSnapRawUser] = await Promise.all(fallbackQueries);
+        if (uSnapId && !uSnapId.empty) return uSnapId.docs[0].data() as DbUser;
+        if (uSnapRawUser && !uSnapRawUser.empty) return uSnapRawUser.docs[0].data() as DbUser;
+        if (aSnapRawUser && !aSnapRawUser.empty) {
+          const aData = aSnapRawUser.docs[0].data() as DbAdmin;
+          const uDoc = await getDoc(doc(db, 'users', aData.uid));
+          if (uDoc.exists()) return uDoc.data() as DbUser;
+        }
 
         return null;
       }
@@ -647,6 +676,7 @@ export async function loginWithEmailPassword(
         cachedUser.studentId?.toLowerCase() === normalizedIdentifier)
     ) {
       targetUserDoc = cachedUser;
+      usedCachedFallback = true;
     } else if (lookupErr?.code === 'resource-exhausted' || String(lookupErr?.message || '').toLowerCase().includes('quota exceeded')) {
       throw new Error('QUOTA_EXCEEDED');
     } else if (lookupErr?.code === 'unavailable' || String(lookupErr?.message || '').toLowerCase().includes('offline')) {
@@ -673,19 +703,22 @@ export async function loginWithEmailPassword(
 
   let authenticatedViaAuth = false;
 
-  // Try Firebase Auth with internal auth email
-  try {
-    const cred = await signInWithEmailAndPassword(auth, authEmailToUse, trimmedPass);
-    firebaseUser = cred.user;
-    authenticatedViaAuth = true;
-  } catch (authErr1: any) {
-    // Also try direct email if account was created previously
-    if (targetUserDoc.email && targetUserDoc.email !== authEmailToUse) {
-      try {
-        const cred2 = await signInWithEmailAndPassword(auth, targetUserDoc.email, trimmedPass);
-        firebaseUser = cred2.user;
-        authenticatedViaAuth = true;
-      } catch {}
+  // Try Firebase Auth with internal auth email (and direct email fallback)
+  for (const candidate of candidatePasswords) {
+    try {
+      const cred = await signInWithEmailAndPassword(auth, authEmailToUse, candidate);
+      firebaseUser = cred.user;
+      authenticatedViaAuth = true;
+      break;
+    } catch {
+      if (targetUserDoc.email && targetUserDoc.email !== authEmailToUse) {
+        try {
+          const cred2 = await signInWithEmailAndPassword(auth, targetUserDoc.email, candidate);
+          firebaseUser = cred2.user;
+          authenticatedViaAuth = true;
+          break;
+        } catch {}
+      }
     }
   }
 
@@ -713,9 +746,15 @@ export async function loginWithEmailPassword(
     return { firebaseUser, userProfile: targetUserDoc };
   }
 
+  // If Firestore lookup failed and fell back to sanitized local cache (which omits passwordHash),
+  // report a network lookup error instead of falsely blaming the user's password.
+  if (usedCachedFallback && !targetUserDoc.passwordHash) {
+    throw new Error('Network lookup timed out. Please try again.');
+  }
+
   // 4. Resilient Fallback: Verify password hash strictly against Firestore
-  const computedHash = await hashCredential(trimmedPass);
-  if (!targetUserDoc.passwordHash || computedHash !== targetUserDoc.passwordHash) {
+  const candidateHashes = await Promise.all(candidatePasswords.map((p) => hashCredential(p)));
+  if (!targetUserDoc.passwordHash || !candidateHashes.includes(targetUserDoc.passwordHash)) {
     throw new Error('Invalid password. Please check your credentials.');
   }
 
@@ -1026,8 +1065,9 @@ export async function createAdminAccountBySuperAdmin(data: {
   assignedGrades?: string[];
 }): Promise<DbAdmin> {
   const normalizedEmail = data.email.trim().toLowerCase();
-  const normalizedUsername = (data.username || data.staffId || normalizedEmail.split('@')[0]).trim();
-  const computedHash = await hashCredential(data.password);
+  const normalizedUsername = (data.username || data.staffId || normalizedEmail.split('@')[0]).trim().toLowerCase();
+  const cleanPassword = data.password.trim();
+  const computedHash = await hashCredential(cleanPassword);
   const now = new Date().toISOString();
   let newUid = `adm_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 
@@ -1043,7 +1083,7 @@ export async function createAdminAccountBySuperAdmin(data: {
   try {
     secondaryApp = initializeApp(firebaseConfig, secondaryAppName);
     const secondaryAuth = getAuth(secondaryApp);
-    const cred = await createUserWithEmailAndPassword(secondaryAuth, normalizedEmail, data.password);
+    const cred = await createUserWithEmailAndPassword(secondaryAuth, normalizedEmail, cleanPassword);
     newUid = cred.user.uid;
     await fbSignOut(secondaryAuth);
   } catch (err: any) {
@@ -1071,7 +1111,7 @@ export async function createAdminAccountBySuperAdmin(data: {
     status: 'active',
     createdAt: now,
     passwordHash: computedHash,
-    initialPassword: data.password,
+    initialPassword: cleanPassword,
     department: data.department?.trim() || 'General Academics',
     staffId: data.staffId?.trim() || `ADM-${Math.floor(1000 + Math.random() * 9000)}`,
     adminType: data.adminType || 'general',
@@ -1087,7 +1127,7 @@ export async function createAdminAccountBySuperAdmin(data: {
     fullName: data.fullName.trim(),
     email: normalizedEmail,
     username: normalizedUsername,
-    initialPassword: data.password,
+    initialPassword: cleanPassword,
     phone: data.phone?.trim() || '',
     department: data.department?.trim() || 'General Academics',
     staffId: data.staffId?.trim() || `ADM-${Math.floor(1000 + Math.random() * 9000)}`,
@@ -1147,21 +1187,44 @@ export async function updateAdminDetailsInFirestore(
   adminUid: string,
   data: Partial<DbAdmin>
 ): Promise<void> {
-  await updateDoc(doc(db, 'admins', adminUid), data);
-  const userUpdates: Partial<DbUser> = {};
-  if (data.fullName) userUpdates.fullName = data.fullName;
+  const adminUpdates: Record<string, any> = {};
+  Object.entries(data).forEach(([key, value]) => {
+    if (value !== undefined) {
+      adminUpdates[key] = value;
+    }
+  });
+
+  const userUpdates: Record<string, any> = {};
+  if (data.fullName !== undefined) userUpdates.fullName = data.fullName;
   if (data.phone !== undefined) userUpdates.phone = data.phone;
-  if (data.department) userUpdates.department = data.department;
-  if (data.adminType) userUpdates.adminType = data.adminType;
+  if (data.department !== undefined) userUpdates.department = data.department;
+  if (data.status !== undefined) userUpdates.status = data.status;
+  if (data.adminType !== undefined) userUpdates.adminType = data.adminType;
   if (data.assignedSubject !== undefined) userUpdates.assignedSubject = data.assignedSubject;
   if (data.assignedSubjects !== undefined) userUpdates.assignedSubjects = data.assignedSubjects;
   if (data.assignedGrades !== undefined) userUpdates.assignedGrades = data.assignedGrades;
+  if (data.username !== undefined) {
+    const cleanUser = data.username.trim().toLowerCase();
+    adminUpdates.username = cleanUser;
+    userUpdates.username = cleanUser;
+  }
+
+  if (typeof data.initialPassword === 'string' && data.initialPassword.trim().length > 0) {
+    const cleanPass = data.initialPassword.trim();
+    const computedHash = await hashCredential(cleanPass);
+    const updatedAt = new Date().toISOString();
+    adminUpdates.initialPassword = cleanPass;
+    adminUpdates.updatedAt = updatedAt;
+    userUpdates.initialPassword = cleanPass;
+    userUpdates.passwordHash = computedHash;
+    userUpdates.updatedAt = updatedAt;
+  }
+
+  if (Object.keys(adminUpdates).length > 0) {
+    await setDoc(doc(db, 'admins', adminUid), adminUpdates, { merge: true });
+  }
   if (Object.keys(userUpdates).length > 0) {
-    try {
-      await updateDoc(doc(db, 'users', adminUid), userUpdates);
-    } catch (e) {
-      console.warn('Update user doc notice:', e);
-    }
+    await setDoc(doc(db, 'users', adminUid), userUpdates, { merge: true });
   }
 }
 
@@ -3020,21 +3083,17 @@ export async function updateStudentPasswordInFirestore(
   const computedHash = await hashCredential(trimmedPass);
   const updatedAt = new Date().toISOString();
 
-  // 1. Update in 'users' collection
-  try {
-    const userRef = doc(db, 'users', studentUid);
-    await setDoc(
-      userRef,
-      {
-        passwordHash: computedHash,
-        initialPassword: trimmedPass,
-        updatedAt,
-      },
-      { merge: true }
-    );
-  } catch (err) {
-    console.warn('Error updating password in users collection:', err);
-  }
+  // 1. Update in 'users' collection (authoritative for login verification)
+  const userRef = doc(db, 'users', studentUid);
+  await setDoc(
+    userRef,
+    {
+      passwordHash: computedHash,
+      initialPassword: trimmedPass,
+      updatedAt,
+    },
+    { merge: true }
+  );
 
   // 2. Update in 'students' collection
   try {

@@ -34,8 +34,9 @@ import {
   toggleSlotCompleted,
   identifyWeakSubjectsFromResults,
   exportTimetableAsText,
+  localizeTimetableSubject,
 } from '../../services/studyTimetableService';
-import { detectStudentCurriculumPath, isGradeEligible } from '../../lib/gradeUtils';
+import { detectStudentCurriculumPath, isGradeEligible, formatGradeLabel } from '../../lib/gradeUtils';
 import { getCompetitionScheduleStatus } from '../../utils/competitionTimeUtils';
 import { cacheTimetableForOfflineUse } from '../../services/studyMaterialsOfflineService';
 
@@ -88,7 +89,7 @@ export const StudentTimetableView: React.FC<StudentTimetableViewProps> = ({ onNa
         return isGradeEligible(c.grade, studentGrade);
       })
       .map((c) => {
-        const sched = getCompetitionScheduleStatus(c);
+        const sched = getCompetitionScheduleStatus(c, language);
         let daysLeft = 14;
         if (sched.endDateTime) {
           daysLeft = Math.max(1, Math.ceil((sched.endDateTime.getTime() - now) / (1000 * 3600 * 24)));
@@ -106,18 +107,18 @@ export const StudentTimetableView: React.FC<StudentTimetableViewProps> = ({ onNa
       })
       .sort((a, b) => a.daysLeft - b.daysLeft)
       .slice(0, 5);
-  }, [competitions, studentGrade]);
+  }, [competitions, studentGrade, language]);
 
-  // Load saved timetable or generate initial on mount
+  // Load saved timetable or regenerate curated timetable when language changes
   useEffect(() => {
     const saved = getSavedTimetable(studentId);
-    if (saved) {
+    if (saved && (saved.isAiGenerated || saved.language === language)) {
       setTimetable(saved);
       setCompletedSlots(getCompletedSlots(studentId));
     } else {
       handleGenerateTimetable();
     }
-  }, [studentId]);
+  }, [studentId, language]);
 
   const handleGenerateTimetable = async () => {
     setLoading(true);
@@ -128,7 +129,7 @@ export const StudentTimetableView: React.FC<StudentTimetableViewProps> = ({ onNa
         studentName,
         grade: studentGrade,
         curriculumPath: curriculumPath.titleEn,
-        medium: language === 'en' ? 'English' : 'Tamil',
+        medium: language === 'en' ? 'English' : language === 'si' ? 'Sinhala' : 'Tamil',
         language: language,
         dailyHours,
         preferredTime,
@@ -157,6 +158,8 @@ export const StudentTimetableView: React.FC<StudentTimetableViewProps> = ({ onNa
       setToastMessage(
         language === 'ta'
           ? '✨ உங்கள் தனிப்பயனாக்கப்பட்ட AI படிப்பு அட்டவணை வெற்றிகரமாக உருவாக்கப்பட்டது!'
+          : language === 'si'
+          ? '✨ ඔබගේ පුද්ගලීකරණය කළ AI අධ්‍යයන කාලසටහන සාර්ථකව සකසන ලදී!'
           : '✨ Personalized AI Study Timetable generated successfully!'
       );
       setTimeout(() => setToastMessage(null), 4000);
@@ -241,10 +244,14 @@ export const StudentTimetableView: React.FC<StudentTimetableViewProps> = ({ onNa
                 <span>Gemini 3.8 Flash AI</span>
               </span>
               <span className="px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-blue-200 border border-white/15">
-                {curriculumPath.stageBadgeTa}
+                {language === 'ta'
+                  ? curriculumPath.stageBadgeTa
+                  : language === 'si'
+                  ? curriculumPath.stageBadgeSi
+                  : curriculumPath.stageBadgeEn}
               </span>
               <span className="px-2.5 py-1 rounded-full text-[11px] font-mono text-emerald-300 bg-emerald-950/80 border border-emerald-500/30">
-                {studentGrade}
+                {formatGradeLabel(studentGrade, language)}
               </span>
             </div>
 
@@ -259,6 +266,8 @@ export const StudentTimetableView: React.FC<StudentTimetableViewProps> = ({ onNa
             <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
               {language === 'ta'
                 ? 'உங்கள் எதிர்வரும் போட்டிகள் மற்றும் கடந்த பரீட்சை முடிவுகளில் பலவீனமாக இனங்காணப்பட்ட பாடங்களை அடிப்படையாகக் கொண்டு, ஜெமினி AI ஆல் பிரத்தியேகமாக உருவாக்கப்பட்ட 7-நாள் படிப்பு திட்டம்.'
+                : language === 'si'
+                ? 'ඔබගේ ඉදිරි තරඟ අවසන් දින සහ අඩු ලකුණු ලැබූ විෂයයන් විශ්ලේෂණය කර Gemini AI මගින් සකස් කළ දින 7 ක අධ්‍යයන සැලැස්ම.'
                 : 'Custom-tailored 7-day study strategy powered by Gemini API, analyzing your upcoming contest deadlines and targeting low-scoring subjects.'}
             </p>
           </div>
@@ -270,7 +279,13 @@ export const StudentTimetableView: React.FC<StudentTimetableViewProps> = ({ onNa
               className="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/20 transition flex items-center justify-center gap-2 active:scale-95 cursor-pointer shadow-xs"
             >
               <Sliders className="w-4 h-4 text-blue-300" />
-              <span>{language === 'ta' ? 'அட்டவணை விருப்பங்கள்' : 'Customize Plan'}</span>
+              <span>
+                {language === 'ta'
+                  ? 'அட்டவணை விருப்பங்கள்'
+                  : language === 'si'
+                  ? 'සැලැස්ම සකසන්න'
+                  : 'Customize Plan'}
+              </span>
             </button>
 
             <button
@@ -282,12 +297,24 @@ export const StudentTimetableView: React.FC<StudentTimetableViewProps> = ({ onNa
               {loading ? (
                 <>
                   <div className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
-                  <span>{language === 'ta' ? 'AI திட்டமிடுகிறது...' : 'AI Analyzing...'}</span>
+                  <span>
+                    {language === 'ta'
+                      ? 'AI திட்டமிடுகிறது...'
+                      : language === 'si'
+                      ? 'AI විශ්ලේෂණය කරමින්...'
+                      : 'AI Analyzing...'}
+                  </span>
                 </>
               ) : (
                 <>
                   <Sparkles className="w-4 h-4" />
-                  <span>{language === 'ta' ? 'புதிய அட்டவணை உருவாக்குக' : 'Regenerate Plan'}</span>
+                  <span>
+                    {language === 'ta'
+                      ? 'புதிய அட்டவணை உருவாக்குக'
+                      : language === 'si'
+                      ? 'නව සැලැස්මක් සාදන්න'
+                      : 'Regenerate Plan'}
+                  </span>
                 </>
               )}
             </button>
@@ -299,10 +326,15 @@ export const StudentTimetableView: React.FC<StudentTimetableViewProps> = ({ onNa
           <div className="flex items-center gap-2">
             <Flame className="w-4 h-4 text-amber-400 animate-pulse" />
             <span className="font-bold text-slate-200">
-              {language === 'ta' ? 'வாராந்திர படிப்பு நிறைவு நிலை:' : 'Weekly Study Completion:'}
+              {language === 'ta'
+                ? 'வாராந்திர படிப்பு நிறைவு நிலை:'
+                : language === 'si'
+                ? 'සතිපතා අධ්‍යයන සම්පූර්ණතාවය:'
+                : 'Weekly Study Completion:'}
             </span>
             <span className="font-extrabold text-white">
-              {completionPercentage}% ({completedSlotsCount} / {totalSlotsCount} {language === 'ta' ? 'அமர்வுகள்' : 'Sessions'})
+              {completionPercentage}% ({completedSlotsCount} / {totalSlotsCount}{' '}
+              {language === 'ta' ? 'அமர்வுகள்' : language === 'si' ? 'සැසි' : 'Sessions'})
             </span>
           </div>
 
@@ -322,21 +354,29 @@ export const StudentTimetableView: React.FC<StudentTimetableViewProps> = ({ onNa
             <div className="flex items-center gap-2">
               <Sliders className="w-4 h-4 text-indigo-600" />
               <h3 className="text-sm font-bold text-slate-900">
-                {language === 'ta' ? 'படிப்பு அட்டவணை விருப்ப அமைப்புகள்' : 'Study Schedule Customization'}
+                {language === 'ta'
+                  ? 'படிப்பு அட்டவணை விருப்ப அமைப்புகள்'
+                  : language === 'si'
+                  ? 'අධ්‍යයන කාලසටහන් සැකසුම්'
+                  : 'Study Schedule Customization'}
               </h3>
             </div>
             <button
               onClick={() => setShowConfigPanel(false)}
               className="text-xs font-semibold text-slate-400 hover:text-slate-700"
             >
-              ✕ {language === 'ta' ? 'மூடு' : 'Close'}
+              ✕ {language === 'ta' ? 'மூடு' : language === 'si' ? 'වසන්න' : 'Close'}
             </button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div className="space-y-1.5">
               <label className="font-bold text-slate-700 block">
-                {language === 'ta' ? 'ஒரு நாளுக்குரிய படிப்பு நேரம் (Daily Hours):' : 'Daily Available Study Hours:'}
+                {language === 'ta'
+                  ? 'ஒரு நாளுக்குரிய படிப்பு நேரம்:'
+                  : language === 'si'
+                  ? 'දෛනික අධ්‍යයන පැය ගණන:'
+                  : 'Daily Available Study Hours:'}
               </label>
               <div className="flex items-center gap-2">
                 {[2, 3, 4, 5].map((hrs) => (
@@ -350,7 +390,7 @@ export const StudentTimetableView: React.FC<StudentTimetableViewProps> = ({ onNa
                         : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                     }`}
                   >
-                    {hrs} {language === 'ta' ? 'மணிநேரம்' : 'Hours'}
+                    {hrs} {language === 'ta' ? 'மணிநேரம்' : language === 'si' ? 'පැය' : 'Hours'}
                   </button>
                 ))}
               </div>
@@ -358,7 +398,11 @@ export const StudentTimetableView: React.FC<StudentTimetableViewProps> = ({ onNa
 
             <div className="space-y-1.5">
               <label className="font-bold text-slate-700 block">
-                {language === 'ta' ? 'விருப்பமான படிப்பு நேரம் (Preferred Study Window):' : 'Preferred Study Window:'}
+                {language === 'ta'
+                  ? 'விருப்பமான படிப்பு நேரம்:'
+                  : language === 'si'
+                  ? 'කැමති අධ්‍යයන වේලාව:'
+                  : 'Preferred Study Window:'}
               </label>
               <select
                 value={preferredTime}
@@ -366,16 +410,32 @@ export const StudentTimetableView: React.FC<StudentTimetableViewProps> = ({ onNa
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-medium text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
               >
                 <option value="Early Morning (5:00 AM - 7:30 AM)">
-                  {language === 'ta' ? 'அதிகாலை (5:00 AM - 7:30 AM)' : 'Early Morning (5:00 AM - 7:30 AM)'}
+                  {language === 'ta'
+                    ? 'அதிகாலை (5:00 AM - 7:30 AM)'
+                    : language === 'si'
+                    ? 'පාන්දර (5:00 AM - 7:30 AM)'
+                    : 'Early Morning (5:00 AM - 7:30 AM)'}
                 </option>
                 <option value="Afternoon (2:00 PM - 5:00 PM)">
-                  {language === 'ta' ? 'பிற்பகல் (2:00 PM - 5:00 PM)' : 'Afternoon (2:00 PM - 5:00 PM)'}
+                  {language === 'ta'
+                    ? 'பிற்பகல் (2:00 PM - 5:00 PM)'
+                    : language === 'si'
+                    ? 'සවස (2:00 PM - 5:00 PM)'
+                    : 'Afternoon (2:00 PM - 5:00 PM)'}
                 </option>
                 <option value="Evening (4:00 PM - 8:00 PM)">
-                  {language === 'ta' ? 'மாலை (4:00 PM - 8:00 PM)' : 'Evening (4:00 PM - 8:00 PM)'}
+                  {language === 'ta'
+                    ? 'மாலை (4:00 PM - 8:00 PM)'
+                    : language === 'si'
+                    ? 'සැන්දෑව (4:00 PM - 8:00 PM)'
+                    : 'Evening (4:00 PM - 8:00 PM)'}
                 </option>
                 <option value="Night (7:30 PM - 10:30 PM)">
-                  {language === 'ta' ? 'இரவு (7:30 PM - 10:30 PM)' : 'Night (7:30 PM - 10:30 PM)'}
+                  {language === 'ta'
+                    ? 'இரவு (7:30 PM - 10:30 PM)'
+                    : language === 'si'
+                    ? 'රාත්‍රී (7:30 PM - 10:30 PM)'
+                    : 'Night (7:30 PM - 10:30 PM)'}
                 </option>
               </select>
             </div>
@@ -389,7 +449,13 @@ export const StudentTimetableView: React.FC<StudentTimetableViewProps> = ({ onNa
               className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition shadow-xs flex items-center gap-1.5"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>{language === 'ta' ? 'புதிய விருப்பங்களுடன் புதுப்பி' : 'Apply & Regenerate'}</span>
+              <span>
+                {language === 'ta'
+                  ? 'புதிய விருப்பங்களுடன் புதுப்பி'
+                  : language === 'si'
+                  ? 'යොදා නැවත සකසන්න'
+                  : 'Apply & Regenerate'}
+              </span>
             </button>
           </div>
         </div>
@@ -406,15 +472,24 @@ export const StudentTimetableView: React.FC<StudentTimetableViewProps> = ({ onNa
               </div>
               <div>
                 <h3 className="text-xs sm:text-sm font-black text-slate-900">
-                  {language === 'ta' ? 'பலவீனமான பாடங்கள் (Weak Areas Identified)' : 'Identified Weak Areas'}
+                  {language === 'ta'
+                    ? 'பலவீனமான பாடங்கள்'
+                    : language === 'si'
+                    ? 'දුර්වල විෂය ක්ෂේත්‍ර'
+                    : 'Identified Weak Areas'}
                 </h3>
                 <p className="text-[10px] text-slate-400">
-                  {language === 'ta' ? 'கடந்த பரீட்சை முடிவுகளின் பகுப்பாய்வு' : 'Extracted from your past exam performance'}
+                  {language === 'ta'
+                    ? 'கடந்த பரீட்சை முடிவுகளின் பகுப்பாய்வு'
+                    : language === 'si'
+                    ? 'පසුගිය විභාග ප්‍රතිඵල වලින් හඳුනාගත්'
+                    : 'Extracted from your past exam performance'}
                 </p>
               </div>
             </div>
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-              {weakSubjects.length} {language === 'ta' ? 'பாடங்கள்' : 'Subjects'}
+              {weakSubjects.length}{' '}
+              {language === 'ta' ? 'பாடங்கள்' : language === 'si' ? 'විෂයයන්' : 'Subjects'}
             </span>
           </div>
 
@@ -429,22 +504,34 @@ export const StudentTimetableView: React.FC<StudentTimetableViewProps> = ({ onNa
                   <div className="space-y-0.5 min-w-0">
                     <div className="font-extrabold text-slate-900 flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-rose-500" />
-                      <span className="truncate">{subj}</span>
+                      <span className="truncate">{localizeTimetableSubject(subj, language)}</span>
                     </div>
                     <p className="text-[10px] text-slate-500">
                       {stat ? (
                         <>
-                          {language === 'ta' ? 'சராசரி புள்ளி:' : 'Past Average:'}{' '}
+                          {language === 'ta'
+                            ? 'சராசரி புள்ளி:'
+                            : language === 'si'
+                            ? 'සාමාන්‍යය:'
+                            : 'Past Average:'}{' '}
                           <span className="font-bold text-rose-700">{stat.avgPercentage}%</span> ({stat.count}{' '}
-                          {language === 'ta' ? 'தேர்வுகள்' : 'tests'})
+                          {language === 'ta' ? 'தேர்வுகள்' : language === 'si' ? 'පරීක්ෂණ' : 'tests'})
                         </>
+                      ) : language === 'ta' ? (
+                        'முக்கிய மீளாய்வு தேவைப்படும் பாடம்'
+                      ) : language === 'si' ? (
+                        'ප්‍රමුඛ පුනරීක්ෂණ අවශ්‍ය විෂයය'
                       ) : (
-                        language === 'ta' ? 'முக்கிய மீளாய்வு தேவைப்படும் பாடம்' : 'Targeted revision priority'
+                        'Targeted revision priority'
                       )}
                     </p>
                   </div>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-rose-600 text-white shrink-0 shadow-2xs">
-                    {language === 'ta' ? 'அதிக கவனம் தேவை' : 'High Focus'}
+                    {language === 'ta'
+                      ? 'அதிக கவனம் தேவை'
+                      : language === 'si'
+                      ? 'වැඩි අවධානය'
+                      : 'High Focus'}
                   </span>
                 </div>
               );
@@ -461,22 +548,35 @@ export const StudentTimetableView: React.FC<StudentTimetableViewProps> = ({ onNa
               </div>
               <div>
                 <h3 className="text-xs sm:text-sm font-black text-slate-900">
-                  {language === 'ta' ? 'எதிர்வரும் போட்டிகள் (Upcoming Schedule)' : 'Upcoming Competitions Schedule'}
+                  {language === 'ta'
+                    ? 'எதிர்வரும் போட்டிகள்'
+                    : language === 'si'
+                    ? 'ඉදිරි තරඟ කාලසටහන'
+                    : 'Upcoming Competitions Schedule'}
                 </h3>
                 <p className="text-[10px] text-slate-400">
-                  {language === 'ta' ? 'உங்கள் வகுப்பிற்குரிய தேசிய தேர்வுகள்' : 'Eligible contests mapped to your grade'}
+                  {language === 'ta'
+                    ? 'உங்கள் வகுப்பிற்குரிய தேசிய தேர்வுகள்'
+                    : language === 'si'
+                    ? 'ඔබගේ ශ්‍රේණියට අදාළ සුදුසු තරඟ'
+                    : 'Eligible contests mapped to your grade'}
                 </p>
               </div>
             </div>
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
-              {upcomingContests.length} {language === 'ta' ? 'போட்டிகள்' : 'Contests'}
+              {upcomingContests.length}{' '}
+              {language === 'ta' ? 'போட்டிகள்' : language === 'si' ? 'තරඟ' : 'Contests'}
             </span>
           </div>
 
           <div className="space-y-2">
             {upcomingContests.length === 0 ? (
               <div className="p-4 text-center text-slate-400 text-xs italic">
-                {language === 'ta' ? 'தற்போது புதிய போட்டிகள் எதுவும் இல்லை' : 'No urgent upcoming contests right now.'}
+                {language === 'ta'
+                  ? 'தற்போது புதிய போட்டிகள் எதுவும் இல்லை'
+                  : language === 'si'
+                  ? 'දැනට හදිසි ඉදිරි තරඟ නොමැත.'
+                  : 'No urgent upcoming contests right now.'}
               </div>
             ) : (
               upcomingContests.slice(0, 3).map((comp) => (
@@ -487,9 +587,15 @@ export const StudentTimetableView: React.FC<StudentTimetableViewProps> = ({ onNa
                   <div className="space-y-0.5 min-w-0">
                     <div className="font-extrabold text-slate-900 truncate">{comp.title}</div>
                     <div className="flex items-center gap-2 text-[10px] text-slate-500">
-                      <span>{comp.category}</span>
+                      <span>{localizeTimetableSubject(comp.category, language)}</span>
                       <span>•</span>
-                      <span>{comp.format}</span>
+                      <span>
+                        {comp.format === 'Exam'
+                          ? language === 'ta' ? 'பரீட்சை' : language === 'si' ? 'විභාගය' : 'Exam'
+                          : comp.format === 'Competition'
+                          ? language === 'ta' ? 'போட்டி' : language === 'si' ? 'තරඟය' : 'Competition'
+                          : language === 'ta' ? 'வினாடி வினா' : language === 'si' ? 'ප්‍රශ්නාවලිය' : comp.format}
+                      </span>
                     </div>
                   </div>
                   <span
@@ -499,7 +605,8 @@ export const StudentTimetableView: React.FC<StudentTimetableViewProps> = ({ onNa
                         : 'bg-amber-100 text-amber-900 border border-amber-300'
                     }`}
                   >
-                    {comp.daysLeft} {language === 'ta' ? 'நாட்களில்' : 'Days Left'}
+                    {comp.daysLeft}{' '}
+                    {language === 'ta' ? 'நாட்கள் மீதம்' : language === 'si' ? 'දින ඉතිරියි' : 'Days Left'}
                   </span>
                 </div>
               ))
@@ -530,36 +637,68 @@ export const StudentTimetableView: React.FC<StudentTimetableViewProps> = ({ onNa
                     setToastMessage(
                       language === 'ta'
                         ? '✓ அட்டவணை ஆஃப்லைனில் சேமிக்கப்பட்டது! இணையம் இல்லாமலும் அணுகலாம்.'
+                        : language === 'si'
+                        ? '✓ නොබැඳිව ප්‍රවේශ වීම සඳහා කාලසටහන ගබඩා කරන ලදී!'
                         : '✓ Timetable cached for offline access in Service Worker CacheStorage!'
                     );
                     setTimeout(() => setToastMessage(null), 3500);
                   }
                 }}
                 className="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-300 shadow-2xs transition flex items-center gap-1.5 active:scale-95 cursor-pointer"
-                title="Save for offline study"
+                title={
+                  language === 'ta'
+                    ? 'ஆஃப்லைன் படிப்பிற்குச் சேமிக்கவும்'
+                    : language === 'si'
+                    ? 'නොබැඳි අධ්‍යයනය සඳහා සුරකින්න'
+                    : 'Save for offline study'
+                }
               >
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                <span>{language === 'ta' ? 'ஆஃப்லைனில் சேமி' : 'Save Offline'}</span>
+                <span>{language === 'ta' ? 'ஆஃப்லைனில் சேமி' : language === 'si' ? 'නොබැඳිව සුරකින්න' : 'Save Offline'}</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleCopySchedule}
                 className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200 shadow-2xs transition flex items-center gap-1.5 active:scale-95 cursor-pointer"
-                title="Copy Timetable text"
+                title={
+                  language === 'ta'
+                    ? 'அட்டவணை உரையை நகலெடு'
+                    : language === 'si'
+                    ? 'කාලසටහන් පෙළ පිටපත් කරන්න'
+                    : 'Copy Timetable text'
+                }
               >
                 {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copied ? (language === 'ta' ? 'நகலெடுக்கப்பட்டது' : 'Copied') : (language === 'ta' ? 'நகலெடு' : 'Copy')}</span>
+                <span>
+                  {copied
+                    ? language === 'ta'
+                      ? 'நகலெடுக்கப்பட்டது'
+                      : language === 'si'
+                      ? 'පිටපත් විය'
+                      : 'Copied'
+                    : language === 'ta'
+                    ? 'நகலெடு'
+                    : language === 'si'
+                    ? 'පිටපත් කරන්න'
+                    : 'Copy'}
+                </span>
               </button>
 
               <button
                 type="button"
                 onClick={handlePrint}
                 className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200 shadow-2xs transition flex items-center gap-1.5 active:scale-95 cursor-pointer"
-                title="Print Timetable"
+                title={
+                  language === 'ta'
+                    ? 'அட்டவணையை அச்சிடுக'
+                    : language === 'si'
+                    ? 'කාලසටහන මුද්‍රණය කරන්න'
+                    : 'Print Timetable'
+                }
               >
                 <Printer className="w-3.5 h-3.5 text-slate-600" />
-                <span>{language === 'ta' ? 'அச்சிடு' : 'Print'}</span>
+                <span>{language === 'ta' ? 'அச்சிடு' : language === 'si' ? 'මුද්‍රණය' : 'Print'}</span>
               </button>
             </div>
           </div>
@@ -615,7 +754,12 @@ export const StudentTimetableView: React.FC<StudentTimetableViewProps> = ({ onNa
                   </p>
                 </div>
                 <div className="text-[11px] font-bold text-indigo-800 bg-white px-3 py-1 rounded-xl border border-indigo-200 shadow-2xs self-start sm:self-auto">
-                  {timetable.days[selectedDayIdx].timeSlots.length} {language === 'ta' ? 'அமர்வுகள் திட்டமிடப்பட்டுள்ளன' : 'Study Blocks'}
+                  {timetable.days[selectedDayIdx].timeSlots.length}{' '}
+                  {language === 'ta'
+                    ? 'அமர்வுகள் திட்டமிடப்பட்டுள்ளன'
+                    : language === 'si'
+                    ? 'අධ්‍යයන කොටස්'
+                    : 'Study Blocks'}
                 </div>
               </div>
 
@@ -653,15 +797,32 @@ export const StudentTimetableView: React.FC<StudentTimetableViewProps> = ({ onNa
                             </span>
 
                             <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-indigo-100 text-indigo-900 border border-indigo-200">
-                              {slot.subject}
+                              {localizeTimetableSubject(slot.subject, language)}
                             </span>
 
                             <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${typeBadgeClass}`}>
-                              {slot.sessionType}
+                              {slot.sessionType === 'Weak Area Booster'
+                                ? language === 'ta' ? 'பலவீனப் பகுதி மேம்பாடு' : language === 'si' ? 'දුර්වල විෂය ශක්තිමත් කිරීම' : 'Weak Area Booster'
+                                : slot.sessionType === 'Upcoming Contest Prep'
+                                ? language === 'ta' ? 'எதிர்வரும் போட்டித் தயாரிப்பு' : language === 'si' ? 'ඉදිරි තරඟ සූදානම' : 'Upcoming Contest Prep'
+                                : slot.sessionType === 'Concept Mastery'
+                                ? language === 'ta' ? 'கருத்துத் தெளிவு' : language === 'si' ? 'සංකල්ප ප්‍රගුණ කිරීම' : 'Concept Mastery'
+                                : slot.sessionType === 'Mock Test Drill'
+                                ? language === 'ta' ? 'மாதிரிப் பரீட்சைப் பயிற்சி' : language === 'si' ? 'ආදර්ශ විභාග අභ්‍යාසය' : 'Mock Test Drill'
+                                : slot.sessionType === 'Quick Review'
+                                ? language === 'ta' ? 'விரைவு மீளாய்வு' : language === 'si' ? 'ක්ෂණික පුනරීක්ෂණය' : 'Quick Review'
+                                : slot.sessionType}
                             </span>
 
                             <span className="text-[10px] font-semibold text-slate-400">
-                              Intensity: {slot.intensity}
+                              {language === 'ta' ? 'தீவிரம்:' : language === 'si' ? 'තීව්‍රතාව:' : 'Intensity:'}{' '}
+                              {slot.intensity === 'High'
+                                ? language === 'ta' ? 'அதிகம்' : language === 'si' ? 'ඉහළ' : 'High'
+                                : slot.intensity === 'Medium'
+                                ? language === 'ta' ? 'நடுத்தரம்' : language === 'si' ? 'මධ්‍යම' : 'Medium'
+                                : slot.intensity === 'Light'
+                                ? language === 'ta' ? 'இலகுவானது' : language === 'si' ? 'සැහැල්ලු' : 'Light'
+                                : slot.intensity}
                             </span>
                           </div>
 
@@ -676,7 +837,11 @@ export const StudentTimetableView: React.FC<StudentTimetableViewProps> = ({ onNa
                             </h4>
                             <p className="text-xs text-slate-600 mt-1 leading-relaxed">
                               <span className="font-bold text-slate-700">
-                                {language === 'ta' ? 'செயல்முறைப் பயிற்சி:' : 'Action:'}
+                                {language === 'ta'
+                                  ? 'செயல்முறைப் பயிற்சி:'
+                                  : language === 'si'
+                                  ? 'ක්‍රියාකාරකම:'
+                                  : 'Action:'}
                               </span>{' '}
                               {slot.activity}
                             </p>
@@ -704,8 +869,16 @@ export const StudentTimetableView: React.FC<StudentTimetableViewProps> = ({ onNa
                           <CheckCircle2 className={`w-4 h-4 ${isDone ? 'text-white' : 'text-slate-400'}`} />
                           <span>
                             {isDone
-                              ? (language === 'ta' ? 'முடிந்தது ✓' : 'Done ✓')
-                              : (language === 'ta' ? 'நிறைவு செய்க' : 'Mark Done')}
+                              ? language === 'ta'
+                                ? 'முடிந்தது ✓'
+                                : language === 'si'
+                                ? 'අවසන් ✓'
+                                : 'Done ✓'
+                              : language === 'ta'
+                              ? 'நிறைவு செய்க'
+                              : language === 'si'
+                              ? 'අවසන් ලෙස සලකුණු කරන්න'
+                              : 'Mark Done'}
                           </span>
                         </button>
                       </div>
@@ -722,7 +895,11 @@ export const StudentTimetableView: React.FC<StudentTimetableViewProps> = ({ onNa
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-amber-500" />
                 <h4 className="text-xs sm:text-sm font-extrabold text-slate-900">
-                  {language === 'ta' ? 'AI கல்வி ஆலோசகரின் உத்திகள் & வழிகாட்டல்கள்' : 'Gemini AI Counselor Strategy Tips'}
+                  {language === 'ta'
+                    ? 'AI கல்வி ஆலோசகரின் உத்திகள் & வழிகாட்டல்கள்'
+                    : language === 'si'
+                    ? 'Gemini AI උපදේශක උපායමාර්ගික උපදෙස්'
+                    : 'Gemini AI Counselor Strategy Tips'}
                 </h4>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-700">
@@ -751,11 +928,17 @@ export const StudentTimetableView: React.FC<StudentTimetableViewProps> = ({ onNa
           </div>
           <div>
             <h4 className="text-sm font-extrabold">
-              {language === 'ta' ? 'நேரடி வேகப் பயிற்சி வேண்டுமா?' : 'Ready to Test Your Speed?'}
+              {language === 'ta'
+                ? 'நேரடி வேகப் பயிற்சி வேண்டுமா?'
+                : language === 'si'
+                ? 'ඔබගේ වේගය පරීක්ෂා කිරීමට සූදානම්ද?'
+                : 'Ready to Test Your Speed?'}
             </h4>
             <p className="text-xs text-blue-100">
               {language === 'ta'
-                ? 'HNC Edu-Arena Quest தீவுப் போட்டியில் அல்லது Study Games Hub இல் உடனடி பயிற்சி பெறுங்கள்.'
+                ? 'கற்றல் அரங்கப் போட்டி அல்லது பயிற்சி விளையாட்டு மையத்தில் உடனடிப் பயிற்சி பெறுங்கள்.'
+                : language === 'si'
+                ? 'වේගවත් සක්‍රීය මතකය සඳහා HNC Edu-Arena Quest හෝ Study Games Hub වෙත පිවිසෙන්න.'
                 : 'Jump into HNC Edu-Arena Quest or Study Games Hub for rapid active recall.'}
             </p>
           </div>
@@ -767,14 +950,14 @@ export const StudentTimetableView: React.FC<StudentTimetableViewProps> = ({ onNa
             onClick={() => setStudentNav('Study Games Hub')}
             className="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-extrabold text-xs shadow-xs transition active:scale-95 cursor-pointer"
           >
-            {language === 'ta' ? 'கேம்கள் பகுதி' : 'Games Hub'}
+            {language === 'ta' ? 'கேம்கள் பகுதி' : language === 'si' ? 'ක්‍රීඩා මධ්‍යස්ථානය' : 'Games Hub'}
           </button>
           <button
             type="button"
             onClick={() => setStudentNav('Competitions')}
             className="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow-xs transition active:scale-95 cursor-pointer"
           >
-            {language === 'ta' ? 'போட்டிகள் பட்டியல்' : 'Competitions'}
+            {language === 'ta' ? 'போட்டிகள் பட்டியல்' : language === 'si' ? 'තරඟ' : 'Competitions'}
           </button>
         </div>
       </div>

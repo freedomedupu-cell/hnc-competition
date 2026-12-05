@@ -62,6 +62,7 @@ const ViewLoadingFallback: React.FC = () => (
 // Session Security & Inactivity Timeout Warning
 import { SessionTimeoutWarning } from './components/common/SessionTimeoutWarning';
 import { StudentGlobalToastContainer } from './components/common/StudentGlobalToastContainer';
+import { PoweredByFooter } from './components/common/PoweredByFooter';
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;
@@ -417,13 +418,17 @@ const MainPortalArea: React.FC = () => {
           onCloseMobile={() => setMobileSidebarOpen(false)}
         />
 
-        <main id="portal-main-content" className="flex-1 p-3 sm:p-6 lg:p-8 min-w-0 w-full overflow-x-hidden">
-          <PortalErrorBoundary>
-            <React.Suspense fallback={<ViewLoadingFallback />}>
-              {renderActiveView()}
-            </React.Suspense>
-          </PortalErrorBoundary>
-        </main>
+        <div className="flex-1 flex flex-col min-w-0 w-full overflow-x-hidden">
+          <main id="portal-main-content" className="flex-1 p-3 sm:p-6 lg:p-8 min-w-0 w-full overflow-x-hidden">
+            <PortalErrorBoundary>
+              <React.Suspense fallback={<ViewLoadingFallback />}>
+                {renderActiveView()}
+              </React.Suspense>
+            </PortalErrorBoundary>
+          </main>
+
+          <PoweredByFooter variant="light" />
+        </div>
       </div>
     </div>
   );

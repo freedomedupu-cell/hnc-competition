@@ -671,16 +671,36 @@ QUALITY ASSURANCE & LOCALIZATION CONSTRAINTS:
   const qcNotes: string[] = [];
 
   // Strict QC Check 1 & 6: Source verification & claims check
+  const mediumIsTa = params.medium === 'Tamil';
+  const mediumIsSi = params.medium === 'Sinhala';
   if (params.examCategory === 'public_service') {
     if (!params.gazetteNumber && !params.referenceTextSnippet) {
       sourceChecked = false;
       unsupportedClaimsFlagged = true;
-      qcNotes.push('எச்சரிக்கை: உத்தியோகபூர்வ வர்த்தமானி (Gazette) அல்லது பாடத்திட்ட ஆவணம் உள்ளிடப்படவில்லை. வினாக்கள் நிர்வாகி மீளாய்வுக்காக (Admin Review) குறிக்கப்பட்டுள்ளன.');
+      qcNotes.push(
+        mediumIsTa
+          ? 'எச்சரிக்கை: உத்தியோகபூர்வ வர்த்தமானி (Gazette) அல்லது பாடத்திட்ட ஆவணம் உள்ளிடப்படவில்லை. வினாக்கள் நிர்வாகி மீளாய்வுக்காக (Admin Review) குறிக்கப்பட்டுள்ளன.'
+          : mediumIsSi
+          ? 'අවවාදයයි: නිල ගැසට් පත්‍රය හෝ විෂය නිර්දේශ ලේඛනය ඇතුළත් කර නොමැත. ප්‍රශ්න පරිපාලක සමාලෝචනය සඳහා සලකුණු කර ඇත.'
+          : 'Warning: Official Gazette number or syllabus snippet not provided. Questions have been flagged for Admin Review.'
+      );
     } else {
-      qcNotes.push(`அரசாங்க வர்த்தமானி (${params.gazetteNumber || 'அங்கீகரிக்கப்பட்டது'}) மற்றும் பாடத்திட்ட தேவைகளுக்கு அமைவாக உறுதிப்படுத்தப்பட்டது.`);
+      qcNotes.push(
+        mediumIsTa
+          ? `அரசாங்க வர்த்தமானி (${params.gazetteNumber || 'அங்கீகரிக்கப்பட்டது'}) மற்றும் பாடத்திட்ட தேவைகளுக்கு அமைவாக உறுதிப்படுத்தப்பட்டது.`
+          : mediumIsSi
+          ? `රජයේ ගැසට් පත්‍රය (${params.gazetteNumber || 'අනුමත'}) සහ විෂය නිර්දේශ අවශ්‍යතා සමඟ සත්‍යාපනය කරන ලදී.`
+          : `Verified against Sri Lanka Government Gazette (${params.gazetteNumber || 'Approved'}) and official recruitment syllabus.`
+      );
     }
   } else {
-    qcNotes.push('இலங்கை e-Thaksalawa (moe.gov.lk) மற்றும் தேசிய கல்வி நிறுவகம் (NIE) பாடத்திட்ட ஆதாரங்களுடன் ஒப்பிடப்பட்டது.');
+    qcNotes.push(
+      mediumIsTa
+        ? 'இலங்கை e-Thaksalawa (moe.gov.lk) மற்றும் தேசிய கல்வி நிறுவகம் (NIE) பாடத்திட்ட ஆதாரங்களுடன் ஒப்பிடப்பட்டது.'
+        : mediumIsSi
+        ? 'ශ්‍රී ලංකා e-Thaksalawa (moe.gov.lk) සහ ජාතික අධ්‍යාපන ආයතනයේ (NIE) විෂය නිර්දේශ මූලාශ්‍ර සමඟ සසඳා බලන ලදී.'
+        : 'Cross-checked against Sri Lanka e-Thaksalawa (moe.gov.lk) and National Institute of Education (NIE) syllabus guidelines.'
+    );
   }
 
   let serverValidationStatus: CurriculumValidationStatus | undefined = undefined;
@@ -724,12 +744,26 @@ QUALITY ASSURANCE & LOCALIZATION CONSTRAINTS:
           finalOptions.push(customOptionF);
         }
         while (finalOptions.length < reqOptionCount) {
-          const pool = [
-            'மேற்கூறிய எதுவுமில்லை (None of the above)',
-            'மேற்கூறிய அனைத்தும் சரி (All of the above)',
-            'கூற்றுக்கள் A மற்றும் B இரண்டும் சரியானவை',
-            'விடை தீர்மானிக்க தகவல் போதாது',
-          ];
+          const pool = mediumIsTa
+            ? [
+                'மேற்கூறிய எதுவுமில்லை',
+                'மேற்கூறிய அனைத்தும் சரி',
+                'கூற்றுக்கள் A மற்றும் B இரண்டும் சரியானவை',
+                'விடை தீர்மானிக்க தகவல் போதாது',
+              ]
+            : mediumIsSi
+            ? [
+                'ඉහත කිසිවක් නොවේ',
+                'ඉහත සියල්ල නිවැරදිය',
+                'A සහ B ප්‍රකාශ දෙකම නිවැරදිය',
+                'පිළිතුර තීරණය කිරීමට දත්ත ප්‍රමාණවත් නොවේ',
+              ]
+            : [
+                'None of the above',
+                'All of the above',
+                'Both statements A and B are correct',
+                'Insufficient data to determine',
+              ];
           const cand = pool[finalOptions.length % pool.length];
           if (!finalOptions.includes(cand)) {
             finalOptions.push(cand);
@@ -873,10 +907,10 @@ function generateCuratedSriLankanFallbackQuestions(
             : isSi
             ? 'පැන්සල් 12ක් රුපියල් 360කට මිලදී ගත්තේ නම්, එක් පැන්සලක මිල කීයද?'
             : 'If a scholarship candidate purchased 12 pencils for LKR 360, what is the price of one pencil?',
-          options: isTa ? ['ரூ. 30', 'ரூ. 25', 'ரூ. 35'] : ['LKR 30', 'LKR 25', 'LKR 35'],
-          correctAnswer: isTa ? 'ரூ. 30' : 'LKR 30',
+          options: isTa ? ['ரூ. 30', 'ரூ. 25', 'ரூ. 35'] : isSi ? ['රු. 30', 'රු. 25', 'රු. 35'] : ['LKR 30', 'LKR 25', 'LKR 35'],
+          correctAnswer: isTa ? 'ரூ. 30' : isSi ? 'රු. 30' : 'LKR 30',
           marks: 2,
-          explanation: isTa ? 'ரூ. 360 ÷ 12 = ரூ. 30.' : 'LKR 360 / 12 = LKR 30.',
+          explanation: isTa ? 'ரூ. 360 ÷ 12 = ரூ. 30.' : isSi ? 'රු. 360 ÷ 12 = රු. 30.' : 'LKR 360 / 12 = LKR 30.',
           referencePage: 'Grade 5 Scholarship Paper 1 Standard',
           difficulty: 'Easy',
         },
@@ -890,7 +924,7 @@ function generateCuratedSriLankanFallbackQuestions(
           options: ['19', '18', '20'],
           correctAnswer: '19',
           marks: 2,
-          explanation: isTa ? 'வித்தியாசம் +4. ஆகவே 15 + 4 = 19.' : 'Common difference is +4, so 15 + 4 = 19.',
+          explanation: isTa ? 'வித்தியாசம் +4. ஆகவே 15 + 4 = 19.' : isSi ? 'පොදු අන්තරය +4, එබැවින් 15 + 4 = 19.' : 'Common difference is +4, so 15 + 4 = 19.',
           referencePage: 'NIE Scholarship IQ Module',
           difficulty: 'Easy',
         },
@@ -913,7 +947,7 @@ function generateCuratedSriLankanFallbackQuestions(
           : ['Blue Water Lily (Nil Manel)', 'Lotus', 'Rose'],
         correctAnswer: isTa ? 'நீல அல்லி (Blue Water Lily)' : isSi ? 'නිල් මානෙල්' : 'Blue Water Lily (Nil Manel)',
         marks: 2,
-        explanation: isTa ? 'இலங்கையின் தேசிய மலர் நீல அல்லி (Nymphaea nouchali) ஆகும்.' : 'The national flower of Sri Lanka is the Blue Water Lily.',
+        explanation: isTa ? 'இலங்கையின் தேசிய மலர் நீல அல்லி (Nymphaea nouchali) ஆகும்.' : isSi ? 'ශ්‍රී ලංකාවේ ජාතික පුෂ්පය නිල් මානෙල් ය.' : 'The national flower of Sri Lanka is the Blue Water Lily.',
         referencePage: 'Grade 4 ERA Unit 1 - National Heritage',
         difficulty: 'Easy',
       },
@@ -926,10 +960,12 @@ function generateCuratedSriLankanFallbackQuestions(
           : 'Which is the longest river in Sri Lanka?',
         options: isTa
           ? ['மகாவலி கங்கை (335 km)', 'களனி கங்கை (145 km)', 'களு கங்கை (129 km)']
+          : isSi
+          ? ['මහවැලි ගඟ (335 km)', 'කැලණි ගඟ (145 km)', 'කළු ගඟ (129 km)']
           : ['Mahaweli River (335 km)', 'Kelani River', 'Kalu River'],
-        correctAnswer: isTa ? 'மகாவலி கங்கை (335 km)' : 'Mahaweli River (335 km)',
+        correctAnswer: isTa ? 'மகாவலி கங்கை (335 km)' : isSi ? 'මහවැලි ගඟ (335 km)' : 'Mahaweli River (335 km)',
         marks: 2,
-        explanation: isTa ? 'மகாவலி கங்கை 335 கி.மீ நீளமுடைய இலங்கையின் மிக நீளமான நதியாகும்.' : 'Mahaweli River is 335 km long.',
+        explanation: isTa ? 'மகாவலி கங்கை 335 கி.மீ நீளமுடைய இலங்கையின் மிக நீளமான நதியாகும்.' : isSi ? 'මහවැලි ගඟ කිලෝමීටර් 335ක් දිගය.' : 'Mahaweli River is 335 km long.',
         referencePage: 'Grade 5 ERA Environmental Studies',
         difficulty: 'Easy',
       },
@@ -943,13 +979,17 @@ function generateCuratedSriLankanFallbackQuestions(
         type: 'multiple_choice',
         questionText: isTa
           ? 'G.C.E. A/L பௌதிகவியல்: ஒரு இலட்சிய வாயுவின் (Ideal Gas) வெப்பநிலை T இலிருந்து 2T ஆக அதிகரிக்கும் போது அதன் மூலக்கூறுகளின் இடைவர்க்க மூல வேகம் (Vrms) எவ்வாறு மாறும்?'
+          : isSi
+          ? 'අ.පො.ස. උ/පෙළ භෞතික විද්‍යාව: පරිපූර්ණ වායුවක නිරපේක්ෂ උෂ්ණත්වය T සිට 2T දක්වා වැඩි කළ විට අණුවල මධ්‍යන්‍ය වර්ග මූල වේගය (Vrms) වෙනස් වන්නේ කෙසේද?'
           : 'G.C.E. A/L Physics: When the absolute temperature of an ideal gas is increased from T to 2T, by what factor does the root-mean-square speed (Vrms) change?',
         options: isTa
           ? ['√2 மடங்காகும்', '2 மடங்காகும்', '4 மடங்காகும்', 'மாறாது', '1/√2 மடங்காகும்']
+          : isSi
+          ? ['√2 ගුණයකින් වැඩි වේ', 'දෙගුණ වේ (2x)', 'සිව්ගුණ වේ (4x)', 'නොවෙනස්ව පවතී', '1/√2 ගුණයකින් අඩු වේ']
           : ['Increases by factor √2', 'Doubles (2x)', 'Quadruples (4x)', 'Remains unchanged', 'Decreases by 1/√2'],
-        correctAnswer: isTa ? '√2 மடங்காகும்' : 'Increases by factor √2',
+        correctAnswer: isTa ? '√2 மடங்காகும்' : isSi ? '√2 ගුණයකින් වැඩි වේ' : 'Increases by factor √2',
         marks: 5,
-        explanation: isTa ? 'Vrms = √(3RT/M) என்பதால், Vrms ∝ √T. எனவே வெப்பநிலை இரட்டிப்பாகும் போது Vrms √2 மடங்காகும்.' : 'Since Vrms = sqrt(3RT/M), Vrms is proportional to sqrt(T).',
+        explanation: isTa ? 'Vrms = √(3RT/M) என்பதால், Vrms ∝ √T. எனவே வெப்பநிலை இரட்டிப்பாகும் போது Vrms √2 மடங்காகும்.' : isSi ? 'Vrms = √(3RT/M) නිසා Vrms ∝ √T වේ.' : 'Since Vrms = sqrt(3RT/M), Vrms is proportional to sqrt(T).',
         referencePage: 'G.C.E. A/L Physics Unit 5 - Thermal Physics & Kinetic Theory',
         difficulty: 'Hard',
       },
@@ -957,6 +997,8 @@ function generateCuratedSriLankanFallbackQuestions(
         type: 'multiple_choice',
         questionText: isTa
           ? 'G.C.E. A/L இரசாயனவியல்: d-தொகுதி மூலகங்களில் (Transition Metals) மாறுபடும் ஒட்சியேற்ற நிலைகளைக் (Variable Oxidation States) காட்டுவதற்கான முதன்மைக் காரணம் யாது?'
+          : isSi
+          ? 'අ.පො.ස. උ/පෙළ රසායන විද්‍යාව: d-ගොනුවේ මූලද්‍රව්‍ය විචල්‍ය ඔක්සිකරණ අවස්ථා පෙන්වීමට ප්‍රධාන හේතුව කුමක්ද?'
           : 'G.C.E. A/L Chemistry: What is the primary reason transition elements exhibit variable oxidation states?',
         options: isTa
           ? [
@@ -966,6 +1008,14 @@ function generateCuratedSriLankanFallbackQuestions(
               'அவை அனைத்தும் உலோகப் பிணைப்பைக் கொண்டிருத்தல்',
               'அவற்றில் தனிச்சோடி இலத்திரன்கள் இல்லாமை'
             ]
+          : isSi
+          ? [
+              '(n-1)d සහ ns උපකවච අතර ශක්ති වෙනස ඉතා කුඩා වීම',
+              'ඒවායේ ඉහළ අයනීකරණ ශක්තිය',
+              'ඒවායේ විශාල පරමාණුක අරය',
+              'ඒවායේ ලෝහක බන්ධන ව්‍යුහය',
+              'නිදහස් ඉලෙක්ට්‍රෝන යුගල නොමැති වීම'
+            ]
           : [
               'Very small energy difference between (n-1)d and ns subshells',
               'Their high ionization energies',
@@ -973,9 +1023,9 @@ function generateCuratedSriLankanFallbackQuestions(
               'Their metallic bonding structure',
               'Absence of lone pair electrons'
             ],
-        correctAnswer: isTa ? '(n-1)d மற்றும் ns உபநிலைகளின் சக்தி மட்டங்கள் மிக நெருக்கமாக அமைந்திருத்தல்' : 'Very small energy difference between (n-1)d and ns subshells',
+        correctAnswer: isTa ? '(n-1)d மற்றும் ns உபநிலைகளின் சக்தி மட்டங்கள் மிக நெருக்கமாக அமைந்திருத்தல்' : isSi ? '(n-1)d සහ ns උපකවච අතර ශක්ති වෙනස ඉතා කුඩා වීම' : 'Very small energy difference between (n-1)d and ns subshells',
         marks: 5,
-        explanation: isTa ? '(n-1)d மற்றும் ns சக்தி மட்டங்கள் மிக நெருக்கமாக இருப்பதால் இரு உபநிலைகளின் இலத்திரன்களும் பிணைப்பில் பங்குபற்றுகின்றன.' : 'The close energy proximity of (n-1)d and ns electrons enables participation in chemical bonding.',
+        explanation: isTa ? '(n-1)d மற்றும் ns சக்தி மட்டங்கள் மிக நெருக்கமாக இருப்பதால் இரு உபநிலைகளின் இலத்திரன்களும் பிணைப்பில் பங்குபற்றுகின்றன.' : isSi ? '(n-1)d සහ ns ශක්ති මට්ටම් ඉතා ආසන්න බැවින් රසායනික බන්ධන සඳහා ඉලෙක්ට්‍රෝන සහභාගී වේ.' : 'The close energy proximity of (n-1)d and ns electrons enables participation in chemical bonding.',
         referencePage: 'G.C.E. A/L Chemistry Unit 6 - d-Block Chemistry',
         difficulty: 'Hard',
       },
@@ -984,19 +1034,23 @@ function generateCuratedSriLankanFallbackQuestions(
 
   // G.C.E. O/L (Grades 10-11) Bank (Strictly 4 options: A, B, C, D)
   if (params.grade.includes('10') || params.grade.includes('11') || params.grade.includes('O/L')) {
-    if (params.subject.toLowerCase().includes('science') || params.subject.includes('விஞ்ஞானம்')) {
+    if (params.subject.toLowerCase().includes('science') || params.subject.includes('விஞ்ஞானம்') || params.subject.includes('විද්‍යා')) {
       return [
         {
           type: 'multiple_choice',
           questionText: isTa
             ? 'மனித இதயத்தில் ஆக்சிசன் செறிந்த குருதியை (Oxygenated Blood) உடலின் அனைத்துப் பாகங்களுக்கும் கொண்டு செல்லும் முதன்மை நாடி எது?'
+            : isSi
+            ? 'හෘදයේ සිට සිරුරේ සියලුම කොටස් වෙත ඔක්සිජන් පොහොසත් රුධිරය පොම්ප කරන ප්‍රධාන ධමනිය කුමක්ද?'
             : 'Which is the primary artery that pumps oxygenated blood from the heart to all parts of the body?',
           options: isTa
             ? ['பெருநாடி (Aorta)', 'நுரையீரல் நாடி (Pulmonary Artery)', 'நுரையீரல் நாளங்கள் (Pulmonary Veins)', 'மேற்பெருநாளம் (Superior Vena Cava)']
+            : isSi
+            ? ['මහා ධමනිය (Aorta)', 'පුප්ඵුසීය ධමනිය', 'පුප්ඵුසීය ශිරා', 'උත්තර මහා ශිරාව']
             : ['Aorta', 'Pulmonary Artery', 'Pulmonary Veins', 'Superior Vena Cava'],
-          correctAnswer: isTa ? 'பெருநாடி (Aorta)' : 'Aorta',
+          correctAnswer: isTa ? 'பெருநாடி (Aorta)' : isSi ? 'මහා ධමනිය (Aorta)' : 'Aorta',
           marks: 5,
-          explanation: isTa ? 'பெருநாடி இடது இதயவறையிலிருந்து உடலின் அனைத்து உறுப்புகளுக்கும் ஆக்சிசன் செறிந்த குருதியைச் செலுத்துகிறது.' : 'The Aorta distributes oxygen-rich blood throughout the systemic circulation.',
+          explanation: isTa ? 'பெருநாடி இடது இதயவறையிலிருந்து உடலின் அனைத்து உறுப்புகளுக்கும் ஆக்சிசன் செறிந்த குருதியைச் செலுத்துகிறது.' : isSi ? 'මහා ධමනිය මඟින් ඔක්සිජන් සහිත රුධිරය සිරුර පුරා බෙදා හරිනු ලැබේ.' : 'The Aorta distributes oxygen-rich blood throughout the systemic circulation.',
           referencePage: 'Grade 10 Science Unit 4 - Human Circulatory System',
           difficulty: 'Medium',
         },
@@ -1004,11 +1058,13 @@ function generateCuratedSriLankanFallbackQuestions(
           type: 'multiple_choice',
           questionText: isTa
             ? 'நியூட்டனின் இரண்டாம் இயக்க விதியின்படி (Newton\'s 2nd Law of Motion) விசை (F), திணிவு (m) மற்றும் ஆர்முடுகல் (a) இடையிலான சரியான சமன்பாடு யாது?'
+            : isSi
+            ? 'නිව්ටන්ගේ දෙවන චලිත නියමයට අනුව බලය (F), ස්කන්ධය (m) සහ ත්වරණය (a) සම්බන්ධ කරන නිවැරදි සූත්‍රය කුමක්ද?'
             : 'According to Newton\'s Second Law of Motion, what is the correct formula connecting Force (F), Mass (m), and Acceleration (a)?',
           options: ['F = m × a', 'F = m ÷ a', 'F = a ÷ m', 'F = m + a'],
           correctAnswer: 'F = m × a',
           marks: 5,
-          explanation: isTa ? 'விசை = திணிவு × ஆர்முடுகல் (F = ma) ஆகும்.' : 'Force equals mass multiplied by acceleration.',
+          explanation: isTa ? 'விசை = திணிவு × ஆர்முடுகல் (F = ma) ஆகும்.' : isSi ? 'බලය = ස්කන්ධය × ත්වරණය (F = ma) වේ.' : 'Force equals mass multiplied by acceleration.',
           referencePage: 'Grade 11 Science Unit 2 - Dynamics & Force',
           difficulty: 'Easy',
         },
@@ -1023,6 +1079,8 @@ function generateCuratedSriLankanFallbackQuestions(
         type: 'multiple_choice',
         questionText: isTa
           ? 'இலங்கை அரசாங்க நிதிக் கட்டுப்பாட்டு ஒழுங்குவிதிகளின்படி (Financial Regulations - FR), ஒரு அரச அலுவலகத்தின் பிரதான கணக்கீட்டு உத்தியோகத்தராக (Chief Accounting Officer) பொறுப்பு வகிப்பவர் யார்?'
+          : isSi
+          ? 'ශ්‍රී ලංකා රජයේ මුදල් රෙගුලාසි (FR) යටතේ අමාත්‍යාංශයක ප්‍රධාන ගණන් දීමේ නිලධාරියා ලෙස කටයුතු කරන්නේ කවුද?'
           : 'Under the Financial Regulations (FR) of the Government of Sri Lanka, who serves as the Chief Accounting Officer of a Ministry?',
         options: isTa
           ? [
@@ -1031,15 +1089,22 @@ function generateCuratedSriLankanFallbackQuestions(
               'அரசாங்க கணக்காய்வாளர் நாயகம் (Auditor General)',
               'மாவட்ட செயலாளர் (District Secretary)'
             ]
+          : isSi
+          ? [
+              'අමාත්‍යාංශ ලේකම්වරයා',
+              'ප්‍රධාන ගණකාධිකාරී',
+              'විගණකාධිපතිවරයා',
+              'දිස්ත්‍රික් ලේකම්වරයා'
+            ]
           : [
               'Secretary to the Ministry',
               'Chief Accountant',
               'Auditor General',
               'District Secretary'
             ],
-        correctAnswer: isTa ? 'அமைச்சின் செயலாளர் (Secretary to the Ministry)' : 'Secretary to the Ministry',
+        correctAnswer: isTa ? 'அமைச்சின் செயலாளர் (Secretary to the Ministry)' : isSi ? 'අමාත්‍යාංශ ලේකම්වරයා' : 'Secretary to the Ministry',
         marks: 5,
-        explanation: isTa ? 'FR 124(1) இன் படி, ஒவ்வொரு அமைச்சுக்கும் நியமிக்கப்பட்ட செயலாளரே பிரதான கணக்கீட்டு உத்தியோகத்தர் (Chief Accounting Officer) ஆவார்.' : 'Under FR 124(1), the Secretary to a Ministry is designated as the Chief Accounting Officer.',
+        explanation: isTa ? 'FR 124(1) இன் படி, ஒவ்வொரு அமைச்சுக்கும் நியமிக்கப்பட்ட செயலாளரே பிரதான கணக்கீட்டு உத்தியோகத்தர் (Chief Accounting Officer) ஆவார்.' : isSi ? 'මුදල් රෙගුලාසි 124(1) යටතේ අමාත්‍යාංශ ලේකම්වරයා ප්‍රධාන ගණන් දීමේ නිලධාරියා වේ.' : 'Under FR 124(1), the Secretary to a Ministry is designated as the Chief Accounting Officer.',
         referencePage: 'Public Service Gazette Scheme - Financial Regulations Module',
         difficulty: 'Hard',
       },
@@ -1047,11 +1112,17 @@ function generateCuratedSriLankanFallbackQuestions(
         type: 'multiple_choice',
         questionText: isTa
           ? 'இலங்கை அரச தாபன விதிக்கோவையின் (Establishment Code) படி, ஓர் நிரந்தர அரச உத்தியோகத்தர் ஒரு நாட்காட்டி ஆண்டில் (Calendar Year) பெறக்கூடிய அதிகபட்ச சாதாரண விடுமுறை (Casual Leave) நாட்கள் எத்தனை?'
+          : isSi
+          ? 'ශ්‍රී ලංකා ආයතන සංග්‍රහය (Establishment Code) යටතේ රජයේ නිලධාරියෙකුට වසරක් තුළ ලබාගත හැකි උපරිම අනියම් නිවාඩු දින ගණන කීයද?'
           : 'Under the Sri Lanka Establishment Code, what is the maximum number of casual leave days an officer can claim in a calendar year?',
-        options: ['21 நாட்கள்', '14 நாட்கள்', '28 நாட்கள்', '45 நாட்கள்'],
-        correctAnswer: '21 நாட்கள்',
+        options: isTa
+          ? ['21 நாட்கள்', '14 நாட்கள்', '28 நாட்கள்', '45 நாட்கள்']
+          : isSi
+          ? ['දින 21', 'දින 14', 'දින 28', 'දින 45']
+          : ['21 Days', '14 Days', '28 Days', '45 Days'],
+        correctAnswer: isTa ? '21 நாட்கள்' : isSi ? 'දින 21' : '21 Days',
         marks: 5,
-        explanation: isTa ? 'தாபன விதிக்கோவை அத்தியாயம் XII இன் படி, ஓர் அரச உத்தியோகத்தர் ஓராண்டில் 21 நாட்கள் சாதாரண விடுமுறையும் (Casual Leave) 24 நாட்கள் இளைப்பாற்று விடுமுறையும் (Lapse/Vacation Leave) பெற உரித்துடையவர்.' : 'Under Chapter XII of the Establishment Code, government officers are entitled to 21 casual leave days and 24 vacation leave days.',
+        explanation: isTa ? 'தாபன விதிக்கோவை அத்தியாயம் XII இன் படி, ஓர் அரச உத்தியோகத்தர் ஓராண்டில் 21 நாட்கள் சாதாரண விடுமுறையும் (Casual Leave) 24 நாட்கள் இளைப்பாற்று விடுமுறையும் (Lapse/Vacation Leave) பெற உரித்துடையவர்.' : isSi ? 'ආයතන සංග්‍රහයේ XII වන පරිච්ඡේදය යටතේ අනියම් නිවාඩු දින 21ක් සහ විවේක නිවාඩු දින 24ක් හිමිවේ.' : 'Under Chapter XII of the Establishment Code, government officers are entitled to 21 casual leave days and 24 vacation leave days.',
         referencePage: 'Establishment Code Volume I Chapter XII',
         difficulty: 'Medium',
       },
@@ -1065,13 +1136,17 @@ function generateCuratedSriLankanFallbackQuestions(
         type: 'multiple_choice',
         questionText: isTa
           ? 'திருக்குறளில் "அகர முதல எழுத்தெல்லாம் ஆதி பகவன் முதற்றே உலகு" என்ற முதலாம் குறளில் பயின்று வந்துள்ள அணி எது?'
+          : isSi
+          ? 'තිරුක්කුරල් හි පළමු පද්‍යයේ භාවිතා වන අලංකාරය කුමක්ද?'
           : 'Which poetic figure of speech (Ani) is employed in the opening verse of Thirukkural ("Agara mudhala...")?',
         options: isTa
           ? ['எடுத்துக்காட்டு உவமையணி', 'உவமையணி', 'சொற்பொருள் பின்வருநிலையணி', 'வேற்றுமையணி']
+          : isSi
+          ? ['නිදර්ශන උපමා අලංකාරය (Eduthukkaattu Uvamai)', 'උපමා අලංකාරය', 'ශබ්දාලංකාරය', 'ව්‍යතිරේක අලංකාරය']
           : ['Eduthukkaattu Uvamaiyanni', 'Uvamaiyanni', 'Porul Pinvarunilaiyanni', 'Vettruimaiyanni'],
-        correctAnswer: isTa ? 'எடுத்துக்காட்டு உவமையணி' : 'Eduthukkaattu Uvamaiyanni',
+        correctAnswer: isTa ? 'எடுத்துக்காட்டு உவமையணி' : isSi ? 'නිදර්ශන උපමා අලංකාරය (Eduthukkaattu Uvamai)' : 'Eduthukkaattu Uvamaiyanni',
         marks: 5,
-        explanation: isTa ? 'உவம உருபு மறைந்து வந்து பொருளைத் தெளிவுபடுத்துவதால் இது எடுத்துக்காட்டு உவமையணி ஆகும்.' : 'It demonstrates the concept without explicit comparative particle (Eduthukkaattu Uvamai).',
+        explanation: isTa ? 'உவம உருபு மறைந்து வந்து பொருளைத் தெளிவுபடுத்துவதால் இது எடுத்துக்காட்டு உவமையணி ஆகும்.' : isSi ? 'උපමා නිපාතය සැඟවී අර්ථය පැහැදිලි කරන බැවින් මෙය එම අලංකාරය වේ.' : 'It demonstrates the concept without explicit comparative particle (Eduthukkaattu Uvamai).',
         referencePage: 'National Tamil Literature & Thirukkural Competition Syllabus',
         difficulty: 'Medium',
       },
@@ -1079,13 +1154,17 @@ function generateCuratedSriLankanFallbackQuestions(
         type: 'multiple_choice',
         questionText: isTa
           ? 'இலங்கைத் தமிழ் இலக்கியப் பாரம்பரியத்தில் "யாழ்ப்பாண வைபவமாலை" என்ற வரலாற்று நூலை இயற்றியவர் யார்?'
+          : isSi
+          ? 'ශ්‍රී ලංකාවේ ඓතිහාසික දෙමළ කෘතියක් වන "යාල්පාණ වෛපවමාලෛ" රචනා කළේ කවුද?'
           : 'Who authored the historical Tamil chronicle "Yalpana Vaipava Malai" in Sri Lanka?',
         options: isTa
           ? ['மயில்வாகனப் புலவர்', 'ஆறுமுக நாவலர்', 'சுவாமி விபுலானந்தர்', 'குமாரசுவாமிப் புலவர்']
+          : isSi
+          ? ['මයිල්වාගන පුලවර්', 'ආරුමුග නාවලර්', 'ස්වාමි විපුලානන්ද', 'කුමාරස්වාමි පුලවර්']
           : ['Mayilvagana Pulavar', 'Arumuka Navalar', 'Swami Vipulananda', 'Kumaraswamy Pulavar'],
-        correctAnswer: isTa ? 'மயில்வாகனப் புலவர்' : 'Mayilvagana Pulavar',
+        correctAnswer: isTa ? 'மயில்வாகனப் புலவர்' : isSi ? 'මයිල්වාගන පුලවර්' : 'Mayilvagana Pulavar',
         marks: 5,
-        explanation: isTa ? '1736 இல் டச்சுக்காரர் ஆட்சிக்காலத்தில் மயில்வாகனப் புலவரால் யாழ்ப்பாண வைபவமாலை இயற்றப்பட்டது.' : 'Composed by Mayilvagana Pulavar in 1736 during Dutch rule.',
+        explanation: isTa ? '1736 இல் டச்சுக்காரர் ஆட்சிக்காலத்தில் மயில்வாகனப் புலவரால் யாழ்ப்பாண வைபவமாலை இயற்றப்பட்டது.' : isSi ? '1736 දී ලන්දේසි පාලන සමයේදී මයිල්වාගන පුලවර් විසින් රචනා කරන ලදී.' : 'Composed by Mayilvagana Pulavar in 1736 during Dutch rule.',
         referencePage: 'Sri Lankan Tamil Classical History & Literature Standard',
         difficulty: 'Hard',
       },
@@ -1099,11 +1178,13 @@ function generateCuratedSriLankanFallbackQuestions(
         type: 'multiple_choice',
         questionText: isTa
           ? '2026 என்ற எண்ணின் இலக்கங்களின் கூட்டுத்தொகை 10 ஆகும். 2000 க்கும் 3000 க்கும் இடையில் இலக்கங்களின் கூட்டுத்தொகை 5 ஆக அமையும் மிகச்சிறிய முழு எண் யாது?'
+          : isSi
+          ? '2000 සහ 3000 අතර ඉලක්කම්වල එකතුව 5 වන කුඩාම පූර්ණ සංඛ්‍යාව කුමක්ද?'
           : 'The sum of digits of 2026 is 10. What is the smallest integer between 2000 and 3000 whose digit sum is 5?',
         options: ['2003', '2012', '2030', '2102'],
         correctAnswer: '2003',
         marks: 5,
-        explanation: isTa ? '2003 இல் 2 + 0 + 0 + 3 = 5. இதுவே 2000 க்கும் 3000 க்கும் இடைப்பட்ட மிகச்சிறிய எண்ணாகும்.' : 'For 2003: 2 + 0 + 0 + 3 = 5. This is the smallest such integer.',
+        explanation: isTa ? '2003 இல் 2 + 0 + 0 + 3 = 5. இதுவே 2000 க்கும் 3000 க்கும் இடைப்பட்ட மிகச்சிறிய எண்ணாகும்.' : isSi ? '2003 සඳහා 2 + 0 + 0 + 3 = 5. මෙය කුඩාම සංඛ්‍යාවයි.' : 'For 2003: 2 + 0 + 0 + 3 = 5. This is the smallest such integer.',
         referencePage: 'Sri Lanka Mathematics Olympiad (SLMC) Level 1',
         difficulty: 'Medium',
       },
@@ -1111,11 +1192,13 @@ function generateCuratedSriLankanFallbackQuestions(
         type: 'multiple_choice',
         questionText: isTa
           ? 'ஒரு தளத்தில் 7 புள்ளிகள் உள்ளன. அவற்றில் எவையேனும் 3 புள்ளிகள் ஒரே நேர்கோட்டில் அமையவில்லை எனில், அப்புள்ளிகளை இணைத்து எத்தனை முக்கோணங்களை அமைக்கலாம்?'
+          : isSi
+          ? 'තලයක ලක්ෂ්‍ය 7ක් ඇති අතර එයින් කිසිදු ලක්ෂ්‍ය 3ක් එකම සරල රේඛාවක නොපිහිටයි. මෙම ලක්ෂ්‍ය යා කර සෑදිය හැකි වෙනස් ත්‍රිකෝණ ගණන කීයද?'
           : 'There are 7 points in a plane, no three of which are collinear. How many distinct triangles can be formed by connecting these points?',
         options: ['35', '21', '42', '28'],
         correctAnswer: '35',
         marks: 5,
-        explanation: isTa ? '7C3 = (7 × 6 × 5) ÷ (3 × 2 × 1) = 35 முக்கோணங்கள்.' : 'Combination 7C3 = (7*6*5)/(3*2*1) = 35 triangles.',
+        explanation: isTa ? '7C3 = (7 × 6 × 5) ÷ (3 × 2 × 1) = 35 முக்கோணங்கள்.' : isSi ? 'සංයෝජන 7C3 = (7×6×5)/(3×2×1) = 35 කි.' : 'Combination 7C3 = (7*6*5)/(3*2*1) = 35 triangles.',
         referencePage: 'Combinatorics & Olympiad Geometry Guidelines',
         difficulty: 'Hard',
       },
@@ -1129,13 +1212,17 @@ function generateCuratedSriLankanFallbackQuestions(
         type: 'multiple_choice',
         questionText: isTa
           ? 'இலங்கையின் 25 நிருவாக மாவட்டங்களில் பரப்பளவின் அடிப்படையில் மிகப்பெரிய மாவட்டம் எது?'
+          : isSi
+          ? 'ශ්‍රී ලංකාවේ පරිපාලන දිස්ත්‍රික්ක 25 අතරින් භූමි ප්‍රමාණය අනුව විශාලතම දිස්ත්‍රික්කය කුමක්ද?'
           : 'Which is the largest district in Sri Lanka by geographic surface area among the 25 administrative districts?',
         options: isTa
           ? ['அநுராதபுரம் (Anuradhapura)', 'குருணாகல் (Kurunegala)', 'அம்பாறை (Ampara)', 'மொனராகலை (Monaragala)']
+          : isSi
+          ? ['අනුරාධපුරය', 'කුරුණෑගල', 'අම්පාර', 'මොනරාගල']
           : ['Anuradhapura', 'Kurunegala', 'Ampara', 'Monaragala'],
-        correctAnswer: isTa ? 'அநுராதபுரம் (Anuradhapura)' : 'Anuradhapura',
+        correctAnswer: isTa ? 'அநுராதபுரம் (Anuradhapura)' : isSi ? 'අනුරාධපුරය' : 'Anuradhapura',
         marks: 5,
-        explanation: isTa ? 'அநுராதபுரம் மாவட்டம் சுமார் 7,179 சதுர கிலோமீட்டர் பரப்பளவுடன் இலங்கையின் மிகப்பெரிய மாவட்டமாகும்.' : 'Anuradhapura covers approximately 7,179 sq km, making it the largest district.',
+        explanation: isTa ? 'அநுராதபுரம் மாவட்டம் சுமார் 7,179 சதுர கிலோமீட்டர் பரப்பளவுடன் இலங்கையின் மிகப்பெரிய மாவட்டமாகும்.' : isSi ? 'අනුරාධපුර දිස්ත්‍රික්කය වර්ග කිලෝමීටර් 7,179ක් පමණ වන විශාලතම දිස්ත්‍රික්කයයි.' : 'Anuradhapura covers approximately 7,179 sq km, making it the largest district.',
         referencePage: 'Sri Lanka Administrative Districts & Geography Standard',
         difficulty: 'Easy',
       },
@@ -1143,13 +1230,17 @@ function generateCuratedSriLankanFallbackQuestions(
         type: 'multiple_choice',
         questionText: isTa
           ? 'யுனெஸ்கோ (UNESCO) உலக பாரம்பரியக் களமாக பிரகடனப்படுத்தப்பட்ட இலங்கையின் பிரசித்தி பெற்ற இயற்கை மழைக்காடு எது?'
+          : isSi
+          ? 'යුනෙස්කෝ (UNESCO) ලෝක උරුමයක් ලෙස නම් කර ඇති ශ්‍රී ලංකාවේ ප්‍රසිද්ධ වැසි වනාන්තරය කුමක්ද?'
           : 'Which renowned Sri Lankan natural rainforest is designated as a UNESCO World Heritage Site?',
         options: isTa
           ? ['சிங்கராஜ வனம் (Sinharaja Forest)', 'வில்பத்து வனம் (Wilpattu)', 'யால வனம் (Yala)', 'குமண வனம் (Kumana)']
+          : isSi
+          ? ['සිංහරාජ වන රක්ෂිතය', 'විල්පත්තු ජාතික උද්‍යානය', 'යාල ජාතික උද්‍යානය', 'කුමන']
           : ['Sinharaja Forest Reserve', 'Wilpattu National Park', 'Yala National Park', 'Kumana'],
-        correctAnswer: isTa ? 'சிங்கராஜ வனம் (Sinharaja Forest)' : 'Sinharaja Forest Reserve',
+        correctAnswer: isTa ? 'சிங்கராஜ வனம் (Sinharaja Forest)' : isSi ? 'සිංහරාජ වන රක්ෂිතය' : 'Sinharaja Forest Reserve',
         marks: 5,
-        explanation: isTa ? 'சிங்கராஜ மழைக்காடு இலங்கையின் முதன்மையான உயிர்ப்பல்வகைமை செறிந்த யுனெஸ்கோ உலக பாரம்பரியக் களமாகும்.' : 'Sinharaja Forest Reserve is a designated UNESCO natural World Heritage Site.',
+        explanation: isTa ? 'சிங்கராஜ மழைக்காடு இலங்கையின் முதன்மையான உயிர்ப்பல்வகைமை செறிந்த யுனெஸ்கோ உலக பாரம்பரியக் களமாகும்.' : isSi ? 'සිංහරාජ වන රක්ෂිතය යුනෙස්කෝ ස්වභාවික ලෝක උරුමයකි.' : 'Sinharaja Forest Reserve is a designated UNESCO natural World Heritage Site.',
         referencePage: 'Sri Lanka Ecology & World Heritage Standards',
         difficulty: 'Easy',
       },
@@ -1162,11 +1253,13 @@ function generateCuratedSriLankanFallbackQuestions(
       type: 'multiple_choice',
       questionText: isTa
         ? 'தொடரில் அடுத்த உறுப்பு யாது: 2, 6, 12, 20, 30, ?'
+        : isSi
+        ? 'අනුක්‍රමයේ ඊළඟ පදය කුමක්ද: 2, 6, 12, 20, 30, ?'
         : 'What is the next term in the quadratic progression: 2, 6, 12, 20, 30, ?',
       options: ['42', '40', '36', '48'],
       correctAnswer: '42',
       marks: 5,
-      explanation: isTa ? 'வித்தியாசம்: +4, +6, +8, +10, +12. எனவே 30 + 12 = 42.' : 'Differences are +4, +6, +8, +10, +12. So 30 + 12 = 42.',
+      explanation: isTa ? 'வித்தியாசம்: +4, +6, +8, +10, +12. எனவே 30 + 12 = 42.' : isSi ? 'වෙනස +4, +6, +8, +10, +12 වේ. එබැවින් 30 + 12 = 42.' : 'Differences are +4, +6, +8, +10, +12. So 30 + 12 = 42.',
       referencePage: 'e-Thaksalawa Mathematics Module',
       difficulty: 'Medium',
     },
@@ -1174,11 +1267,17 @@ function generateCuratedSriLankanFallbackQuestions(
       type: 'multiple_choice',
       questionText: isTa
         ? 'இலங்கையின் அரசியலமைப்பின்படி நிறைவேற்று அதிகாரம் கொண்ட ஜனாதிபதியின் பதவிக்காலம் எத்தனை ஆண்டுகள்?'
+        : isSi
+        ? 'ශ්‍රී ලංකා ආණ්ඩුක්‍රම ව්‍යවස්ථාවට අනුව විධායක ජනාධිපතිවරයාගේ ධුර කාලය වසර කීයක්ද?'
         : 'According to the Constitution of the Democratic Socialist Republic of Sri Lanka, what is the term of office of the Executive President?',
-      options: ['5 ஆண்டுகள் (5 Years)', '6 ஆண்டுகள் (6 Years)', '4 ஆண்டுகள் (4 Years)', '7 ஆண்டுகள் (7 Years)'],
-      correctAnswer: '5 ஆண்டுகள் (5 Years)',
+      options: isTa
+        ? ['5 ஆண்டுகள்', '6 ஆண்டுகள்', '4 ஆண்டுகள்', '7 ஆண்டுகள்']
+        : isSi
+        ? ['වසර 5', 'වසර 6', 'වසර 4', 'වසර 7']
+        : ['5 Years', '6 Years', '4 Years', '7 Years'],
+      correctAnswer: isTa ? '5 ஆண்டுகள்' : isSi ? 'වසර 5' : '5 Years',
       marks: 5,
-      explanation: isTa ? '19 ஆவது மற்றும் 21 ஆவது அரசியலமைப்பு திருத்தங்களின்படி ஜனாதிபதியின் பதவிக்காலம் 5 ஆண்டுகள் ஆகும்.' : 'Under the 19th and 21st constitutional amendments, the presidential term is 5 years.',
+      explanation: isTa ? '19 ஆவது மற்றும் 21 ஆவது அரசியலமைப்பு திருத்தங்களின்படி ஜனாதிபதியின் பதவிக்காலம் 5 ஆண்டுகள் ஆகும்.' : isSi ? '19 සහ 21 වන ආණ්ඩුක්‍රම ව්‍යවස්ථා සංශෝධන යටතේ ජනාධිපති ධුර කාලය වසර 5කි.' : 'Under the 19th and 21st constitutional amendments, the presidential term is 5 years.',
       referencePage: 'Civic Education Grade 10 Unit 3',
       difficulty: 'Easy',
     },

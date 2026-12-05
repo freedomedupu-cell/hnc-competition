@@ -283,12 +283,12 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
       si: 'ශ්‍රී ලංකාවේ දිස්ත්‍රික්ක 25ටම HNC Arena ක්‍රීඩා මාදිලිවලින් තරඟ සාදා ප්‍රකාශයට පත් කරන්න.',
     },
     createQuestBtn: {
-      ta: '+ புதிய தீவுப் போட்டி உருவாக்கு (Create Quest)',
+      ta: '+ புதிய தீவுப் போட்டி உருவாக்கு',
       en: '+ Create Island Quest (Edu-Arena)',
       si: '+ නව දූපත් තරඟයක් සාදන්න',
     },
     publishAll: {
-      ta: 'அனைத்தையும் பிரசுரி (Publish All 25)',
+      ta: 'அனைத்தையும் பிரசுரி (25)',
       en: 'Publish All 25 Districts',
       si: 'දිස්ත්‍රික්ක 25ම ප්‍රකාශයට පත් කරන්න',
     },
@@ -298,27 +298,27 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
       si: 'දිස්ත්‍රික්කය හෝ විෂය සොයන්න...',
     },
     allModes: {
-      ta: 'அனைத்து கேமிங் முறைகளும் (All Modes)',
+      ta: 'அனைத்து கேமிங் முறைகளும்',
       en: 'All Gaming Modes',
       si: 'සියලුම ක්‍රීඩා මාදිලි',
     },
     allProvinces: {
-      ta: 'அனைத்து 9 மாகாணங்களும் (All 9 Provinces)',
+      ta: 'அனைத்து 9 மாகாணங்களும்',
       en: 'All 9 Provinces',
       si: 'සියලු පළාත් 9',
     },
     published: {
-      ta: 'பிரசுரமானது (Live)',
+      ta: 'நேரலை',
       en: 'Live Published',
-      si: 'ප්‍රකාශිතයි (Live)',
+      si: 'ප්‍රකාශිතයි',
     },
     draft: {
-      ta: 'வரைவு (Draft)',
+      ta: 'வரைவு',
       en: 'Draft / Unpublished',
-      si: 'කෙටුම්පත (Draft)',
+      si: 'කෙටුම්පත',
     },
     editQuestions: {
-      ta: 'கேமிங் முறை & வினாக்கள் (Edit Mode & Qs)',
+      ta: 'கேமிங் முறை & வினாக்கள்',
       en: 'Game Mode & Questions',
       si: 'ක්‍රීඩා මාදිලිය සහ ප්‍රශ්න',
     },
@@ -365,10 +365,19 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
       if (d.id === districtId) {
         const nextState = !d.isPublished;
         targetUpdated = { ...d, isPublished: nextState };
+        const localizedD = getLocalizedDistrict(d, activeLang);
         showToast(
           nextState
-            ? `🟢 ${d.nameTa} (${d.nameEn}) போட்டி நேரலையில் பிரசுரிக்கப்பட்டது!`
-            : `🟡 ${d.nameTa} (${d.nameEn}) போட்டி வரைவுக்கு மாற்றப்பட்டது.`
+            ? activeLang === 'ta'
+              ? `🟢 ${localizedD.name} போட்டி நேரலையில் பிரசுரிக்கப்பட்டது!`
+              : activeLang === 'si'
+              ? `🟢 ${localizedD.name} තරඟය සජීවීව ප්‍රකාශයට පත් කරන ලදී!`
+              : `🟢 ${localizedD.name} competition published live!`
+            : activeLang === 'ta'
+            ? `🟡 ${localizedD.name} போட்டி வரைவுக்கு மாற்றப்பட்டது.`
+            : activeLang === 'si'
+            ? `🟡 ${localizedD.name} තරඟය කෙටුම්පතට මාරු කරන ලදී.`
+            : `🟡 ${localizedD.name} competition moved to draft.`
         );
         return targetUpdated;
       }
@@ -385,13 +394,25 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
     const allPub = districts.map((d) => ({ ...d, isPublished: true }));
     saveDistrictsProgress(allPub);
 
-    showToast('🚀 25 மாவட்டப் போட்டிகளும் பிரசுரிக்கப்பட்டு சேமிக்கப்படுகின்றன...');
+    showToast(
+      activeLang === 'ta'
+        ? '🚀 25 மாவட்டப் போட்டிகளும் பிரசுரிக்கப்பட்டு சேமிக்கப்படுகின்றன...'
+        : activeLang === 'si'
+        ? '🚀 දිස්ත්‍රික්ක 25 තරඟ සියල්ල ප්‍රකාශයට පත් කර සුරකිමින්...'
+        : '🚀 Publishing and saving all 25 district competitions...'
+    );
 
     for (const d of allPub) {
       await syncDistrictToCompetition(d, true);
     }
 
-    showToast('🚀 அனைத்து 25 மாவட்டப் போட்டிகளும் மாணவர்களுக்குப் பிரசுரிக்கப்பட்டன! போட்டி நிர்வாகப் பக்கத்திற்கு மாற்றப்படுகிறது...');
+    showToast(
+      activeLang === 'ta'
+        ? '🚀 அனைத்து 25 மாவட்டப் போட்டிகளும் மாணவர்களுக்குப் பிரசுரிக்கப்பட்டன! போட்டி நிர்வாகப் பக்கத்திற்கு மாற்றப்படுகிறது...'
+        : activeLang === 'si'
+        ? '🚀 සියලුම දිස්ත්‍රික්ක 25 තරඟ සිසුන් සඳහා ප්‍රකාශයට පත් කරන ලදී! තරඟ කළමනාකරණ පිටුවට යොමු කෙරේ...'
+        : '🚀 All 25 district competitions published for students! Redirecting to Competition Management...'
+    );
     setTimeout(() => {
       navigateToCompetitions();
     }, 600);
@@ -404,7 +425,15 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
     );
     saveDistrictsProgress(updated);
     const modeInfo = getGamingMethodById(newMode);
-    showToast(`🎮 ${modeInfo.nameTa} முறை வெற்றிகரமாகப் பொருத்தப்பட்டது!`);
+    const modeName =
+      activeLang === 'ta' ? modeInfo.nameTa : activeLang === 'si' ? modeInfo.nameSi : modeInfo.nameEn;
+    showToast(
+      activeLang === 'ta'
+        ? `🎮 ${modeName} முறை வெற்றிகரமாகப் பொருத்தப்பட்டது!`
+        : activeLang === 'si'
+        ? `🎮 ${modeName} මාදිලිය සාර්ථකව යොදන ලදී!`
+        : `🎮 ${modeName} mode applied successfully!`
+    );
   };
 
   // Save district edits
@@ -417,7 +446,14 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
     if (activeEditingDistrict.isPublished) {
       await syncDistrictToCompetition(activeEditingDistrict, true);
     }
-    showToast(`✅ ${activeEditingDistrict.nameTa} விவரங்கள் மற்றும் வினாக்கள் சேமிக்கப்பட்டன!`);
+    const localizedEdit = getLocalizedDistrict(activeEditingDistrict, activeLang);
+    showToast(
+      activeLang === 'ta'
+        ? `✅ ${localizedEdit.name} விவரங்கள் மற்றும் வினாக்கள் சேமிக்கப்பட்டன!`
+        : activeLang === 'si'
+        ? `✅ ${localizedEdit.name} විස්තර සහ ප්‍රශ්න සුරකින ලදී!`
+        : `✅ ${localizedEdit.name} details and questions saved!`
+    );
     setActiveEditingDistrict(null);
   };
 
@@ -427,18 +463,36 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
     const updated = [...newQuestQuestions, newQ];
     setNewQuestQuestions(updated);
     setNewQuestActiveQTab(updated.length - 1);
-    showToast('✨ புதிய வினா சேர்க்கப்பட்டது!');
+    showToast(
+      activeLang === 'ta'
+        ? '✨ புதிய வினா சேர்க்கப்பட்டது!'
+        : activeLang === 'si'
+        ? '✨ නව ප්‍රශ්නයක් එක් කරන ලදී!'
+        : '✨ New question added!'
+    );
   };
 
   const handleDeleteQuestionFromNewQuest = (idx: number) => {
     if (newQuestQuestions.length <= 1) {
-      showToast('⚠️ குறைந்தது ஒரு வினா இருக்க வேண்டும்!');
+      showToast(
+        activeLang === 'ta'
+          ? '⚠️ குறைந்தது ஒரு வினா இருக்க வேண்டும்!'
+          : activeLang === 'si'
+          ? '⚠️ අවම වශයෙන් එක් ප්‍රශ්නයක් තිබිය යුතුය!'
+          : '⚠️ At least one question is required!'
+      );
       return;
     }
     const updated = newQuestQuestions.filter((_, i) => i !== idx);
     setNewQuestQuestions(updated);
     setNewQuestActiveQTab(Math.max(0, idx - 1));
-    showToast('🗑️ வினா நீக்கப்பட்டது');
+    showToast(
+      activeLang === 'ta'
+        ? '🗑️ வினா நீக்கப்பட்டது'
+        : activeLang === 'si'
+        ? '🗑️ ප්‍රශ්නය මකා දමන ලදී'
+        : '🗑️ Question deleted'
+    );
   };
 
   const handleLoadDistrictTemplateQuestions = () => {
@@ -446,9 +500,22 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
     if (match && match.initialQuestions && match.initialQuestions.length > 0) {
       setNewQuestQuestions(JSON.parse(JSON.stringify(match.initialQuestions)));
       setNewQuestActiveQTab(0);
-      showToast(`📋 ${match.nameTa} மாவட்டத்தின் மாதிரி வினாக்கள் ஏற்றப்பட்டன!`);
+      const localizedM = getLocalizedDistrict(match, activeLang);
+      showToast(
+        activeLang === 'ta'
+          ? `📋 ${localizedM.name} மாவட்டத்தின் மாதிரி வினாக்கள் ஏற்றப்பட்டன!`
+          : activeLang === 'si'
+          ? `📋 ${localizedM.name} දිස්ත්‍රික්කයේ ආදර්ශ ප්‍රශ්න පූරණය කරන ලදී!`
+          : `📋 Loaded template questions for ${localizedM.name}!`
+      );
     } else {
-      showToast('⚠️ வினாக்கள் கிடைக்கவில்லை!');
+      showToast(
+        activeLang === 'ta'
+          ? '⚠️ வினாக்கள் கிடைக்கவில்லை!'
+          : activeLang === 'si'
+          ? '⚠️ ප්‍රශ්න හමු නොවීය!'
+          : '⚠️ No template questions found!'
+      );
     }
   };
 
@@ -491,7 +558,16 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
       await syncDistrictToCompetition(questDistrictUpdated, true);
     }
 
-    showToast(`🎉 "${newQuestTitleTa}" (${targetDistrict.nameTa}) புதிய தீவுப் போட்டி உருவாக்கப்பட்டு பிரசுரிக்கப்பட்டது!`);
+    const localizedTarget = getLocalizedDistrict(targetDistrict, activeLang);
+    const questTitleDisplay =
+      activeLang === 'ta' ? newQuestTitleTa : activeLang === 'si' ? newQuestTitleSi : newQuestTitleEn;
+    showToast(
+      activeLang === 'ta'
+        ? `🎉 "${questTitleDisplay}" (${localizedTarget.name}) புதிய தீவுப் போட்டி உருவாக்கப்பட்டு பிரசுரிக்கப்பட்டது!`
+        : activeLang === 'si'
+        ? `🎉 "${questTitleDisplay}" (${localizedTarget.name}) නව දූපත් තරඟය සාදා ප්‍රකාශයට පත් කරන ලදී!`
+        : `🎉 "${questTitleDisplay}" (${localizedTarget.name}) new Island Quest created & published!`
+    );
     setShowCreateQuestModal(false);
 
     setTimeout(() => {
@@ -535,7 +611,13 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
   const handleDeleteQuestion = (qIndex: number) => {
     if (!activeEditingDistrict) return;
     if (activeEditingDistrict.initialQuestions.length <= 1) {
-      alert('குறைந்தது ஒரு வினாவாவது இருக்க வேண்டும்!');
+      showToast(
+        activeLang === 'ta'
+          ? '⚠️ குறைந்தது ஒரு வினாவாவது இருக்க வேண்டும்!'
+          : activeLang === 'si'
+          ? '⚠️ අවම වශයෙන් එක් ප්‍රශ්නයක්වත් තිබිය යුතුය!'
+          : '⚠️ At least one question must remain!'
+      );
       return;
     }
     const updatedQs = activeEditingDistrict.initialQuestions.filter((_, idx) => idx !== qIndex);
@@ -572,7 +654,19 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                 <span>HNC Edu-Arena • Study Gaming Mode Studio</span>
               </span>
               <span className="text-xs text-slate-400 font-medium">
-                ({role === 'super_admin' ? 'Super Admin Authority' : 'Academic Admin Console'})
+                (
+                {role === 'super_admin'
+                  ? activeLang === 'ta'
+                    ? 'தலைமை நிர்வாக அதிகாரம்'
+                    : activeLang === 'si'
+                    ? 'ප්‍රධාන පරිපාලක බලය'
+                    : 'Super Admin Authority'
+                  : activeLang === 'ta'
+                  ? 'கல்வி நிர்வாகப் பணியகம்'
+                  : activeLang === 'si'
+                  ? 'අධ්‍යයන පරිපාලක කොන්සෝලය'
+                  : 'Academic Admin Console'}
+                )
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl font-black text-white flex items-center gap-2">
@@ -645,7 +739,13 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
         <div className="bg-slate-900 border-b border-indigo-900/60 p-3 px-6 flex items-center gap-3 overflow-x-auto text-xs text-white shrink-0">
           <span className="font-extrabold uppercase tracking-wider text-amber-400 shrink-0 flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Gaming Modes:</span>
+            <span>
+              {activeLang === 'ta'
+                ? 'விளையாட்டு முறைகள்:'
+                : activeLang === 'si'
+                ? 'ක්‍රීඩා මාදිලි:'
+                : 'Gaming Modes:'}
+            </span>
           </span>
 
           {STUDY_GAMING_METHODS.map((method) => {
@@ -666,7 +766,11 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                 <span>
                   {activeLang === 'ta' ? method.nameTa : activeLang === 'si' ? method.nameSi : method.nameEn}
                 </span>
-                {isSelected && <span className="text-[10px] bg-blue-600 text-white px-1.5 py-0.2 rounded-full">✓ Active</span>}
+                {isSelected && (
+                  <span className="text-[10px] bg-blue-600 text-white px-1.5 py-0.2 rounded-full">
+                    {activeLang === 'ta' ? '✓ செயலில்' : activeLang === 'si' ? '✓ සක්‍රියයි' : '✓ Active'}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -677,7 +781,11 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
               onClick={() => setSelectedModeFilter('all')}
               className="text-[11px] text-amber-300 hover:underline shrink-0 font-medium"
             >
-              Clear mode filter
+              {activeLang === 'ta'
+                ? 'வடிகட்டியை அழி'
+                : activeLang === 'si'
+                ? 'පෙරහන හිස් කරන්න'
+                : 'Clear mode filter'}
             </button>
           )}
         </div>
@@ -697,7 +805,12 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
 
             <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-2xs font-semibold text-slate-700">
               <FileQuestion className="w-4 h-4 text-purple-600" />
-              <span>{activeLang === 'ta' ? 'வினாக்கள்' : activeLang === 'si' ? 'ප්‍රශ්න' : 'Questions'}: <strong className="text-slate-900">{totalQuestionsAllDistricts} Qs</strong></span>
+              <span>
+                {activeLang === 'ta' ? 'வினாக்கள்' : activeLang === 'si' ? 'ප්‍රශ්න' : 'Questions'}:{' '}
+                <strong className="text-slate-900">
+                  {totalQuestionsAllDistricts} {activeLang === 'ta' ? 'வினாக்கள்' : activeLang === 'si' ? 'ප්‍රශ්න' : 'Qs'}
+                </strong>
+              </span>
             </div>
           </div>
 
@@ -776,7 +889,13 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
               onChange={(e) => setStatusFilter(e.target.value as any)}
               className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              <option value="all">அனைத்து நிலைகளும் (All Statuses)</option>
+              <option value="all">
+                {activeLang === 'ta'
+                  ? 'அனைத்து நிலைகளும்'
+                  : activeLang === 'si'
+                  ? 'සියලුම තත්ත්වයන්'
+                  : 'All Statuses'}
+              </option>
               <option value="published">🟢 {uiText.published[activeLang]}</option>
               <option value="draft">🟡 {uiText.draft[activeLang]}</option>
             </select>
@@ -810,7 +929,11 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                         <div>
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="text-[10px] font-extrabold px-2 py-0.5 rounded bg-blue-50 text-blue-700">
-                              Level {district.levelNumber}
+                              {activeLang === 'ta'
+                                ? `படிநிலை ${district.levelNumber}`
+                                : activeLang === 'si'
+                                ? `මට්ටම ${district.levelNumber}`
+                                : `Level ${district.levelNumber}`}
                             </span>
                             <span className="text-[11px] text-slate-400 font-medium">
                               {localized.province}
@@ -818,9 +941,11 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                           </div>
                           <h3 className="text-base font-bold text-slate-900 mt-0.5">
                             {localized.name}{' '}
-                            <span className="text-xs text-slate-400 font-normal">
-                              ({district.nameEn})
-                            </span>
+                            {activeLang !== 'en' && (
+                              <span className="text-xs text-slate-400 font-normal">
+                                ({district.nameEn})
+                              </span>
+                            )}
                           </h3>
                         </div>
                       </div>
@@ -834,7 +959,13 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                             ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border border-emerald-300'
                             : 'bg-amber-100 text-amber-900 hover:bg-amber-200 border border-amber-300'
                         }`}
-                        title="Toggle Publish Status"
+                        title={
+                          activeLang === 'ta'
+                            ? 'பிரசுரிப்பு நிலையை மாற்றுக'
+                            : activeLang === 'si'
+                            ? 'ප්‍රකාශන තත්ත්වය මාරු කරන්න'
+                            : 'Toggle Publish Status'
+                        }
                       >
                         <Radio className={`w-3 h-3 ${district.isPublished ? 'animate-pulse text-emerald-600' : 'text-amber-600'}`} />
                         <span>{district.isPublished ? uiText.published[activeLang] : uiText.draft[activeLang]}</span>
@@ -844,7 +975,13 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                     {/* Gaming Method Selector Badge */}
                     <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-semibold text-slate-500">Method:</span>
+                        <span className="text-xs font-semibold text-slate-500">
+                          {activeLang === 'ta'
+                            ? 'முறை:'
+                            : activeLang === 'si'
+                            ? 'ක්‍රමය:'
+                            : 'Method:'}
+                        </span>
                         <select
                           value={district.gamingMode || 'kahoot'}
                           onChange={(e) => handleChangeGamingMode(district.id, e.target.value as StudyGamingMode)}
@@ -877,11 +1014,22 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                     <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
                       <span className="font-semibold flex items-center gap-1 text-purple-700">
                         <FileQuestion className="w-3.5 h-3.5" />
-                        <span>{qCount} Questions</span>
+                        <span>
+                          {qCount}{' '}
+                          {activeLang === 'ta'
+                            ? 'வினாக்கள்'
+                            : activeLang === 'si'
+                            ? 'ප්‍රශ්න'
+                            : 'Questions'}
+                        </span>
                       </span>
 
                       <span className="text-[10px] text-slate-400">
-                        {modeMeta.taglineEn}
+                        {activeLang === 'ta'
+                          ? modeMeta.taglineTa
+                          : activeLang === 'si'
+                          ? modeMeta.taglineSi
+                          : modeMeta.taglineEn}
                       </span>
                     </div>
                   </div>
@@ -910,7 +1058,13 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                         navigateToCompetitions();
                       }}
                       className="px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition flex items-center gap-1 shadow-2xs cursor-pointer"
-                      title="இந்த மாவட்டத்தைப் பிரசுரித்து போட்டி நிர்வாகப் பக்கத்திற்குச் செல் (Publish & View Competitions)"
+                      title={
+                        activeLang === 'ta'
+                          ? 'இந்த மாவட்டத்தைப் பிரசுரித்து போட்டி நிர்வாகப் பக்கத்திற்குச் செல்'
+                          : activeLang === 'si'
+                          ? 'මෙම දිස්ත්‍රික්කය ප්‍රකාශයට පත් කර තරඟ කළමනාකරණ පිටුවට යන්න'
+                          : 'Publish & View in Competition Management'
+                      }
                     >
                       <Plus className="w-3 h-3" />
                       <span>{uiText.makeCompetition[activeLang]}</span>
@@ -931,7 +1085,11 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                   <div className="flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-amber-300" />
                     <span className="text-xs uppercase font-extrabold tracking-wider text-amber-200">
-                      HNC Edu-Arena Quest Creator
+                      {activeLang === 'ta'
+                        ? 'HNC Edu-Arena போட்டி உருவாக்கி'
+                        : activeLang === 'si'
+                        ? 'HNC Edu-Arena තරඟ නිර්මාපකය'
+                        : 'HNC Edu-Arena Quest Creator'}
                     </span>
                   </div>
                   <h2 className="text-lg font-black text-white mt-0.5">
@@ -952,7 +1110,11 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                 {/* 1. Target District */}
                 <div>
                   <label className="font-extrabold text-slate-800 block mb-1">
-                    1. இலக்கு மாவட்டம் (Target Sri Lankan District):
+                    {activeLang === 'ta'
+                      ? '1. இலக்கு இலங்கை மாவட்டம்:'
+                      : activeLang === 'si'
+                      ? '1. ඉලක්කගත ශ්‍රී ලංකා දිස්ත්‍රික්කය:'
+                      : '1. Target Sri Lankan District:'}
                   </label>
                   <select
                     value={newQuestDistrictId}
@@ -967,18 +1129,25 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                     }}
                     className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl font-bold text-slate-900"
                   >
-                    {districts.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.icon} {d.nameTa} ({d.nameEn} • {d.nameSi}) — {d.provinceTa}
-                      </option>
-                    ))}
+                    {districts.map((d) => {
+                      const locD = getLocalizedDistrict(d, activeLang);
+                      return (
+                        <option key={d.id} value={d.id}>
+                          {d.icon} {locD.name} — {locD.province}
+                        </option>
+                      );
+                    })}
                   </select>
                 </div>
 
                 {/* 2. Gaming Method Selection */}
                 <div>
                   <label className="font-extrabold text-slate-800 block mb-2">
-                    2. கேமிங் முறைமை (Study Gaming Method):
+                    {activeLang === 'ta'
+                      ? '2. கேமிங் முறைமை:'
+                      : activeLang === 'si'
+                      ? '2. අධ්‍යාපනික ක්‍රීඩා ක්‍රමය:'
+                      : '2. Study Gaming Method:'}
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {STUDY_GAMING_METHODS.map((m) => {
@@ -1003,7 +1172,7 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                                 {activeLang === 'ta' ? m.nameTa : activeLang === 'si' ? m.nameSi : m.nameEn}
                               </span>
                               <span className="text-[10px] text-slate-500">
-                                {m.taglineEn}
+                                {activeLang === 'ta' ? m.taglineTa : activeLang === 'si' ? m.taglineSi : m.taglineEn}
                               </span>
                             </div>
                           </div>
@@ -1016,7 +1185,13 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                 {/* 3. Titles in 3 Languages */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">தலைப்பு (தமிழ்):</label>
+                    <label className="font-bold text-slate-700 block mb-1">
+                      {activeLang === 'ta'
+                        ? 'தலைப்பு (தமிழ்):'
+                        : activeLang === 'si'
+                        ? 'මාතෘකාව (දෙමළ):'
+                        : 'Title (Tamil):'}
+                    </label>
                     <input
                       type="text"
                       required
@@ -1027,7 +1202,13 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                   </div>
 
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">Title (English):</label>
+                    <label className="font-bold text-slate-700 block mb-1">
+                      {activeLang === 'ta'
+                        ? 'தலைப்பு (ஆங்கிலம்):'
+                        : activeLang === 'si'
+                        ? 'මාතෘකාව (ඉංග්‍රීසි):'
+                        : 'Title (English):'}
+                    </label>
                     <input
                       type="text"
                       required
@@ -1038,7 +1219,13 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                   </div>
 
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">මාතෘකාව (සිංහල):</label>
+                    <label className="font-bold text-slate-700 block mb-1">
+                      {activeLang === 'ta'
+                        ? 'தலைப்பு (சிங்களம்):'
+                        : activeLang === 'si'
+                        ? 'මාතෘකාව (සිංහල):'
+                        : 'Title (Sinhala):'}
+                    </label>
                     <input
                       type="text"
                       required
@@ -1052,7 +1239,13 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                 {/* 4. Grade Subject & Points */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">தரம் & பாடம் (Grade / Subject):</label>
+                    <label className="font-bold text-slate-700 block mb-1">
+                      {activeLang === 'ta'
+                        ? 'தரம் & பாடம்:'
+                        : activeLang === 'si'
+                        ? 'ශ්‍රේණිය සහ විෂය:'
+                        : 'Grade / Subject:'}
+                    </label>
                     <input
                       type="text"
                       required
@@ -1063,7 +1256,13 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                   </div>
 
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">வெற்றி XP புள்ளிகள் (Reward Points):</label>
+                    <label className="font-bold text-slate-700 block mb-1">
+                      {activeLang === 'ta'
+                        ? 'வெற்றி XP புள்ளிகள்:'
+                        : activeLang === 'si'
+                        ? 'ජයග්‍රාහී XP ලකුණු:'
+                        : 'Reward XP Points:'}
+                    </label>
                     <input
                       type="number"
                       required
@@ -1082,11 +1281,19 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                     <div className="flex items-center gap-2">
                       <Zap className="w-4 h-4 text-indigo-600 shrink-0" />
                       <span className="font-extrabold text-indigo-950 text-xs uppercase tracking-wider">
-                        5. விளையாட்டு கட்டுப்பாடுகள் & லெவல் அன்லாக் விதிகள் (Game Timer & Progression)
+                        {activeLang === 'ta'
+                          ? '5. விளையாட்டுக் கட்டுப்பாடுகள் & நிலை விதிகள்'
+                          : activeLang === 'si'
+                          ? '5. ක්‍රීඩා කාල මිනුම සහ ප්‍රගති නීති'
+                          : '5. Game Timer & Level Progression Rules'}
                       </span>
                     </div>
                     <span className="px-2 py-0.5 rounded bg-indigo-200/70 text-indigo-900 text-[10px] font-black">
-                      Custom Engine
+                      {activeLang === 'ta'
+                        ? 'தனிப்பயன் இயந்திரம்'
+                        : activeLang === 'si'
+                        ? 'අභිරුචි එන්ජිම'
+                        : 'Custom Engine'}
                     </span>
                   </div>
 
@@ -1094,36 +1301,66 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                     {/* Speed Timer Selector */}
                     <div>
                       <label className="font-bold text-slate-700 block mb-1">
-                        ⏱️ வினா நேர அளவு (Speed Timer per Q):
+                        ⏱️{' '}
+                        {activeLang === 'ta'
+                          ? 'வினா நேர அளவு:'
+                          : activeLang === 'si'
+                          ? 'ප්‍රශ්නයකට වේග කාල මිනුම:'
+                          : 'Speed Timer per Question:'}
                       </label>
                       <select
                         value={newQuestTimerSeconds}
                         onChange={(e) => setNewQuestTimerSeconds(parseInt(e.target.value, 10))}
                         className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl font-bold text-slate-900"
                       >
-                        <option value={10}>⚡ 10 விநாடிகள் (Ultra Speed Rush)</option>
-                        <option value={15}>🚀 15 விநாடிகள் (Fast Speed)</option>
-                        <option value={20}>⏱️ 20 விநாடிகள் (Standard Speed)</option>
-                        <option value={30}>🕒 30 விநாடிகள் (Relaxed Speed)</option>
-                        <option value={45}>🎯 45 விநாடிகள் (Pro Focus)</option>
-                        <option value={60}>🧠 60 விநாடிகள் (Deep Logic)</option>
+                        <option value={10}>
+                          ⚡ {activeLang === 'ta' ? '10 விநாடிகள் (அதிவேகம்)' : activeLang === 'si' ? 'තත්පර 10 (අධි වේග)' : '10 Seconds (Ultra Speed Rush)'}
+                        </option>
+                        <option value={15}>
+                          🚀 {activeLang === 'ta' ? '15 விநாடிகள் (வேகம்)' : activeLang === 'si' ? 'තත්පර 15 (වේගවත්)' : '15 Seconds (Fast Speed)'}
+                        </option>
+                        <option value={20}>
+                          ⏱️ {activeLang === 'ta' ? '20 விநாடிகள் (சாதாரண வேகம்)' : activeLang === 'si' ? 'තත්පර 20 (සාමාන්‍ය වේගය)' : '20 Seconds (Standard Speed)'}
+                        </option>
+                        <option value={30}>
+                          🕒 {activeLang === 'ta' ? '30 விநாடிகள் (நிதானம்)' : activeLang === 'si' ? 'තත්පර 30 (සැහැල්ලු වේගය)' : '30 Seconds (Relaxed Speed)'}
+                        </option>
+                        <option value={45}>
+                          🎯 {activeLang === 'ta' ? '45 விநாடிகள் (ஆழ்ந்த கவனம்)' : activeLang === 'si' ? 'තත්පර 45 (වෘත්තීය අවධානය)' : '45 Seconds (Pro Focus)'}
+                        </option>
+                        <option value={60}>
+                          🧠 {activeLang === 'ta' ? '60 விநாடிகள் (ஆழமான ஏரணம்)' : activeLang === 'si' ? 'තත්පර 60 (ගැඹුරු තර්කනය)' : '60 Seconds (Deep Logic)'}
+                        </option>
                       </select>
                     </div>
 
                     {/* Hearts / Lives Allowance */}
                     <div>
                       <label className="font-bold text-slate-700 block mb-1">
-                        ❤️ மாணவர் இதய உயிர்கள் (Hearts Count):
+                        ❤️{' '}
+                        {activeLang === 'ta'
+                          ? 'மாணவர் உயிர்களின் எண்ணிக்கை:'
+                          : activeLang === 'si'
+                          ? 'සිසුන්ගේ ජීවිත ගණන:'
+                          : 'Student Hearts Count:'}
                       </label>
                       <select
                         value={newQuestLivesCount}
                         onChange={(e) => setNewQuestLivesCount(parseInt(e.target.value, 10))}
                         className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl font-bold text-slate-900"
                       >
-                        <option value={3}>❤️❤️❤️ 3 உயிர்கள் (Default Classic)</option>
-                        <option value={5}>❤️❤️❤️❤️❤️ 5 உயிர்கள் (Generous Practice)</option>
-                        <option value={1}>❤️ 1 உயிர் (Hardcore Sudden Death)</option>
-                        <option value={99}>♾️ 99 உயிர்கள் (Unlimited Practice)</option>
+                        <option value={3}>
+                          ❤️❤️❤️ {activeLang === 'ta' ? '3 உயிர்கள் (வழக்கமானது)' : activeLang === 'si' ? 'ජීවිත 3 (සම්මත)' : '3 Hearts (Default Classic)'}
+                        </option>
+                        <option value={5}>
+                          ❤️❤️❤️❤️❤️ {activeLang === 'ta' ? '5 உயிர்கள் (பயிற்சி)' : activeLang === 'si' ? 'ජීවිත 5 (පුහුණුව)' : '5 Hearts (Generous Practice)'}
+                        </option>
+                        <option value={1}>
+                          ❤️ {activeLang === 'ta' ? '1 உயிர் (கடினச் சவால்)' : activeLang === 'si' ? 'ජීවිත 1 (දැඩි අභියෝගය)' : '1 Heart (Sudden Death)'}
+                        </option>
+                        <option value={99}>
+                          ♾️ {activeLang === 'ta' ? '99 உயிர்கள் (வரம்பற்ற பயிற்சி)' : activeLang === 'si' ? 'ජීවිත 99 (සීමාවක් නැත)' : '99 Hearts (Unlimited Practice)'}
+                        </option>
                       </select>
                     </div>
                   </div>
@@ -1132,51 +1369,100 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                     {/* Passing Accuracy Required */}
                     <div>
                       <label className="font-bold text-slate-700 block mb-1">
-                        🔓 அடுத்த லெவல் அன்லாக் துல்லியம் (Unlock %):
+                        🔓{' '}
+                        {activeLang === 'ta'
+                          ? 'அடுத்த நிலை திறப்புத் துல்லியம் %:'
+                          : activeLang === 'si'
+                          ? 'ඊළඟ මට්ටම විවෘත කිරීමේ නිරවද්‍යතාව %:'
+                          : 'Next Level Unlock %:'}
                       </label>
                       <select
                         value={newQuestPassingAccuracy}
                         onChange={(e) => setNewQuestPassingAccuracy(parseInt(e.target.value, 10))}
                         className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl font-bold text-slate-900"
                       >
-                        <option value={50}>50% துல்லியம் (Easy Pass)</option>
-                        <option value={60}>60% துல்லியம் (Standard)</option>
-                        <option value={70}>70% துல்லியம் (Recommended)</option>
-                        <option value={80}>80% துல்லியம் (High Mastery)</option>
-                        <option value={90}>90% துல்லியம் (Expert Level)</option>
-                        <option value={100}>100% துல்லியம் (Perfect Mastery)</option>
+                        <option value={50}>
+                          {activeLang === 'ta' ? '50% துல்லியம் (எளிய தேர்ச்சி)' : activeLang === 'si' ? '50% නිරවද්‍යතාව (පහසු සමත්වීම)' : '50% Accuracy (Easy Pass)'}
+                        </option>
+                        <option value={60}>
+                          {activeLang === 'ta' ? '60% துல்லியம் (சாதாரணம்)' : activeLang === 'si' ? '60% නිරවද්‍යතාව (සම්මත)' : '60% Accuracy (Standard)'}
+                        </option>
+                        <option value={70}>
+                          {activeLang === 'ta' ? '70% துல்லியம் (பரிந்துரை)' : activeLang === 'si' ? '70% නිරවද්‍යතාව (නිර්දේශිත)' : '70% Accuracy (Recommended)'}
+                        </option>
+                        <option value={80}>
+                          {activeLang === 'ta' ? '80% துல்லியம் (உயர் தேர்ச்சி)' : activeLang === 'si' ? '80% නිරවද්‍යතාව (ඉහළ ප්‍රගුණය)' : '80% Accuracy (High Mastery)'}
+                        </option>
+                        <option value={90}>
+                          {activeLang === 'ta' ? '90% துல்லியம் (நிபுணர் நிலை)' : activeLang === 'si' ? '90% නිරවද්‍යතාව (විශේෂඥ මට්ටම)' : '90% Accuracy (Expert Level)'}
+                        </option>
+                        <option value={100}>
+                          {activeLang === 'ta' ? '100% துல்லியம் (முழுமை)' : activeLang === 'si' ? '100% නිරවද්‍යතාව (පරිපූර්ණ)' : '100% Accuracy (Perfect Mastery)'}
+                        </option>
                       </select>
                     </div>
 
                     {/* Difficulty Tier */}
                     <div>
                       <label className="font-bold text-slate-700 block mb-1">
-                        🏆 சவால் நிலை (Difficulty Tier):
+                        🏆{' '}
+                        {activeLang === 'ta'
+                          ? 'சவால் நிலை:'
+                          : activeLang === 'si'
+                          ? 'දුෂ්කරතා මට්ටම:'
+                          : 'Difficulty Tier:'}
                       </label>
                       <select
                         value={newQuestDifficultyTier}
                         onChange={(e) => setNewQuestDifficultyTier(e.target.value as any)}
                         className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl font-bold text-slate-900"
                       >
-                        <option value="easy">🟢 Easy (தொடக்க நிலை • 1.0x XP)</option>
-                        <option value="medium">🔵 Medium (இடைநிலை • 1.25x XP)</option>
-                        <option value="hard">🟠 Hard (சவாலான நிலை • 1.5x XP)</option>
-                        <option value="master">🔴 Master (நிபுணர் நிலை • 2.0x XP)</option>
+                        <option value="easy">
+                          🟢 {activeLang === 'ta' ? 'எளிது (1.0x XP)' : activeLang === 'si' ? 'පහසු (1.0x XP)' : 'Easy (1.0x XP)'}
+                        </option>
+                        <option value="medium">
+                          🔵 {activeLang === 'ta' ? 'நடுத்தரம் (1.25x XP)' : activeLang === 'si' ? 'මධ්‍යම (1.25x XP)' : 'Medium (1.25x XP)'}
+                        </option>
+                        <option value="hard">
+                          🟠 {activeLang === 'ta' ? 'கடினம் (1.5x XP)' : activeLang === 'si' ? 'අපහසු (1.5x XP)' : 'Hard (1.5x XP)'}
+                        </option>
+                        <option value="master">
+                          🔴 {activeLang === 'ta' ? 'நிபுணர் (2.0x XP)' : activeLang === 'si' ? 'විශේෂඥ (2.0x XP)' : 'Master (2.0x XP)'}
+                        </option>
                       </select>
                     </div>
 
                     {/* Power-Ups Allowance */}
                     <div>
                       <label className="font-bold text-slate-700 block mb-1">
-                        ⚡ பவர்-அப்கள் அனுமதி (Power-Ups):
+                        ⚡{' '}
+                        {activeLang === 'ta'
+                          ? 'பவர்-அப்கள் அனுமதி:'
+                          : activeLang === 'si'
+                          ? 'බල-වර්ධක (Power-Ups):'
+                          : 'Power-Ups Allowance:'}
                       </label>
                       <select
                         value={newQuestEnablePowerups ? 'enabled' : 'disabled'}
                         onChange={(e) => setNewQuestEnablePowerups(e.target.value === 'enabled')}
                         className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl font-bold text-slate-900"
                       >
-                        <option value="enabled">🟢 பவர்-அப்கள் அனுமதி (50-50, Time Freeze, Shield)</option>
-                        <option value="disabled">🔴 பவர்-அப்கள் முடக்கு (Pure Exam Mode)</option>
+                        <option value="enabled">
+                          🟢{' '}
+                          {activeLang === 'ta'
+                            ? 'பவர்-அப்கள் அனுமதி (50-50, நேரம் உறைவு, கேடயம்)'
+                            : activeLang === 'si'
+                            ? 'බල-වර්ධක සක්‍රියයි (50-50, කාල නැවතුම, පලිහ)'
+                            : 'Allow Power-Ups (50-50, Time Freeze, Shield)'}
+                        </option>
+                        <option value="disabled">
+                          🔴{' '}
+                          {activeLang === 'ta'
+                            ? 'பவர்-அப்கள் முடக்கு (தூய தேர்வு முறை)'
+                            : activeLang === 'si'
+                            ? 'බල-වර්ධක අක්‍රියයි (විභාග මාදිලිය)'
+                            : 'Disable Power-Ups (Pure Exam Mode)'}
+                        </option>
                       </select>
                     </div>
                   </div>
@@ -1189,11 +1475,19 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                       <div className="flex items-center gap-2">
                         <FileQuestion className="w-4 h-4 text-blue-600 shrink-0" />
                         <span className="font-extrabold text-slate-900 text-xs uppercase tracking-wider">
-                          6. சொந்த வினாக்கள் உருவாக்கம் (Manual Questions Creation)
+                          {activeLang === 'ta'
+                            ? '6. சொந்த வினாக்கள் உருவாக்கம்'
+                            : activeLang === 'si'
+                            ? '6. අතින් ප්‍රශ්න නිර්මාණය'
+                            : '6. Manual Questions Creation'}
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-500 mt-0.5">
-                        இப்போட்டியில் மாணவர்கள் பதிலளிக்க வேண்டிய வினாக்களை நீங்களே நேரடியாக தட்டச்சு செய்து உள்ளிடலாம்.
+                        {activeLang === 'ta'
+                          ? 'இப்போட்டியில் மாணவர்கள் பதிலளிக்க வேண்டிய வினாக்களை நீங்களே நேரடியாகத் தட்டச்சு செய்து உள்ளிடலாம்.'
+                          : activeLang === 'si'
+                          ? 'මෙම තරඟයේදී සිසුන් පිළිතුරු දිය යුතු ප්‍රශ්න ඔබට සෘජුවම ටයිප් කර ඇතුළත් කළ හැකිය.'
+                          : 'Directly author and customize the questions students will answer in this quest.'}
                       </p>
                     </div>
 
@@ -1202,9 +1496,19 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                         type="button"
                         onClick={handleLoadDistrictTemplateQuestions}
                         className="px-2.5 py-1 text-[11px] font-bold rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition cursor-pointer"
-                        title="Load existing template questions for selected district"
+                        title={
+                          activeLang === 'ta'
+                            ? 'தேர்ந்தெடுக்கப்பட்ட மாவட்டத்தின் மாதிரி வினாக்களை ஏற்றுக'
+                            : activeLang === 'si'
+                            ? 'තෝරාගත් දිස්ත්‍රික්කය සඳහා ආදර්ශ ප්‍රශ්න පූරණය කරන්න'
+                            : 'Load existing template questions for selected district'
+                        }
                       >
-                        டெம்ப்ளேட் வினாக்களை ஏற்று
+                        {activeLang === 'ta'
+                          ? 'மாதிரி வினாக்களை ஏற்று'
+                          : activeLang === 'si'
+                          ? 'ආදර්ශ ප්‍රශ්න පූරණය කරන්න'
+                          : 'Load District Templates'}
                       </button>
                       <button
                         type="button"
@@ -1212,7 +1516,13 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                         className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold flex items-center gap-1 shadow-xs transition cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
-                        <span>+ வினா சேர்</span>
+                        <span>
+                          {activeLang === 'ta'
+                            ? 'வினா சேர்'
+                            : activeLang === 'si'
+                            ? 'ප්‍රශ්නයක් එක් කරන්න'
+                            : 'Add Question'}
+                        </span>
                       </button>
                     </div>
                   </div>
@@ -1230,7 +1540,13 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                             : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                         }`}
                       >
-                        <span>வினா #{idx + 1}</span>
+                        <span>
+                          {activeLang === 'ta'
+                            ? `வினா #${idx + 1}`
+                            : activeLang === 'si'
+                            ? `ප්‍රශ්නය #${idx + 1}`
+                            : `Question #${idx + 1}`}
+                        </span>
                         {newQuestQuestions.length > 1 && (
                           <span
                             onClick={(e) => {
@@ -1238,7 +1554,13 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                               handleDeleteQuestionFromNewQuest(idx);
                             }}
                             className="text-white/70 hover:text-white hover:bg-black/20 rounded p-0.5 text-xs font-black"
-                            title="வினாவை நீக்கு"
+                            title={
+                              activeLang === 'ta'
+                                ? 'வினாவை நீக்கு'
+                                : activeLang === 'si'
+                                ? 'ප්‍රශ්නය මකන්න'
+                                : 'Delete question'
+                            }
                           >
                             ×
                           </span>
@@ -1254,12 +1576,22 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
                           <label className="font-bold text-slate-700 block mb-1">
-                            வினா வாசகம் (தமிழ் Prompt) *
+                            {activeLang === 'ta'
+                              ? 'வினா வாசகம் (தமிழ்) *'
+                              : activeLang === 'si'
+                              ? 'ප්‍රශ්නය (දෙමළ) *'
+                              : 'Question Prompt (Tamil) *'}
                           </label>
                           <textarea
                             rows={2}
                             required
-                            placeholder="உதாரணம்: இலங்கையின் மிக நீளமான ஆறு எது?"
+                            placeholder={
+                              activeLang === 'ta'
+                                ? 'உதாரணம்: இலங்கையின் மிக நீளமான ஆறு எது?'
+                                : activeLang === 'si'
+                                ? 'උදා: ශ්‍රී ලංකාවේ දිගම ගංගාව කුමක්ද? (දෙමළෙන්)'
+                                : 'Enter Tamil prompt...'
+                            }
                             value={newQuestQuestions[newQuestActiveQTab].questionText}
                             onChange={(e) => {
                               const updated = [...newQuestQuestions];
@@ -1272,7 +1604,11 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
 
                         <div>
                           <label className="font-bold text-slate-700 block mb-1">
-                            Question Prompt (English)
+                            {activeLang === 'ta'
+                              ? 'வினா வாசகம் (ஆங்கிலம்)'
+                              : activeLang === 'si'
+                              ? 'ප්‍රශ්නය (ඉංග්‍රීසි)'
+                              : 'Question Prompt (English)'}
                           </label>
                           <textarea
                             rows={2}
@@ -1289,7 +1625,11 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
 
                         <div>
                           <label className="font-bold text-slate-700 block mb-1">
-                            ප්‍රශ්න විස්තරය (සිංහල Prompt)
+                            {activeLang === 'ta'
+                              ? 'வினா வாசகம் (சிங்களம்)'
+                              : activeLang === 'si'
+                              ? 'ප්‍රශ්නය (සිංහල)'
+                              : 'Question Prompt (Sinhala)'}
                           </label>
                           <textarea
                             rows={2}
@@ -1309,10 +1649,26 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                       <div>
                         <div className="flex items-center justify-between mb-2">
                           <label className="font-bold text-slate-700 block text-xs">
-                            4 விடைக் கூறுகள் (HNC Arena Gaming Pads - சரியான விடையைத் தேர்ந்தெடுக்கவும்):
+                            {activeLang === 'ta'
+                              ? '4 விடைக் கூறுகள் (சரியான விடையைத் தேர்ந்தெடுக்கவும்):'
+                              : activeLang === 'si'
+                              ? 'පිළිතුරු විකල්ප 4 (නිවැරදි පිළිතුර තෝරන්න):'
+                              : '4 Answer Options (HNC Arena Gaming Pads — Select Correct Answer):'}
                           </label>
                           <span className="text-[10px] text-slate-500">
-                            சரியான விடைக்கு எதிரே உள்ள <strong>'✓ சரி'</strong> பொத்தானை அழுத்தவும்
+                            {activeLang === 'ta' ? (
+                              <>
+                                சரியான விடைக்கு எதிரே உள்ள <strong>'✓ சரி'</strong> பொத்தானை அழுத்தவும்
+                              </>
+                            ) : activeLang === 'si' ? (
+                              <>
+                                නිවැරදි පිළිතුර අසල ඇති <strong>'✓ නිවැරදියි'</strong> බොත්තම ඔබන්න
+                              </>
+                            ) : (
+                              <>
+                                Click <strong>'✓ Correct'</strong> next to the right answer
+                              </>
+                            )}
                           </span>
                         </div>
 
@@ -1337,7 +1693,13 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                                   <input
                                     type="text"
                                     required
-                                    placeholder={`விடை #${oIdx + 1} (தமிழ்)`}
+                                    placeholder={
+                                      activeLang === 'ta'
+                                        ? `விடை #${oIdx + 1} (தமிழ்)`
+                                        : activeLang === 'si'
+                                        ? `විකල්පය #${oIdx + 1} (දෙමළ)`
+                                        : `Option #${oIdx + 1} (Tamil)`
+                                    }
                                     value={opt.text}
                                     onChange={(e) => {
                                       const updated = [...newQuestQuestions];
@@ -1360,14 +1722,30 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                                         : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                                     }`}
                                   >
-                                    {isCorrect ? '✓ சரி (Correct)' : 'தேர்ந்தெடு'}
+                                    {isCorrect
+                                      ? activeLang === 'ta'
+                                        ? '✓ சரி'
+                                        : activeLang === 'si'
+                                        ? '✓ නිවැරදියි'
+                                        : '✓ Correct'
+                                      : activeLang === 'ta'
+                                      ? 'தேர்ந்தெடு'
+                                      : activeLang === 'si'
+                                      ? 'තෝරන්න'
+                                      : 'Select'}
                                   </button>
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-1.5 pl-9">
                                   <input
                                     type="text"
-                                    placeholder="English (Optional)"
+                                    placeholder={
+                                      activeLang === 'ta'
+                                        ? 'ஆங்கிலம் (விருப்பம்)'
+                                        : activeLang === 'si'
+                                        ? 'ඉංග්‍රීසි (විකල්ප)'
+                                        : 'English (Optional)'
+                                    }
                                     value={opt.textEn || ''}
                                     onChange={(e) => {
                                       const updated = [...newQuestQuestions];
@@ -1378,7 +1756,13 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                                   />
                                   <input
                                     type="text"
-                                    placeholder="සිංහල (Optional)"
+                                    placeholder={
+                                      activeLang === 'ta'
+                                        ? 'சிங்களம் (விருப்பம்)'
+                                        : activeLang === 'si'
+                                        ? 'සිංහල (විකල්ප)'
+                                        : 'Sinhala (Optional)'
+                                    }
                                     value={opt.textSi || ''}
                                     onChange={(e) => {
                                       const updated = [...newQuestQuestions];
@@ -1398,11 +1782,21 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                         <div>
                           <label className="font-bold text-slate-700 block mb-1">
-                            விளக்கக் குறிப்பு (Hint / உதவிக்குறிப்பு):
+                            {activeLang === 'ta'
+                              ? 'உதவிக் குறிப்பு:'
+                              : activeLang === 'si'
+                              ? 'ඉඟිය (Hint):'
+                              : 'Question Hint:'}
                           </label>
                           <input
                             type="text"
-                            placeholder="மாணவர்களுக்கான உதவிக்குறிப்பு..."
+                            placeholder={
+                              activeLang === 'ta'
+                                ? 'மாணவர்களுக்கான உதவிக்குறிப்பு...'
+                                : activeLang === 'si'
+                                ? 'සිසුන් සඳහා උපකාරක ඉඟිය...'
+                                : 'Helpful hint for students...'
+                            }
                             value={newQuestQuestions[newQuestActiveQTab].hint || ''}
                             onChange={(e) => {
                               const updated = [...newQuestQuestions];
@@ -1415,11 +1809,21 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
 
                         <div>
                           <label className="font-bold text-slate-700 block mb-1">
-                            பதில் விளக்கம் (Explanation / விரிவான விடை):
+                            {activeLang === 'ta'
+                              ? 'பதில் விளக்கம்:'
+                              : activeLang === 'si'
+                              ? 'පිළිතුරු පැහැදිලි කිරීම:'
+                              : 'Answer Explanation:'}
                           </label>
                           <input
                             type="text"
-                            placeholder="சரியான விடைக்கான காரணம்..."
+                            placeholder={
+                              activeLang === 'ta'
+                                ? 'சரியான விடைக்கான காரணம்...'
+                                : activeLang === 'si'
+                                ? 'නිවැරදි පිළිතුර සඳහා පැහැදිලි කිරීම...'
+                                : 'Reasoning for the correct answer...'
+                            }
                             value={newQuestQuestions[newQuestActiveQTab].explanation || ''}
                             onChange={(e) => {
                               const updated = [...newQuestQuestions];
@@ -1441,14 +1845,18 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                     onClick={() => setShowCreateQuestModal(false)}
                     className="px-4 py-2 border border-slate-200 rounded-xl text-slate-600 font-bold hover:bg-slate-50"
                   >
-                    ரத்து செய் (Cancel)
+                    {activeLang === 'ta' ? 'ரத்து செய்' : activeLang === 'si' ? 'අවලංගු කරන්න' : 'Cancel'}
                   </button>
 
                   <button
                     type="submit"
                     className="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold rounded-xl shadow-md cursor-pointer"
                   >
-                    உடனடியாகப் பிரசுரி (Create & Publish Now)
+                    {activeLang === 'ta'
+                      ? 'உடனடியாகப் பிரசுரி'
+                      : activeLang === 'si'
+                      ? 'දැන්ම සාදා ප්‍රකාශයට පත් කරන්න'
+                      : 'Create & Publish Now'}
                   </button>
                 </div>
               </form>
@@ -1466,10 +1874,16 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                   <span className="text-3xl p-2 rounded-xl bg-white/10">{activeEditingDistrict.icon}</span>
                   <div>
                     <h2 className="text-lg font-bold text-white">
-                      {activeEditingDistrict.nameTa} ({activeEditingDistrict.nameEn} • {activeEditingDistrict.nameSi})
+                      {getLocalizedDistrict(activeEditingDistrict, activeLang).name}
+                      {activeLang !== 'en' && ` (${activeEditingDistrict.nameEn})`}
                     </h2>
                     <p className="text-xs text-slate-400">
-                      {activeEditingDistrict.provinceTa} • Level {activeEditingDistrict.levelNumber}
+                      {getLocalizedDistrict(activeEditingDistrict, activeLang).province} •{' '}
+                      {activeLang === 'ta'
+                        ? `படிநிலை ${activeEditingDistrict.levelNumber}`
+                        : activeLang === 'si'
+                        ? `මට්ටම ${activeEditingDistrict.levelNumber}`
+                        : `Level ${activeEditingDistrict.levelNumber}`}
                     </p>
                   </div>
                 </div>
@@ -1487,7 +1901,13 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
               <div className="p-5 border-b border-slate-100 bg-slate-50 space-y-3 text-xs">
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">Gaming Method (முறை):</label>
+                    <label className="font-bold text-slate-700 block mb-1">
+                      {activeLang === 'ta'
+                        ? 'விளையாட்டு முறை:'
+                        : activeLang === 'si'
+                        ? 'ක්‍රීඩා ක්‍රමය:'
+                        : 'Gaming Method:'}
+                    </label>
                     <select
                       value={activeEditingDistrict.gamingMode || 'kahoot'}
                       onChange={(e) =>
@@ -1500,14 +1920,20 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                     >
                       {STUDY_GAMING_METHODS.map((m) => (
                         <option key={m.id} value={m.id}>
-                          {m.icon} {m.nameEn} ({m.nameTa})
+                          {m.icon} {activeLang === 'ta' ? m.nameTa : activeLang === 'si' ? m.nameSi : m.nameEn}
                         </option>
                       ))}
                     </select>
                   </div>
 
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">தரம் & பாடம் (Grade / Subject):</label>
+                    <label className="font-bold text-slate-700 block mb-1">
+                      {activeLang === 'ta'
+                        ? 'தரம் & பாடம்:'
+                        : activeLang === 'si'
+                        ? 'ශ්‍රේණිය සහ විෂය:'
+                        : 'Grade / Subject:'}
+                    </label>
                     <input
                       type="text"
                       value={activeEditingDistrict.gradeSubject}
@@ -1519,7 +1945,13 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                   </div>
 
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">வெற்றி XP (Points):</label>
+                    <label className="font-bold text-slate-700 block mb-1">
+                      {activeLang === 'ta'
+                        ? 'வெற்றி XP புள்ளிகள்:'
+                        : activeLang === 'si'
+                        ? 'ජයග්‍රාහී XP ලකුණු:'
+                        : 'Reward XP Points:'}
+                    </label>
                     <input
                       type="number"
                       value={activeEditingDistrict.defaultPoints}
@@ -1534,7 +1966,13 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                   </div>
 
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">பிரசுரிக்கும் நிலை (Status):</label>
+                    <label className="font-bold text-slate-700 block mb-1">
+                      {activeLang === 'ta'
+                        ? 'பிரசுரிப்பு நிலை:'
+                        : activeLang === 'si'
+                        ? 'ප්‍රකාශන තත්ත්වය:'
+                        : 'Publication Status:'}
+                    </label>
                     <select
                       value={activeEditingDistrict.isPublished ? 'published' : 'draft'}
                       onChange={(e) =>
@@ -1545,15 +1983,36 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                       }
                       className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg font-bold text-slate-800"
                     >
-                      <option value="published">🟢 மாணவர் அரங்கில் நேரலை (Published)</option>
-                      <option value="draft">🟡 வரைவு / நிறுத்திவை (Draft)</option>
+                      <option value="published">
+                        🟢{' '}
+                        {activeLang === 'ta'
+                          ? 'மாணவர் அரங்கில் நேரலை'
+                          : activeLang === 'si'
+                          ? 'සිසුන් සඳහා සජීවීව ප්‍රකාශිතයි'
+                          : 'Published Live'}
+                      </option>
+                      <option value="draft">
+                        🟡{' '}
+                        {activeLang === 'ta'
+                          ? 'வரைவு / நிறுத்திவை'
+                          : activeLang === 'si'
+                          ? 'කෙටුම්පත / විරාම ගන්වා ඇත'
+                          : 'Draft / Unpublished'}
+                      </option>
                     </select>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-200/60">
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">⏱️ வினா நேர அளவு (Speed Timer):</label>
+                    <label className="font-bold text-slate-700 block mb-1">
+                      ⏱️{' '}
+                      {activeLang === 'ta'
+                        ? 'வினா நேர அளவு:'
+                        : activeLang === 'si'
+                        ? 'වේග කාල මිනුම:'
+                        : 'Speed Timer:'}
+                    </label>
                     <select
                       value={activeEditingDistrict.questionTimerSeconds || 20}
                       onChange={(e) =>
@@ -1564,17 +2023,24 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                       }
                       className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg font-bold text-slate-900"
                     >
-                      <option value={10}>⚡ 10s (Ultra Rush)</option>
-                      <option value={15}>🚀 15s (Fast)</option>
-                      <option value={20}>⏱️ 20s (Standard)</option>
-                      <option value={30}>🕒 30s (Relaxed)</option>
-                      <option value={45}>🎯 45s (Pro Focus)</option>
-                      <option value={60}>🧠 60s (Deep Logic)</option>
+                      <option value={10}>⚡ 10s</option>
+                      <option value={15}>🚀 15s</option>
+                      <option value={20}>⏱️ 20s</option>
+                      <option value={30}>🕒 30s</option>
+                      <option value={45}>🎯 45s</option>
+                      <option value={60}>🧠 60s</option>
                     </select>
                   </div>
 
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">❤️ இதய உயிர்கள் (Hearts Count):</label>
+                    <label className="font-bold text-slate-700 block mb-1">
+                      ❤️{' '}
+                      {activeLang === 'ta'
+                        ? 'இதய உயிர்கள்:'
+                        : activeLang === 'si'
+                        ? 'ජීවිත ගණන:'
+                        : 'Hearts Count:'}
+                    </label>
                     <select
                       value={activeEditingDistrict.maxLivesCount || 3}
                       onChange={(e) =>
@@ -1585,15 +2051,30 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                       }
                       className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg font-bold text-slate-900"
                     >
-                      <option value={3}>❤️❤️❤️ 3 உயிர்கள் (Default)</option>
-                      <option value={5}>❤️❤️❤️❤️❤️ 5 உயிர்கள் (Practice)</option>
-                      <option value={1}>❤️ 1 உயிர் (Sudden Death)</option>
-                      <option value={99}>♾️ 99 உயிர்கள் (Unlimited)</option>
+                      <option value={3}>
+                        ❤️❤️❤️ {activeLang === 'ta' ? '3 உயிர்கள்' : activeLang === 'si' ? 'ජීවිත 3' : '3 Hearts'}
+                      </option>
+                      <option value={5}>
+                        ❤️❤️❤️❤️❤️ {activeLang === 'ta' ? '5 உயிர்கள்' : activeLang === 'si' ? 'ජීවිත 5' : '5 Hearts'}
+                      </option>
+                      <option value={1}>
+                        ❤️ {activeLang === 'ta' ? '1 உயிர்' : activeLang === 'si' ? 'ජීවිත 1' : '1 Heart'}
+                      </option>
+                      <option value={99}>
+                        ♾️ {activeLang === 'ta' ? 'வரம்பற்றது' : activeLang === 'si' ? 'සීමාවක් නැත' : 'Unlimited'}
+                      </option>
                     </select>
                   </div>
 
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">🔓 அன்லாக் % (Unlock Target):</label>
+                    <label className="font-bold text-slate-700 block mb-1">
+                      🔓{' '}
+                      {activeLang === 'ta'
+                        ? 'அடுத்த நிலை %:'
+                        : activeLang === 'si'
+                        ? 'විවෘත කිරීමේ %:'
+                        : 'Unlock Target %:'}
+                    </label>
                     <select
                       value={activeEditingDistrict.passingAccuracyPercent || 70}
                       onChange={(e) =>
@@ -1604,16 +2085,23 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                       }
                       className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg font-bold text-slate-900"
                     >
-                      <option value={50}>50% துல்லியம்</option>
-                      <option value={60}>60% துல்லியம்</option>
-                      <option value={70}>70% துல்லியம்</option>
-                      <option value={80}>80% துல்லியம்</option>
-                      <option value={90}>90% துல்லியம்</option>
+                      <option value={50}>50%</option>
+                      <option value={60}>60%</option>
+                      <option value={70}>70%</option>
+                      <option value={80}>80%</option>
+                      <option value={90}>90%</option>
                     </select>
                   </div>
 
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">🏆 சவால் நிலை (Difficulty Tier):</label>
+                    <label className="font-bold text-slate-700 block mb-1">
+                      🏆{' '}
+                      {activeLang === 'ta'
+                        ? 'சவால் நிலை:'
+                        : activeLang === 'si'
+                        ? 'දුෂ්කරතා මට්ටම:'
+                        : 'Difficulty Tier:'}
+                    </label>
                     <select
                       value={activeEditingDistrict.difficultyTier || 'medium'}
                       onChange={(e) =>
@@ -1624,10 +2112,18 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                       }
                       className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg font-bold text-slate-900"
                     >
-                      <option value="easy">🟢 Easy (1.0x XP)</option>
-                      <option value="medium">🔵 Medium (1.25x XP)</option>
-                      <option value="hard">🟠 Hard (1.5x XP)</option>
-                      <option value="master">🔴 Master (2.0x XP)</option>
+                      <option value="easy">
+                        🟢 {activeLang === 'ta' ? 'எளிது (1.0x XP)' : activeLang === 'si' ? 'පහසු (1.0x XP)' : 'Easy (1.0x XP)'}
+                      </option>
+                      <option value="medium">
+                        🔵 {activeLang === 'ta' ? 'நடுத்தரம் (1.25x XP)' : activeLang === 'si' ? 'මධ්‍යම (1.25x XP)' : 'Medium (1.25x XP)'}
+                      </option>
+                      <option value="hard">
+                        🟠 {activeLang === 'ta' ? 'கடினம் (1.5x XP)' : activeLang === 'si' ? 'අපහසු (1.5x XP)' : 'Hard (1.5x XP)'}
+                      </option>
+                      <option value="master">
+                        🔴 {activeLang === 'ta' ? 'நிபுணர் (2.0x XP)' : activeLang === 'si' ? 'විශේෂඥ (2.0x XP)' : 'Master (2.0x XP)'}
+                      </option>
                     </select>
                   </div>
                 </div>
@@ -1647,7 +2143,11 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                       }`}
                     >
-                      வினா #{qIdx + 1}
+                      {activeLang === 'ta'
+                        ? `வினா #${qIdx + 1}`
+                        : activeLang === 'si'
+                        ? `ප්‍රශ්නය #${qIdx + 1}`
+                        : `Question #${qIdx + 1}`}
                     </button>
                   ))}
                 </div>
@@ -1658,7 +2158,13 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                   className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold flex items-center gap-1 shrink-0"
                 >
                   <Plus className="w-3 h-3" />
-                  <span>வினா சேர்</span>
+                  <span>
+                    {activeLang === 'ta'
+                      ? 'வினா சேர்'
+                      : activeLang === 'si'
+                      ? 'ප්‍රශ්නයක් එක් කරන්න'
+                      : 'Add Question'}
+                  </span>
                 </button>
               </div>
 
@@ -1671,7 +2177,11 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                     <div className="space-y-4 text-xs">
                       <div className="flex items-center justify-between">
                         <span className="font-extrabold text-slate-800 text-sm">
-                          கேள்வி #{activeQuestionTab + 1} வடிவமைப்பு ({activeEditingDistrict.gamingMode.toUpperCase()} Mode)
+                          {activeLang === 'ta'
+                            ? `வினா #${activeQuestionTab + 1} வடிவமைப்பு (${activeEditingDistrict.gamingMode.toUpperCase()})`
+                            : activeLang === 'si'
+                            ? `ප්‍රශ්නය #${activeQuestionTab + 1} සැකසීම (${activeEditingDistrict.gamingMode.toUpperCase()})`
+                            : `Question #${activeQuestionTab + 1} Editor (${activeEditingDistrict.gamingMode.toUpperCase()} Mode)`}
                         </span>
 
                         <button
@@ -1680,14 +2190,26 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                           className="text-red-500 hover:text-red-700 font-bold flex items-center gap-1 p-1"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
-                          <span>வினாவை நீக்கு</span>
+                          <span>
+                            {activeLang === 'ta'
+                              ? 'வினாவை நீக்கு'
+                              : activeLang === 'si'
+                              ? 'ප්‍රශ්නය මකන්න'
+                              : 'Delete Question'}
+                          </span>
                         </button>
                       </div>
 
                       {/* Question Text (Tamil, English & Sinhala) */}
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
-                          <label className="font-bold text-slate-700 block mb-1">வினா வாசகம் (தமிழ் Prompt):</label>
+                          <label className="font-bold text-slate-700 block mb-1">
+                            {activeLang === 'ta'
+                              ? 'வினா வாசகம் (தமிழ்):'
+                              : activeLang === 'si'
+                              ? 'ප්‍රශ්නය (දෙමළ):'
+                              : 'Question Prompt (Tamil):'}
+                          </label>
                           <textarea
                             rows={2}
                             value={currentQ.questionText}
@@ -1701,11 +2223,23 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                         </div>
 
                         <div>
-                          <label className="font-bold text-slate-700 block mb-1">Question Prompt (English):</label>
+                          <label className="font-bold text-slate-700 block mb-1">
+                            {activeLang === 'ta'
+                              ? 'வினா வாசகம் (ஆங்கிலம்):'
+                              : activeLang === 'si'
+                              ? 'ප්‍රශ්නය (ඉංග්‍රීසි):'
+                              : 'Question Prompt (English):'}
+                          </label>
                           <textarea
                             rows={2}
                             value={currentQ.questionTextEn || ''}
-                            placeholder="Optional English prompt..."
+                            placeholder={
+                              activeLang === 'ta'
+                                ? 'ஆங்கில வினா (விருப்பம்)...'
+                                : activeLang === 'si'
+                                ? 'ඉංග්‍රීසි ප්‍රශ්නය (විකල්ප)...'
+                                : 'Optional English prompt...'
+                            }
                             onChange={(e) => {
                               const newQs = [...activeEditingDistrict.initialQuestions];
                               newQs[activeQuestionTab].questionTextEn = e.target.value;
@@ -1716,7 +2250,13 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                         </div>
 
                         <div>
-                          <label className="font-bold text-slate-700 block mb-1">ප්‍රශ්න විස්තරය (සිංහල Prompt):</label>
+                          <label className="font-bold text-slate-700 block mb-1">
+                            {activeLang === 'ta'
+                              ? 'வினா வாசகம் (சிங்களம்):'
+                              : activeLang === 'si'
+                              ? 'ප්‍රශ්නය (සිංහල):'
+                              : 'Question Prompt (Sinhala):'}
+                          </label>
                           <textarea
                             rows={2}
                             value={currentQ.questionTextSi || ''}
@@ -1734,7 +2274,11 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                       {/* 4 Choices (HNC Arena Gaming Pads) */}
                       <div>
                         <label className="font-bold text-slate-700 block mb-2">
-                          4 விடைக் கூறுகள் (HNC Arena Gaming Pads - சரியான விடையைத் தேர்ந்தெடுக்கவும்):
+                          {activeLang === 'ta'
+                            ? '4 விடைக் கூறுகள் (சரியான விடையைத் தேர்ந்தெடுக்கவும்):'
+                            : activeLang === 'si'
+                            ? 'පිළිතුරු විකල්ප 4 (නිවැරදි පිළිතුර තෝරන්න):'
+                            : '4 Answer Choices (Select Correct Answer):'}
                         </label>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                           {currentQ.options.map((opt, oIdx) => {
@@ -1754,7 +2298,13 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
 
                                   <input
                                     type="text"
-                                    placeholder="தமிழ் விடை (Tamil)"
+                                    placeholder={
+                                      activeLang === 'ta'
+                                        ? 'தமிழ் விடை'
+                                        : activeLang === 'si'
+                                        ? 'දෙමළ පිළිතුර'
+                                        : 'Tamil option text'
+                                    }
                                     value={opt.text}
                                     onChange={(e) => {
                                       const newQs = [...activeEditingDistrict.initialQuestions];
@@ -1775,14 +2325,30 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                                       isCorrect ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                                     }`}
                                   >
-                                    {isCorrect ? '✓ சரி' : 'தேர்ந்தெடு'}
+                                    {isCorrect
+                                      ? activeLang === 'ta'
+                                        ? '✓ சரி'
+                                        : activeLang === 'si'
+                                        ? '✓ නිවැරදියි'
+                                        : '✓ Correct'
+                                      : activeLang === 'ta'
+                                      ? 'தேர்ந்தெடு'
+                                      : activeLang === 'si'
+                                      ? 'තෝරන්න'
+                                      : 'Select'}
                                   </button>
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-1.5 pl-9">
                                   <input
                                     type="text"
-                                    placeholder="English text (Opt)"
+                                    placeholder={
+                                      activeLang === 'ta'
+                                        ? 'ஆங்கிலம் (விருப்பம்)'
+                                        : activeLang === 'si'
+                                        ? 'ඉංග්‍රීසි (විකල්ප)'
+                                        : 'English text (Opt)'
+                                    }
                                     value={opt.textEn || ''}
                                     onChange={(e) => {
                                       const newQs = [...activeEditingDistrict.initialQuestions];
@@ -1793,7 +2359,13 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                                   />
                                   <input
                                     type="text"
-                                    placeholder="සිංහල පිළිතුර (Opt)"
+                                    placeholder={
+                                      activeLang === 'ta'
+                                        ? 'சிங்களம் (விருப்பம்)'
+                                        : activeLang === 'si'
+                                        ? 'සිංහල පිළිතුර (විකල්ප)'
+                                        : 'Sinhala text (Opt)'
+                                    }
                                     value={opt.textSi || ''}
                                     onChange={(e) => {
                                       const newQs = [...activeEditingDistrict.initialQuestions];
@@ -1812,7 +2384,13 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                       {/* Hint & Explanation */}
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
                         <div>
-                          <label className="font-bold text-slate-700 block mb-1">விளக்கக் குறிப்பு (Hint):</label>
+                          <label className="font-bold text-slate-700 block mb-1">
+                            {activeLang === 'ta'
+                              ? 'உதவிக் குறிப்பு:'
+                              : activeLang === 'si'
+                              ? 'ඉඟිය (Hint):'
+                              : 'Question Hint:'}
+                          </label>
                           <input
                             type="text"
                             value={currentQ.hint}
@@ -1826,7 +2404,13 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                         </div>
 
                         <div>
-                          <label className="font-bold text-slate-700 block mb-1">பதில் விளக்கம் (Explanation):</label>
+                          <label className="font-bold text-slate-700 block mb-1">
+                            {activeLang === 'ta'
+                              ? 'பதில் விளக்கம்:'
+                              : activeLang === 'si'
+                              ? 'පැහැදිලි කිරීම:'
+                              : 'Explanation:'}
+                          </label>
                           <input
                             type="text"
                             value={currentQ.explanation}
@@ -1840,7 +2424,13 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                         </div>
 
                         <div>
-                          <label className="font-bold text-slate-700 block mb-1">විස්තරය / ඉඟිය (Sinhala Hint / Exp):</label>
+                          <label className="font-bold text-slate-700 block mb-1">
+                            {activeLang === 'ta'
+                              ? 'சிங்கள உதவிக் குறிப்பு:'
+                              : activeLang === 'si'
+                              ? 'සිංහල ඉඟිය / විස්තරය:'
+                              : 'Sinhala Hint / Explanation:'}
+                          </label>
                           <input
                             type="text"
                             value={currentQ.hintSi || ''}
@@ -1866,7 +2456,7 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                   onClick={() => setActiveEditingDistrict(null)}
                   className="px-4 py-2 border border-slate-200 rounded-xl text-slate-600 font-bold text-xs hover:bg-slate-50"
                 >
-                  ரத்து செய் (Cancel)
+                  {activeLang === 'ta' ? 'ரத்து செய்' : activeLang === 'si' ? 'අවලංගු කරන්න' : 'Cancel'}
                 </button>
 
                 <button
@@ -1875,7 +2465,13 @@ export const DistrictsCompetitionStudioModal: React.FC<DistrictsCompetitionStudi
                   className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer"
                 >
                   <Save className="w-3.5 h-3.5" />
-                  <span>சேமித்து பிரசுரி (Save & Update)</span>
+                  <span>
+                    {activeLang === 'ta'
+                      ? 'சேமித்துப் புதுப்பிக்கவும்'
+                      : activeLang === 'si'
+                      ? 'සුරැක යාවත්කාලීන කරන්න'
+                      : 'Save & Update'}
+                  </span>
                 </button>
               </div>
             </div>

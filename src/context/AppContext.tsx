@@ -1984,8 +1984,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     assignedGrades?: string[];
   }) => {
     try {
-      const securePassword = adminData.password || `Admin@${Math.floor(100000 + Math.random() * 900000)}`;
-      const normalizedUsername = (adminData.username || adminData.staffId || adminData.email.split('@')[0]).trim();
+      const securePassword = (adminData.password || `Admin@${Math.floor(100000 + Math.random() * 900000)}`).trim();
+      const normalizedUsername = (adminData.username || adminData.staffId || adminData.email.split('@')[0]).trim().toLowerCase();
       const createdAdmin = await createAdminAccountBySuperAdmin({
         fullName: adminData.name,
         email: adminData.email,
@@ -2084,23 +2084,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const updateAdminDetails = async (adminId: string, data: Partial<AdminUser>) => {
-    try {
-      await updateAdminDetailsInFirestore(adminId, {
-        fullName: data.name,
-        phone: data.phone,
-        department: data.department,
-        status: data.status as any,
-        adminType: data.adminType as any,
-        assignedSubject: data.assignedSubject,
-        assignedSubjects: data.assignedSubjects,
-        assignedGrades: data.assignedGrades,
-      });
-      setAdmins((prev) =>
-        prev.map((adm) => (adm.id === adminId ? { ...adm, ...data } : adm))
-      );
-    } catch (err) {
-      console.error('Error updating admin details:', err);
+    const payload: Record<string, any> = {};
+    if (data.name !== undefined) payload.fullName = data.name;
+    if (data.phone !== undefined) payload.phone = data.phone;
+    if (data.department !== undefined) payload.department = data.department;
+    if (data.status !== undefined) payload.status = data.status;
+    if (data.adminType !== undefined) payload.adminType = data.adminType;
+    if (data.assignedSubject !== undefined) payload.assignedSubject = data.assignedSubject;
+    if (data.assignedSubjects !== undefined) payload.assignedSubjects = data.assignedSubjects;
+    if (data.assignedGrades !== undefined) payload.assignedGrades = data.assignedGrades;
+    if (data.username !== undefined) payload.username = data.username.trim().toLowerCase();
+    if (data.initialPassword !== undefined && data.initialPassword.trim().length > 0) {
+      payload.initialPassword = data.initialPassword.trim();
     }
+
+    await updateAdminDetailsInFirestore(adminId, payload);
+    setAdmins((prev) =>
+      prev.map((adm) => (adm.id === adminId ? { ...adm, ...data } : adm))
+    );
   };
 
   const saveCompetition = async (compData: Partial<Competition> & { title: string }): Promise<string> => {

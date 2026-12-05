@@ -176,7 +176,19 @@ export const ExamCountdownTimer: React.FC<ExamCountdownTimerProps> = ({
       <div
         id="exam-countdown-timer-widget"
         className={`flex items-center gap-2.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl border transition-all duration-300 select-none ${theme.wrapper}`}
-        title={isUntimed ? 'Untimed Exam (No Time Limit)' : `Exam Duration: ${Math.round(totalSeconds / 60)} minutes`}
+        title={
+          isUntimed
+            ? language === 'ta'
+              ? 'நேர வரம்பற்ற தேர்வு'
+              : language === 'si'
+              ? 'කාල සීමාවක් නොමැති විභාගය'
+              : 'Untimed Exam (No Time Limit)'
+            : language === 'ta'
+            ? `தேர்வு கால அளவு: ${Math.round(totalSeconds / 60)} நிமிடங்கள்`
+            : language === 'si'
+            ? `විභාග කාලසීමාව: මිනිත්තු ${Math.round(totalSeconds / 60)}`
+            : `Exam Duration: ${Math.round(totalSeconds / 60)} minutes`
+        }
       >
         {/* SVG Circular Progress Ring */}
         <div className="relative w-8 h-8 sm:w-9 sm:h-9 shrink-0 flex items-center justify-center">
@@ -278,7 +290,19 @@ export const ExamCountdownTimer: React.FC<ExamCountdownTimerProps> = ({
             if (next) playBeep(880, 0.1);
           }}
           className="p-1 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition cursor-pointer"
-          title={audioEnabled ? 'Disable audio warning chime' : 'Enable audio warning chime'}
+          title={
+            audioEnabled
+              ? language === 'ta'
+                ? 'ஒலி எச்சரிக்கையை நிறுத்து'
+                : language === 'si'
+                ? 'ශබ්ද අනතුරු ඇඟවීම අක්‍රිය කරන්න'
+                : 'Disable audio warning chime'
+              : language === 'ta'
+              ? 'ஒலி எச்சரிக்கையை இயக்கு'
+              : language === 'si'
+              ? 'ශබ්ද අනතුරු ඇඟවීම සක්‍රිය කරන්න'
+              : 'Enable audio warning chime'
+          }
         >
           {audioEnabled ? (
             <Volume2 className="w-3.5 h-3.5 text-emerald-400" />

@@ -49,6 +49,9 @@ export const BulkQuestionImportModal: React.FC<BulkQuestionImportModalProps> = (
   const [fileName, setFileName] = useState<string | null>(null);
   const [previewFilter, setPreviewFilter] = useState<'all' | QuestionType>('all');
 
+  const tr = (ta: string, si: string, en: string) =>
+    currentLanguage === 'ta' ? ta : currentLanguage === 'si' ? si : en;
+
   // Helper to normalize keys from Excel rows preserving unicode Tamil/Sinhala letters
   const normalizeKey = (key: string): string => {
     return key.toLowerCase().trim().replace(/[\s_\-\(\)\[\]:.,\/\\]+/g, '');
@@ -211,12 +214,16 @@ export const BulkQuestionImportModal: React.FC<BulkQuestionImportModalProps> = (
         if (resolvedType === 'true_false') {
           finalOptions = currentOptions.length === 2
             ? [...currentOptions]
-            : (currentLanguage === 'ta' ? ['சரி (True)', 'தவறு (False)'] : ['True', 'False']);
+            : currentLanguage === 'ta'
+            ? ['சரி', 'தவறு']
+            : currentLanguage === 'si'
+            ? ['සත්‍ය', 'අසත්‍ය']
+            : ['True', 'False'];
 
           const normC = currentCorrect.trim().toUpperCase();
-          if (normC === 'A' || normC === '1' || normC.includes('TRUE') || normC.includes('சரி')) {
+          if (normC === 'A' || normC === '1' || normC.includes('TRUE') || normC.includes('சரி') || normC.includes('සත්‍ය')) {
             finalCorrect = finalOptions[0];
-          } else if (normC === 'B' || normC === '2' || normC.includes('FALSE') || normC.includes('தவறு')) {
+          } else if (normC === 'B' || normC === '2' || normC.includes('FALSE') || normC.includes('தவறு') || normC.includes('අසත්‍ය')) {
             finalCorrect = finalOptions[1];
           } else if (!finalCorrect) {
             finalCorrect = finalOptions[0];
@@ -408,15 +415,24 @@ export const BulkQuestionImportModal: React.FC<BulkQuestionImportModalProps> = (
           const parsed = parseRawTextString(content, baseOrder);
           if (parsed.length === 0) {
             setErrorMessage(
-              currentLanguage === 'ta'
-                ? 'உரைக்கோப்பில் வினாக்கள் எதுவும் கண்டறியப்படவில்லை.'
-                : 'No questions detected in the uploaded text file.'
+              tr(
+                'உரைக்கோப்பில் வினாக்கள் எதுவும் கண்டறியப்படவில்லை.',
+                'උඩුගත කළ පෙළ ගොනුවේ ප්‍රශ්න කිසිවක් හමු නොවීය.',
+                'No questions detected in the uploaded text file.'
+              )
             );
           } else {
             setParsedQuestions(parsed);
           }
         } catch (err: any) {
-          setErrorMessage(err.message || 'Error parsing text file.');
+          setErrorMessage(
+            err.message ||
+              tr(
+                'உரைக்கோப்பைப் பிரிப்பதில் பிழை ஏற்பட்டது.',
+                'පෙළ ගොනුව කියවීමේ දෝෂයක් ඇති විය.',
+                'Error parsing text file.'
+              )
+          );
         }
       };
       reader.readAsText(file);
@@ -433,7 +449,13 @@ export const BulkQuestionImportModal: React.FC<BulkQuestionImportModalProps> = (
           const rawArray: any[] = Array.isArray(data) ? data : data.questions || [];
 
           if (rawArray.length === 0) {
-            setErrorMessage('JSON file contains no questions array.');
+            setErrorMessage(
+              tr(
+                'JSON கோப்பில் வினாக்கள் எதுவும் இல்லை.',
+                'JSON ගොනුවේ ප්‍රශ්න කිසිවක් අඩංගු නොවේ.',
+                'JSON file contains no questions array.'
+              )
+            );
             return;
           }
 
@@ -469,7 +491,9 @@ export const BulkQuestionImportModal: React.FC<BulkQuestionImportModalProps> = (
 
           setParsedQuestions(items);
         } catch (err: any) {
-          setErrorMessage('Invalid JSON format: ' + err.message);
+          setErrorMessage(
+            tr('தவறான JSON வடிவம்: ', 'වලංගු නොවන JSON ආකෘතිය: ', 'Invalid JSON format: ') + err.message
+          );
         }
       };
       reader.readAsText(file);
@@ -488,9 +512,11 @@ export const BulkQuestionImportModal: React.FC<BulkQuestionImportModalProps> = (
 
         if (!rows || rows.length === 0) {
           setErrorMessage(
-            currentLanguage === 'ta'
-              ? 'கோப்பில் வினாக்கள் எதுவும் கண்டறியப்படவில்லை.'
-              : 'No data rows found in the uploaded file.'
+            tr(
+              'கோப்பில் வினாக்கள் எதுவும் கண்டறியப்படவில்லை.',
+              'උඩුගත කළ ගොනුවේ දත්ත පේළි කිසිවක් හමු නොවීය.',
+              'No data rows found in the uploaded file.'
+            )
           );
           return;
         }
@@ -738,12 +764,16 @@ export const BulkQuestionImportModal: React.FC<BulkQuestionImportModalProps> = (
             if (detectedType === 'true_false') {
               finalOptions = (optA && optB)
                 ? [optA, optB]
-                : (currentLanguage === 'ta' ? ['சரி (True)', 'தவறு (False)'] : ['True', 'False']);
+                : currentLanguage === 'ta'
+                ? ['சரி', 'தவறு']
+                : currentLanguage === 'si'
+                ? ['සත්‍ය', 'අසත්‍ය']
+                : ['True', 'False'];
 
               const normC = correct.toUpperCase().trim();
-              if (normC === 'A' || normC === '1' || normC.includes('TRUE') || normC.includes('சரி')) {
+              if (normC === 'A' || normC === '1' || normC.includes('TRUE') || normC.includes('சரி') || normC.includes('සත්‍ය')) {
                 finalCorrect = finalOptions[0];
-              } else if (normC === 'B' || normC === '2' || normC.includes('FALSE') || normC.includes('தவறு')) {
+              } else if (normC === 'B' || normC === '2' || normC.includes('FALSE') || normC.includes('தவறு') || normC.includes('අසත්‍ය')) {
                 finalCorrect = finalOptions[1];
               } else if (!finalCorrect) {
                 finalCorrect = finalOptions[0];
@@ -789,9 +819,11 @@ export const BulkQuestionImportModal: React.FC<BulkQuestionImportModalProps> = (
 
         if (items.length === 0) {
           setErrorMessage(
-            currentLanguage === 'ta'
-              ? 'படிவத்தில் சரியான வினா வடிவமைப்பு கிடைக்கவில்லை. மாதிரி டெம்ப்ளேட்டை பதிவிறக்கம் செய்து சோதிக்கவும்.'
-              : 'Could not detect question rows. Please use the sample template for reference.'
+            tr(
+              'படிவத்தில் சரியான வினா வடிவமைப்பு கிடைக்கவில்லை. மாதிரி டெம்ப்ளேட்டை பதிவிறக்கம் செய்து சோதிக்கவும்.',
+              'ප්‍රශ්න පේළි හඳුනාගැනීමට නොහැකි විය. කරුණාකර ආදර්ශ අච්චුව පරීක්ෂා කරන්න.',
+              'Could not detect question rows. Please use the sample template for reference.'
+            )
           );
         } else {
           setParsedQuestions(items);
@@ -799,9 +831,11 @@ export const BulkQuestionImportModal: React.FC<BulkQuestionImportModalProps> = (
       } catch (err: any) {
         console.error(err);
         setErrorMessage(
-          currentLanguage === 'ta'
-            ? 'கோப்பை வாசிப்பதில் பிழை ஏற்பட்டது. தயவுசெய்து சரியான .xlsx அல்லது .csv கோப்பை தேர்வு செய்யவும்.'
-            : 'Error reading file. Please upload a valid .xlsx or .csv file.'
+          tr(
+            'கோப்பை வாசிப்பதில் பிழை ஏற்பட்டது. தயவுசெய்து சரியான .xlsx அல்லது .csv கோப்பை தேர்வு செய்யவும்.',
+            'ගොනුව කියවීමේ දෝෂයක් ඇති විය. කරුණාකර වලංගු .xlsx හෝ .csv ගොනුවක් උඩුගත කරන්න.',
+            'Error reading file. Please upload a valid .xlsx or .csv file.'
+          )
         );
       }
     };
@@ -812,9 +846,11 @@ export const BulkQuestionImportModal: React.FC<BulkQuestionImportModalProps> = (
   const handleParseText = () => {
     if (!rawText.trim()) {
       setErrorMessage(
-        currentLanguage === 'ta'
-          ? 'தயவுசெய்து வினாக்களை தட்டச்சு அல்லது ஒட்டவும் (Paste).'
-          : 'Please enter or paste question text.'
+        tr(
+          'தயவுசெய்து வினாக்களைத் தட்டச்சு செய்யவும் அல்லது ஒட்டவும்.',
+          'කරුණාකර ප්‍රශ්න පෙළ ඇතුළත් කරන්න හෝ අලවන්න.',
+          'Please enter or paste question text.'
+        )
       );
       return;
     }
@@ -825,9 +861,11 @@ export const BulkQuestionImportModal: React.FC<BulkQuestionImportModalProps> = (
 
     if (items.length === 0) {
       setErrorMessage(
-        currentLanguage === 'ta'
-          ? 'வினாக்களைப் பிரித்தெடுக்க முடியவில்லை. மாதிரி வடிவத்தை சோதிக்கவும்.'
-          : 'Could not parse questions. Please check the sample format.'
+        tr(
+          'வினாக்களைப் பிரித்தெடுக்க முடியவில்லை. மாதிரி வடிவத்தைச் சோதிக்கவும்.',
+          'ප්‍රශ්න විග්‍රහ කිරීමට නොහැකි විය. කරුණාකර ආදර්ශ ආකෘතිය පරීක්ෂා කරන්න.',
+          'Could not parse questions. Please check the sample format.'
+        )
       );
     } else {
       setParsedQuestions(items);
@@ -896,13 +934,21 @@ Marks: 5
       target.type = newType;
 
       if (newType === 'true_false') {
-        target.options = currentLanguage === 'ta' ? ['சரி (True)', 'தவறு (False)'] : ['True', 'False'];
+        target.options = currentLanguage === 'ta'
+          ? ['சரி', 'தவறு']
+          : currentLanguage === 'si'
+          ? ['සත්‍ය', 'අසත්‍ය']
+          : ['True', 'False'];
         target.correctAnswer = target.options[0];
       } else if (newType === 'short_answer') {
         target.options = [];
       } else if (newType === 'multiple_choice' || newType === 'picture_question') {
         if (!target.options || target.options.length < 2) {
-          target.options = ['Option A', 'Option B', 'Option C', 'Option D'];
+          target.options = currentLanguage === 'ta'
+            ? ['தெரிவு A', 'தெரிவு B', 'தெரிவு C', 'தெரிவு D']
+            : currentLanguage === 'si'
+            ? ['වරණය A', 'වරණය B', 'වරණය C', 'වරණය D']
+            : ['Option A', 'Option B', 'Option C', 'Option D'];
           target.correctAnswer = target.options[0];
         }
       }
@@ -948,17 +994,24 @@ Marks: 5
   const saCount = parsedQuestions.filter((q) => q.type === 'short_answer').length;
   const picCount = parsedQuestions.filter((q) => q.type === 'picture_question').length;
 
+  const localizedCompType =
+    competitionType === 'Exam'
+      ? tr('பரீட்சை', 'විභාගය', 'Exam')
+      : competitionType === 'Competition'
+      ? tr('போட்டி', 'තරඟය', 'Competition')
+      : tr('வினாடி வினா', 'ප්‍රශ්නාවලිය', 'Quiz');
+
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
       preventBackdropClose={true}
       maxWidthClass="max-w-4xl"
-      title={
-        currentLanguage === 'ta'
-          ? `வினாத்தாள் மொத்தப் பதிவேற்றம் (${competitionType} Bulk Upload)`
-          : `Bulk Upload Question Paper for ${competitionType}`
-      }
+      title={tr(
+        `${localizedCompType} வினாத்தாள் மொத்தப் பதிவேற்றம்`,
+        `${localizedCompType} සඳහා ප්‍රශ්න පත්‍ර තොග වශයෙන් උඩුගත කිරීම`,
+        `Bulk Upload Question Paper for ${localizedCompType}`
+      )}
     >
       <div className="space-y-4 max-h-[82vh] overflow-y-auto pr-1 text-slate-800">
         {/* Banner with All 4 Supported Question Types */}
@@ -966,33 +1019,37 @@ Marks: 5
           <div className="space-y-1 text-xs">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="px-2.5 py-0.5 rounded-full bg-blue-500/30 text-blue-200 text-[10px] font-black uppercase tracking-wider border border-blue-400/40">
-                {competitionType} Studio
+                {localizedCompType} {tr('அறை', 'මැදිරිය', 'Studio')}
               </span>
               <span className="font-extrabold text-white text-sm">
-                {currentLanguage === 'ta'
-                  ? '4 வகையான வினாக்களும் முழுமையாக ஆதரிக்கப்படுகின்றன'
-                  : 'All 4 Question Types Supported in Bulk Upload'}
+                {tr(
+                  '4 வகையான வினாக்களும் முழுமையாக ஆதரிக்கப்படுகின்றன',
+                  'තොග උඩුගත කිරීමේදී ප්‍රශ්න වර්ග 4ම සහාය දක්වයි',
+                  'All 4 Question Types Supported in Bulk Upload'
+                )}
               </span>
             </div>
             <p className="text-[11px] text-blue-200/90 leading-relaxed">
-              {currentLanguage === 'ta'
-                ? 'Multiple Choice (Quiz / பல்தெரிவு), True/False (சரியா/தவறா), Short Answer (குறுகிய விடை) மற்றும் Picture Questions (பட வினாக்கள்) அனைத்தையும் ஒரே கோப்பில் பதிவேற்றலாம்.'
-                : 'Upload Multiple Choice (Quiz MCQ), True/False, Short Answer, and Picture Questions with Image URLs all together.'}
+              {tr(
+                'பல்தெரிவு வினாக்கள், சரி/தவறு வினாக்கள், குறுகிய விடை வினாக்கள் மற்றும் பட வினாக்கள் அனைத்தையும் ஒரே கோப்பில் பதிவேற்றலாம்.',
+                'බහුවරණ (MCQ), සත්‍ය/අසත්‍ය, කෙටි පිළිතුරු සහ පින්තූර ප්‍රශ්න (රූප URL සමඟ) සියල්ල එකවර උඩුගත කරන්න.',
+                'Upload Multiple Choice (Quiz MCQ), True/False, Short Answer, and Picture Questions with Image URLs all together.'
+              )}
             </p>
           </div>
 
           <div className="flex items-center gap-1.5 flex-wrap shrink-0">
             <span className="px-2 py-1 rounded-lg bg-white/10 text-white text-[10px] font-bold border border-white/20">
-              📝 Quiz MCQ
+              📝 {tr('பல்தெரிவு', 'බහුවරණ', 'Quiz MCQ')}
             </span>
             <span className="px-2 py-1 rounded-lg bg-white/10 text-white text-[10px] font-bold border border-white/20">
-              ⚖️ True / False
+              ⚖️ {tr('சரி / தவறு', 'සත්‍ය / අසත්‍ය', 'True / False')}
             </span>
             <span className="px-2 py-1 rounded-lg bg-white/10 text-white text-[10px] font-bold border border-white/20">
-              ✍️ Short Answer
+              ✍️ {tr('குறுகிய விடை', 'කෙටි පිළිතුරු', 'Short Answer')}
             </span>
             <span className="px-2 py-1 rounded-lg bg-white/10 text-white text-[10px] font-bold border border-white/20">
-              🖼️ Picture
+              🖼️ {tr('பட வினா', 'පින්තූර', 'Picture')}
             </span>
           </div>
         </div>
@@ -1013,7 +1070,7 @@ Marks: 5
               }`}
             >
               <FileSpreadsheet className="w-3.5 h-3.5" />
-              <span>{currentLanguage === 'ta' ? 'Excel / CSV கோப்பு' : 'Excel / CSV File'}</span>
+              <span>{tr('Excel / CSV கோப்பு', 'Excel / CSV ගොනුව', 'Excel / CSV File')}</span>
             </button>
             <button
               type="button"
@@ -1028,7 +1085,7 @@ Marks: 5
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>{currentLanguage === 'ta' ? 'Text / Word ஒட்டுதல் (Copy-Paste)' : 'Copy-Paste Text'}</span>
+              <span>{tr('உரையை நகலெடுத்து ஒட்டுக', 'පෙළ පිටපත් කර අලවන්න', 'Copy-Paste Text')}</span>
             </button>
           </div>
 
@@ -1042,9 +1099,9 @@ Marks: 5
                     ? 'bg-blue-700 text-white shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
-                title={currentLanguage === 'ta' ? 'முந்தைய வினாக்களை நீக்கி புதிய வினாத்தாளாக மாற்றுக' : 'Replace all existing questions'}
+                title={tr('முந்தைய வினாக்களை நீக்கி புதிய வினாத்தாளாக மாற்றுக', 'පවතින සියලුම ප්‍රශ්න ප්‍රතිස්ථාපනය කරන්න', 'Replace all existing questions')}
               >
-                {currentLanguage === 'ta' ? '🔄 புதிய வினாத்தாள் (Replace)' : '🔄 Replace Existing'}
+                {tr('🔄 பழையதை மாற்று', '🔄 පවතින ඒවා ප්‍රතිස්ථාපනය', '🔄 Replace Existing')}
               </button>
               <button
                 type="button"
@@ -1054,9 +1111,9 @@ Marks: 5
                     ? 'bg-blue-700 text-white shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
-                title={currentLanguage === 'ta' ? 'ஏற்கனவே உள்ளவற்றுடன் சேர்க்க' : 'Add to existing questions'}
+                title={tr('ஏற்கனவே உள்ளவற்றுடன் சேர்க்க', 'පවතින ප්‍රශ්නවලට එකතු කරන්න', 'Add to existing questions')}
               >
-                {currentLanguage === 'ta' ? `➕ சேர்க்க (+${existingCount})` : `➕ Append (+${existingCount})`}
+                {tr(`➕ சேர்க்க (+${existingCount})`, `➕ එකතු කරන්න (+${existingCount})`, `➕ Append (+${existingCount})`)}
               </button>
             </div>
           )}
@@ -1071,15 +1128,19 @@ Marks: 5
                 <p className="font-bold text-blue-950 flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-blue-600" />
                   <span>
-                    {currentLanguage === 'ta'
-                      ? 'அனைத்து வினா வகைகளுக்கான Excel மாதிரி டெம்ப்ளேட் (Download Template):'
-                      : 'Sample Excel Template with All 4 Question Types:'}
+                    {tr(
+                      'அனைத்து 4 வினா வகைகளுக்கான மாதிரி Excel டெம்ப்ளேட்:',
+                      'ප්‍රශ්න වර්ග 4ම සහිත ආදර්ශ Excel අච්චුව:',
+                      'Sample Excel Template with All 4 Question Types:'
+                    )}
                   </span>
                 </p>
                 <p className="text-[11px] text-blue-800 leading-relaxed">
-                  {currentLanguage === 'ta'
-                    ? 'தலைப்புகள்: Question Type, Question Text, Image URL, Option A, Option B, Option C, Option D, Correct Answer, Marks, Explanation.'
-                    : 'Columns: Question Type, Question Text, Image URL, Option A, Option B, Option C, Option D, Correct Answer, Marks, Explanation.'}
+                  {tr(
+                    'நெடுவரிசைகள்: வினா வகை, வினா உரை, பட முகவரி, தெரிவு A, தெரிவு B, தெரிவு C, தெரிவு D, சரியான விடை, மதிப்பெண், விளக்கம்.',
+                    'තීරු: ප්‍රශ්න වර්ගය, ප්‍රශ්න පෙළ, පින්තූර URL, වරණය A, වරණය B, වරණය C, වරණය D, නිවැරදි පිළිතුර, ලකුණු, විස්තරය.',
+                    'Columns: Question Type, Question Text, Image URL, Option A, Option B, Option C, Option D, Correct Answer, Marks, Explanation.'
+                  )}
                 </p>
               </div>
 
@@ -1088,19 +1149,19 @@ Marks: 5
                   type="button"
                   onClick={() => handleDownloadSample('xlsx')}
                   className="px-3 py-1.5 bg-white border border-blue-300 text-blue-900 rounded-lg text-xs font-bold hover:bg-blue-100/60 transition flex items-center gap-1.5 shadow-2xs cursor-pointer"
-                  title="Download complete .xlsx template with multiple choice, true/false, short answer & picture questions"
+                  title={tr('முழுமையான .xlsx மாதிரி கோப்பைப் பதிவிறக்குக', 'සම්පූර්ණ .xlsx ආදර්ශ අච්චුව බාගන්න', 'Download complete .xlsx template')}
                 >
                   <Download className="w-3.5 h-3.5 text-blue-700" />
-                  <span>.xlsx மாதிரி (All 4 Types)</span>
+                  <span>{tr('.xlsx மாதிரி (4 வகை)', '.xlsx ආදර්ශය (වර්ග 4)', '.xlsx Template (All 4 Types)')}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDownloadSample('csv')}
                   className="px-3 py-1.5 bg-white border border-blue-300 text-blue-900 rounded-lg text-xs font-bold hover:bg-blue-100/60 transition flex items-center gap-1.5 shadow-2xs cursor-pointer"
-                  title="Download .csv template"
+                  title={tr('.csv மாதிரி கோப்பைப் பதிவிறக்குக', '.csv ආදර්ශ අච්චුව බාගන්න', 'Download .csv template')}
                 >
                   <Download className="w-3.5 h-3.5 text-blue-700" />
-                  <span>.csv மாதிரி</span>
+                  <span>{tr('.csv மாதிரி', '.csv ආදර්ශය', '.csv Template')}</span>
                 </button>
               </div>
             </div>
@@ -1116,15 +1177,19 @@ Marks: 5
               <Upload className="w-8 h-8 mx-auto text-blue-600 mb-2" />
               <p className="text-xs font-bold text-slate-800">
                 {fileName
-                  ? `தேர்ந்தெடுக்கப்பட்ட கோப்பு: ${fileName}`
-                  : currentLanguage === 'ta'
-                  ? 'Excel, CSV, Text அல்லது JSON கோப்பை இங்கே கிளிக் செய்து பதிவேற்றவும்'
-                  : 'Click or drag & drop your .xlsx, .csv, .txt or .json file here'}
+                  ? tr(`தேர்ந்தெடுக்கப்பட்ட கோப்பு: ${fileName}`, `තෝරාගත් ගොනුව: ${fileName}`, `Selected file: ${fileName}`)
+                  : tr(
+                      'Excel, CSV, Text அல்லது JSON கோப்பை இங்கே கிளிக் செய்து பதிவேற்றவும்',
+                      'ඔබගේ .xlsx, .csv, .txt හෝ .json ගොනුව මෙතැනට අදින්න හෝ ක්ලික් කරන්න',
+                      'Click or drag & drop your .xlsx, .csv, .txt or .json file here'
+                    )}
               </p>
               <p className="text-[11px] text-slate-500 mt-1">
-                {currentLanguage === 'ta'
-                  ? 'ஆதரிக்கப்படும் வடிவங்கள்: Excel (.xlsx, .xls), CSV (.csv), உரை (.txt), JSON (.json)'
-                  : 'Supports: Microsoft Excel (.xlsx, .xls), CSV (.csv), Text (.txt), JSON (.json)'}
+                {tr(
+                  'ஆதரிக்கப்படும் வடிவங்கள்: Excel (.xlsx, .xls), CSV (.csv), உரை (.txt), JSON (.json)',
+                  'සහාය දක්වන ආකෘති: Excel (.xlsx, .xls), CSV (.csv), Text (.txt), JSON (.json)',
+                  'Supports: Microsoft Excel (.xlsx, .xls), CSV (.csv), Text (.txt), JSON (.json)'
+                )}
               </p>
             </div>
           </div>
@@ -1135,9 +1200,11 @@ Marks: 5
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-600">
-                {currentLanguage === 'ta'
-                  ? 'வினாக்களை கீழே ஒட்டவும் (Type:, Image:, Answer: மற்றும் Marks: குறிப்பிடலாம்):'
-                  : 'Paste questions text below (Supports Type:, Image:, Answer:, Marks:):'}
+                {tr(
+                  'வினாக்களைக் கீழே ஒட்டவும் (Type:, Image:, Answer: மற்றும் Marks: குறிப்பிடலாம்):',
+                  'පහත ප්‍රශ්න පෙළ අලවන්න (Type:, Image:, Answer:, Marks: සඳහා සහාය දක්වයි):',
+                  'Paste questions text below (Supports Type:, Image:, Answer:, Marks:):'
+                )}
               </span>
               <button
                 type="button"
@@ -1146,7 +1213,7 @@ Marks: 5
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>
-                  {currentLanguage === 'ta' ? 'மாதிரி உரையை நிரப்புக (4 வகையான மாதிரி)' : 'Fill Sample (All 4 Types)'}
+                  {tr('மாதிரி உரையை நிரப்புக (4 வகை)', 'ආදර්ශය පුරවන්න (වර්ග 4)', 'Fill Sample (All 4 Types)')}
                 </span>
               </button>
             </div>
@@ -1191,7 +1258,7 @@ Marks: 5`}
                 className="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-2xs cursor-pointer"
               >
                 <ListOrdered className="w-3.5 h-3.5" />
-                <span>{currentLanguage === 'ta' ? 'வினாக்களைப் பிரித்தெடு (Parse All Questions)' : 'Parse All Questions'}</span>
+                <span>{tr('வினாக்களைப் பிரித்தெடு', 'සියලුම ප්‍රශ්න විග්‍රහ කරන්න', 'Parse All Questions')}</span>
               </button>
             </div>
           </div>
@@ -1212,13 +1279,17 @@ Marks: 5`}
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                 <span className="font-bold text-xs text-slate-900">
-                  {currentLanguage === 'ta'
-                    ? `${parsedQuestions.length} வினாக்கள் கண்டறியப்பட்டன (${competitionType}):`
-                    : `${parsedQuestions.length} questions parsed for ${competitionType}:`}
+                  {tr(
+                    `${parsedQuestions.length} வினாக்கள் கண்டறியப்பட்டன (${localizedCompType}):`,
+                    `${localizedCompType} සඳහා ප්‍රශ්න ${parsedQuestions.length}ක් විග්‍රහ කරන ලදී:`,
+                    `${parsedQuestions.length} questions parsed for ${localizedCompType}:`
+                  )}
                 </span>
               </div>
               <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                Total Marks: {parsedQuestions.reduce((sum, q) => sum + (Number(q.marks) || 0), 0)} pts
+                {tr('மொத்தப் புள்ளிகள்:', 'මුළු ලකුණු:', 'Total Marks:')}{' '}
+                {parsedQuestions.reduce((sum, q) => sum + (Number(q.marks) || 0), 0)}{' '}
+                {tr('புள்ளிகள்', 'ලකුණු', 'pts')}
               </span>
             </div>
 
@@ -1226,7 +1297,7 @@ Marks: 5`}
             <div className="flex items-center gap-1.5 flex-wrap text-xs">
               <span className="text-[11px] font-bold text-slate-500 flex items-center gap-1 mr-1">
                 <Filter className="w-3 h-3 text-slate-400" />
-                <span>வகை வடிகட்டி:</span>
+                <span>{tr('வகை வடிகட்டி:', 'වර්ග පෙරහන:', 'Type Filter:')}</span>
               </span>
               <button
                 type="button"
@@ -1237,7 +1308,7 @@ Marks: 5`}
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
-                All ({parsedQuestions.length})
+                {tr('அனைத்தும்', 'සියල්ල', 'All')} ({parsedQuestions.length})
               </button>
               <button
                 type="button"
@@ -1248,7 +1319,7 @@ Marks: 5`}
                     : 'bg-blue-50 text-blue-800 hover:bg-blue-100'
                 }`}
               >
-                <span>📝 Quiz / MCQ ({mcqCount})</span>
+                <span>📝 {tr('பல்தெரிவு', 'බහුවරණ', 'Quiz / MCQ')} ({mcqCount})</span>
               </button>
               <button
                 type="button"
@@ -1259,7 +1330,7 @@ Marks: 5`}
                     : 'bg-purple-50 text-purple-800 hover:bg-purple-100'
                 }`}
               >
-                <span>⚖️ True / False ({tfCount})</span>
+                <span>⚖️ {tr('சரி / தவறு', 'සත්‍ය / අසත්‍ය', 'True / False')} ({tfCount})</span>
               </button>
               <button
                 type="button"
@@ -1270,7 +1341,7 @@ Marks: 5`}
                     : 'bg-amber-50 text-amber-800 hover:bg-amber-100'
                 }`}
               >
-                <span>✍️ Short Answer ({saCount})</span>
+                <span>✍️ {tr('குறுகிய விடை', 'කෙටි පිළිතුරු', 'Short Answer')} ({saCount})</span>
               </button>
               <button
                 type="button"
@@ -1281,13 +1352,13 @@ Marks: 5`}
                     : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
                 }`}
               >
-                <span>🖼️ Picture Question ({picCount})</span>
+                <span>🖼️ {tr('பட வினா', 'පින්තූර ප්‍රශ්න', 'Picture Question')} ({picCount})</span>
               </button>
             </div>
 
             {/* Scrollable Questions list */}
             <div className="max-h-64 overflow-y-auto space-y-2.5 pr-1">
-              {filteredParsedQuestions.map((q, idx) => {
+              {filteredParsedQuestions.map((q) => {
                 const originalIndex = parsedQuestions.findIndex((item) => item.id === q.id);
 
                 return (
@@ -1307,7 +1378,7 @@ Marks: 5`}
                           <div className="flex items-center gap-2 flex-wrap text-[10px]">
                             {/* Question Type Switcher */}
                             <div className="flex items-center gap-1">
-                              <span className="text-slate-500 font-bold">வகை:</span>
+                              <span className="text-slate-500 font-bold">{tr('வகை:', 'වර්ගය:', 'Type:')}</span>
                               <select
                                 value={q.type}
                                 onChange={(e) =>
@@ -1315,15 +1386,17 @@ Marks: 5`}
                                 }
                                 className="px-2 py-0.5 rounded-lg border border-slate-300 bg-slate-50 font-bold text-slate-800 text-[10px] focus:outline-none focus:ring-1 focus:ring-blue-500"
                               >
-                                <option value="multiple_choice">📝 Multiple Choice (Quiz)</option>
-                                <option value="true_false">⚖️ True / False</option>
-                                <option value="short_answer">✍️ Short Answer</option>
-                                <option value="picture_question">🖼️ Picture Question</option>
+                                <option value="multiple_choice">📝 {tr('பல்தெரிவு (Quiz)', 'බහුවරණ (Quiz)', 'Multiple Choice (Quiz)')}</option>
+                                <option value="true_false">⚖️ {tr('சரி / தவறு', 'සත්‍ය / අසත්‍ය', 'True / False')}</option>
+                                <option value="short_answer">✍️ {tr('குறுகிய விடை', 'කෙටි පිළිතුරු', 'Short Answer')}</option>
+                                <option value="picture_question">🖼️ {tr('பட வினா', 'පින්තූර ප්‍රශ්නය', 'Picture Question')}</option>
                               </select>
                             </div>
 
                             <span className="text-slate-300">•</span>
-                            <span className="font-bold text-blue-700">{q.marks} Marks</span>
+                            <span className="font-bold text-blue-700">
+                              {q.marks} {tr('புள்ளிகள்', 'ලකුණු', 'Marks')}
+                            </span>
 
                             {q.explanation && (
                               <>
@@ -1343,7 +1416,7 @@ Marks: 5`}
                           setParsedQuestions(parsedQuestions.filter((item) => item.id !== q.id))
                         }
                         className="text-slate-400 hover:text-red-600 transition p-1 cursor-pointer shrink-0"
-                        title="Remove this question"
+                        title={tr('இந்த வினாவை நீக்குக', 'මෙම ප්‍රශ්නය ඉවත් කරන්න', 'Remove this question')}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -1362,17 +1435,17 @@ Marks: 5`}
                           </div>
                         ) : (
                           <div className="w-14 h-12 rounded-lg bg-amber-100 text-amber-800 font-bold text-[9px] flex items-center justify-center border border-amber-300 shrink-0 text-center p-1">
-                            No Photo
+                            {tr('படம் இல்லை', 'පින්තූර නැත', 'No Photo')}
                           </div>
                         )}
                         <div className="flex-1 w-full space-y-0.5">
                           <span className="text-[10px] font-bold text-slate-600 flex items-center gap-1">
                             <ImageIcon className="w-3 h-3 text-blue-600" />
-                            <span>பட இணைய முகவரி (Picture URL):</span>
+                            <span>{tr('பட இணைய முகவரி:', 'පින්තූර URL ලිපිනය:', 'Picture URL:')}</span>
                           </span>
                           <input
                             type="url"
-                            placeholder="Enter image URL (https://...)"
+                            placeholder={tr('பட முகவரியை உள்ளிடவும் (https://...)', 'රූප URL ඇතුළත් කරන්න (https://...)', 'Enter image URL (https://...)')}
                             value={q.imageUrl || ''}
                             onChange={(e) =>
                               handleUpdateParsedImageUrl(originalIndex, e.target.value)
@@ -1386,11 +1459,20 @@ Marks: 5`}
                     {/* Type 1: True / False View */}
                     {q.type === 'true_false' && (
                       <div className="pl-7 flex items-center gap-2">
-                        {(q.options && q.options.length === 2 ? q.options : ['True', 'False']).map((choice) => {
+                        {(q.options && q.options.length === 2
+                          ? q.options
+                          : currentLanguage === 'ta'
+                          ? ['சரி', 'தவறு']
+                          : currentLanguage === 'si'
+                          ? ['සත්‍ය', 'අසත්‍ය']
+                          : ['True', 'False']
+                        ).map((choice) => {
                           const isCorrect =
                             q.correctAnswer.toLowerCase() === choice.toLowerCase() ||
-                            (choice.includes('True') && q.correctAnswer.toLowerCase() === 'true') ||
-                            (choice.includes('False') && q.correctAnswer.toLowerCase() === 'false');
+                            ((choice.includes('True') || choice.includes('சரி') || choice.includes('සත්‍ය')) &&
+                              (q.correctAnswer.toLowerCase() === 'true' || q.correctAnswer.includes('சரி') || q.correctAnswer.includes('සත්‍ය'))) ||
+                            ((choice.includes('False') || choice.includes('தவறு') || choice.includes('අසත්‍ය')) &&
+                              (q.correctAnswer.toLowerCase() === 'false' || q.correctAnswer.includes('தவறு') || q.correctAnswer.includes('අසත්‍ය')));
 
                           return (
                             <button
@@ -1405,7 +1487,11 @@ Marks: 5`}
                             >
                               {isCorrect && <Check className="w-3.5 h-3.5" />}
                               <span>{choice}</span>
-                              {isCorrect && <span className="text-[10px] opacity-90">(Correct)</span>}
+                              {isCorrect && (
+                                <span className="text-[10px] opacity-90">
+                                  ({tr('சரி', 'නිවැරදි', 'Correct')})
+                                </span>
+                              )}
                             </button>
                           );
                         })}
@@ -1416,7 +1502,7 @@ Marks: 5`}
                     {q.type === 'short_answer' && (
                       <div className="pl-7 flex items-center gap-2 bg-amber-50/60 p-2 rounded-xl border border-amber-200">
                         <span className="text-[11px] font-bold text-amber-900 shrink-0">
-                          ✍️ எதிர்பார்க்கப்படும் விடை (Expected Answer):
+                          ✍️ {tr('எதிர்பார்க்கப்படும் விடை:', 'අපේක්ෂිත පිළිතුර:', 'Expected Answer:')}
                         </span>
                         <input
                           type="text"
@@ -1424,7 +1510,7 @@ Marks: 5`}
                           onChange={(e) =>
                             handleUpdateParsedCorrectAnswer(originalIndex, e.target.value)
                           }
-                          placeholder="Enter model answer or keyword..."
+                          placeholder={tr('மாதிரி விடை அல்லது முக்கிய சொல்லை உள்ளிடவும்...', 'ආදර්ශ පිළිතුර හෝ මූල පදය ඇතුළත් කරන්න...', 'Enter model answer or keyword...')}
                           className="flex-1 px-2.5 py-1 bg-white border border-amber-300 rounded-lg text-xs font-bold text-slate-900 focus:outline-none focus:ring-1 focus:ring-amber-500"
                         />
                       </div>
@@ -1451,7 +1537,7 @@ Marks: 5`}
                               <span className="truncate flex-1">{opt}</span>
                               {isCorrect && (
                                 <span className="ml-auto text-[9px] bg-emerald-600 text-white px-1.5 py-0.5 rounded font-black">
-                                  ✓ Correct
+                                  ✓ {tr('சரி', 'නිවැරදි', 'Correct')}
                                 </span>
                               )}
                             </div>
@@ -1473,7 +1559,7 @@ Marks: 5`}
             onClick={onClose}
             className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer"
           >
-            {currentLanguage === 'ta' ? 'ரத்து செய்க' : 'Cancel'}
+            {tr('ரத்துசெய்', 'අවලංගු කරන්න', 'Cancel')}
           </button>
 
           <button
@@ -1484,9 +1570,11 @@ Marks: 5`}
             className="px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl transition flex items-center gap-2 shadow-md cursor-pointer"
           >
             <span>
-              {currentLanguage === 'ta'
-                ? `${parsedQuestions.length} வினாக்களை ${competitionType} வினாத்தாளில் சேர்க்க`
-                : `Import ${parsedQuestions.length} Questions to ${competitionType}`}
+              {tr(
+                `${parsedQuestions.length} வினாக்களை ${localizedCompType} வினாத்தாளில் சேர்க்க`,
+                `ප්‍රශ්න ${parsedQuestions.length}ක් ${localizedCompType} වෙත ආයාත කරන්න`,
+                `Import ${parsedQuestions.length} Questions to ${localizedCompType}`
+              )}
             </span>
             <ArrowRight className="w-4 h-4" />
           </button>
