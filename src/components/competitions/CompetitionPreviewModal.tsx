@@ -16,9 +16,13 @@ import {
   ShieldCheck,
   Camera,
   Share2,
+  Download,
+  KeyRound,
+  Loader2,
 } from 'lucide-react';
 import { ShareModal } from '../common/ShareModal';
 import { VoiceTypingInput } from '../common/VoiceTypingInput';
+import { exportCompetitionToPdf } from '../../utils/competitionPdfExport';
 
 interface CompetitionPreviewModalProps {
   isOpen: boolean;
@@ -35,13 +39,33 @@ export const CompetitionPreviewModal: React.FC<CompetitionPreviewModalProps> = (
   onPublish,
   onSaveDraft,
 }) => {
-  const { language } = useApp();
+  const { language, currentPortal, currentAuthUser } = useApp();
+  const isSuperAdmin =
+    currentPortal === 'super_admin' && currentAuthUser?.role === 'super_admin';
+
   const [showAnswerKey, setShowAnswerKey] = useState(true);
   const [userAnswers, setUserAnswers] = useState<Record<string, string>>({});
   const [isShareOpen, setIsShareOpen] = useState(false);
+  const [pdfExportingMode, setPdfExportingMode] = useState<'paper' | 'key' | null>(null);
 
   const tr = (en: string, ta: string, si: string) =>
     language === 'ta' ? ta : language === 'si' ? si : en;
+
+  const handleDownloadPdf = async (includeAnswerKey: boolean) => {
+    if (!isSuperAdmin || pdfExportingMode) return;
+    setPdfExportingMode(includeAnswerKey ? 'key' : 'paper');
+    try {
+      await exportCompetitionToPdf(competition, {
+        includeAnswerKey,
+        uiLanguage: language,
+        isSuperAdmin,
+      });
+    } catch (err) {
+      console.error('Preview PDF export error:', err);
+    } finally {
+      setPdfExportingMode(null);
+    }
+  };
 
   const questions: QuestionItem[] = competition.questions || [];
   const totalMarks =
@@ -515,7 +539,49 @@ export const CompetitionPreviewModal: React.FC<CompetitionPreviewModalProps> = (
             {tr('Close Preview', 'முன்னோட்டத்தை மூடுக', 'පෙරදසුන වසන්න')}
           </button>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {isSuperAdmin && (
+              <>
+                <button
+                  type="button"
+                  disabled={pdfExportingMode !== null}
+                  onClick={() => handleDownloadPdf(false)}
+                  className="px-3.5 py-2 text-xs font-bold rounded-lg border border-indigo-200 text-indigo-800 bg-indigo-50 hover:bg-indigo-100 transition-colors shadow-2xs flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                  title={tr(
+                    'Super Admin Only: Download Question Paper PDF',
+                    'சூப்பர் அட்மின் மட்டும்: வினாத்தாள் PDF பதிவிறக்கு',
+                    'ප්‍රධාන පරිපාලක පමණයි: ප්‍රශ්න පත්‍ර PDF බාගන්න'
+                  )}
+                >
+                  {pdfExportingMode === 'paper' ? (
+                    <Loader2 className="w-4 h-4 animate-spin text-indigo-600" />
+                  ) : (
+                    <Download className="w-4 h-4 text-indigo-600" />
+                  )}
+                  <span>{tr('Question Paper PDF', 'வினாத்தாள் PDF', 'ප්‍රශ්න පත්‍ර PDF')}</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={pdfExportingMode !== null}
+                  onClick={() => handleDownloadPdf(true)}
+                  className="px-3.5 py-2 text-xs font-bold rounded-lg border border-emerald-200 text-emerald-800 bg-emerald-50 hover:bg-emerald-100 transition-colors shadow-2xs flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                  title={tr(
+                    'Super Admin Only: Download Answer Key PDF',
+                    'சூப்பர் அட்மின் மட்டும்: விடைக்குறிப்பு PDF பதிவிறக்கு',
+                    'ප්‍රධාන පරිපාලක පමණයි: පිළිතුරු පත්‍ර PDF බාගන්න'
+                  )}
+                >
+                  {pdfExportingMode === 'key' ? (
+                    <Loader2 className="w-4 h-4 animate-spin text-emerald-600" />
+                  ) : (
+                    <KeyRound className="w-4 h-4 text-emerald-600" />
+                  )}
+                  <span>{tr('Answer Key PDF', 'விடைக்குறிப்பு PDF', 'පිළිතුරු PDF')}</span>
+                </button>
+              </>
+            )}
+
             <button
               type="button"
               onClick={() => setIsShareOpen(true)}

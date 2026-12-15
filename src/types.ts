@@ -213,7 +213,7 @@ export interface DbCompetition {
   approvedByName?: string;
   approvedAt?: string;
   isAiGenerated?: boolean;
-  aiMode?: 'quiz' | 'exam' | 'competition' | 'island_quest' | 'edu_arena' | 'district_quiz';
+  aiMode?: 'quiz' | 'exam' | 'competition' | 'island_quest' | 'edu_arena' | 'district_quiz' | 'sri_lankan_public_exam';
 }
 
 export interface DbResult {
@@ -544,7 +544,7 @@ export interface Competition {
   approvedByName?: string;
   approvedAt?: string;
   isAiGenerated?: boolean;
-  aiMode?: 'quiz' | 'exam' | 'competition' | 'island_quest' | 'edu_arena' | 'district_quiz';
+  aiMode?: 'quiz' | 'exam' | 'competition' | 'island_quest' | 'edu_arena' | 'district_quiz' | 'sri_lankan_public_exam';
 }
 
 export interface CompetitionResult {

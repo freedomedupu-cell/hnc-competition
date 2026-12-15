@@ -706,7 +706,7 @@ export const AuthView: React.FC = () => {
     setError(null);
     setSuccessMessage(null);
 
-    // Validation for all requested fields
+    // Validation for all requested fields (strictly block incomplete registrations)
     if (
       !studentForm.fullName.trim() ||
       !studentForm.grade.trim() ||
@@ -723,10 +723,10 @@ export const AuthView: React.FC = () => {
     ) {
       setError(
         language === 'ta'
-          ? 'அனைத்து தேவையான புலங்களையும் (12 புலங்கள்) தயவுசெய்து பூர்த்தி செய்யவும்.'
+          ? '⚠️ பதிவுப் பிழை: அனைத்து 12 கட்டாய விபரங்களையும் முழுமையாக நிரப்பவும்! விபரங்கள் முழுமையாக நிரப்பப்படாவிட்டால் பதிவுகள் அனுமதிக்கப்படாது.'
           : language === 'si'
-          ? 'කරුණාකර සියලුම අවශ්‍ය ක්ෂේත්‍ර පුරවන්න.'
-          : 'Please fill out all required registration fields.'
+          ? '⚠️ ලියාපදිංචි දෝෂයකි: කරුණාකර සියලුම අවශ්‍ය ක්ෂේත්‍ර සම්පූර්ණයෙන්ම පුරවන්න!'
+          : '⚠️ Registration Error: Please fill out all required fields completely. Incomplete registrations are strictly prohibited.'
       );
       return;
     }
@@ -814,27 +814,34 @@ export const AuthView: React.FC = () => {
           ? 'ලියාපදිංචිය අසාර්ථක විය. කරුණාකර නැවත උත්සාහ කරන්න.'
           : 'Registration failed.');
       const rawMsg = err.message || '';
-      if (rawMsg.includes('already taken by another student') || rawMsg.includes('choose a different unique username')) {
+      if (rawMsg.includes('INCOMPLETE_REGISTRATION_DETAILS')) {
         msg =
           language === 'ta'
-            ? `இந்த பயனர் பெயர் (${cleanUsername}) ஏற்கனவே பயன்படுத்தப்பட்டுள்ளது. தயவுசெய்து வேறு பயனர் பெயரைத் தேர்ந்தெடுக்கவும்.`
+            ? '⚠️ பதிவுப் பிழை: அனைத்து விபரங்களும் முழுமையாக நிரப்பப்பட வேண்டும். முழுமையற்ற பதிவுகள் அனுமதிக்கப்படாது.'
             : language === 'si'
-            ? `මෙම පරිශීලක නාමය (${cleanUsername}) දැනටමත් භාවිතයේ ඇත. කරුණාකර වෙනත් පරිශීලක නාමයක් තෝරන්න.`
-            : `Username "${cleanUsername}" is already taken. Please choose a different unique username.`;
+            ? '⚠️ ලියාපදිංචි දෝෂයකි: කරුණාකර සියලුම තොරතුරු සම්පූර්ණ කරන්න.'
+            : '⚠️ Registration Error: All required details must be fully filled out. Incomplete registrations are not permitted.';
+      } else if (rawMsg.includes('already taken by another student') || rawMsg.includes('choose a different unique username')) {
+        msg =
+          language === 'ta'
+            ? `⚠️ இந்த பயனர் பெயர் (${cleanUsername}) ஏற்கனவே பயன்படுத்தப்பட்டுள்ளது. ஒரு பயனர் ஒரு முறை மட்டுமே பதிவு செய்ய அனுமதிக்கப்படுவர்.`
+            : language === 'si'
+            ? `⚠️ මෙම පරිශීලක නාමය (${cleanUsername}) දැනටමත් භාවිතයේ ඇත.`
+            : `⚠️ Username "${cleanUsername}" is already taken. Each user is allowed only one registration.`;
       } else if (rawMsg.includes('already registered') && rawMsg.includes('Student ID')) {
         msg =
           language === 'ta'
-            ? `இந்த மாணவர் அடையாள எண் (${studentForm.studentId.trim()}) ஏற்கனவே பதிவு செய்யப்பட்டுள்ளது. புதிய எண்ணை உருவாக்கவும்.`
+            ? `⚠️ இந்த மாணவர் அடையாள எண் (${studentForm.studentId.trim()}) ஏற்கனவே பதிவு செய்யப்பட்டுள்ளது.`
             : language === 'si'
-            ? `මෙම ශිෂ්‍ය හැඳුනුම් අංකය (${studentForm.studentId.trim()}) දැනටමත් ලියාපදිංචි කර ඇත. නව අංකයක් උත්පාදනය කරන්න.`
-            : `Student ID "${studentForm.studentId.trim()}" is already registered. Please click Generate for a new ID.`;
+            ? `⚠️ මෙම ශිෂ්‍ය හැඳුනුම් අංකය (${studentForm.studentId.trim()}) දැනටමත් ලියාපදිංචි කර ඇත.`
+            : `⚠️ Student ID "${studentForm.studentId.trim()}" is already registered. Each user can register only once.`;
       } else if (err.code === 'auth/email-already-in-use') {
         msg =
           language === 'ta'
-            ? 'இந்த மின்னஞ்சல் முகவரி ஏற்கனவே பயன்பாட்டில் உள்ளது. தயவுசெய்து உள்நுழையவும்.'
+            ? '⚠️ இந்த மின்னஞ்சல் முகவரி ஏற்கனவே பயன்பாட்டில் உள்ளது. தயவுசெய்து உள்நுழையவும்.'
             : language === 'si'
-            ? 'මෙම විද්‍යුත් තැපැල් ලිපිනය දැනටමත් භාවිතයේ ඇත. කරුණාකර පිවිසෙන්න.'
-            : 'This email is already registered. Please sign in instead.';
+            ? '⚠️ මෙම විද්‍යුත් තැපැල් ලිපිනය දැනටමත් භාවිතයේ ඇත. කරුණාකර පිවිසෙන්න.'
+            : '⚠️ This email is already registered. Please sign in instead.';
       }
       setError(msg);
     } finally {

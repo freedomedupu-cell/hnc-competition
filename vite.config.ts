@@ -412,6 +412,7 @@ Output strictly valid JSON matching this schema:
               }
 
               const modeContextMap: Record<string, string> = {
+                sri_lankan_public_exam: 'Mode: Sri Lankan National Curriculum & Official Public Exam System (இலங்கை தேசிய பாடத்திட்டம் & பொதுப் பரீட்சை முறைமை - G.C.E. O/L / A/L / Scholarship Past Paper Standard). Extremely rigorous, professional-grade official examination standard modeled strictly on Department of Examinations Sri Lanka past papers, National Institute of Education (NIE) competency frameworks, e-Thaksalawa standards, robust pedagogical distractors, precise Sri Lankan context (LKR currency, local history, geography, science syllabus), and thorough step-by-step explanations.',
                 quiz: 'Mode: Standard Quiz (வகுப்பறை வினாடி வினா). Formative assessment questions with clear explanations.',
                 exam: 'Mode: Formal Sri Lankan Examination (தவணைப் பரீட்சை). Aligned with NIE term syllabus standards, structured marks, and academic competency indicators.',
                 competition: 'Mode: National Academic Olympiad / Competition (தேசிய கல்விப் போட்டி). Challenging higher-order thinking (Blooms Taxonomy), logic, and real-world problem solving.',

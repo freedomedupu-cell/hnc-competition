@@ -814,6 +814,19 @@ export async function registerStudentAccount(data: {
   referralCode?: string;
   skipFirebaseAuthSignIn?: boolean;
 }): Promise<{ firebaseUser: FirebaseUser | null; userProfile: DbUser }> {
+  if (
+    !data.fullName?.trim() ||
+    !data.grade?.trim() ||
+    !data.studentId?.trim() ||
+    !data.school?.trim() ||
+    !data.district?.trim() ||
+    !data.email?.trim() ||
+    !data.username?.trim() ||
+    !data.password
+  ) {
+    throw new Error('INCOMPLETE_REGISTRATION_DETAILS');
+  }
+
   const normalizedEmail = data.email.trim().toLowerCase();
   const normalizedUsername = data.username.trim().toLowerCase();
   const trimmedStudentId = data.studentId.trim();

@@ -29,7 +29,11 @@ import {
   Share2,
   MapPin,
   Globe,
+  Download,
+  Loader2,
+  KeyRound,
 } from 'lucide-react';
+import { exportCompetitionToPdf } from '../../utils/competitionPdfExport';
 import { CompetitionEditorModal } from './CompetitionEditorModal';
 import { CompetitionPreviewModal } from './CompetitionPreviewModal';
 import { CompetitionParticipantsModal } from './CompetitionParticipantsModal';
@@ -57,7 +61,14 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
     setIsDistrictsStudioOpen,
     districtsStudioInitialAction,
     setDistrictsStudioInitialAction,
+    currentPortal,
+    currentAuthUser,
   } = useApp();
+
+  const isSuperAdmin =
+    role === 'super_admin' &&
+    currentPortal === 'super_admin' &&
+    currentAuthUser?.role === 'super_admin';
 
   const tr = (ta: string, si: string, en: string) =>
     language === 'ta' ? ta : language === 'si' ? si : en;
@@ -85,10 +96,49 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
   const [rejectTargetComp, setRejectTargetComp] = useState<Competition | null>(null);
   const [rejectionReason, setRejectionReason] = useState('');
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
+  const [pdfExportingKey, setPdfExportingKey] = useState<string | null>(null);
 
   const showNotification = (msg: string) => {
     setStatusNotice(msg);
     setTimeout(() => setStatusNotice(null), 3500);
+  };
+
+  const handleDownloadCompetitionPdf = async (comp: Competition, includeAnswerKey: boolean) => {
+    if (!isSuperAdmin) return;
+    const key = `${comp.id}_${includeAnswerKey ? 'key' : 'paper'}`;
+    if (pdfExportingKey) return;
+    setPdfExportingKey(key);
+    try {
+      const fileName = await exportCompetitionToPdf(comp, {
+        includeAnswerKey,
+        uiLanguage: language,
+        isSuperAdmin,
+      });
+      showNotification(
+        includeAnswerKey
+          ? tr(
+              `📄 விடைக்குறிப்பு PDF பதிவிறக்கப்பட்டது: ${fileName}`,
+              `📄 පිළිතුරු පත්‍ර PDF බාගත කරන ලදී: ${fileName}`,
+              `📄 Answer Key PDF downloaded: ${fileName}`
+            )
+          : tr(
+              `📄 வினாத்தாள் PDF பதிவிறக்கப்பட்டது: ${fileName}`,
+              `📄 ප්‍රශ්න පත්‍ර PDF බාගත කරන ලදී: ${fileName}`,
+              `📄 Question Paper PDF downloaded: ${fileName}`
+            )
+      );
+    } catch (err) {
+      console.error('PDF export failed:', err);
+      showNotification(
+        tr(
+          'PDF உருவாக்க முடியவில்லை. தயவுசெய்து மீண்டும் முயற்சிக்கவும்.',
+          'PDF සැකසීමට අසමත් විය. කරුණාකර නැවත උත්සාහ කරන්න.',
+          'Could not generate PDF. Please try again.'
+        )
+      );
+    } finally {
+      setPdfExportingKey(null);
+    }
   };
 
   const handleAiGeneratedImport = (
@@ -997,6 +1047,48 @@ export const CompetitionManagementShared: React.FC<CompetitionManagementSharedPr
                       <FileQuestion className="w-3.5 h-3.5 text-emerald-600" />
                       <span className="hidden sm:inline">{tr('வினாத்தாள் கூடம்', 'ප්‍රශ්න පත්‍ර', 'Paper Studio')}</span>
                     </button>
+
+                    {isSuperAdmin && (
+                      <>
+                        <button
+                          type="button"
+                          disabled={pdfExportingKey !== null}
+                          onClick={() => handleDownloadCompetitionPdf(comp, false)}
+                          title={tr(
+                            'சூப்பர் அட்மின் மட்டும்: வினாத்தாள் PDF பதிவிறக்கு',
+                            'ප්‍රධාන පරිපාලක පමණයි: ප්‍රශ්න පත්‍ර PDF බාගන්න',
+                            'Super Admin Only: Download Question Paper PDF'
+                          )}
+                          className="px-2 py-1 text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-md transition-colors text-[11px] font-semibold flex items-center gap-1 border border-indigo-200 disabled:opacity-50 cursor-pointer"
+                        >
+                          {pdfExportingKey === `${comp.id}_paper` ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Download className="w-3.5 h-3.5" />
+                          )}
+                          <span>{tr('வினாத்தாள் PDF', 'ප්‍රශ්න PDF', 'Paper PDF')}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={pdfExportingKey !== null}
+                          onClick={() => handleDownloadCompetitionPdf(comp, true)}
+                          title={tr(
+                            'சூப்பர் அட்மின் மட்டும்: விடைக்குறிப்பு PDF பதிவிறக்கு',
+                            'ප්‍රධාන පරිපාලක පමණයි: පිළිතුරු පත්‍ර PDF බාගන්න',
+                            'Super Admin Only: Download Answer Key PDF'
+                          )}
+                          className="px-2 py-1 text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-md transition-colors text-[11px] font-semibold flex items-center gap-1 border border-emerald-200 disabled:opacity-50 cursor-pointer"
+                        >
+                          {pdfExportingKey === `${comp.id}_key` ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <KeyRound className="w-3.5 h-3.5" />
+                          )}
+                          <span>{tr('விடை PDF', 'පිළිතුරු PDF', 'Key PDF')}</span>
+                        </button>
+                      </>
+                    )}
 
                     <button
                       type="button"

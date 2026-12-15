@@ -47,12 +47,16 @@ import {
   Save,
   Globe,
   Infinity as InfinityIcon,
+  Download,
+  KeyRound,
+  Loader2,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { CompetitionPreviewModal } from './CompetitionPreviewModal';
 import { BulkQuestionImportModal } from './BulkQuestionImportModal';
 import { SriLankanAiExamGeneratorModal } from './SriLankanAiExamGeneratorModal';
 import { getSampleQuestionsForCategory } from '../../data/questionPool';
+import { exportCompetitionToPdf } from '../../utils/competitionPdfExport';
 
 interface QuestionEditorCardProps {
   q: QuestionItem;
@@ -357,13 +361,16 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
   initialTab,
   onSave,
 }) => {
-  const { language: currentAppLanguage, currentAdmin } = useApp();
+  const { language: currentAppLanguage, currentAdmin, currentPortal, currentAuthUser } = useApp();
+  const isSuperAdmin =
+    currentPortal === 'super_admin' && currentAuthUser?.role === 'super_admin';
   const tr = (ta: string, si: string, en: string) =>
     currentAppLanguage === 'ta' ? ta : currentAppLanguage === 'si' ? si : en;
 
   const [activeTab, setActiveTab] = useState<'details' | 'schedule' | 'prizes' | 'questions'>(initialTab || 'details');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [pdfExportingMode, setPdfExportingMode] = useState<'paper' | 'key' | null>(null);
 
   // General fields
   const [title, setTitle] = useState('');
@@ -1114,6 +1121,22 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
     questionsCount: questions.length,
     totalMarks,
     evaluationMode,
+  };
+
+  const handleDownloadDraftPdf = async (includeAnswerKey: boolean) => {
+    if (!isSuperAdmin || pdfExportingMode) return;
+    setPdfExportingMode(includeAnswerKey ? 'key' : 'paper');
+    try {
+      await exportCompetitionToPdf(currentDraftObject, {
+        includeAnswerKey,
+        uiLanguage: currentAppLanguage,
+        isSuperAdmin,
+      });
+    } catch (err) {
+      console.error('Editor PDF export failed:', err);
+    } finally {
+      setPdfExportingMode(null);
+    }
   };
 
   return (
@@ -2996,6 +3019,48 @@ export const CompetitionEditorModal: React.FC<CompetitionEditorModalProps> = ({
             </button>
 
             <div className="flex flex-wrap items-center gap-2">
+              {isSuperAdmin && (
+                <>
+                  <button
+                    type="button"
+                    disabled={pdfExportingMode !== null}
+                    onClick={() => handleDownloadDraftPdf(false)}
+                    className="px-3.5 py-2 text-xs font-bold rounded-lg border border-indigo-200 text-indigo-800 bg-indigo-50 hover:bg-indigo-100 transition-colors flex items-center gap-1.5 shadow-2xs disabled:opacity-50 cursor-pointer"
+                    title={tr(
+                      'சூப்பர் அட்மின் மட்டும்: வினாத்தாள் PDF பதிவிறக்கு',
+                      'ප්‍රධාන පරිපාලක පමණයි: ප්‍රශ්න පත්‍ර PDF බාගන්න',
+                      'Super Admin Only: Download Question Paper PDF'
+                    )}
+                  >
+                    {pdfExportingMode === 'paper' ? (
+                      <Loader2 className="w-4 h-4 animate-spin text-indigo-600" />
+                    ) : (
+                      <Download className="w-4 h-4 text-indigo-600" />
+                    )}
+                    <span>{tr('வினாத்தாள் PDF', 'ප්‍රශ්න PDF', 'Paper PDF')}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={pdfExportingMode !== null}
+                    onClick={() => handleDownloadDraftPdf(true)}
+                    className="px-3.5 py-2 text-xs font-bold rounded-lg border border-emerald-200 text-emerald-800 bg-emerald-50 hover:bg-emerald-100 transition-colors flex items-center gap-1.5 shadow-2xs disabled:opacity-50 cursor-pointer"
+                    title={tr(
+                      'சூப்பர் அட்மின் மட்டும்: விடைக்குறிப்பு PDF பதிவிறக்கு',
+                      'ප්‍රධාන පරිපාලක පමණයි: පිළිතුරු පත්‍ර PDF බාගන්න',
+                      'Super Admin Only: Download Answer Key PDF'
+                    )}
+                  >
+                    {pdfExportingMode === 'key' ? (
+                      <Loader2 className="w-4 h-4 animate-spin text-emerald-600" />
+                    ) : (
+                      <KeyRound className="w-4 h-4 text-emerald-600" />
+                    )}
+                    <span>{tr('விடை PDF', 'පිළිතුරු PDF', 'Answer Key PDF')}</span>
+                  </button>
+                </>
+              )}
+
               <button
                 type="button"
                 onClick={() => setIsPreviewOpen(true)}

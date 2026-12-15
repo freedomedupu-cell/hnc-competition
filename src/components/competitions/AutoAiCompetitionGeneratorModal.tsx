@@ -27,7 +27,10 @@ import {
   Sliders,
   Plus,
   Trash2,
+  Download,
+  KeyRound,
 } from 'lucide-react';
+import { exportCompetitionToPdf } from '../../utils/competitionPdfExport';
 
 export type AiEventMode =
   | 'quiz'
@@ -35,7 +38,8 @@ export type AiEventMode =
   | 'competition'
   | 'island_quest'
   | 'edu_arena'
-  | 'district_quiz';
+  | 'district_quiz'
+  | 'sri_lankan_public_exam';
 
 interface AutoAiCompetitionGeneratorModalProps {
   isOpen: boolean;
@@ -60,6 +64,22 @@ const EVENT_MODES: {
   border: string;
   bgLight: string;
 }[] = [
+  {
+    id: 'sri_lankan_public_exam',
+    nameEn: 'Sri Lankan Public Exam & NIE Curriculum',
+    nameTa: 'இலங்கை தேசிய பாடத்திட்டம் & பொதுப் பரீட்சை முறைமை',
+    nameSi: 'ශ්‍රී ලංකා ජාතික විෂය නිර්දේශය සහ රාජ්‍ය විභාග ක්‍රමය',
+    descEn: 'Professional-grade official national exam standard modeled on G.C.E. O/L, A/L, and Scholarship past papers with rigorous NIE competencies.',
+    descTa: 'க.பொ.த (ாதார/உயர்), புலமைப்பரிசில் மற்றும் தவணைப் பரீட்சை past paper தரத்திலான தொழில்முறை தேசிய தேர்வு முறைமை.',
+    descSi: 'සාමාන්‍ය/උසස් පෙළ සහ ශිෂ්‍යත්ව විභාග ප්‍රශ්න පත්‍ර ප්‍රමිතීන්ට අනුකූලව සකස් කරන ලද වෘත්තීය මට්ටමේ ජාතික විභාග ක්‍රමය.',
+    icon: <Award className="w-5 h-5 text-indigo-700" />,
+    badgeEn: 'National Public Exam',
+    badgeTa: 'தேசிய பொதுப் பரீட்சை',
+    badgeSi: 'ජාතික රාජ්‍ය විභාගය',
+    color: 'from-blue-700 via-indigo-700 to-purple-800',
+    border: 'border-indigo-300 hover:border-indigo-600 ring-1 ring-indigo-200',
+    bgLight: 'bg-indigo-50/80',
+  },
   {
     id: 'quiz',
     nameEn: 'Standard Quiz',
@@ -443,7 +463,13 @@ export const AutoAiCompetitionGeneratorModal: React.FC<AutoAiCompetitionGenerato
     currentAdmin,
     superAdminUser,
     currentAuthUser,
+    currentPortal,
   } = useApp();
+
+  const isSuperAdmin =
+    role === 'super_admin' &&
+    currentPortal === 'super_admin' &&
+    currentAuthUser?.role === 'super_admin';
 
   const tr = (ta: string, si: string, en: string) =>
     language === 'ta' ? ta : language === 'si' ? si : en;
@@ -473,6 +499,44 @@ export const AutoAiCompetitionGeneratorModal: React.FC<AutoAiCompetitionGenerato
   const [generatedData, setGeneratedData] = useState<any | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successNotice, setSuccessNotice] = useState<string | null>(null);
+  const [pdfExportingMode, setPdfExportingMode] = useState<'paper' | 'key' | null>(null);
+
+  const handleDownloadGeneratedPdf = async (includeAnswerKey: boolean) => {
+    if (!isSuperAdmin || !generatedData || pdfExportingMode) return;
+    setPdfExportingMode(includeAnswerKey ? 'key' : 'paper');
+    try {
+      const payload = buildCompetitionPayload('approved', 'Draft');
+      const fileName = await exportCompetitionToPdf(payload, {
+        includeAnswerKey,
+        uiLanguage: language,
+        isSuperAdmin,
+      });
+      setSuccessNotice(
+        includeAnswerKey
+          ? tr(
+              `📄 விடைக்குறிப்பு PDF பதிவிறக்கப்பட்டது: ${fileName}`,
+              `📄 පිළිතුරු පත්‍ර PDF බාගත කරන ලදී: ${fileName}`,
+              `📄 Answer Key PDF downloaded: ${fileName}`
+            )
+          : tr(
+              `📄 வினாத்தாள் PDF பதிவிறக்கப்பட்டது: ${fileName}`,
+              `📄 ප්‍රශ්න පත්‍ර PDF බාගත කරන ලදී: ${fileName}`,
+              `📄 Question Paper PDF downloaded: ${fileName}`
+            )
+      );
+    } catch (err) {
+      console.error('AI generated PDF export failed:', err);
+      setErrorMessage(
+        tr(
+          'PDF உருவாக்க முடியவில்லை. தயவுசெய்து மீண்டும் முயற்சிக்கவும்.',
+          'PDF සැකසීමට අසමත් විය. කරුණාකර නැවත උත්සාහ කරන්න.',
+          'Failed to export PDF. Please try again.'
+        )
+      );
+    } finally {
+      setPdfExportingMode(null);
+    }
+  };
 
   // Active grade tier config (calculates defaults)
   const tierConfig = getGradeTierConfig(selectedGrade === 'custom' ? (customGrade || 'Open Exam') : selectedGrade);
@@ -665,7 +729,7 @@ export const AutoAiCompetitionGeneratorModal: React.FC<AutoAiCompetitionGenerato
     const end = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000); // 14 days window
 
     let compType: CompetitionType = 'Quiz';
-    if (selectedMode === 'exam') compType = 'Exam';
+    if (selectedMode === 'exam' || selectedMode === 'sri_lankan_public_exam') compType = 'Exam';
     else if (selectedMode === 'competition') compType = 'Competition';
     else if (selectedMode === 'island_quest') compType = 'Island Quest';
     else if (selectedMode === 'edu_arena') compType = 'Edu Arena';
@@ -1853,6 +1917,48 @@ export const AutoAiCompetitionGeneratorModal: React.FC<AutoAiCompetitionGenerato
               </button>
 
               <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto">
+                {isSuperAdmin && (
+                  <>
+                    <button
+                      type="button"
+                      disabled={pdfExportingMode !== null}
+                      onClick={() => handleDownloadGeneratedPdf(false)}
+                      className="px-3.5 py-2 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-bold hover:bg-indigo-100 transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs disabled:opacity-50"
+                      title={tr(
+                        'சூப்பர் அட்மின் மட்டும்: வினாத்தாள் PDF பதிவிறக்கு',
+                        'ප්‍රධාන පරිපාලක පමණයි: ප්‍රශ්න පත්‍ර PDF බාගන්න',
+                        'Super Admin Only: Download Question Paper PDF'
+                      )}
+                    >
+                      {pdfExportingMode === 'paper' ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-600" />
+                      ) : (
+                        <Download className="w-3.5 h-3.5 text-indigo-600" />
+                      )}
+                      <span>{tr('வினாத்தாள் PDF', 'ප්‍රශ්න PDF', 'Paper PDF')}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={pdfExportingMode !== null}
+                      onClick={() => handleDownloadGeneratedPdf(true)}
+                      className="px-3.5 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold hover:bg-emerald-100 transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs disabled:opacity-50"
+                      title={tr(
+                        'சூப்பர் அட்மின் மட்டும்: விடைக்குறிப்பு PDF பதிவிறக்கு',
+                        'ප්‍රධාන පරිපාලක පමණයි: පිළිතුරු පත්‍ර PDF බාගන්න',
+                        'Super Admin Only: Download Answer Key PDF'
+                      )}
+                    >
+                      {pdfExportingMode === 'key' ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-600" />
+                      ) : (
+                        <KeyRound className="w-3.5 h-3.5 text-emerald-600" />
+                      )}
+                      <span>{tr('விடைக்குறிப்பு PDF', 'පිළිතුරු PDF', 'Answer Key PDF')}</span>
+                    </button>
+                  </>
+                )}
+
                 <button
                   type="button"
                   onClick={handleSubmitForApproval}
